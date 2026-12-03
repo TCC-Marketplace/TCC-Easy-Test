@@ -2882,6 +2882,10 @@ const TCC_I18N = {
   'gerr_CONTRACT_CHECK_FAIL':['ตรวจสอบสถานะสัญญาไม่สำเร็จชั่วคราว กรุณาลองใหม่อีกครั้ง','Unable to check the contract status for now, please try again','Tạm thời không kiểm tra được trạng thái hợp đồng, vui lòng thử lại','ពិនិត្យស្ថានភាពកិច្ចសន្យាមិនបានជាបណ្តោះអាសន្ន សូមសាកល្បងម្តងទៀត','စာချုပ်အခြေအနေကို ယာယီစစ်ဆေး၍မရပါ ထပ်ကြိုးစားပါ','ກວດສອບສະຖານະສັນຍາບໍ່ສຳເລັດຊົ່ວຄາວ ກະລຸນາລອງໃໝ່','Tidak dapat menyemak status kontrak buat sementara, sila cuba lagi','Sementara tidak dapat memeriksa status kontrak, silakan coba lagi','暂时无法核对合约状态，请重试'],
   'gerr_CONTRACT_NOT_FOUND':['ไม่พบสัญญานี้ในระบบ','Contract not found','Không tìm thấy hợp đồng này','រកមិនឃើញកិច្ចសន្យានេះ','ဤစာချုပ်ကို ရှာမတွေ့ပါ','ບໍ່ພົບສັນຍານີ້ໃນລະບົບ','Kontrak tidak ditemui','Kontrak tidak ditemukan','未找到该合约'],
   'gerr_UNKNOWN_PLAN':['ไม่รู้จักแผนที่เลือก','Unknown plan selected','Gói đã chọn không hợp lệ','មិនស្គាល់ផែនការដែលបានជ្រើស','ရွေးချယ်ထားသော အစီအစဉ်ကို မသိပါ','ບໍ່ຮູ້ຈັກແຜນທີ່ເລືອກ','Pelan yang dipilih tidak dikenali','Paket yang dipilih tidak dikenali','所选方案无效'],
+  // [COVERAGE] error ใหม่ของ logEarnCreate (GAS_Easy _ERR_RULES_: EARN_PLAN_CLOSED / EARN_COVERAGE_INVALID / EARN_COVERAGE_NOT_READY)
+  'gerr_EARN_PLAN_CLOSED':['แผน {days} วัน (รับประกันเงินต้น {cov}%) ปิดรับสัญญาใหม่ในขณะนี้ กรุณาเลือกแผนอื่น','The {days}-day plan at {cov}% principal coverage is not open for new contracts right now — please choose another plan','Gói {days} ngày với mức bảo đảm vốn gốc {cov}% hiện không mở tạo hợp đồng mới — vui lòng chọn gói khác','ផែនការ {days} ថ្ងៃ ជាមួយកម្រិតធានាប្រាក់ដើម {cov}% មិនបើកឱ្យបង្កើតកិច្ចសន្យាថ្មីនាពេលនេះទេ — សូមជ្រើសរើសផែនការផ្សេង','{days} ရက်အစီအစဉ် (အရင်းငွေ အာမခံ {cov}%) ကို ယခုအချိန်တွင် စာချုပ်အသစ်ဖွင့်ရန် မဖွင့်ထားပါ — အခြားအစီအစဉ်ကို ရွေးချယ်ပါ','ແຜນ {days} ວັນ (ຮັບປະກັນເງິນຕົ້ນ {cov}%) ບໍ່ເປີດໃຫ້ສ້າງສັນຍາໃໝ່ໃນຕອນນີ້ — ກະລຸນາເລືອກແຜນອື່ນ','Pelan {days} hari dengan perlindungan prinsipal {cov}% tidak dibuka untuk kontrak baharu buat masa ini — sila pilih pelan lain','Paket {days} hari dengan jaminan pokok {cov}% tidak dibuka untuk kontrak baru saat ini — silakan pilih paket lain','{days} 天方案（本金保障 {cov}%）目前不开放新建合约 — 请选择其他方案'],
+  'gerr_EARN_COVERAGE_INVALID':['ระดับ coverage ที่เลือกไม่ถูกต้อง กรุณาเลือกใหม่','The selected coverage level is invalid — please choose again','Mức bảo đảm đã chọn không hợp lệ — vui lòng chọn lại','កម្រិតធានាដែលបានជ្រើសមិនត្រឹមត្រូវ — សូមជ្រើសរើសម្ដងទៀត','ရွေးချယ်ထားသော အာမခံအဆင့် မမှန်ကန်ပါ — ပြန်လည်ရွေးချယ်ပါ','ລະດັບຮັບປະກັນທີ່ເລືອກບໍ່ຖືກຕ້ອງ — ກະລຸນາເລືອກໃໝ່','Tahap perlindungan yang dipilih tidak sah — sila pilih semula','Tingkat jaminan yang dipilih tidak valid — silakan pilih ulang','所选保障等级无效 — 请重新选择'],
+  'gerr_EARN_COVERAGE_NOT_READY':['ขณะนี้ยังสร้างสัญญาที่รับประกันเงินต้น {cov}% ไม่ได้ ระบบกำลังเตรียมความพร้อม กรุณาเลือกระดับ 100% หรือติดต่อแอดมิน','Contracts with {cov}% principal coverage cannot be created yet — the system is not ready. Please choose 100% or contact the admin','Hiện chưa thể tạo hợp đồng bảo đảm vốn gốc {cov}% — hệ thống chưa sẵn sàng. Vui lòng chọn mức 100% hoặc liên hệ quản trị viên','បច្ចុប្បន្នមិនទាន់អាចបង្កើតកិច្ចសន្យាធានាប្រាក់ដើម {cov}% បានទេ — ប្រព័ន្ធមិនទាន់រួចរាល់។ សូមជ្រើសរើស 100% ឬទាក់ទងអ្នកគ្រប់គ្រង','အရင်းငွေ {cov}% အာမခံစာချုပ်ကို ယခု မဖန်တီးနိုင်သေးပါ — စနစ် အသင့်မဖြစ်သေးပါ။ 100% ကို ရွေးပါ သို့မဟုတ် အက်ဒမင်ကို ဆက်သွယ်ပါ','ຕອນນີ້ຍັງສ້າງສັນຍາທີ່ຮັບປະກັນເງິນຕົ້ນ {cov}% ບໍ່ໄດ້ — ລະບົບຍັງບໍ່ພ້ອມ. ກະລຸນາເລືອກ 100% ຫຼື ຕິດຕໍ່ແອດມິນ','Kontrak dengan perlindungan prinsipal {cov}% belum boleh dicipta — sistem belum sedia. Sila pilih 100% atau hubungi admin','Kontrak dengan jaminan pokok {cov}% belum dapat dibuat — sistem belum siap. Silakan pilih 100% atau hubungi admin','暂时无法创建本金保障 {cov}% 的合约 — 系统尚未就绪。请选择 100% 或联系管理员'],
   'gerr_TRANSFER_EARN_NO':['ไม่รองรับการโอนเข้า/ออกกระเป๋า Earn — สร้างสัญญาผ่านหน้า Earn และรับเงินคืนด้วย Redeem','Transfers to/from the Earn wallet are not supported — create contracts on the Earn page and get funds back via Redeem','Không hỗ trợ chuyển vào/ra ví Earn — hãy tạo hợp đồng ở trang Earn và nhận lại tiền bằng Redeem','មិនគាំទ្រការផ្ទេរចូល/ចេញកាបូប Earn — សូមបង្កើតកិច្ចសន្យាតាមទំព័រ Earn ហើយទទួលប្រាក់វិញដោយ Redeem','Earn ပိုက်ဆံအိတ်သို့/မှ ငွေလွှဲခြင်းကို မထောက်ပံ့ပါ — Earn စာမျက်နှာတွင် စာချုပ်ဖန်တီးပြီး Redeem ဖြင့် ငွေပြန်ထုတ်ပါ','ບໍ່ຮອງຮັບການໂອນເຂົ້າ/ອອກກະເປົາ Earn — ສ້າງສັນຍາຜ່ານໜ້າ Earn ແລະຮັບເງິນຄືນດ້ວຍ Redeem','Pemindahan masuk/keluar dompet Earn tidak disokong — cipta kontrak melalui halaman Earn dan dapatkan semula dana dengan Redeem','Transfer masuk/keluar dompet Earn tidak didukung — buat kontrak melalui halaman Earn dan terima kembali dana dengan Redeem','不支持向 Earn 钱包转入/转出 — 请在 Earn 页面创建合约，并通过 Redeem 取回资金'],
   'gerr_CLAIM_UNREALIZED_HOLD':['ไม่สามารถ Claim ได้: มี Unrealized ขาดทุนค้างอยู่','Cannot Claim: there is an outstanding unrealized loss','Không thể Claim: còn khoản lỗ chưa chốt (Unrealized)','មិនអាច Claim បាន៖ មានការខាតបង់ Unrealized នៅសល់','Claim မလုပ်နိုင်ပါ: Unrealized ဆုံးရှုံးမှု ကျန်နေသည်','ບໍ່ສາມາດ Claim ໄດ້: ມີ Unrealized ຂາດທຶນຄ້າງຢູ່','Tidak boleh Claim: terdapat kerugian Unrealized yang belum selesai','Tidak dapat Claim: masih ada kerugian Unrealized','无法领取：存在未结清的未实现亏损'],
   'gerr_CLAIM_APT_WAIT':['ยังเคลม APT ไม่ได้ — รออีก {days} วัน','APT cannot be claimed yet — wait {days} more day(s)','Chưa thể nhận APT — còn {days} ngày nữa','មិនទាន់អាច Claim APT បាន — រង់ចាំ {days} ថ្ងៃទៀត','APT ကို Claim မလုပ်နိုင်သေးပါ — {days} ရက် ထပ်စောင့်ပါ','ຍັງເຄລມ APT ບໍ່ໄດ້ — ລໍຖ້າອີກ {days} ວັນ','APT belum boleh dituntut — tunggu {days} hari lagi','APT belum dapat diklaim — tunggu {days} hari lagi','暂不能领取 APT — 还需等待 {days} 天'],
@@ -3093,7 +3097,14 @@ const TCC_I18N = {
   'ui_0017':['ยังไม่มี Bot สำหรับ Direct','No Bots for Direct yet','Chưa có Bot cho Direct','មិនទាន់មាន Bot សម្រាប់ Direct','Direct အတွက် Bot မရှိသေးပါ','ຍັງບໍ່ມີ Bot ສຳລັບ Direct','Belum ada Bot untuk Direct','Belum ada Bot untuk Direct','Direct 暂无机器人'],
   'ui_0018':['ฟีเจอร์ Bot จะเพิ่มในอนาคต','The Bot feature will be added in the future','Tính năng Bot sẽ được bổ sung trong tương lai','មុខងារ Bot នឹងត្រូវបានបន្ថែមនៅអនាគត','Bot လုပ်ဆောင်ချက်ကို နောင်တွင် ထည့်သွင်းပါမည်','ຟີເຈີ Bot ຈະເພີ່ມໃນອະນາຄົດ','Ciri Bot akan ditambah pada masa hadapan','Fitur Bot akan ditambahkan di masa depan','机器人功能将在未来推出'],
   'ui_0019':['เทรดตรง','Direct trade','Giao dịch trực tiếp','ជួញដូរផ្ទាល់','တိုက်ရိုက်ကုန်သွယ်','ເທຣດຕົງ','Dagangan terus','Trading langsung','直接交易'],
-  'ui_0020':['👑 จำนวนเงิน + แผนที่เลือก เข้าเกณฑ์ "สัญญาวีไอพี" — เงินต้นการันตีคืน 100% เสมอ (ไม่มีการหักบัฟเฟอร์แม้ขาดทุนภายหลัง)','👑 This amount + plan qualifies as a “VIP contract” — 100% of principal is always guaranteed on return (no buffer deduction even if losses occur later)','👑 Số tiền + gói đã chọn đủ điều kiện “hợp đồng VIP” — luôn đảm bảo hoàn 100% vốn (không trừ buffer dù sau này có lỗ)','👑 ចំនួនទឹកប្រាក់ + ផែនការដែលបានជ្រើស ស្ថិតក្នុងលក្ខខណ្ឌ “កិច្ចសន្យា VIP” — ធានាសងប្រាក់ដើម 100% ជានិច្ច (មិនកាត់ buffer ទោះខាតបង់នៅពេលក្រោយ)','👑 ပမာဏ + ရွေးထားသောအစီအစဉ်သည် “VIP စာချုပ်” အရည်အချင်းပြည့်မီသည် — အရင်းငွေ 100% ကို အမြဲအာမခံပြန်ပေးမည် (နောက်ပိုင်းဆုံးရှုံးသော်လည်း buffer မနှုတ်ပါ)','👑 ຈຳນວນເງິນ + ແຜນທີ່ເລືອກ ເຂົ້າເກນ “ສັນຍາ VIP” — ເງິນຕົ້ນຮັບປະກັນຄືນ 100% ສະເໝີ (ບໍ່ຫັກ buffer ແມ່ນແຕ່ຂາດທຶນພາຍຫຼັງ)','👑 Jumlah + pelan yang dipilih layak untuk “kontrak VIP” — 100% prinsipal sentiasa dijamin dipulangkan (tiada potongan buffer walaupun rugi kemudian)','👑 Jumlah + paket yang dipilih memenuhi syarat “kontrak VIP” — 100% pokok selalu dijamin kembali (tanpa potongan buffer meski rugi di kemudian hari)','👑 所选金额 + 方案符合“VIP 合约”条件 — 本金始终保证 100% 返还（即使之后亏损也不扣除缓冲金）'],
+  'ui_0020':['👑 จำนวนเงิน + แผนที่เลือก เข้าเกณฑ์ "สัญญาวีไอพี" — เงินต้นการันตีคืน {cov}% เสมอ (ไม่มีการหักบัฟเฟอร์แม้ขาดทุนภายหลัง)','👑 This amount + plan qualifies as a “VIP contract” — {cov}% of principal is always guaranteed on return (no buffer deduction even if losses occur later)','👑 Số tiền + gói đã chọn đủ điều kiện “hợp đồng VIP” — luôn đảm bảo hoàn {cov}% vốn (không trừ buffer dù sau này có lỗ)','👑 ចំនួនទឹកប្រាក់ + ផែនការដែលបានជ្រើស ស្ថិតក្នុងលក្ខខណ្ឌ “កិច្ចសន្យា VIP” — ធានាសងប្រាក់ដើម {cov}% ជានិច្ច (មិនកាត់ buffer ទោះខាតបង់នៅពេលក្រោយ)','👑 ပမာဏ + ရွေးထားသောအစီအစဉ်သည် “VIP စာချုပ်” အရည်အချင်းပြည့်မီသည် — အရင်းငွေ {cov}% ကို အမြဲအာမခံပြန်ပေးမည် (နောက်ပိုင်းဆုံးရှုံးသော်လည်း buffer မနှုတ်ပါ)','👑 ຈຳນວນເງິນ + ແຜນທີ່ເລືອກ ເຂົ້າເກນ “ສັນຍາ VIP” — ເງິນຕົ້ນຮັບປະກັນຄືນ {cov}% ສະເໝີ (ບໍ່ຫັກ buffer ແມ່ນແຕ່ຂາດທຶນພາຍຫຼັງ)','👑 Jumlah + pelan yang dipilih layak untuk “kontrak VIP” — {cov}% prinsipal sentiasa dijamin dipulangkan (tiada potongan buffer walaupun rugi kemudian)','👑 Jumlah + paket yang dipilih memenuhi syarat “kontrak VIP” — {cov}% pokok selalu dijamin kembali (tanpa potongan buffer meski rugi di kemudian hari)','👑 所选金额 + 方案符合“VIP 合约”条件 — 本金始终保证 {cov}% 返还（即使之后亏损也不扣除缓冲金）'],
+  'cov_label':["วงเงินรับประกันเงินต้น (Coverage)","Principal coverage","Mức bảo đảm vốn gốc (Coverage)","កម្រិតធានាប្រាក់ដើម (Coverage)","အရင်းငွေ အာမခံပမာဏ (Coverage)","ວົງເງິນຮັບປະກັນເງິນຕົ້ນ (Coverage)","Perlindungan prinsipal (Coverage)","Jaminan pokok (Coverage)","本金保障额度 (Coverage)"],
+  'cov_opt':["รับประกัน {cov}%","Covered {cov}%","Đảm bảo {cov}%","ធានា {cov}%","အာမခံ {cov}%","ຮັບປະກັນ {cov}%","Dilindungi {cov}%","Dijamin {cov}%","保障 {cov}%"],
+  'cov_preview_label':["เงินต้นที่รับประกัน / ส่วนที่รับความเสี่ยงเอง","Guaranteed principal / Your risk portion","Vốn gốc được bảo đảm / Phần tự chịu rủi ro","ប្រាក់ដើមដែលធានា / ផ្នែកដែលអ្នកទទួលហានិភ័យ","အာမခံထားသော အရင်းငွေ / သင်ကိုယ်တိုင်ခံယူသော အန္တရာယ်","ເງິນຕົ້ນທີ່ຮັບປະກັນ / ສ່ວນທີ່ຮັບຄວາມສ່ຽງເອງ","Prinsipal dijamin / Bahagian risiko anda","Pokok dijamin / Bagian risiko Anda","保障本金 / 自担风险部分"],
+  'cov_no_plan':["ยังไม่มีแผนที่เปิดให้เลือกในระดับ coverage นี้","No plans are currently available at this coverage level","Hiện chưa có gói nào ở mức bảo đảm này","មិនទាន់មានផែនការបើកសម្រាប់កម្រិតធានានេះទេ","ဤအာမခံအဆင့်တွင် ရရှိနိုင်သော အစီအစဉ် မရှိသေးပါ","ຍັງບໍ່ມີແຜນເປີດໃຫ້ເລືອກໃນລະດັບຮັບປະກັນນີ້","Tiada pelan tersedia pada tahap perlindungan ini","Belum ada paket yang tersedia pada tingkat jaminan ini","该保障等级暂无可选方案"],
+  'cov_note':["ระบบรับประกันเงินต้นสูงสุด {g} USDT — ขาดทุนส่วนที่เกิน (สูงสุด {r} USDT) เป็นความเสี่ยงที่คุณรับเอง","Principal guaranteed up to {g} USDT — losses beyond that (up to {r} USDT) are at your own risk","Vốn gốc được bảo đảm tối đa {g} USDT — phần lỗ vượt mức đó (tối đa {r} USDT) do bạn tự chịu","ធានាប្រាក់ដើមអតិបរមា {g} USDT — ការខាតបង់លើសពីនេះ (អតិបរមា {r} USDT) ជាហានិភ័យរបស់អ្នកផ្ទាល់","အရင်းငွေကို အများဆုံး {g} USDT အထိ အာမခံသည် — ထိုထက်ကျော်သော ဆုံးရှုံးမှု (အများဆုံး {r} USDT) ကို သင်ကိုယ်တိုင် ခံယူရမည်","ຮັບປະກັນເງິນຕົ້ນສູງສຸດ {g} USDT — ຂາດທຶນສ່ວນທີ່ເກີນ (ສູງສຸດ {r} USDT) ເປັນຄວາມສ່ຽງຂອງທ່ານເອງ","Prinsipal dijamin sehingga {g} USDT — kerugian melebihi itu (sehingga {r} USDT) adalah risiko anda sendiri","Pokok dijamin hingga {g} USDT — kerugian di atas itu (maks. {r} USDT) menjadi risiko Anda sendiri","本金最高保障 {g} USDT — 超出部分的亏损（最多 {r} USDT）由您自行承担"],
+  'cov_redeem_label':["ขาดทุนส่วนที่รับเอง (เกินวงเงินรับประกัน)","Loss borne by you (beyond coverage)","Phần lỗ bạn tự chịu (vượt mức bảo đảm)","ការខាតបង់ដែលអ្នកទទួលខ្លួនឯង (លើសកម្រិតធានា)","သင်ကိုယ်တိုင်ခံယူသော ဆုံးရှုံးမှု (အာမခံပမာဏကျော်)","ຂາດທຶນສ່ວນທີ່ຮັບເອງ (ເກີນວົງເງິນຮັບປະກັນ)","Kerugian ditanggung anda (melebihi perlindungan)","Kerugian yang Anda tanggung (melebihi jaminan)","自担亏损（超出保障额度部分）"],
+  'cov_redeem_note':["สัญญานี้รับประกันเงินต้น {cov}% — ขาดทุนส่วนที่เกินวงเงินรับประกัน ({borne}) เป็นความเสี่ยงที่คุณรับเอง","This contract guarantees {cov}% of principal — the loss beyond that coverage ({borne}) is borne by you","Hợp đồng này bảo đảm {cov}% vốn gốc — phần lỗ vượt mức bảo đảm ({borne}) do bạn tự chịu","កិច្ចសន្យានេះធានាប្រាក់ដើម {cov}% — ការខាតបង់លើសកម្រិតធានា ({borne}) អ្នកទទួលខ្លួនឯង","ဤစာချုပ်သည် အရင်းငွေ {cov}% ကို အာမခံသည် — အာမခံပမာဏကျော်သော ဆုံးရှုံးမှု ({borne}) ကို သင်ကိုယ်တိုင် ခံယူရမည်","ສັນຍານີ້ຮັບປະກັນເງິນຕົ້ນ {cov}% — ຂາດທຶນສ່ວນທີ່ເກີນວົງເງິນຮັບປະກັນ ({borne}) ທ່ານຮັບເອງ","Kontrak ini menjamin {cov}% prinsipal — kerugian melebihi perlindungan ({borne}) ditanggung oleh anda","Kontrak ini menjamin {cov}% pokok — kerugian di atas jaminan ({borne}) Anda tanggung sendiri","本合约保障 {cov}% 本金 — 超出保障额度的亏损（{borne}）由您自行承担"],
   'ui_0021':['Trading Loss (สะสม)','Trading Loss (cumulative)','Trading Loss (lũy kế)','Trading Loss (បូកសរុប)','Trading Loss (စုစုပေါင်း)','Trading Loss (ສະສົມ)','Trading Loss (terkumpul)','Trading Loss (akumulasi)','交易亏损（累计）'],
   'ui_0022':['APT Yield (สะสม)','APT Yield (cumulative)','APT Yield (lũy kế)','APT Yield (បូកសរុប)','APT Yield (စုစုပေါင်း)','APT Yield (ສະສົມ)','APT Yield (terkumpul)','APT Yield (akumulasi)','APT 收益（累计）'],
   'ui_0023':['เทรด + APT (40/40/10/10)','Trade + APT (40/40/10/10)','Giao dịch + APT (40/40/10/10)','ជួញដូរ + APT (40/40/10/10)','ကုန်သွယ်မှု + APT (40/40/10/10)','ເທຣດ + APT (40/40/10/10)','Dagangan + APT (40/40/10/10)','Trading + APT (40/40/10/10)','交易 + APT（40/40/10/10）'],
@@ -7339,35 +7350,19 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <span style="color:var(--y);cursor:pointer;font-weight:600" onclick="document.getElementById('earnDepositAmt').value=parseFloat(document.getElementById('earnAvailBal').textContent.replace(/,/g,''));earnCalcPreview()">MAX</span>
         </div>
       </div>
+      <!-- [COVERAGE] เลือกวงเงินรับประกันเงินต้น (ล็อกถาวรหลังสร้างสัญญา) -->
+      <div class="earn-form-group">
+        <div class="earn-form-label"><span data-i18n="cov_label">วงเงินรับประกันเงินต้น (Coverage)</span></div>
+        <div class="earn-plan-grid" id="earnCoverageGrid" style="grid-template-columns:repeat(auto-fit,minmax(70px,1fr))"></div>
+      </div>
       <div class="earn-form-group">
         <div class="earn-form-label"><span data-i18n="select_plan">เลือกแผน</span></div>
-        <div class="earn-plan-grid">
-          <div class="earn-plan-opt selected" onclick="selectEarnPlan(this,15,0.3333)" data-days="15" data-yield="0.3333">
-            <div class="earn-plan-opt-days">15 <span data-i18n="days_plan">วัน</span></div>
-            <div class="earn-plan-opt-apy">APT 5%</div>
-            <div class="earn-plan-opt-yield">Daily 0.333%</div>
-          </div>
-          <div class="earn-plan-opt" onclick="selectEarnPlan(this,30,0.5)" data-days="30" data-yield="0.5">
-            <div class="earn-plan-opt-days">30 <span data-i18n="days_plan">วัน</span></div>
-            <div class="earn-plan-opt-apy">APT 15%</div>
-            <div class="earn-plan-opt-yield">Daily 0.500%</div>
-          </div>
-          <div class="earn-plan-opt" onclick="selectEarnPlan(this,90,0.5556)" data-days="90" data-yield="0.5556">
-            <div class="earn-plan-opt-days">90 <span data-i18n="days_plan">วัน</span></div>
-            <div class="earn-plan-opt-apy">APT 50%</div>
-            <div class="earn-plan-opt-yield">Daily 0.556%</div>
-          </div>
-          <div class="earn-plan-opt" onclick="selectEarnPlan(this,180,0.6667)" data-days="180" data-yield="0.6667">
-            <div class="earn-plan-opt-days">180 <span data-i18n="days_plan">วัน</span></div>
-            <div class="earn-plan-opt-apy">APT 120%</div>
-            <div class="earn-plan-opt-yield">Daily 0.667%</div>
-          </div>
-        </div>
+        <div class="earn-plan-grid" id="earnPlanGrid"></div>
       </div>
       <!-- [NEW: TIER] preview บอกล่วงหน้าว่าสัญญานี้จะเข้าเกณฑ์ VIP หรือไม่ -->
       <div class="earn-form-group" id="earnTierPreviewRow" style="display:none">
         <div style="background:rgba(14,203,129,.08);border:1px solid rgba(14,203,129,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--g);font-weight:700">
-          <span data-i18n="ui_0020">👑 จำนวนเงิน + แผนที่เลือก เข้าเกณฑ์ "สัญญาวีไอพี" — เงินต้นการันตีคืน 100% เสมอ (ไม่มีการหักบัฟเฟอร์แม้ขาดทุนภายหลัง)</span>
+          <span id="earnTierPreviewText">👑 จำนวนเงิน + แผนที่เลือก เข้าเกณฑ์ "สัญญาวีไอพี" — เงินต้นการันตีคืน 100% เสมอ (ไม่มีการหักบัฟเฟอร์แม้ขาดทุนภายหลัง)</span>
         </div>
       </div>
       <div class="earn-form-group">
@@ -7375,6 +7370,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <div style="display:flex;justify-content:space-between"><span><span data-i18n="daily_profit_est">กำไรสุทธิรายวัน (est.)</span></span><span style="color:var(--y);font-weight:700;font-family:var(--mono)" id="earnPreviewDaily">—</span></div>
           <div style="display:flex;justify-content:space-between"><span><span data-i18n="total_profit_est">กำไรรวมครบกำหนด (est.)</span></span><span style="color:var(--g);font-weight:700;font-family:var(--mono)" id="earnPreviewTotal">—</span></div>
           <div style="display:flex;justify-content:space-between"><span><span data-i18n="margin_usdt">Margin ที่ใช้ Futures ได้ (10%)</span></span><span style="color:var(--t1);font-family:var(--mono)" id="earnPreviewMargin">—</span></div>
+          <div style="display:flex;justify-content:space-between;gap:8px"><span><span data-i18n="cov_preview_label">เงินต้นที่รับประกัน / ส่วนที่รับความเสี่ยงเอง</span></span><span style="color:var(--t1);font-family:var(--mono);white-space:nowrap" id="earnPreviewCov">—</span></div>
+          <div id="earnCovNote" style="display:none;color:var(--y);font-size:11px;margin-top:2px"></div>
           <div style="color:var(--r);font-size:10px;margin-top:4px"><span data-i18n="no_withdraw_early">⚠ ถอนก่อนกำหนดไม่ได้ | Auto-Liquidate ที่ Drawdown 40%</span></div>
         </div>
       </div>
@@ -7396,6 +7393,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <div class="earn-detail-section-title"><span data-i18n="contract_info">ข้อมูลสัญญา</span></div>
         <div class="earn-detail-row"><span class="earn-detail-key">Contract ID</span><span class="earn-detail-val" id="det-contractId">—</span></div>
         <div class="earn-detail-row"><span class="earn-detail-key">Plan</span><span class="earn-detail-val" id="det-plan">—</span></div>
+        <div class="earn-detail-row"><span class="earn-detail-key" data-i18n="cov_label">Coverage</span><span class="earn-detail-val" id="det-coverage">—</span></div>
         <div class="earn-detail-row"><span class="earn-detail-key">Status</span><span class="earn-detail-val" id="det-status">—</span></div>
         <div class="earn-detail-row"><span class="earn-detail-key">Start Date</span><span class="earn-detail-val" id="det-startDate">—</span></div>
         <div class="earn-detail-row"><span class="earn-detail-key">End Date</span><span class="earn-detail-val" id="det-endDate">—</span></div>
@@ -7603,6 +7601,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <div class="earn-claim-row" id="redeemLossRow" style="display:none"><span class="earn-claim-label" data-i18n="latest_loss">ขาดทุนสะสม ณ สิ้นสัญญา</span><span class="earn-claim-val" style="color:var(--r)" id="redeemLossAmount">0.00 USDT</span></div>
       <!-- [NEW: NET-SETTLEMENT] แสดงเฉพาะเมื่อมีการหักบัฟเฟอร์จริง — ซ่อนโดย default -->
       <div class="earn-claim-row" id="redeemBufferRow" style="display:none"><span class="earn-claim-label" data-i18n="buffer_deduct">บัฟเฟอร์หักจากเงินต้น</span><span class="earn-claim-val" style="color:var(--r)" id="redeemBuffer">0.00 USDT</span></div>
+      <!-- [COVERAGE] ขาดทุนส่วนที่เกินวงเงินรับประกัน (ลูกค้ารับเอง) — แสดงเมื่อ coverage < 100 และมีขาดทุนเกินวงเงิน -->
+      <div class="earn-claim-row" id="redeemCovRow" style="display:none"><span class="earn-claim-label" data-i18n="cov_redeem_label">ขาดทุนส่วนที่รับเอง (เกินวงเงินรับประกัน)</span><span class="earn-claim-val" style="color:var(--r)" id="redeemCovBorne">0.00 USDT</span></div>
 
       <!-- [v2.46 NEW] APT Summary Section — แสดง APT ที่ออกแบบไว้ vs ได้รับจริง -->
       <div id="redeemAptSummarySection" style="display:none;margin:8px 16px 4px;padding:10px 14px;border-radius:10px;background:rgba(255,184,0,0.06);border:1px solid rgba(255,184,0,0.2);font-size:12px;line-height:1.7">
@@ -12313,7 +12313,9 @@ function _autoLiquidate(c) {
   const _feHasLoss    = (c.stakedAmount || 0) - _preFreezeBal > 0;
   const _feBuffer     = (c.contractTier !== 'vip' && _feHasLoss)
     ? Math.max(0, Math.min(c.totalClaimed || 0, c.stakedAmount || 0)) : 0;
-  c.frozenBalance = Math.max(0, (c.stakedAmount || 0) - _feBuffer);
+  // [COVERAGE] frozen = staked − min(ขาดทุน, staked×(1−cov)) − buffer (GAS เป็น SSOT — sync จะทับ)
+  const _feLoss = Math.max(0, (c.stakedAmount || 0) - _preFreezeBal);
+  c.frozenBalance = _calcCoverageReturn(c.stakedAmount || 0, _feLoss, c.coveragePct, _feBuffer, c.contractTier).net;
   c.status = 'frozen';
   // [v9 FIX] กัน loadOfflineState() merge สถานะเก่าจาก GAS (ยังไม่ทัน sync) ทับ status='frozen' นี้
   window._pendingFreeze[c.contractId] = Date.now() + 30000; // 30s ให้เวลา GAS write+poll รอบถัดไปตามทัน
@@ -18671,6 +18673,7 @@ function astSwitchTab(name, el) {
                 lastAptClaimMs:  parseInt(r.last_apt_claim_ms)   || 0,
                 // [NEW: TIER] 'standard' | 'vip'
                 contractTier:    (String(r.contract_tier || '').toLowerCase() === 'vip') ? 'vip' : 'standard',
+                coveragePct:    _normEarnCov(r.coverage_pct), // [COVERAGE] ว่าง = 100
                 // [v2.46] APT Tracking — แยก APT ออกจาก Trade Claim เพื่อ Contract Summary
                 aptTotalClaimed:  parseFloat(r.apt_total_claimed)  || 0,
                 // apt_yield_accrued และ apt_total_expected มาจาก getContractStatus (ผ่าน _ddContractMap)
@@ -20168,7 +20171,115 @@ document.getElementById('ast-overlay-send-confirm')?.addEventListener('click', f
 // ── State ──
 let earnContracts = []; // array of contract objects
 let selectedEarnContractId = null; let _earnSelUserPicked = false; // [FIX-REFRESH-CONTRACT v1_14] ประกาศคู่กัน กัน TDZ
-let earnCreatePlan = { days: 15, yield: 0.3333 };
+// ── [COVERAGE] วงเงินรับประกันเงินต้น (100/90/80/70) ──
+// matrix[planDays][coverage] = { on, apt }  (apt = % รวมตลอดสัญญา, daily = apt/planDays ปัด 4 ตำแหน่ง)
+// ค่า default ฝังไว้ใช้ตอน offline/GAS ยังไม่ตอบ — ของจริงดึงจาก GAS (getEarnPlanMatrix) และ GAS ตรวจซ้ำตอนสร้างสัญญาเสมอ
+const EARN_COVERAGE_LEVELS = [100, 90, 80, 70];
+const EARN_PLAN_DAYS_LIST  = [15, 30, 90, 180];
+const EARN_PLAN_MATRIX_DEFAULT = (function () {
+  const apt = { 15: [3, 4, 5, 6], 30: [9, 12, 15, 18], 90: [30, 40, 50, 60], 180: [72, 96, 120, 144] };
+  const m = {};
+  EARN_PLAN_DAYS_LIST.forEach(d => {
+    m[d] = {};
+    EARN_COVERAGE_LEVELS.forEach((cv, i) => { m[d][cv] = { on: true, apt: apt[d][i] }; });
+  });
+  return m;
+})();
+let earnPlanMatrix = JSON.parse(JSON.stringify(EARN_PLAN_MATRIX_DEFAULT));
+let earnCreatePlan = { days: 15, yield: 0.2, coverage: 100, apt: 3 };
+
+// coverage ว่าง/ไม่ถูกต้อง = 100 (สัญญาเก่าไม่กระทบ)
+function _normEarnCov(v) {
+  const n = parseFloat(v);
+  return EARN_COVERAGE_LEVELS.indexOf(n) >= 0 ? n : 100;
+}
+function _earnCell(days, cov) {
+  const row = earnPlanMatrix && earnPlanMatrix[days];
+  const c = row && row[cov];
+  return (c && c.on && parseFloat(c.apt) > 0) ? c : null;
+}
+function _earnPlanYieldClient(days, cov) {
+  const c = _earnCell(days, cov);
+  return c ? parseFloat((parseFloat(c.apt) / days).toFixed(4)) : null;
+}
+// เงินคืน = staked − min(ขาดทุนจริง, staked×(1−cov)) − claimBuffer  (VIP: claimBuffer=0; ต่ำสุด 0)
+// ค่า "ประมาณการ" ฝั่ง frontend — ค่าจริงคำนวณที่ GAS (_calcCoverageReturn_)
+function _calcCoverageReturn(staked, loss, coveragePct, claimBuffer, tier) {
+  const cov = _normEarnCov(coveragePct) / 100;
+  const st  = Math.max(0, parseFloat(staked) || 0);
+  const ls  = Math.max(0, parseFloat(loss) || 0);
+  const borne = Math.min(ls, st * (1 - cov));
+  const buf = (tier === 'vip') ? 0 : Math.max(0, parseFloat(claimBuffer) || 0);
+  return {
+    net:    parseFloat(Math.max(0, st - borne - buf).toFixed(8)),
+    borne:  parseFloat(borne.toFixed(8)),
+    buffer: buf,
+  };
+}
+function _setEarnPlanMatrix(raw) {
+  try {
+    let m = raw;
+    if (typeof m === 'string') m = JSON.parse(m);
+    if (m && m.matrix) m = m.matrix;
+    if (typeof m === 'string') m = JSON.parse(m);
+    if (!m || typeof m !== 'object') return false;
+    const next = {};
+    EARN_PLAN_DAYS_LIST.forEach(d => {
+      next[d] = {};
+      EARN_COVERAGE_LEVELS.forEach(cv => {
+        const c = m[d] && m[d][cv];
+        const def = EARN_PLAN_MATRIX_DEFAULT[d][cv];
+        next[d][cv] = c
+          ? { on: (c.on === true || c.on === 'true' || c.on === 1), apt: parseFloat(c.apt) > 0 ? parseFloat(c.apt) : def.apt }
+          : { on: false, apt: def.apt }; // GAS ส่งมาแต่ไม่มีช่องนี้ = ปิด
+      });
+    });
+    earnPlanMatrix = next;
+    return true;
+  } catch (e) { console.warn('[earnPlanMatrix] parse failed:', e.message); return false; }
+}
+function fetchEarnPlanMatrix() {
+  if (typeof dbCallRaw !== 'function') return Promise.resolve(false);
+  return dbCallRaw('getEarnPlanMatrix', {})
+    .then(res => {
+      if (res && res.ok === false) return false;
+      return _setEarnPlanMatrix(res);
+    })
+    .catch(() => false); // offline / GAS ยังไม่มี action → ใช้ค่า default
+}
+function renderEarnPlanGrid() {
+  const covGrid  = document.getElementById('earnCoverageGrid');
+  const planGrid = document.getElementById('earnPlanGrid');
+  if (!planGrid) return;
+  const availCovs = EARN_COVERAGE_LEVELS.filter(cv => EARN_PLAN_DAYS_LIST.some(d => _earnCell(d, cv)));
+  if (availCovs.length && availCovs.indexOf(earnCreatePlan.coverage) < 0) earnCreatePlan.coverage = availCovs[0];
+  const cur = earnCreatePlan.coverage;
+  if (covGrid) {
+    covGrid.innerHTML = availCovs.map(cv =>
+      '<div class="earn-plan-opt earn-cov-opt' + (cv === cur ? ' selected' : '') + '" style="padding:10px 4px" onclick="selectEarnCoverage(' + cv + ')" data-cov="' + cv + '">' +
+        '<div class="earn-plan-opt-days" style="font-size:15px">' + cv + '%</div>' +
+        '<div class="earn-plan-opt-yield">' + tccTF('cov_opt', { cov: cv }) + '</div>' +
+      '</div>').join('');
+  }
+  const days = EARN_PLAN_DAYS_LIST.filter(d => _earnCell(d, cur));
+  if (days.indexOf(earnCreatePlan.days) < 0 && days.length) earnCreatePlan.days = days[0];
+  planGrid.innerHTML = days.length ? days.map(d => {
+    const c = _earnCell(d, cur), y = _earnPlanYieldClient(d, cur);
+    return '<div class="earn-plan-opt' + (d === earnCreatePlan.days ? ' selected' : '') + '" onclick="selectEarnPlan(this,' + d + ',' + y + ')" data-days="' + d + '" data-yield="' + y + '">' +
+      '<div class="earn-plan-opt-days">' + d + ' <span>' + tccT('days_plan') + '</span></div>' +
+      '<div class="earn-plan-opt-apy">APT ' + c.apt + '%</div>' +
+      '<div class="earn-plan-opt-yield">Daily ' + y.toFixed(3) + '%</div>' +
+    '</div>';
+  }).join('') : '<div style="grid-column:1/-1;font-size:12px;color:var(--r);padding:8px 2px">' + tccT('cov_no_plan') + '</div>';
+  const cell = _earnCell(earnCreatePlan.days, cur);
+  earnCreatePlan.yield = cell ? _earnPlanYieldClient(earnCreatePlan.days, cur) : 0;
+  earnCreatePlan.apt   = cell ? parseFloat(cell.apt) : 0;
+}
+function selectEarnCoverage(cov) {
+  earnCreatePlan.coverage = _normEarnCov(cov);
+  renderEarnPlanGrid();
+  earnCalcPreview();
+}
 let claimTargetId = null;
 let claimMode = 'all'; // 'all' | 'trade' | 'apt'
 // [NEW] กัน fetch getReferralDashboard ซ้ำระหว่างรอผล (ใช้โดย openClaimModal ตอน claimMode==='fixed')
@@ -20744,7 +20855,7 @@ function buildEarnCard(c) {
         <div class="earn-plan-badge">
           <div class="earn-plan-icon">${c.planDays <= 15 ? '🥉' : c.planDays <= 30 ? '🥈' : c.planDays <= 90 ? '🥇' : '💎'}</div>
           <div>
-            <div class="earn-plan-name">${c.planDays}-Day Plan${c.contractTier === 'vip' ? ' <span style="color:var(--g);font-weight:700">👑 VIP</span>' : ''}<span class="earn-plan-countdown ${_earnCountdownExpired(c)?'expired':''}" data-cid="${c.contractId}">${_earnCountdownText(c)}</span></div>
+            <div class="earn-plan-name">${c.planDays}-Day Plan${c.contractTier === 'vip' ? ' <span style="color:var(--g);font-weight:700">👑 VIP</span>' : ''}${(_normEarnCov(c.coveragePct) < 100) ? ' <span style="color:var(--y);font-weight:700">🛡 ' + _normEarnCov(c.coveragePct) + '%</span>' : ''}<span class="earn-plan-countdown ${_earnCountdownExpired(c)?'expired':''}" data-cid="${c.contractId}">${_earnCountdownText(c)}</span></div>
             <div class="earn-plan-id">${c.contractId}</div>
           </div>
         </div>
@@ -20959,15 +21070,24 @@ function goTradeWithContract(id) {
 // ── Create Earn Modal ──
 function openCreateEarn() {
   document.getElementById('earnCreateModal').classList.add('open');
+  renderEarnPlanGrid();
   earnCalcPreview();
+  // [COVERAGE] ดึงตารางแผนล่าสุดจาก GAS (แอดมินปิด/เปิด/แก้ APT ได้) แล้ว render ใหม่ถ้าได้ค่า
+  fetchEarnPlanMatrix().then(ok => {
+    if (!ok) return;
+    if (!document.getElementById('earnCreateModal').classList.contains('open')) return;
+    renderEarnPlanGrid();
+    earnCalcPreview();
+  });
 }
 function closeCreateEarn() {
   document.getElementById('earnCreateModal').classList.remove('open');
 }
 function selectEarnPlan(el, days, yld) {
-  document.querySelectorAll('.earn-plan-opt').forEach(o => o.classList.remove('selected'));
+  document.querySelectorAll('#earnPlanGrid .earn-plan-opt').forEach(o => o.classList.remove('selected'));
   el.classList.add('selected');
-  earnCreatePlan = { days, yield: yld };
+  const _cell = _earnCell(days, earnCreatePlan.coverage);
+  earnCreatePlan = Object.assign({}, earnCreatePlan, { days, yield: yld, apt: _cell ? parseFloat(_cell.apt) : 0 });
   earnCalcPreview();
 }
 function earnCalcPreview() {
@@ -20979,17 +21099,36 @@ function earnCalcPreview() {
   document.getElementById('earnPreviewDaily').textContent = amt > 0 ? '+' + fmtM(daily) + ' USDT/' + tccT('day_unit') : '—';
   document.getElementById('earnPreviewTotal').textContent = amt > 0 ? '+' + fmtM(total) + ' USDT' : '—';
   document.getElementById('earnPreviewMargin').textContent = amt > 0 ? fmtNum(margin,2) + ' USDT' : '—';
+  // [COVERAGE] เงินต้นที่รับประกัน / ส่วนที่รับความเสี่ยงเอง
+  const _cov   = _normEarnCov(earnCreatePlan.coverage);
+  const _guar  = amt * _cov / 100;
+  const _risk  = amt - _guar;
+  const _covEl = document.getElementById('earnPreviewCov');
+  if (_covEl) _covEl.textContent = amt > 0 ? fmtNum(_guar, 2) + ' / ' + fmtNum(_risk, 2) + ' USDT' : '—';
+  const _covNote = document.getElementById('earnCovNote');
+  if (_covNote) {
+    if (_cov < 100 && amt > 0) {
+      _covNote.textContent = tccTF('cov_note', { g: fmtNum(_guar, 2), r: fmtNum(_risk, 2) });
+      _covNote.style.display = '';
+    } else { _covNote.style.display = 'none'; }
+  }
   // [NEW: TIER] preview VIP — เงื่อนไขเดียวกับ backend logEarnCreate()
   const tierRow = document.getElementById('earnTierPreviewRow');
   if (tierRow) tierRow.style.display = (amt >= 1000 && days >= 30) ? '' : 'none';
+  const _tierTxt = document.getElementById('earnTierPreviewText');
+  if (_tierTxt) _tierTxt.textContent = tccTF('ui_0020', { cov: _cov });
   const btn = document.getElementById('earnSubmitBtn');
-  if (btn) btn.disabled = amt < 100;
+  if (btn) btn.disabled = amt < 100 || !(yld > 0);
 }
 function submitCreateEarn() {
   const amt = parseFloat(document.getElementById('earnDepositAmt')?.value);
   if (!amt || amt < 100) { showToast(tccT('toast_min_100')); return; }
   if (amt > mainWalletBalance) { showToast(tccT('toast_insufficient_funds')); return; }
-  const { days, yield: yld } = earnCreatePlan;
+  // [COVERAGE] yield คำนวณจาก matrix ตาม coverage ที่เลือก (GAS ตรวจซ้ำและไม่เชื่อค่าจาก client)
+  const { days } = earnCreatePlan;
+  const _cov = _normEarnCov(earnCreatePlan.coverage);
+  const yld  = _earnPlanYieldClient(days, _cov);
+  if (!(yld > 0)) { showToast(tccT('cov_no_plan')); return; }
   const now = Date.now();
   // [NEW: TIER] คำนวณ tier เดียวกับกฎ backend logEarnCreate() — 'vip' ถ้า amt>=1000 && days>=30
   const _tier = (amt >= 1000 && days >= 30) ? 'vip' : 'standard';
@@ -21001,11 +21140,12 @@ function submitCreateEarn() {
     dailyYield: yld, startTime: now, endTime: now + days * 86400000,
     status: 'active', realizedPnl: 0, unrealizedPnl: 0, totalClaimed: 0,
     contractTier: _tier, // [NEW: TIER]
+    coveragePct: _cov,   // [COVERAGE] ล็อกถาวรหลังสร้าง
     lastAptClaimMs: now, // [FIX-APT-REF] ref ของ APT = เวลาเริ่มสัญญา (ตรงกับ GAS logEarnCreate: last_apt_claim_ms = start_time_ms)
   };
   earnContracts.unshift(contract);  // [FIX Bug1.2] ใส่หัว array → สัญญาใหม่ขึ้นก่อนเสมอ
   mainWalletBalance -= amt;
-  if (typeof recordTx === 'function') recordTx(contract.contractId, 'create', -amt, (tccT('js_0075')+' ') + days + '-Day @ ' + yld + '%/day');
+  if (typeof recordTx === 'function') recordTx(contract.contractId, 'create', -amt, (tccT('js_0075')+' ') + days + '-Day @ ' + yld + '%/day' + (_cov < 100 ? ' · Coverage ' + _cov + '%' : ''));
   closeCreateEarn();
   renderEarnContracts();
   if (typeof updateSysWalletDisplay === 'function') updateSysWalletDisplay();
@@ -21023,6 +21163,7 @@ function submitCreateEarn() {
       amount:     contract.stakedAmount,
       planDays:   contract.planDays,
       dailyYield: contract.dailyYield,
+      coveragePct: contract.coveragePct, // [COVERAGE] GAS ตรวจกับ matrix (ช่องที่ปิด => [SEC] reject)
     });
   }
 }
@@ -21586,6 +21727,11 @@ function showEarnDetail(id) {
   const aptPct = (c.dailyYield * c.planDays).toFixed(4) * 1; // APT = daily × days
   const aptDisplay = aptPct % 1 === 0 ? aptPct.toFixed(0) : aptPct.toFixed(2);
   document.getElementById('det-plan').textContent = c.planDays + '-Day Plan · APT ' + aptDisplay + '% · Daily ' + c.dailyYield + '%';
+  {
+    const _dcv = _normEarnCov(c.coveragePct); // [COVERAGE]
+    const _dcvEl = document.getElementById('det-coverage');
+    if (_dcvEl) _dcvEl.textContent = _dcv + '% · ' + fmtM((c.stakedAmount || 0) * _dcv / 100) + ' USDT';
+  }
   const statusLabel = { active:'● ACTIVE', frozen:'🔒 FROZEN', matured:'✅ MATURED' };
   document.getElementById('det-status').textContent = statusLabel[c.status] || c.status;
   document.getElementById('det-startDate').textContent = fmtDate(c.startTime);
@@ -21984,28 +22130,32 @@ function _calcRedeemBreakdown(c, isFrozenReady) {
   // APT สุทธิที่ได้รับจริง = claimed + accrued (accrued จะถูก claim ก่อน Redeem อยู่แล้ว)
   const aptNet           = parseFloat((aptTotalClaimed + aptAccrued).toFixed(4));
 
-  // [NEW: TIER] VIP (staked ≥1000 + plan ≥30 วัน) การันตีเงินต้น 100% เสมอ ไม่มีการหักบัฟเฟอร์
-  if (tier === 'vip') {
-    return {
-      principal, totalClaimed, lossAmount: 0, claimBuffer: 0, netPrincipal: principal, tier,
-      aptTotalExpected, aptTotalClaimed, aptAccrued, aptLost, aptNet,
-    };
-  }
+  // [COVERAGE] เงินคืน = staked − min(ขาดทุนจริง, staked×(1−cov)) − claimBuffer (VIP: claimBuffer=0; ต่ำสุด 0)
+  // coverage = 100 หรือว่าง → ได้ผลเท่าพฤติกรรมเดิมทุกกรณี (VIP การันตี 100% ไม่หักบัฟเฟอร์)
+  const coveragePct = _normEarnCov(c.coveragePct);
+  let borneLoss = 0;
 
   if (isFrozenReady) {
-    // Frozen: GAS เขียน frozen_balance = principal − buffer ไว้แล้วตอน auto-liquidate
+    // Frozen: GAS เขียน frozen_balance = principal − (ส่วนที่ลูกค้ารับเอง) − buffer ไว้แล้วตอน auto-liquidate
     const frozenBal = (c.frozenBalance != null) ? c.frozenBalance : principal;
-    claimBuffer  = Math.max(0, parseFloat((principal - frozenBal).toFixed(8)));
+    const ded = Math.max(0, parseFloat((principal - frozenBal).toFixed(8)));
+    claimBuffer  = (tier === 'vip') ? 0 : Math.min(ded, Math.max(0, Math.min(totalClaimed, principal)));
+    borneLoss    = parseFloat((ded - claimBuffer).toFixed(8));
     netPrincipal = frozenBal;
     lossAmount   = null; // ยอดขาดทุนจริงถูกบันทึกไว้แล้วตอน freeze ไม่แสดงซ้ำที่นี่
   } else {
     const rp = c.realizedPnl || 0;
-    lossAmount   = rp < 0 ? Math.abs(rp) : 0;
-    claimBuffer  = lossAmount > 0 ? Math.max(0, Math.min(totalClaimed, principal)) : 0;
-    netPrincipal = parseFloat((principal - claimBuffer).toFixed(8));
+    const _loss = rp < 0 ? Math.abs(rp) : 0;
+    // VIP ที่ coverage 100% การันตีเต็ม — ไม่แสดงแถวขาดทุน (เหมือนเดิม); coverage < 100 แสดงตามจริง
+    lossAmount = (tier === 'vip' && coveragePct >= 100) ? 0 : _loss;
+    const _buf = (tier === 'vip') ? 0 : (_loss > 0 ? Math.max(0, Math.min(totalClaimed, principal)) : 0);
+    const _r = _calcCoverageReturn(principal, _loss, coveragePct, _buf, tier);
+    claimBuffer  = _r.buffer;
+    borneLoss    = _r.borne;
+    netPrincipal = _r.net;
   }
   return {
-    principal, totalClaimed, lossAmount, claimBuffer, netPrincipal, tier,
+    principal, totalClaimed, lossAmount, claimBuffer, netPrincipal, tier, coveragePct, borneLoss,
     aptTotalExpected, aptTotalClaimed, aptAccrued, aptLost, aptNet,
   };
 }
@@ -22061,7 +22211,8 @@ function openRedeemModal(contractId) {
 
   document.getElementById('redeemContractId').textContent   = c.contractId +
     (_bd.tier === 'vip' ? '  👑 VIP' : '  Standard') +
-    ' · ' + (c.planDays || '—') + '-Day · ' + (c.dailyYield || '—') + '%/day';
+    ' · ' + (c.planDays || '—') + '-Day · ' + (c.dailyYield || '—') + '%/day' +
+    (_bd.coveragePct < 100 ? ' · 🛡 ' + _bd.coveragePct + '%' : '');
   document.getElementById('redeemStaked').textContent       = fmtM(_bd.principal, 4) + ' USDT';
   document.getElementById('redeemTotalClaimed').textContent = '+' + fmtM(_bd.totalClaimed, 4) + ' USDT';
   document.getElementById('redeemPrincipal').textContent    = fmtM(_bd.netPrincipal, 4) + ' USDT';
@@ -22088,21 +22239,45 @@ function openRedeemModal(contractId) {
     }
   }
 
-  // [NEW: TIER] แสดง note การันตี 100% เฉพาะสัญญา VIP
+  // [COVERAGE] แถวขาดทุนส่วนที่ลูกค้ารับเอง (เกินวงเงินรับประกัน)
+  const covRowEl = document.getElementById('redeemCovRow');
+  if (covRowEl) {
+    if (_bd.borneLoss > 0) {
+      document.getElementById('redeemCovBorne').textContent = '-' + fmtM(_bd.borneLoss, 4) + ' USDT';
+      covRowEl.style.display = '';
+    } else {
+      covRowEl.style.display = 'none';
+    }
+  }
+
+  // [NEW: TIER] แสดง note การันตี 100% เฉพาะสัญญา VIP (coverage 100% เท่านั้น)
   const vipNoteEl = document.getElementById('redeemVipNoteRow');
-  if (vipNoteEl) vipNoteEl.style.display = (_bd.tier === 'vip') ? '' : 'none';
+  if (vipNoteEl) vipNoteEl.style.display = (_bd.tier === 'vip' && _bd.coveragePct >= 100) ? '' : 'none';
 
   // [FIX #5 — REDEEM-UX] Warning banner เด่นชัด
   const _warnBannerEl  = document.getElementById('redeemNetWarnBanner');
   const _warnBannerTxt = document.getElementById('redeemNetWarnText');
   if (_warnBannerEl && _warnBannerTxt) {
-    if (_bd.claimBuffer > 0 && _bd.tier !== 'vip') {
-      _warnBannerTxt.innerHTML =
-        (tccT('js_0072')+'<span style="color:var(--r)">-') + fmtM(_bd.lossAmount || _bd.claimBuffer, 4) + ' USDT</span>) ' +
-        (tccT('js_0071')+' <span style="color:var(--y)">') + fmtM(_bd.totalClaimed, 4) + (' USDT</span> '+tccT('js_0070')+'<br>') +
-        (tccT('js_0069')+' <span style="color:var(--r)">-') + fmtM(_bd.claimBuffer, 4) + ' USDT</span> ' +
-        (tccT('js_0068')+'<br>') +
-        ('<strong>'+tccT('js_0067')+' <span style="color:var(--g)">') + fmtM(_bd.netPrincipal, 4) + ' USDT</span></strong>';
+    const _hasBuf = _bd.claimBuffer > 0 && _bd.tier !== 'vip';
+    const _hasBorne = _bd.borneLoss > 0;
+    if (_hasBuf || _hasBorne) {
+      let _h = '';
+      if (_hasBuf) {
+        _h =
+          (tccT('js_0072')+'<span style="color:var(--r)">-') + fmtM(_bd.lossAmount || _bd.claimBuffer, 4) + ' USDT</span>) ' +
+          (tccT('js_0071')+' <span style="color:var(--y)">') + fmtM(_bd.totalClaimed, 4) + (' USDT</span> '+tccT('js_0070')+'<br>') +
+          (tccT('js_0069')+' <span style="color:var(--r)">-') + fmtM(_bd.claimBuffer, 4) + ' USDT</span> ' +
+          (tccT('js_0068')+'<br>');
+      }
+      if (_hasBorne) {
+        // [COVERAGE] ส่วนขาดทุนที่เกินวงเงินรับประกัน ลูกค้ารับเอง
+        _h += tccTF('cov_redeem_note', {
+          cov: _bd.coveragePct,
+          borne: '<span style="color:var(--r)">-' + fmtM(_bd.borneLoss, 4) + ' USDT</span>'
+        }) + '<br>';
+      }
+      _h += ('<strong>'+tccT('js_0067')+' <span style="color:var(--g)">') + fmtM(_bd.netPrincipal, 4) + ' USDT</span></strong>';
+      _warnBannerTxt.innerHTML = _h;
       _warnBannerEl.style.display = '';
     } else {
       _warnBannerEl.style.display = 'none';
@@ -34714,6 +34889,7 @@ function _mergeDashEarnContracts(gasContracts) {
         _gasDrawdown:    parseFloat(gc.drawdown_pct)      || 0,
         // [NEW: TIER] 'standard' | 'vip'
         contractTier:    (String(gc.contract_tier || '').toLowerCase() === 'vip') ? 'vip' : 'standard',
+        coveragePct:    _normEarnCov(gc.coverage_pct), // [COVERAGE] ว่าง = 100
       });
       changed = true;
       return;
@@ -35692,7 +35868,7 @@ function saveTransfer(amount, fromWallet, toWallet) {
 
 // ── Earn: Create Contract ★ (ใหม่) ───────────────────────────────
 function saveEarnCreate(data) {
-  // data: { contractId, amount, planDays, dailyYield }
+  // data: { contractId, amount, planDays, dailyYield, coveragePct }
   const uid = USER_PROFILE.uid;
   const fullData = { uid, ...data };
   // [v5 FIX] ใช้ dbCallRaw โดยตรงเพื่อรู้ผล write จริง (dbWrite.catch swallow error → .then รันแม้ fail)
@@ -36193,6 +36369,7 @@ async function _loadOfflineStateCore() {
         isFixed:         String(r.contract_mode || '').trim().toLowerCase() === 'fixed',
         // [NEW: TIER] 'standard' | 'vip'
         contractTier:    (String(r.contract_tier || '').toLowerCase() === 'vip') ? 'vip' : 'standard',
+        coveragePct:    _normEarnCov(r.coverage_pct), // [COVERAGE] ว่าง = 100
         // [v2.46] APT Tracking — แยก APT ออกจาก Trade Claim เพื่อ Contract Summary
         aptTotalClaimed: parseFloat(r.apt_total_claimed) || 0,
         // NOTE: status ด้านบนมาจาก Sheet โดยตรง — อาจยังเป็น 'matured' แม้ GAS ต่ออายุแล้ว
@@ -36526,6 +36703,7 @@ async function _loadOfflineStateCore() {
                   isFixed:         !!_gasRow.isFixed,
                   // [NEW: TIER] sync contractTier จาก GAS
                   contractTier:    _gasRow.contractTier || 'standard',
+                  coveragePct:     _normEarnCov(_gasRow.coveragePct), // [COVERAGE] GAS เป็น SSOT
                   // [FIX-COUNTDOWN-SYNC] sync startTime + endTime — ใช้ resolved values
                   // เพื่อรองรับ auto-renew: ถ้า Step 1b sync มาว่า active แล้ว ใช้ timing ใหม่
                   startTime:       _resolvedStartTime,

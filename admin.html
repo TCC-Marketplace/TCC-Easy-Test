@@ -1232,6 +1232,7 @@ tr:hover td{background:var(--bgh)}
               <button class="mb pri" style="text-align:left" onclick="openBalAdj()">💰 ปรับ Balance สมาชิก (Manual)</button>
               <button class="mb can" style="text-align:left" onclick="openFreezeDialog()">🔒 Freeze / Unfreeze Account</button>
               <button class="mb can" style="text-align:left" onclick="openWdControl()">🚫 ควบคุมการถอน (ระบบ · ประเภท · เครือข่าย · ประเทศ)</button>
+              <button class="mb can" style="text-align:left" onclick="openEarnPlanMatrix()">🛡️ ตารางแผน Earn × Coverage (APT · ปิด/เปิดช่อง) — owner</button>
               <button class="mb can" style="text-align:left" onclick="openMemberWdBlockById()">🚫 ระงับ/เปิดการถอนรายสมาชิก (ใส่ BNB ID)</button>
               <button class="mb can" style="text-align:left" onclick="openWdSelfTest()">🧪 ตรวจสอบว่าระบบบล็อกการถอนจริงหรือไม่</button>
               <button class="mb no" style="text-align:left" onclick="forceCloseAll()">⚠️ Force Close All Positions</button>
@@ -3085,6 +3086,114 @@ function _wdcCtyChips() {
 }
 function _wdcCtyValue() { const st = window._wdcCty; return [...st.sel, ...st.extra].join(','); }
 
+// ══════════════════════════════════════════
+//  [EARN-COV] ตารางแผน Earn × Coverage (วงเงินรับประกันเงินต้น) — owner เท่านั้น
+//   • ปิด/เปิดแต่ละช่อง (แผน × coverage) + แก้ APT รวมตลอดสัญญา → daily% = APT ÷ จำนวนวัน (ปัด 4 ตำแหน่ง)
+//   • บันทึกที่ GAS (Settings.earn_plan_matrix) — Main อ่านตอนสร้างสัญญา · มีผลกับสัญญาใหม่เท่านั้น สัญญาเดิมล็อกตามที่สร้าง
+//   • ฝั่ง GAS ตรวจซ้ำทุกข้อ (APT>0, daily ≤ เพดาน, เปิดอย่างน้อย 1 ช่อง) — ตรวจฝั่งนี้เพื่อบอกผู้ใช้เร็วเท่านั้น
+// ══════════════════════════════════════════
+const EPM_PLANS = [15, 30, 90, 180];
+const EPM_COVS  = [100, 90, 80, 70];
+function _epmId(kind, p, c) { return 'epm-' + kind + '-' + p + '-' + c; }
+function _epmDaily(apt, p) { const v = parseFloat(apt); return (isFinite(v) && v > 0) ? Math.round(v / p * 10000) / 10000 : null; }
+function _epmCellHtml(p, c, cell, dis) {
+  const d = _epmDaily(cell.apt, p);
+  const risk = c >= 100 ? '0 (รับประกันเต็ม)' : (1000 * (100 - c) / 100).toLocaleString('en-US');
+  return `<div id="${_epmId('cell',p,c)}" style="border:1px solid var(--bl);border-radius:var(--rmd);padding:8px;${cell.on?'':'opacity:.5'}">
+    <label style="display:flex;align-items:center;gap:6px;text-transform:none;font-size:12px;color:var(--t1);cursor:pointer;margin-bottom:6px">
+      <input type="checkbox" id="${_epmId('on',p,c)}" ${cell.on?'checked':''} ${dis} style="width:auto" onchange="_epmCellUpdate(${p},${c})">
+      <b>รับประกัน ${c}%</b> <span id="${_epmId('st',p,c)}" style="margin-left:auto;font-size:10px;color:${cell.on?'var(--g)':'var(--r)'}">${cell.on?'เปิด':'ปิด'}</span>
+    </label>
+    <div style="font-size:10px;color:var(--t3);margin-bottom:2px">APT รวมตลอดสัญญา (%)</div>
+    <input type="number" inputmode="decimal" step="0.01" min="0" id="${_epmId('apt',p,c)}" value="${cell.apt}" ${dis} oninput="_epmCellUpdate(${p},${c})" style="width:100%">
+    <div style="font-size:11px;color:var(--t2);margin-top:5px;line-height:1.6">Daily: <b id="${_epmId('d',p,c)}" class="mono">${d==null?'—':d+'%'}</b><br>
+    <span style="color:var(--t3)">ลูกค้ารับเองสูงสุด/1,000 USDT:</span> <b class="mono">${risk}</b></div>
+  </div>`;
+}
+function _epmCellUpdate(p, c) {
+  const on = !!document.getElementById(_epmId('on',p,c))?.checked;
+  const d = _epmDaily(document.getElementById(_epmId('apt',p,c))?.value, p);
+  const dEl = document.getElementById(_epmId('d',p,c)); if (dEl) dEl.textContent = d == null ? '—' : d + '%';
+  const st = document.getElementById(_epmId('st',p,c)); if (st) { st.textContent = on ? 'เปิด' : 'ปิด'; st.style.color = on ? 'var(--g)' : 'var(--r)'; }
+  const cell = document.getElementById(_epmId('cell',p,c)); if (cell) cell.style.opacity = on ? '' : '.5';
+}
+function _epmGridHtml(m, dis) {
+  return EPM_PLANS.map(p => `<div style="margin-bottom:12px">
+    <div style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:6px">แผน ${p} วัน</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">${EPM_COVS.map(c => _epmCellHtml(p, c, m[p][c], dis)).join('')}</div>
+  </div>`).join('');
+}
+async function openEarnPlanMatrix() {
+  if (!can('adminGetEarnPlanMatrix')) { toast('⛔ สิทธิ์ของคุณใช้งานส่วนนี้ไม่ได้ (เฉพาะ owner)','er'); return; }
+  const _T = '🛡️ ตารางแผน Earn × Coverage';
+  const _tok = (window._epmTok = (window._epmTok||0) + 1);
+  modal(_T, '<div style="padding:26px 6px;text-align:center;font-size:13px;color:var(--t2)">⏳ กำลังโหลดตารางแผน…</div>', [{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  const r = await gasAdminCall('adminGetEarnPlanMatrix', {}).catch(()=>null);
+  const c = r?.data;
+  if (_tok !== window._epmTok || document.getElementById('mTit')?.textContent !== _T) return; // ผู้ใช้ปิด/เปิดอย่างอื่นไปแล้ว
+  if (!c || !c.matrix) { modal(_T, '<div style="padding:22px 6px;text-align:center;font-size:13px;color:var(--r)">⚠️ โหลดตารางแผนไม่สำเร็จ'+(r&&r.message?'<br><small>'+_esc(r.message)+'</small>':'')+'</div>', [{l:'ลองใหม่',c:'pri',fn:'openEarnPlanMatrix()'},{l:'ปิด',c:'can',fn:'cm()'}]); return; }
+  const owner = can('adminSetEarnPlanMatrix');
+  const dis = owner ? '' : 'disabled';
+  window._epm = { orig: JSON.parse(JSON.stringify(c.matrix)), defaults: c.defaults || null, limits: c.limits || { daily_max: 2, apt_max: 500 }, owner };
+  const info = `<div style="background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.25);border-radius:var(--rmd);padding:9px;margin-bottom:12px;font-size:11px;color:var(--y);line-height:1.7">
+      • <b>มีผลกับสัญญาใหม่เท่านั้น</b> — สัญญาที่สร้างแล้วล็อก APT/coverage ตามตอนสร้าง ไม่เปลี่ยนย้อนหลัง<br>
+      • ช่องที่ <b>ปิด</b> = สมาชิกสร้างสัญญาแผน × coverage นั้นไม่ได้ (GAS ปฏิเสธแม้ส่งมาจากหน้าเว็บ) · ต้องเปิดอย่างน้อย 1 ช่อง<br>
+      • APT = ผลตอบแทนรวมตลอดสัญญา (%) · daily = APT ÷ จำนวนวัน (ปัด 4 ตำแหน่ง) · เพดาน daily ${c.limits?.daily_max ?? 2}%/วัน<br>
+      • "ลูกค้ารับเองสูงสุด" = เงินต้นส่วนที่ไม่ได้รับประกัน (ขาดทุนเกินส่วนนี้ ระบบเป็นผู้รับ) ต่อเงินต้น 1,000 USDT${c.custom?'':'<br>• <b>ยังไม่เคยบันทึก</b> — ตอนนี้ใช้ค่าเริ่มต้นของระบบ'}${c.updated_at?'<br>• แก้ไขล่าสุด: '+_esc(String(c.updated_at).slice(0,19).replace('T',' ')):''}
+    </div>
+    ${owner?'':'<div style="font-size:11px;color:var(--y);margin-bottom:8px">ดูได้อย่างเดียว — เฉพาะ owner ที่แก้ได้</div>'}`;
+  modal(_T, `${info}<div id="epm-grid">${_epmGridHtml(c.matrix, dis)}</div>
+    <div class="mf"><label>เหตุผล (บังคับ — บันทึกใน AdminLog)</label><textarea id="epm-reason" rows="2" placeholder="อย่างน้อย 5 ตัวอักษร" ${dis}></textarea></div>`,
+    owner ? [{l:'บันทึก',c:'pri',fn:'doEpmSave()'},{l:'↺ ค่าเริ่มต้น',c:'can',fn:'_epmResetDefault()'},{l:'ยกเลิก',c:'can',fn:'cm()'}]
+          : [{l:'ปิด',c:'can',fn:'cm()'}]);
+}
+function _epmResetDefault() {
+  const d = window._epm?.defaults; if (!d) { toast('⚠️ ไม่มีค่าเริ่มต้นจากระบบ','er'); return; }
+  const g = document.getElementById('epm-grid'); if (!g) return;
+  g.innerHTML = _epmGridHtml(d, '');
+  toast('↺ ใส่ค่าเริ่มต้นแล้ว — ยังไม่บันทึกจนกว่าจะกด "บันทึก"');
+}
+function _epmCollect() {
+  const m = {}, errs = [], lim = window._epm?.limits || { daily_max: 2, apt_max: 500 };
+  let on = 0;
+  EPM_PLANS.forEach(p => { m[p] = {}; EPM_COVS.forEach(c => {
+    const apt = parseFloat(document.getElementById(_epmId('apt',p,c))?.value);
+    const isOn = !!document.getElementById(_epmId('on',p,c))?.checked;
+    const mx = Math.min(lim.apt_max, p * lim.daily_max);
+    if (!isFinite(apt) || apt <= 0) errs.push(`แผน ${p} วัน × ${c}%: APT ต้องมากกว่า 0`);
+    else if (apt > mx) errs.push(`แผน ${p} วัน × ${c}%: APT เกินเพดาน ${mx}% (daily ไม่เกิน ${lim.daily_max}%)`);
+    if (isOn) on++;
+    m[p][c] = { on: isOn, apt: isFinite(apt) ? Math.round(apt * 10000) / 10000 : 0 };
+  }); });
+  if (!on) errs.push('ต้องเปิดอย่างน้อย 1 ช่อง');
+  return { m, errs, on };
+}
+async function doEpmSave() {
+  const { m, errs } = _epmCollect();
+  if (errs.length) { toast('⚠️ ' + errs[0] + (errs.length > 1 ? ' (+' + (errs.length - 1) + ' รายการ)' : ''), 'er'); return; }
+  const reason = (document.getElementById('epm-reason')?.value || '').trim();
+  if (reason.length < 5) { toast('⚠️ ระบุเหตุผลอย่างน้อย 5 ตัวอักษร','er'); return; }
+  const o = window._epm?.orig || {};
+  const diff = [], warn = [];
+  EPM_PLANS.forEach(p => {
+    EPM_COVS.forEach(c => {
+      const b = o[p]?.[c], a = m[p][c];
+      if (!b || b.on !== a.on || b.apt !== a.apt) diff.push(`${p}d/${c}%: ${b ? (b.on?'เปิด':'ปิด')+' '+b.apt : '—'} → ${a.on?'เปิด':'ปิด'} ${a.apt}`);
+    });
+    for (let i = 1; i < EPM_COVS.length; i++) { // coverage ต่ำลง ลูกค้ารับเสี่ยงเพิ่ม → APT ควรไม่ต่ำกว่าระดับที่สูงกว่า
+      if (m[p][EPM_COVS[i]].apt < m[p][EPM_COVS[i-1]].apt) warn.push(`แผน ${p} วัน: ${EPM_COVS[i]}% (APT ${m[p][EPM_COVS[i]].apt}) ต่ำกว่า ${EPM_COVS[i-1]}% (APT ${m[p][EPM_COVS[i-1]].apt})`);
+    }
+  });
+  if (!diff.length && window._epm?.owner) { toast('ไม่มีการเปลี่ยนแปลง'); return; }
+  const msg = 'มีผลกับสัญญาใหม่เท่านั้น\n\nที่เปลี่ยน (' + diff.length + ' ช่อง):\n' + diff.slice(0, 12).join('\n') + (diff.length > 12 ? '\n… อีก ' + (diff.length - 12) + ' ช่อง' : '')
+    + (warn.length ? '\n\n⚠️ ผิดปกติ (coverage ต่ำกว่าแต่ APT ต่ำกว่า):\n' + warn.join('\n') : '');
+  if (!(await customConfirm(msg, { title: '🛡️ ยืนยันแก้ตารางแผน Earn', danger: !!warn.length || m && Object.values(m).some(r => Object.values(r).some(x => !x.on)), okLabel: 'ยืนยัน' }))) return;
+  toast('⏳ กำลังบันทึก…');
+  const res = await gasWrite('adminSetEarnPlanMatrix', { matrix: m, reason });
+  if (res?.status === 'ok') { cm(); toast('✅ ' + (res.message || 'บันทึกแล้ว')); }
+  else toast('⚠️ ' + (res?.message || 'บันทึกไม่สำเร็จ'), 'er'); // คงหน้าต่างไว้ให้แก้ต่อ
+}
+
 async function openWdControl() {
   if (!can('adminGetWithdrawControl')) { toast('⛔ สิทธิ์ของคุณใช้งานส่วนนี้ไม่ได้','er'); return; }
   const _T = '🚫 ควบคุมการถอน (ระดับระบบ)';
@@ -3925,6 +4034,7 @@ function vEarnContract(contractId) {
     <div class="dr"><div class="dk">Status</div><div class="dv"><span class="pill ${c.status==='active'?'p-act':'p-frz'}">${c.status}</span></div></div>
     <div class="dr"><div class="dk">Mode</div><div class="dv">${(()=>{ const m=String(c.contract_mode||'trade').trim().toLowerCase()==='fixed'?'fixed':'trade'; return m==='fixed'?'<span class="pill" style="background:rgba(232,184,58,.18);color:var(--gold);border:1px solid var(--gold)">Fixed</span>':'<span class="pill p-act">Trade</span>'; })()}</div></div>
     <div class="dr"><div class="dk">Tier</div><div class="dv">${String(c.contract_tier||'standard').toLowerCase()==='vip'?'<span class="pill" style="background:rgba(232,184,58,.18);color:var(--gold);border:1px solid var(--gold)">VIP</span>':'Standard'}</div></div>
+    <div class="dr"><div class="dk">Coverage (รับประกันเงินต้น)</div><div class="dv">${(()=>{ const _n=parseFloat(c.coverage_pct); const _cv=[100,90,80,70].indexOf(_n)>-1?_n:100; return _cv>=100 ? '100% <span style="opacity:.6;font-size:10px">(เต็ม)</span>' : '<span class="pill" style="background:rgba(240,185,11,.15);color:var(--y);border:1px solid var(--y)">'+_cv+'%</span> <span style="opacity:.7;font-size:10px">ลูกค้ารับเองสูงสุด '+fnum(stk*(100-_cv)/100)+' USDT</span>'; })()}</div></div>
     <div class="dr"><div class="dk">Locked Profit (ล็อกถอน)</div><div class="dv mono">${fnum(parseFloat(c.locked_profit||0))} USDT</div></div>
     <div class="dr"><div class="dk">APT Claimed สะสม</div><div class="dv mono">${fnum(parseFloat(c.apt_total_claimed||0))} USDT</div></div>
     <div class="dr"><div class="dk">เริ่มต้น</div><div class="dv">${startMs?new Date(startMs).toLocaleString('th-TH'):'—'}</div></div>

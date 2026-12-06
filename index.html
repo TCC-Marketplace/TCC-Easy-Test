@@ -19008,7 +19008,10 @@ function updateOverviewBalances() {
     const _mask = ids => ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '…'; });
     if (!_earnOk) _mask(['ovw-futures-usdt','ovw-futures-usd','ovw-earn-usdt','ovw-earn-usd','earnTotalBal']);
     if (!_pxOk)   _mask(['ovw-spot-usdt','ovw-spot-usd','spotTotalVal','spotTotalUsd']);
-    if (!_offOk || !_pxOk) _mask(['astTotalVal','astTotalUsd','astPnlVal']);
+    // [PERF-ROW2] ยอดรวมโชว์ได้ทันทีที่มียอดจากแคช/GAS (ไม่รอ loadOfflineState ~5 วิ) — แก้: รีเฟรช/ล็อกอินใหม่แล้วยอดรวมยังเป็น "…" ทั้งที่แถวย่อยขึ้นแล้ว
+    //   Today's PNL ต้องใช้ Unrealized จาก S.positions (มาจาก loadOfflineState) จึงรอ offlineReady ต่อไป
+    if (!_earnOk || !_pxOk) _mask(['astTotalVal','astTotalUsd']);
+    if (!_offOk || !_pxOk) _mask(['astPnlVal']);
     if (_offOk && _pxOk && !window._ovwFullMarked) { window._ovwFullMarked = true; _perfMark('overview complete'); }
   } catch (_e) {}
 

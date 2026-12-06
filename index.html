@@ -1,3 +1,6 @@
+<!-- [v4.22-HOME-LOGO] (2026-12-06) หน้า Home: รายการเหรียญ (แท็บ Alpha/New/Gainers/Losers/24h Vol) ไม่มีโลโก้ → ใช้โลโก้เหรียญแบบเดียวกับหน้า Markets
+     สาเหตุ: _hmRenderMkt เรนเดอร์แค่ตัวอักษรย่อใน .hm-coin-av ไม่มี <img> (หน้า Markets renderMarket มี <img> จาก Hyperliquid + fallback ตัวอักษร)
+     แก้: เพิ่ม <img> + fallback ตัวอักษรเมื่อโหลดรูปไม่ได้ · โลหะมีค่า (Au/Ag/…) กับเหรียญ xyz ใช้ตัวอักษรเหมือน Markets · CSS .hm-coin-av overflow:hidden + img เต็มวง · แก้เฉพาะ HTML ไม่ต้องแก้/deploy GAS (ค้นด้วย tag [v4.22-HOME-LOGO]) -->
 <!-- [v4.21-ECO-PRESENT] (2026-12-05) หน้าล็อกอิน: เพิ่มแถบ "ภาพรวมระบบ TCC" (การ์ดปัดได้ 6 ใบ) + ปุ่มเปิดพรีเซนต์เต็มจอ 9 ภาษา (iframe srcdoc ซิงก์ภาษากับ tccGetLang · event tcc_lang_changed) — ค้นด้วยแท็ก "ecoP-" · เพิ่มเฉพาะ #ecoP-wrap/#ecoP-ov ใน #page-login + CSS/JS บล็อกใหม่ · ไม่แตะ D1 · SCRIPT_URL · i18n เดิม · ขั้นตอนล็อกอิน · [v4.22-ECO-P1P10] (2026-12-05) พรีเซนต์หน้าล็อกอิน: หน้า 1 จัดเลย์เอาต์ใหม่ (โลโก้/ข้อความกึ่งกลาง · ซ่อนโลโก้แถบบนเฉพาะหน้า 1 กันซ้ำ) · หน้า 10 เพิ่มการ์ดกราฟกำไรรวมรายเดือน (USD) พร้อม tooltip + สลับกราฟ/ตาราง · แก้เฉพาะ HTML สไลด์ (ตัวแปร HTML ใน script ecoP) + ตารางคำแปลสไลด์ ไม่แตะส่วนอื่น — ค้นด้วยแท็ก "cv-" / "cf-" -->
 <!-- [v4.20-SHARE-QR] (2026-11-19) QR บนการ์ดแชร์ (Trade/PNL/Contract) → ลิงก์สมัครแนะนำสมาชิกจริงของระบบ https://tradercafeclubthai.tradercafeclub.workers.dev/?ref=<UID>&lang=<ภาษาปัจจุบัน>#register (รูปแบบเดียวกับ Dashboard) · สร้างใหม่ทุกครั้งที่เปิดการ์ด
      สแกนง่ายขึ้น: ระดับ M (เดิม H) · เรนเดอร์ 320px แล้วย่อ · กล่อง 76px พื้นขาว + ขอบขาว (quiet zone) · ฟังก์ชัน: _scRefUrl · scGenQR (ค้นด้วย tag [v4.20-SHARE-QR]) · ไม่แตะ: รูปโปรไฟล์ · โลโก้จางกลางการ์ด -->
@@ -4887,7 +4890,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 .hm-mkt-row { display:grid; grid-template-columns:1fr auto auto; padding:10px 12px; border-bottom:1px solid rgba(43,49,57,.4); cursor:pointer; align-items:center; transition:background .1s; }
 .hm-mkt-row:last-child { border-bottom:none; }
 .hm-mkt-row:hover { background:var(--bg3); }
-.hm-coin-av { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
+.hm-coin-av { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; overflow:hidden; }
+.hm-coin-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
 .hm-coin-name { font-size:13px; font-weight:700; color:var(--t1); }
 .hm-coin-vol { font-size:10px; color:var(--t2); font-family:var(--mono); margin-top:1px; }
 .hm-price-col { text-align:right; margin-right:10px; }
@@ -32083,8 +32087,14 @@ function _hmRenderMkt() {
 
   list.innerHTML = top5.map(r => {
     const chg   = r.chg || 0;
-    const color = _HM_COLORS[r.coin] || '#7b8fa6';
-    const abbr  = (r.coin || '?').substring(0, 3);
+    // [v4.22-HOME-LOGO] โลโก้เหรียญหน้า Home = ชุดเดียวกับหน้า Markets (รูปจาก Hyperliquid · โหลดไม่ได้/โลหะ/xyz = ตัวอักษรย่อเดิม)
+    const _isSpotR   = r.type === 'spot';
+    const _isXyzR    = !_isSpotR && (r.isMetal || _isMetalCoin(r.coin));
+    const _isMetalR  = _isXyzR && _isPreciousMetal(r.coin);
+    const _isXyzOthR = _isXyzR && !_isMetalR;
+    const color = _isMetalR ? '#f0b90b' : (_HM_COLORS[r.coin] || cColor(r.coin) || '#7b8fa6');
+    const abbr  = _isMetalR ? (METAL_ICONS[r.coin] || (r.coin||'?').slice(0,2)) : (r.coin || '?').substring(0, 3);
+    const hmLogo = (_isMetalR || _isXyzOthR || !r.coin) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
     const chgPos = chg >= 0;
     const chgTxt = (chgPos ? '+' : '') + chg.toFixed(2) + '%';
     const chgBg  = chgPos ? 'var(--gbg)' : 'var(--rbg)';
@@ -32100,7 +32110,7 @@ function _hmRenderMkt() {
 
     return `<div class="hm-mkt-row" onclick="navTo('markets')">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="hm-coin-av" style="background:${color}20;border:1px solid ${color}50;color:${color};">${abbr}</div>
+        <div class="hm-coin-av" style="background:${color}20;border:1px solid ${color}50;color:${color};">${hmLogo}<span style="color:${color};align-items:center;justify-content:center;width:100%;height:100%;display:${hmLogo?'none':'flex'}">${abbr}</span></div>
         <div>
           <div class="hm-coin-name">${r.coin}</div>
           <div class="hm-coin-vol">Vol ${vol}</div>

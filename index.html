@@ -1,3 +1,6 @@
+<!-- [v4.23-NETRETRY / v4.23-LESSPOLL] (2026-12-06) ลด error Failed to fetch / ERR_CONNECTION_CLOSED และลด polling ซ้ำ
+     1) dbCallRaw: action อ่าน (_DB_READ_ACTIONS) ที่ network หลุดจะ retry 1 ครั้งหลังรอ 1.2 วิ · action เขียน/เงินไม่ถูกแตะ  2) msgRefreshBadge เงียบเมื่อ network หลุด
+     3) ตัด setInterval(fetchSpOB,5000) ใน init() (ซ้ำกับตัว 3 วิ และยิงทุกหน้า)  4) interval allMids 10 วิ ใช้ผลของ fetchAllMids ถ้าเพิ่งได้ภายใน 5 วิ (ไม่ยิงซ้ำ)  — ค้นด้วย tag ด้านบน -->
 <!-- [v4.22-HOME-LOGO] (2026-12-06) หน้า Home: รายการเหรียญ (แท็บ Alpha/New/Gainers/Losers/24h Vol) ไม่มีโลโก้ → ใช้โลโก้เหรียญแบบเดียวกับหน้า Markets
      สาเหตุ: _hmRenderMkt เรนเดอร์แค่ตัวอักษรย่อใน .hm-coin-av ไม่มี <img> (หน้า Markets renderMarket มี <img> จาก Hyperliquid + fallback ตัวอักษร)
      แก้: เพิ่ม <img> + fallback ตัวอักษรเมื่อโหลดรูปไม่ได้ · โลหะมีค่า (Au/Ag/…) กับเหรียญ xyz ใช้ตัวอักษรเหมือน Markets · CSS .hm-coin-av overflow:hidden + img เต็มวง · แก้เฉพาะ HTML ไม่ต้องแก้/deploy GAS (ค้นด้วย tag [v4.22-HOME-LOGO]) -->
@@ -10751,6 +10754,7 @@ async function fetchAllMids() {
     const d = await hlPost({ type: 'allMids' });
     // d is object {coin: price_str, ...}
     S.coinPrices = d;
+    window._midsOkAt = Date.now();   // [v4.23-LESSPOLL] เวลาที่ allMids สำเร็จล่าสุด — ให้ interval ราคาตลาดอีกตัวใช้ผลนี้ซ้ำ ไม่ต้องยิงซ้ำ
     // [PERF-ROW] ราคามาถึงแล้ว → วาด Overview/Spot ใหม่ (ยอดเหรียญ Spot = จำนวน × ราคา) — ครั้งแรกทันที, หลังจากนั้นไม่ถี่เกิน 5 วิ และเฉพาะตอนอยู่หน้า Assets
     {
       const _now = Date.now(), _first = !window._pricesReady;
@@ -17305,7 +17309,9 @@ setInterval(async () => { if (currentPage === 'trade') { await fetchSpOB(); } },
 setInterval(async () => {
   if (!mktLoaded) return;
   try {
-    const d = await hlPost({ type:'allMids' });
+    // [v4.23-LESSPOLL] ถ้า fetchAllMids เพิ่งได้ allMids ภายใน 5 วิ → ใช้ผลเดิมแทนการยิง Hyperliquid ซ้ำ (ส่วนอัปเดต mktData/renderMarket ด้านล่างทำงานเหมือนเดิม)
+    const _midsFresh = window._midsOkAt && (Date.now() - window._midsOkAt) < 5000 && S.coinPrices;
+    const d = _midsFresh ? S.coinPrices : await hlPost({ type:'allMids' });
     S.coinPrices = d;
     mktData.forEach(r => { if(d[r.coin]) r.price = parseFloat(d[r.coin]); });
     mktSpotData.forEach(r => { if(d[r.coin]) r.price = parseFloat(d[r.coin]); });
@@ -17335,7 +17341,8 @@ async function init() {
   startFundingTimer();
   // Load spot data since Spot page is active by default
   loadSpotData();
-  setInterval(fetchSpOB, 5000); // refresh OB every 5s on spot page
+  // [v4.23-LESSPOLL] เดิม setInterval(fetchSpOB, 5000) ยิงตลอดทุกหน้า (และซ้ำกับตัว 3 วิที่ module-level ตอนอยู่หน้า trade)
+  //   SP.mark/OB ใช้เฉพาะ UI หน้า trade · ตอนเข้าหน้า trade มี loadSpotData()+fetchSpOB() ทันที (refresh handler case 'trade') + ตัว 3 วิ ดูแลต่อ
 
   // [FIX black-screen-on-refresh] เดิม await ตรงๆ ไม่มี try/catch —
   // ถ้า step ใดใน chain นี้ throw (เช่น network hiccup ตอน refresh ครั้งแรก /
@@ -34317,6 +34324,14 @@ async function _dbCallRawIdem(action, data) {
   }
 }
 
+// [v4.23-NETRETRY] network หลุดกลางทาง (Failed to fetch / ERR_CONNECTION_CLOSED) — ใช้เฉพาะ action อ่าน (_DB_READ_ACTIONS) เท่านั้น
+//   AbortError (timeout ของเรา) ไม่นับ · action เขียน/เงิน (_REQ_ID_ACTIONS และอื่น ๆ) ไม่ผ่านทางนี้ จึงไม่ถูก retry
+function _dbIsNetErr(e) {
+  if (!e || e.name === 'AbortError') return false;
+  return e.name === 'TypeError' && /failed to fetch|networkerror|load failed|network request failed|connection/i.test(String(e.message || ''));
+}
+function _dbNetRetryWait() { return new Promise(res => setTimeout(res, 1200)); }
+
 function dbCallRaw(action, data = {}) {
   if (_REQ_ID_ACTIONS.has(action)) return _dbCallRawIdem(action, data); // [v4.10-REQID]
   if (!_DB_READ_ACTIONS.has(action)) return _dbCallRawOnce(action, data);
@@ -34328,6 +34343,7 @@ function dbCallRaw(action, data = {}) {
       try { return await _dbCallRawOnce(action, _d); }
       catch (e) {
         if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, _d);
+        if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, _d); }   // [v4.23-NETRETRY]
         throw e;
       }
     })();
@@ -34338,6 +34354,7 @@ function dbCallRaw(action, data = {}) {
     try { return await _dbCallRawOnce(action, data); }
     catch (e) {
       if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, data);
+      if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, data); }   // [v4.23-NETRETRY]
       throw e;
     }
   })().finally(() => { _DB_INFLIGHT.delete(key); });
@@ -34656,6 +34673,7 @@ async function msgRefreshBadge() {
       badge.style.display = 'none';
     }
   } catch (err) {
+    if (typeof _dbIsNetErr === 'function' && _dbIsNetErr(err)) return;   // [v4.23-NETRETRY] network หลุดชั่วคราว — รอบ poll หน้าลองใหม่เอง ไม่ต้องสแปม console
     console.warn('[msgRefreshBadge] fail (ignored):', err.message);
   }
 }

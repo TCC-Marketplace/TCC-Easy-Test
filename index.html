@@ -10720,9 +10720,20 @@ async function fetchMeta() {
 
 async function fetchAllMids() {
   try {
+    window._midsAt = Date.now();
     const d = await hlPost({ type: 'allMids' });
     // d is object {coin: price_str, ...}
     S.coinPrices = d;
+    // [PERF-ROW] ราคามาถึงแล้ว → วาด Overview/Spot ใหม่ (ยอดเหรียญ Spot = จำนวน × ราคา) — ครั้งแรกทันที, หลังจากนั้นไม่ถี่เกิน 5 วิ และเฉพาะตอนอยู่หน้า Assets
+    {
+      const _now = Date.now(), _first = !window._pricesReady;
+      window._pricesReady = true;
+      if (_first) { try { _perfMark('prices ready'); } catch (_e) {} }
+      if ((_first || (typeof currentPage !== 'undefined' && currentPage === 'assets' && _now - (window._pxRedrawAt || 0) > 5000)) && window._dashboardReady) {
+        window._pxRedrawAt = _now;
+        try { if (typeof updateOverviewBalances === 'function') updateOverviewBalances(); } catch (_e) {}
+      }
+    }
     // update dropdown prices for all loaded perps
     (S.allPerps.length ? S.allPerps : Object.entries(S.coinMap).map(([sym,coin]) => ({coin,sym}))).forEach(p => {
       const el = document.getElementById('dd-' + p.coin);
@@ -15241,6 +15252,8 @@ function navTo(page) {
     updateOverviewBalances();
     // [v13.2 FIX] ตรวจว่า dash cache หมดอายุหรือ invalidated → reload balance จาก GAS
     _astRefreshBalanceIfStale();
+    // [PERF-ROW] ดึงราคาล่วงหน้าตอนเข้า Assets (ถ้าราคายังไม่มา/เก่ากว่า 8 วิ) — ยอดเหรียญ Spot ต้องใช้ราคา
+    try { if (typeof fetchAllMids === 'function' && (!window._pricesReady || Date.now() - (window._midsAt || 0) > 8000)) fetchAllMids(); } catch (e) {}
     // [vx11-OVW-DIRECT-TOTAL] prefetch Direct (เบา, throttle เอง) เพื่อให้ Unrealized/Realized ของ Direct เข้า Est. Total Value + Today's PNL
     if (typeof aftdPrefetchDirect === 'function') { try { aftdPrefetchDirect(); } catch (e) {} }
     // [v13.3 FIX] เริ่ม polling ทุก 30 วิ เพื่อรับ off-chain deposit จากผู้อื่น
@@ -18774,6 +18787,14 @@ function renderSpotBalanceList() {
   const listEl = document.getElementById('spotBalanceList');
   if (!listEl) return;
 
+  // [PERF-ROW] ยอดยังไม่มา (getDashboard ยังไม่เสร็จ) → แสดง "…" แทน 0.00 / "No assets" ที่ผิดความจริง
+  if (!window._dashboardReady) {
+    const _tv0 = document.getElementById('spotTotalVal'), _tu0 = document.getElementById('spotTotalUsd');
+    if (_tv0) _tv0.textContent = '…';
+    if (_tu0) _tu0.textContent = '…';
+    listEl.innerHTML = '<div style="text-align:center;color:var(--t2);padding:40px 20px;font-size:14px">…</div>';
+    return;
+  }
   const usdtBal = getSpotUSDT();
   const totalUsdt = getSpotTotalUSDT();
 
@@ -18846,6 +18867,14 @@ function _earnLiveContracts() {
     ? earnContracts.filter(c => c && c.status !== 'closed') : [];
 }
 
+// [PERF-LOG] log เวลาเบาๆ ที่ console: ดูว่าแหล่งไหนมาช้า (นับจากเปิดหน้า หรือจากล็อกอินสำเร็จ) — กรอง console ด้วย "[PERF]"
+function _perfMark(name) {
+  try {
+    const t0 = window._perfT0 || (window._perfT0 = (window.performance && performance.timeOrigin) ? performance.timeOrigin : Date.now());
+    console.log('[PERF] ' + name + ' @ +' + (Date.now() - t0) + 'ms');
+  } catch (e) {}
+}
+
 function updateOverviewBalances() {
   // [FIX-3] ถ้า loadDashboard ยังไม่เสร็จ → แสดง loading indicator แทน 0.00
   // ป้องกันผู้ใช้เห็น "0.00 USDT" ก่อนข้อมูลจริงมา
@@ -18864,6 +18893,18 @@ function updateOverviewBalances() {
     // ปัญหา: element ที่มี hardcode initial value (เช่น '42.6') ไม่ตรงกับ '0.00' → ไม่ถูก replace
     // แก้: set '…' ทุก element โดยไม่มีเงื่อนไข textContent — ปลอดภัยเพราะอยู่ใน !_dashboardReady guard แล้ว
     _ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = _loadingText; });
+    // [PERF-ROW] getDashboard (หนักสุด) ยังไม่เสร็จ แต่ loadOfflineState เสร็จแล้ว → แสดงแถว Earn/Futures ได้ทันที ไม่ต้องรอทั้งหมด
+    if (window._offlineReady) {
+      try {
+        const _unr = S.positions.reduce((s, p) => s + (p.pnl || 0), 0);
+        const _ew  = _earnLiveContracts().reduce((s, c) => s + (c.currentBalance || 0), 0);
+        const _fmt = v => (v < 0.01 ? v.toFixed(8) : fmtNum(v, 2));
+        const _set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+        _set('ovw-futures-usdt', _fmt(_ew - _unr) + ' USDT'); _set('ovw-futures-usd', '≈ $' + _fmt(_ew - _unr));
+        _set('ovw-earn-usdt', _fmt(_ew) + ' USDT');           _set('ovw-earn-usd', '≈ $' + _fmt(_ew));
+        _set('earnTotalBal', fmtM(_ew));
+      } catch (_e) {}
+    }
     return;
   }
   // [vx3 FIX-FROZEN-BAL] Sync ทุก contract รวม frozen — syncContractBalance จัดการ branch เองแล้ว
@@ -18953,6 +18994,23 @@ function updateOverviewBalances() {
   // Also sync earn total
   const earnTb = document.getElementById('earnTotalBal');
   if (earnTb) earnTb.textContent = fmtM(earnUsdt);
+
+  // [PERF-ROW] getDashboard เสร็จแล้ว แต่บางแหล่งยังไม่มา → ซ่อนเฉพาะแถว/ยอดที่ยังไม่ครบเป็น "…" (ไม่ซ่อนทั้งหน้า)
+  //   - Earn/Futures: รอ loadOfflineState (หรือมีสัญญาจาก cache/dash แล้ว)
+  //   - Spot: ถ้ามีเหรียญที่ต้องใช้ราคา รอราคา (ไม่เกิน 15 วิ กันค้างถ้า Hyperliquid ล่ม)
+  //   - ยอดรวม/PNL: รอครบทุกแหล่ง
+  try {
+    window._ovwSince = window._ovwSince || Date.now();
+    const _offOk  = !!window._offlineReady;
+    const _earnOk = _offOk || earnContracts.filter(Boolean).length > 0;
+    const _needPx = Object.keys(spotWallet).some(c => c !== 'USDT' && (spotWallet[c].bal || 0) > 0);
+    const _pxOk   = !_needPx || !!window._pricesReady || (Date.now() - window._ovwSince > 15000);
+    const _mask = ids => ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '…'; });
+    if (!_earnOk) _mask(['ovw-futures-usdt','ovw-futures-usd','ovw-earn-usdt','ovw-earn-usd','earnTotalBal']);
+    if (!_pxOk)   _mask(['ovw-spot-usdt','ovw-spot-usd','spotTotalVal','spotTotalUsd']);
+    if (!_offOk || !_pxOk) _mask(['astTotalVal','astTotalUsd','astPnlVal']);
+    if (_offOk && _pxOk && !window._ovwFullMarked) { window._ovwFullMarked = true; _perfMark('overview complete'); }
+  } catch (_e) {}
 
   // [SPOT-FIX] Sync SND_COINS ทุก coin จาก spotWallet (ไม่ใช่แค่ USDT)
   const usdtCoin = SND_COINS.find(c => c.coin === 'USDT');
@@ -33161,6 +33219,40 @@ function lgToggleEye(inputId, btn) {
   el.type = el.type === 'password' ? 'text' : 'password';
   btn.textContent = el.type === 'password' ? '👁' : '🙈';
 }
+// [PERF-LOGIN] หลังล็อกอินสำเร็จ (มี session + token GAS แล้ว) → สั่งโหลดทุกแหล่งขนานกันทันที
+//   เดิม boot (DOMContentLoaded) รันครั้งเดียวตอนยังไม่มี session จึงไม่ได้โหลดอะไรเลย และ lgS3go แค่พาไปหน้า T&C
+//   ทุกตัวมีตัวกันซ้ำในตัวเอง (_dashFullP / _loadOfflineStateInflight / AFTD.inflight) จึงเรียกซ้ำได้ปลอดภัย
+var _tccPreloadedUid = '';
+function _tccPostLoginPreload() {
+  const _s = (typeof _lgLoadSession === 'function') ? _lgLoadSession() : null;
+  const uid = (_s && _s.uid) ? String(_s.uid).trim() : '';
+  if (!uid) return;
+  if (_tccPreloadedUid === uid && window._dashboardReady) return;   // โหลดครบแล้วสำหรับ uid นี้
+  _tccPreloadedUid = uid;
+  try { window._perfT0 = Date.now(); _perfMark('post-login preload start'); } catch (e) {}
+  if (typeof USER_PROFILE !== 'undefined' && USER_PROFILE.uid !== uid) USER_PROFILE.uid = uid;
+  window._losUidRetry = 0;
+  window._offlineReady = false;
+
+  // 1) getDashboard — ถ้ามีรอบที่เริ่มตอนยังไม่ล็อกอิน (uid ว่าง/คนละ uid) ค้างอยู่ ให้รอรอบนั้นจบก่อนแล้วเริ่มใหม่
+  //    (ไม่งั้น loadDashboard จะ share promise ของรอบเก่าที่ได้ผลว่าง)
+  (async () => {
+    try {
+      if (typeof _dashFullP !== 'undefined' && _dashFullP && _dashFullUid !== uid) { try { await _dashFullP; } catch (e) {} }
+      if (typeof loadDashboard === 'function') await loadDashboard({ cacheFirst: true });
+      try { _perfMark('loadDashboard resolved'); } catch (e) {}
+      if (typeof renderEarnContracts === 'function') { try { renderEarnContracts(); } catch (e) {} }
+    } catch (e) { console.warn('[PERF-LOGIN] loadDashboard fail:', e && e.message); }
+  })();
+  // 2) loadOfflineState — ใช้ promise ร่วมถ้ามีรอบค้างอยู่ (รอบนั้นมี uid แล้วเท่านั้นที่ค้างได้)
+  (async () => {
+    try { if (typeof loadOfflineState === 'function') await loadOfflineState(); } catch (e) { console.warn('[PERF-LOGIN] loadOfflineState fail:', e && e.message); }
+  })();
+  // 3) ราคาเหรียญ (Hyperliquid — ไม่เกี่ยวกับ GAS) + 4) Futures-Direct (GAS แยกคำขอ)
+  try { if (typeof fetchAllMids === 'function') fetchAllMids(); } catch (e) {}
+  try { if (typeof _aftdFetch === 'function' && typeof AFTD !== 'undefined' && !AFTD.inflight) _aftdFetch(uid).catch(() => {}); } catch (e) {}
+}
+
 async function lgS3go() {
   // Rate limit check (ฝั่ง UI — Worker ล็อกจริงที่ 8 ครั้ง/15 นาทีต่อ BNB ID)
   if (Date.now() < LG._lockUntil) {
@@ -33249,6 +33341,8 @@ async function lgS3go() {
     qrCode:        memVal(LG.member, 'qr'),
   });
   lgBarShow('success', tccT('sys_login_welcome') + memVal(LG.member, 'name'));
+  // [PERF-LOGIN] เริ่มโหลดยอด/สัญญา/ราคาขนานกันทันที ระหว่างผู้ใช้อยู่หน้า T&C (เดิมรอจนเข้าหน้า Assets ถึงเริ่ม)
+  try { _tccPostLoginPreload(); } catch (e) { console.warn('[PERF-LOGIN] preload error:', e && e.message); }
   // หลัง login → ไปหน้า Terms & Conditions เพื่อตรวจสอบ/ยื่นใบสมัครเทรดเดอร์
   setTimeout(() => {
     if (typeof TC !== 'undefined') {
@@ -34084,7 +34178,7 @@ window.fpnlDownloadExcel = async function () {
 // [vx7-PERF] dbCallRaw wrapper: (1) รวม request อ่านที่เหมือนกันและกำลังบินอยู่ให้ใช้ promise เดียว
 // (เดิมปิด Position แล้วยิง getFuturesAccountSummary ซ้ำ 2 ชุด + boot ยิงซ้ำหลายจุด → GAS คิวยาวจน timeout)
 // (2) read action ที่ Timeout → retry 1 ครั้ง (cold start) ; write action ไม่ retry เพื่อกันทำรายการซ้ำ
-const _DB_READ_ACTIONS = new Set(['getWithdrawPolicy','getDashboard','getFuturesAccountSummary','getFuturesLiqMap','getFuturesDailyPnl',
+const _DB_READ_ACTIONS = new Set(['getWithdrawPolicy','getDashboard','getDashboardLite','getFuturesAccountSummary','getFuturesLiqMap','getFuturesDailyPnl',
   'getFuturesPnlStats','getOpenOrders','getMyMessages','getMyTrades','getEarnContracts',
   // [PERF-BATCH] read-only ทั้งหมด → dedupe request ที่บินอยู่ + retry 1 ครั้งเมื่อ Timeout (cold start)
   'getOpenPositions','getOpenPositionsWithDD','getContractStatus','getContractStatusBatch',
@@ -34681,11 +34775,14 @@ function _invalidateDashCache() {
 let _dashFullInflight = 0;
 let _lastFullDashMs = 0;
 let _dashFullP = null;
+let _dashFullDoneAt = 0;   // [PERF-LITE] เวลาที่ getDashboard เต็มรอบล่าสุดประมวลผลเสร็จ (ใช้กัน lite มาทับหลังข้อมูลเต็ม)
+let _dashFullUid = '';   // [PERF-LOGIN] uid ที่รอบ getDashboard ที่กำลังโหลดอยู่เริ่มด้วย (กันใช้ผลของรอบที่เริ่มตอนยังไม่ล็อกอินซ้ำ)
 function _loadDashFull() {
   // [PERF-REFRESH2] กดรีเฟรชซ้ำตอนรอบก่อนยังโหลด GAS เต็มอยู่ → ใช้ promise เดิม (ไม่ต่อคิว getDashboard ซ้อนใน GAS ที่ตอบทีละคำขอ)
   if (_dashFullP) return _dashFullP;
   _dashFullInflight++;
-  _dashFullP = _loadDashboardImpl(null).finally(() => { _dashFullInflight = Math.max(0, _dashFullInflight - 1); _lastFullDashMs = Date.now(); _dashFullP = null; });
+  try { const _s1 = (typeof _lgLoadSession === 'function') ? _lgLoadSession() : null; _dashFullUid = (_s1 && _s1.uid) ? String(_s1.uid).trim() : ''; } catch (_e) { _dashFullUid = ''; }
+  _dashFullP = _loadDashboardImpl(null).then(r => { _dashFullDoneAt = Date.now(); return r; }).finally(() => { _dashFullInflight = Math.max(0, _dashFullInflight - 1); _lastFullDashMs = Date.now(); _dashFullP = null; });
   return _dashFullP;
 }
 // opts.cacheFirst = true (boot / ปุ่มรีเฟรช): แสดงจาก cache (แม้หมดอายุ) ทันที → GAS getDashboard เต็มทำเบื้องหลัง
@@ -34694,13 +34791,30 @@ function _loadDashFull() {
 async function loadDashboard(opts) {
   if (opts && opts.cacheFirst === true) {
     let _cd = null;
+    let _liteUid = '';
     try {
       const _s0 = (typeof _lgLoadSession === 'function') ? _lgLoadSession() : null;
       const _u0 = (_s0 && _s0.uid) ? String(_s0.uid).trim() : USER_PROFILE.uid;
+      _liteUid = _u0 || '';
       const _c0 = LS.get('dash_' + _u0);
       if (_c0 && _c0.data && _c0.data.user) _cd = _c0.data;
     } catch (_e) { _cd = null; }
     if (_cd) { try { await _loadDashboardImpl(_cd); } catch (_e) { console.warn('[loadDashboard] cache render error:', _e && _e.message); } }
+    // [PERF-LITE] ไม่มีแคช (ล็อกอินครั้งแรก/ล้างแคชแล้ว) → ขอชุดเบา getDashboardLite ไปก่อน 1 คำขอ (4 ชีต) เพื่อให้ยอด/Earn/Spot ขึ้นเร็ว
+    //   แล้วค่อยปล่อย getDashboard เต็มตามไปทันที · ผลเบาถูกใช้เฉพาะถ้าตัวเต็มยังไม่เสร็จ (ไม่มีทางทับข้อมูลสด) · GAS เก่าที่ไม่มี action นี้ = error ที่ถูกกลืน
+    if (!_cd && _liteUid && !_dashFullP && typeof dbCallRaw === 'function') {
+      const _liteT0 = Date.now();
+      try {
+        dbCallRaw('getDashboardLite', { uid: _liteUid }).then(lite => {
+          if (!lite || !lite.user) return;
+          if (_dashFullDoneAt >= _liteT0) return;                       // ตัวเต็มเสร็จไปแล้ว → ไม่ต้องใช้
+          const _cs = (typeof _lgLoadSession === 'function') ? _lgLoadSession() : null;
+          if (!_cs || String(_cs.uid || '').trim() !== _liteUid) return; // สลับ/ออกจากบัญชีระหว่างรอ
+          try { _perfMark('dashboard lite ready'); } catch (_e) {}
+          return _loadDashboardImpl(lite);
+        }).catch(e => console.warn('[PERF-LITE] lite skipped:', e && e.message));
+      } catch (_e) {}
+    }
     // GAS เต็มเริ่มทันทีเบื้องหลัง · ผลสดจะทับยอดจาก cache เมื่อมาถึง
     const _full = _loadDashFull();
     if (opts.fast === true) {
@@ -34797,6 +34911,7 @@ async function _loadDashboardImpl(_injected) {
     if (typeof _syncProfileToShare === 'function') _syncProfileToShare();   // [v4.19-SHARE-AVATAR] avatar_url จาก GAS → การ์ดแชร์
     if (typeof updateSysWalletDisplay === 'function') updateSysWalletDisplay();
     // [FIX-1] ได้ยอดจาก getDashboard แล้ว → อัปเดต Overview/Spot ทันที ไม่รอ Admin GAS
+    if (!window._dashboardReady) { try { _perfMark('dashboard ready (' + (_dashFresh ? 'GAS' : 'cache') + ')'); } catch (_e) {} }
     window._dashboardReady = true;
 
     // [SPOT-FIX] โหลด per-coin spot balances จาก GAS เข้า spotWallet
@@ -36288,12 +36403,16 @@ async function _loadOfflineStateCore() {
       window._losUidRetry = (window._losUidRetry || 0) + 1;
       if (window._losUidRetry > 10) { console.warn('[OfflineEngine] loadOfflineState: ไม่มี session หลังลอง 10 ครั้ง — หยุด (ต้องเข้าสู่ระบบใหม่)'); return; }   // [AUTH-BIND] เดิมวนทุก 3 วิไม่รู้จบเมื่อ session ถูกล้าง
       console.warn('[OfflineEngine] loadOfflineState: uid not ready, retry in 3s...');
+      const _losSchedAt = Date.now();
       setTimeout(() => {
+        // [PERF-LOGIN] ถ้า post-login preload เริ่มรอบจริงไปแล้ว ไม่ต้องรันซ้ำ (กัน merge 2 รอบ)
+        if ((window._losStartedAt || 0) > _losSchedAt) return;
         if (typeof loadOfflineState === 'function') loadOfflineState();
       }, 3000);
       return;
     }
     window._losUidRetry = 0;
+    window._losStartedAt = Date.now();   // [PERF-LOGIN] มี uid แล้ว — รอบจริงเริ่ม
 
     // [v10 FIX] แจ้ง backend ว่า client กำลัง refresh — ป้องกัน race condition
     // backend ใช้ timestamp นี้เพื่อกัน stale GAS Engine ทับ state ใหม่
@@ -36814,6 +36933,12 @@ async function _loadOfflineStateCore() {
   } finally {
     // [v9 FIX] ปลด Refresh Lock เมื่อ sync เสร็จสมบูรณ์เท่านั้น (สำเร็จหรือ error ก็ปลด ไม่ค้าง lock ตลอดไป)
     window._refreshLock = false;
+    // [PERF-ROW] loadOfflineState จบ (สำเร็จ/error) = Earn/Futures พร้อมแสดง — ต้องมี uid จริงเท่านั้น (รอบที่ retry ไม่นับ)
+    if (window._losUidRetry === 0 && !window._offlineReady) {
+      window._offlineReady = true;
+      try { _perfMark('offlineState ready'); } catch (_e) {}
+      try { if (typeof updateOverviewBalances === 'function') updateOverviewBalances(); } catch (_e) {}
+    }
   }
 }
 
@@ -38380,6 +38505,17 @@ function lgLogout() {
   // ล้าง cache ของ member
   try {
     const uid = USER_PROFILE && USER_PROFILE.uid;
+    // [PERF-LOGIN-B] เก็บ "ยอดสรุป" ของ uid นี้ไว้ให้ล็อกอินรอบหน้าเห็นยอดเก่าทันที (loadDashboard cacheFirst แสดงก่อนแล้ว GAS ทับด้วยยอดสด)
+    //   เก็บเฉพาะ user/spotCoins/earnContracts/member — ตัดประวัติเทรด/ธุรกรรมทิ้ง · ผูกกับ uid (key เฉพาะ uid) ต้องล็อกอิน uid เดิมถึงจะอ่านได้
+    //   uid คนอื่นล็อกอิน → _clearSessionCache() ใน loadOfflineState กวาดทิ้งเอง · ลบแคชนี้ทิ้งทั้งหมดได้โดยตั้ง window.TCC_KEEP_DASH_ON_LOGOUT = false
+    let _keepDash = null;
+    try {
+      if (uid && typeof LS !== 'undefined' && window.TCC_KEEP_DASH_ON_LOGOUT !== false) {
+        const _c = LS.get('dash_' + uid);
+        const _d = _c && _c.data;
+        if (_d && _d.user) _keepDash = { data: { user: _d.user, spotCoins: _d.spotCoins || [], earnContracts: _d.earnContracts || [], member: _d.member || null } };
+      }
+    } catch (_e) { _keepDash = null; }
     if (uid && typeof LS !== 'undefined') {
       LS.del('member_' + uid);
       LS.del('dash_' + uid);
@@ -38387,6 +38523,8 @@ function lgLogout() {
     // [FIX-LOGOUT-STALE] ล้าง session cache เต็มรูปแบบ (tcc_trans_/positions_/trades_/spot_/funding_/dash_
     // ของ uid นี้ + กวาด cache ค้างของ uid อื่น) — เหมือนที่ทำตอน loadOfflineState()
     if (uid && typeof _clearSessionCache === 'function') _clearSessionCache(uid);
+    // [PERF-LOGIN-B] คืนแคชยอดสรุปที่เก็บไว้ (หลังกวาดเสร็จ)
+    if (uid && _keepDash) LS.set('dash_' + uid, _keepDash);
   } catch(e) {}
   // ล้าง MEMBERS cache
   try { sessionStorage.removeItem(SS_MEMBERS); MEMBERS = []; } catch(e) {}

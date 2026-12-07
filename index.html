@@ -1,3 +1,24 @@
+<!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
+     [v4.27-FILTER-1] Order Sorting (Creation / Update Time) ใช้งานได้จริง: เรียงตาม _createdTs / _updatedTs (เพิ่มใน _mapGasOrderHistory + _mapGasFutdOrder) · เวลาที่แสดงในแถวตามโหมดที่เลือก (Contract + Direct)
+     [v4.27-FILTER-2] Status: คำสะกด Cancelled/Canceled เทียบแบบ normalize (_mytStN) · เทียบแบบตรงตัว (เดิม includes → เลือก Filled แล้วติด Partially Filled / เลือก Partially Filled แล้วติด Filled)
+     [v4.27-FILTER-3] ตัวกรองสองชั้น (แถบบน ↔ หน้า Filter) ซิงก์กัน: หน้า Filter เปิดมาแสดงค่าจากแถบบน · Confirm เขียนกลับแถบบน · เลือกที่แถบบนจะล้างค่าในหน้า Filter · ค่าในหน้า Filter ชนะแถบบน → ไม่เกิดผลว่างจากเงื่อนไขขัดกัน · กดชิป 'เลือกทั้งหมด' ไม่ทำให้ชิปอื่นดูเลือกอยู่แต่ไม่ถูกกรองอีกต่อไป
+     [v4.27-FILTER-4] ซ่อนตัวเลือกที่ไม่มีข้อมูลจริง: Contract = Limit/Market · Filled/Partially Filled/Cancelled · Direct = Limit/Market/Liquidation (เดิมมี Stop Limit/Stop Market/Trailing Stop/Limit Maker/Scaled Order/Expired/STP Expired/Rejected ที่เลือกแล้วว่างเสมอ) · Spot ไม่เปลี่ยน
+     [v4.27-FILTER-5] หน้า Filter ของ Direct (futd-order-history) แสดง Order Sorting / Order Type / Status เหมือน Contract · แถบ Direct แสดงค่าที่เลือกบนปุ่ม
+     [v4.27-FILTER-6] ช่วงวันที่: ใช้ฟังก์ชันเดียว _mytAdvDateRange (เวลาท้องถิ่น · ค่าเริ่มต้น 1W) ทั้ง Direct และ Contract (เดิม Contract ไม่กรองจนกว่าจะเปิดหน้า Filter + เทียบเวลา UTC ทำให้ 00:00–07:00 ของวันเริ่มต้นตกหล่น)
+     ไม่แตะ: GAS · ชีต · Spot · สูตร PNL/margin · หน้ารายละเอียด Order (v4.25/v4.26) -->
+<!-- [v4.26-CTR-ORDDETAIL] (2026-12-07) Futures-Contract → My Trades → Order History: ตรวจปัญหาเดียวกับ Direct (ไม่มีรายการเปิด / กดแถวไม่มีรายละเอียด) — ค้นด้วยแท็ก v4.26-CTR-ORDDETAIL
+     ผลตรวจ: (1) Market Open ของ Contract "มีอยู่แล้ว" (v8.2-ORDHIST สร้างกลับจากชีต Positions: rcopen_) · Market Close มี cordc_ จาก GAS v6.1 → ไม่ต้องแก้  (2) กดแถวไม่มีหน้ารายละเอียด = พบจริง
+     [v4.26-CTR-ORDDETAIL-1] _reconContractOrders: Position ที่เกิดจาก Limit (id limit_<orderId>_<ts>) เดิมถูกข้ามเสมอ โดยสมมติว่ามีแถว Filled ใน Orders → ถ้าแถวนั้นหลุดหน้าต่าง 50 แถวของ getDashboard (รวมทุกสัญญา) แถว Open หายทั้งคู่
+         แก้: ข้ามเฉพาะเมื่อพบแถว Filled ของ orderId นั้นจริง · ไม่พบ → สร้างแถว Limit / Open จากชีต Positions (order_id = orderId จริง → id เดียวกับแถวจริง ไม่ซ้ำเมื่อ getContractHistory ตามมา)
+     [v4.26-CTR-ORDDETAIL-2] แถว Order History (Contract) กดได้ → หน้ารายละเอียด (ctrOrdDetailOpen) แบบเดียวกับ Direct: สถานะ Filled(100%) · Order No. · Type · Filled/Amount · Avg./Price · Reduce Only · Fee · Realized PNL · Time Created/Updated · Trade Details
+         Fee/Realized PNL/Role ดึงจาก Trade ที่ตรงกัน (position id + ทิศ + ขนาด + เวลา) · เพิ่ม field อ่านอย่างเดียวใน HIST (orderId/_created/_updated/_synth ที่ Order · _posId/_sz ที่ Trade) — ไม่กระทบตัวกรอง/การแสดงผล/export เดิม
+     ไม่แตะ: ฝั่ง GAS · ชีต · Futures-Direct (v4.25) · Earn · Position/Trade/Transaction History · สูตร PNL/margin · ปุ่ม Back ของเครื่อง (เหมือน Direct) -->
+<!-- [v4.25-FUTD-ORDDETAIL] (2026-12-07) Futures-Direct → My Trades → Order History: (1) ไม่มีรายการ Market Open (มีแต่ Close) (2) กดแถวไม่มีหน้ารายละเอียด — ค้นด้วยแท็ก v4.25-FUTD-ORDDETAIL
+     (1) สาเหตุ: GAS บันทึก Market Open ลงชีต TRADES เท่านั้น (ไม่เขียน FuturesOrders) · ปิดเขียน fordc_ ทุกครั้ง · Limit เขียน ford_ → Order History (อ่าน FuturesOrders) จึงไม่มี Market Open
+         แก้ที่ HTML: _futdOrdHistAll() เติมแถว 'Market / Open Long|Short' จาก TRADES ตอนแสดงผล (ไม่ซ้ำกับ Limit) · ไม่แตะ GAS/ชีต/HIST เดิม · ข้อจำกัด: GAS ส่ง TRADES ล่าสุด 50 แถว
+     (2) แถวกดได้ → หน้ารายละเอียดตามตัวอย่าง (futdOrdDetailOpen) · Fee/Realized PNL/Role ดึงจาก Trade ที่ตรงกัน · Liquidation มี Liq. Price + Liquidation Details/Review
+     ไม่แตะ: ฝั่ง GAS · Futures-Contract/Earn · Position/Trade/Transaction History · สูตร PNL/margin
+     [v4.25-FUTD-ORDDETAIL-2] เติม: เปิด Market ใน session เดียวกันแล้ว Order History ยังไม่เห็น Open (HIST ไม่ถูกเติมจนกว่า getDashboard จะ merge) → _futdLogOpenToHist log แถวชั่วคราว (_local) + _futdDropLocalDupes แทนที่ด้วยแถวจริง · Reduce Only ของแถวปิดชั่วคราว · รายการเหรียญใน pair sheet -->
 <!-- [v4.24-FUTD-DEDUPE] (2026-12-06) Futures-Direct: ประวัติ (Position/Trade/Order/Transaction/Liquidation) ซ้ำหลังปิด position ในเซสชันเดียวกัน (เช่น BTCUSDT + BTC) — ค้นด้วยแท็ก v4.24-FUTD-DEDUPE
      สาเหตุ: _futdLogCloseToHist สร้างแถวชั่วคราวฝั่ง client แล้ว _mergeIntoHIST('futd*') ไม่มีกติกาแทนที่ด้วยแถวจริงจาก GAS (มีเฉพาะ positionHistory/orderHistory ของ Contract) · ฐานข้อมูล (FuturesPositions/FuturesOrders) ไม่ซ้ำ — ซ้ำเฉพาะหน้าจอ
      แก้: ติดป้าย _local ให้แถวชั่วคราว + _futdDropLocalDupes จับคู่ 1:1 กับแถวจริง (position id / ขนาด / เวลา ±10 นาที) แล้วตัดแถวชั่วคราวทิ้ง · แก้ Opened ของแถวชั่วคราวให้เป็นรูปแบบเดียวกับแถวจริง
@@ -9545,6 +9566,42 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     </div>
   </div>
 </div><!-- /futdEditOrderSheet -->
+
+<!-- ════ [v4.25-FUTD-ORDDETAIL] FUTURES-DIRECT: Order detail page (My Trades → Order History → กดแถว) ════ -->
+<style>
+#futdOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#futdOrdDetail.open{transform:translateX(0);visibility:visible}
+.fod-head{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 16px;flex-shrink:0}
+.fod-back{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;padding:6px;color:var(--t1);cursor:pointer}
+.fod-title{font-size:17px;font-weight:700;color:var(--t1);display:flex;align-items:center;gap:6px}
+.fod-tag{font-size:10px;font-weight:500;color:var(--t2);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1px 5px}
+.fod-body{flex:1;overflow-y:auto;padding:0 16px 24px}
+.fod-stat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 12px}
+.fod-ring{width:56px;height:56px;border-radius:50%;border:2px solid;display:flex;align-items:center;justify-content:center}
+.fod-ring.ok{border-color:var(--g);background:var(--g-10);color:var(--g)}
+.fod-ring.no{border-color:var(--t3);color:var(--t2)}
+.fod-stxt{font-size:15px;font-weight:600;color:var(--t2)}
+.fod-stxt.g{color:var(--g)}
+.fod-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 0;font-size:13px}
+.fod-l{color:var(--t2);flex-shrink:0}
+.fod-v{color:var(--t1);font-family:var(--mono);text-align:right;word-break:break-all}
+.fod-v.g{color:var(--g)}.fod-v.r{color:var(--r)}
+.fod-sep{height:1px;background:var(--border);margin:8px 0}
+.fod-sec{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px;font-size:15px;font-weight:700;color:var(--t1)}
+.fod-link{font-size:12px;font-weight:500;color:var(--y);cursor:pointer}
+.fod-liq{display:none;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px 12px;margin-top:8px}
+.fod-liq.show{display:block}
+.fod-foot{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));flex-shrink:0}
+.fod-btn{width:100%;padding:14px;border-radius:8px;background:var(--bg4);color:var(--t1);font-size:15px;font-weight:600;text-align:center;cursor:pointer}
+</style>
+<div id="futdOrdDetail"></div>
+
+<!-- ════ [v4.26-CTR-ORDDETAIL-2] FUTURES-CONTRACT: Order detail page (My Trades → Futures-Contract → Order History → กดแถว) · ใช้คลาส .fod-* ร่วมกับ Direct ════ -->
+<style>
+#ctrOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#ctrOrdDetail.open{transform:translateX(0);visibility:visible}
+</style>
+<div id="ctrOrdDetail"></div>
 
 <!-- ════ [v8.4-RZPNL] FUTURES-DIRECT: Realized PNL detail sheet ════ -->
 <style>
@@ -25787,6 +25844,7 @@ const HIST = {
       contractId: pos.earnContractId || '', // [v6-MYT-CTR]
       price: this.fmtPrice(pos.entry), filled: this.fmtNum(pos.size),
       fee: fee.toFixed(6), role:'Taker', realizedPnl: 0,
+      _posId: pos.id, _sz: parseFloat(pos.size) || 0, // [v4.26-CTR-ORDDETAIL-2]
     });
 
     // 3. Transaction History — Commission
@@ -25861,6 +25919,7 @@ const HIST = {
       price: this.fmtPrice(exitPrice), filled: this.fmtNum(closeAmt),
       fee: fee.toFixed(6), role:'Taker',
       realizedPnl: +realizedPnl.toFixed(4),
+      _posId: pos.id, _sz: parseFloat(closeAmt) || 0, // [v4.26-CTR-ORDDETAIL-2]
     });
 
     // 3. Transaction History — Commission + Realized PNL
@@ -26095,33 +26154,25 @@ const MYT = {
     const f = this.filters[tab];
     const matchSym  = (coin) => !f.symbol   || f.symbol   === 'All' || coin === f.symbol;
     const matchDir  = (dir)  => !f.direction|| f.direction=== 'All' || dir.toLowerCase().includes(f.direction.toLowerCase());
-    const matchOT   = (ot)   => !f.orderType|| f.orderType=== 'All' || ot.toLowerCase().includes(f.orderType.toLowerCase());
-    const matchSt   = (st)   => !f.status   || f.status   === 'All' || f.status.includes(st);
+    // [v4.27-FILTER-2/3] ค่าจากหน้า Filter (advFilter) ชนะแถบบน · Status เทียบแบบตรงตัวหลัง normalize (Canceled = Cancelled)
+    const _afx   = this.advFilter[tab] || {};
+    const _advOT = !!(_afx.orderTypes && _afx.orderTypes.length);
+    const _advSt = !!(_afx.statuses   && _afx.statuses.length);
+    const matchOT   = (ot)   => _advOT || !f.orderType|| f.orderType=== 'All' || String(ot == null ? '' : ot).toLowerCase().includes(f.orderType.toLowerCase());
+    const matchSt   = (st)   => _advSt || !f.status   || f.status   === 'All' || String(f.status).split(',').map(_mytStN).indexOf(_mytStN(st)) > -1;
     const matchAsset= (a)    => !f.asset    || f.asset    === 'All' || a === f.asset;
     const matchType = (t)    => !f.type     || f.type     === 'All'
       || t === f.type
       || (f.type === 'Loan History' && typeof t === 'string' && t.startsWith('Loan'));
     const matchMode = (m)    => !f.mode     || f.mode     === 'All' || m.toLowerCase().includes(f.mode.toLowerCase());
-    // [v2.68-DATE] Date Range filter — อ่านจาก advFilter[tab]
-    const _af = this.advFilter[tab] || {};
+    // [v2.68-DATE][v4.27-FILTER-6] Date Range filter — ใช้ _mytAdvDateRange (เวลาท้องถิ่น · ค่าเริ่มต้น 1W) ร่วมกับ wrapper ของ Contract
     const _matchDate = (d) => {
-      const ts = d.ts || d.opened_at || d.created_at || 0;
+      let ts = d.ts || d.opened_at || d.created_at || 0;
       if (!ts) return true; // ไม่มี timestamp = ผ่านทุกกรณี
-      const itemDate = new Date(typeof ts === 'number' ? ts : Number(ts));
-      // คำนวณ dateFrom จาก preset ถ้ายังไม่มี custom range
-      let fromMs = 0, toMs = Date.now() + 86400000;
-      if (_af.dateFrom) {
-        fromMs = new Date(_af.dateFrom + 'T00:00:00').getTime();
-      } else {
-        const preset = _af.datePreset || '1W';
-        const presetDays = { '1D':1,'3D':3,'1W':7,'1M':30,'3M':90,'6M':180,'1Y':365 };
-        const days = presetDays[preset] || 7;
-        fromMs = Date.now() - days * 86400000;
-      }
-      if (_af.dateTo) {
-        toMs = new Date(_af.dateTo + 'T23:59:59').getTime();
-      }
-      return itemDate.getTime() >= fromMs && itemDate.getTime() <= toMs;
+      if (typeof ts !== 'number') { const n = Number(ts); ts = isNaN(n) ? Date.parse(ts) : n; }
+      if (!isFinite(ts)) return true;
+      const r = _mytAdvDateRange(tab);
+      return ts >= r[0] && ts <= r[1];
     };
 
     if(tab === 'open-orders') {
@@ -26189,7 +26240,7 @@ const MYT = {
     // [v2.63-HEDGE] Futures-Direct tabs — แหล่งข้อมูลแยกจาก Earn Futures
     if(tab === 'futd-open-orders')         return (HIST.futdOpenOrders        || []).filter(d => matchSym(d.coin));
     // [v2.68-DATE] เพิ่ม _matchDate filter ใน futd history tabs ทุก tab
-    if(tab === 'futd-order-history')       return _sortDesc((HIST.futdOrderHistory      || []).filter(d => _matchDate(d) && matchSym(d.coin) && matchOT(d.orderType) && matchDir(d.dir) && matchSt(d.status)));
+    if(tab === 'futd-order-history')       return _sortDesc(((typeof _futdOrdHistAll === 'function') ? _futdOrdHistAll() : (HIST.futdOrderHistory || [])).filter(d => _matchDate(d) && matchSym(d.coin) && matchOT(d.orderType) && matchDir(d.dir) && matchSt(d.status)));
     if(tab === 'futd-position-history')    return _sortDesc((HIST.futdPositionHistory   || []).filter(d => _matchDate(d) && matchSym(d.coin) && matchMode(d.mode) && matchSt(d.status)));
     if(tab === 'futd-trade-history')       return _sortDesc((HIST.futdTradeHistory      || []).filter(d => _matchDate(d) && matchSym(d.coin) && matchDir(d.dir)));
     if(tab === 'futd-transaction-history') return _sortDesc((HIST.futdTransactionHistory|| []).filter(d => _matchDate(d) && matchAsset(d.asset) && matchType(d.type)));
@@ -26561,13 +26612,13 @@ function _origMytRenderFilter(tab){
       <div class="myt-filter-btn" onclick="openMytPairSheet('order-history')">
         ${pairLbl} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
-      <div class="myt-filter-btn" onclick="openMytDD('order-history','orderType',['All','Limit','Market','Stop Limit','Stop Market','Trailing Stop','Limit Maker'])">
+      <div class="myt-filter-btn" onclick="openMytDD('order-history','orderType',['All','Limit','Market'])">
         ${otLbl} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="myt-filter-btn" onclick="openMytDirSheet('order-history')">
         ${dirLbl} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
-      <div class="myt-filter-btn" onclick="openMytDD('order-history','status',['All','Filled','Partially Filled','Cancelled','Expired','STP Expired','Rejected'])">
+      <div class="myt-filter-btn" onclick="openMytDD('order-history','status',['All','Filled','Partially Filled','Cancelled'])">
         ${stLbl} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="myt-filter-right">
@@ -26640,14 +26691,14 @@ function _origMytRenderFilter(tab){
       <div class="myt-filter-btn" onclick="openMytPairSheet('futd-order-history')">
         ${pairLbl_foh} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
-      <div class="myt-filter-btn" onclick="openMytDD('futd-order-history','orderType',['All','Market','Limit','TP/SL Market','TP/SL Limit','Stop-Limit'])">
-        Order Type <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="myt-filter-btn" onclick="openMytDD('futd-order-history','orderType',['All','Market','Limit','Liquidation'])">
+        ${f_foh.orderType && f_foh.orderType !== 'All' ? f_foh.orderType : 'Order Type'} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="myt-filter-btn" onclick="openMytDD('futd-order-history','direction',['All','Open Long','Close Long','Open Short','Close Short'])">
-        Direction <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        ${f_foh.direction && f_foh.direction !== 'All' ? f_foh.direction : 'Direction'} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
-      <div class="myt-filter-btn" onclick="openMytDD('futd-order-history','status',['All','Filled','Cancelled','Partially Filled'])">
-        Status <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <div class="myt-filter-btn" onclick="openMytDD('futd-order-history','status',['All','Filled','Partially Filled','Cancelled'])">
+        ${f_foh.status && f_foh.status !== 'All' ? f_foh.status : 'Status'} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
       </div>
       <div class="myt-filter-right">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--t2);cursor:pointer" onclick="openMytAdvFilter('futd-order-history')"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
@@ -26764,12 +26815,13 @@ function _origMytRenderContent(tab){
     });
   } else if(tab === 'order-history'){
     items.forEach(d => {
-      html += `<div class="myt-item">
+      // [v4.26-CTR-ORDDETAIL-2] แถวกดได้ → ctrOrdDetailOpen (หน้ารายละเอียด)
+      html += `<div class="myt-item" style="cursor:pointer" onclick="ctrOrdDetailOpen('${encodeURIComponent(String(d.id)).replace(/'/g,'%27')}')">
         <div class="myt-item-header">
           <span class="myt-coin">${d.coin}</span>
           <span class="myt-badge">${d.badge}</span>
           <span class="myt-arrows-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/><line x1="12" y1="5" x2="12" y2="19"/></svg><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="transform:rotate(180deg)"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>
-          <span class="myt-timestamp">${d.time}</span>
+          <span class="myt-timestamp">${_mytOrdTimeBySort('order-history', d)}</span>
           <span class="myt-arr-ico">›</span>
         </div>
         <div class="myt-direction ${d.dirClass}">${d.dir}</div>
@@ -26893,11 +26945,11 @@ function _origMytRenderContent(tab){
     });
   } else if(tab === 'futd-order-history'){
     items.forEach(d => {
-      html += `<div class="myt-item">
+      html += `<div class="myt-item" style="cursor:pointer" onclick="futdOrdDetailOpen('${encodeURIComponent(String(d.id)).replace(/'/g,'%27')}')">
         <div class="myt-item-header">
           <span class="myt-coin">${d.coin||d.symbol||''}</span>
           <span class="myt-badge">${d.orderType||'Market'}</span>
-          <span class="myt-timestamp">${d.time||''}</span>
+          <span class="myt-timestamp">${_mytOrdTimeBySort('futd-order-history', d)}</span>
         </div>
         <div class="myt-direction ${d.dirClass||''}">${d.dir||''}</div>
         <div class="myt-row"><span class="myt-lbl">Size / Margin</span><span class="myt-val">${d.size||''} / ${d.margin||''} USDT</span></div>
@@ -27101,6 +27153,9 @@ function mytDDSelect(val){
     closeMytDD();
     return; // ไม่ re-render MYT content — user ยังไม่กด Confirm
   }
+  // [v4.27-FILTER-3] เลือกที่แถบบน → ล้างค่าชิปของหน้า Filter ในหัวข้อเดียวกัน (กันสองชั้นขัดกัน)
+  { const _as = MYT.advFilter && MYT.advFilter[MYT.ddCurrent.tab];
+    if (_as) { if (MYT.ddCurrent.key === 'orderType') _as.orderTypes = []; else if (MYT.ddCurrent.key === 'status') _as.statuses = []; } }
   MYT.filters[MYT.ddCurrent.tab][MYT.ddCurrent.key] = val;
   closeMytDD();
   mytRenderFilter(MYT.currentTab);
@@ -29087,7 +29142,10 @@ const MYT_ADV = {
   pickerTarget: null,  // 'from' | 'to'
   pickerVal: { year: 2026, month: 1, day: 1 },
 
-  ORDER_TYPES_FUTURES: ['Limit','Market','Stop Limit','Stop Market','Trailing Stop','Limit Maker','Scaled Order'],
+  // [v4.27-FILTER-4] Futures: เหลือเฉพาะประเภท/สถานะที่มีข้อมูลจริง (Contract = Limit/Market · Direct เพิ่ม Liquidation) · Spot คงเดิม
+  ORDER_TYPES_FUTURES: ['Limit','Market'],
+  ORDER_TYPES_FUTD:    ['Limit','Market','Liquidation'],
+  STATUSES_FUT:        ['Filled','Partially Filled','Cancelled'],
   ORDER_TYPES_SPOT:    ['Limit','Market','Stop Limit','Stop Market','Trailing Stop','Limit Maker','Scaled Order'],
   STATUSES: ['Filled','Partially Filled','Canceled','Expired','STP Expired','Rejected'],
 
@@ -29112,20 +29170,20 @@ function openMytAdvFilter(tab) {
   document.getElementById('mytAdvDateTo').textContent   = st.dateTo;
 
   // Show/hide Order Type & Status & Sort sections — only for order-history tabs
-  const hasOT   = tab === 'order-history' || tab === 'spot-order-history';
-  const hasSt   = tab === 'order-history' || tab === 'spot-order-history';
-  const hasSort = tab === 'order-history';
+  const hasOT   = _mytAdvHasSheetOT(tab);   // [v4.27-FILTER-5] รวม futd-order-history
+  const hasSt   = hasOT;
+  const hasSort = tab === 'order-history' || tab === 'futd-order-history';
   document.getElementById('mytAdvOTSection').style.display   = hasOT   ? '' : 'none';
   document.getElementById('mytAdvStSection').style.display   = hasSt   ? '' : 'none';
   document.getElementById('mytAdvSortSection').style.display = hasSort ? '' : 'none';
 
   // Render chips only when visible
+  _mytAdvSyncFromTop(tab);   // [v4.27-FILTER-3] แสดงค่าที่เลือกไว้ที่แถบบนในหน้า Filter
   if (hasOT) {
-    const otTypes = MYT_ADV.ORDER_TYPES_FUTURES;
-    mytAdvRenderChips('mytAdvOTChips', otTypes, st.orderTypes, 'ot');
+    mytAdvRenderChips('mytAdvOTChips', _mytAdvOTList(tab), st.orderTypes, 'ot');
   }
   if (hasSt) {
-    mytAdvRenderChips('mytAdvStChips', MYT_ADV.STATUSES, st.statuses, 'st');
+    mytAdvRenderChips('mytAdvStChips', _mytAdvStList(tab), st.statuses, 'st');
   }
 
   // Sorting buttons
@@ -29165,16 +29223,16 @@ function mytAdvRenderChips(containerId, labels, selected, type) {
 }
 
 function mytAdvToggleChip(el, label, type) {
-  const st = MYT_ADV.getState();
-  const arr = type === 'ot' ? st.orderTypes : st.statuses;
+  // [v4.27-FILTER-3] [] = เลือกทั้งหมด · กดชิปตอนเลือกทั้งหมด = เอาชิปนั้นออก (เดิม push ชิปนั้นเข้าไปอย่างเดียว → ชิปอื่นดูเลือกอยู่แต่ถูกกรองออก)
+  const st  = MYT_ADV.getState();
+  const tab = MYT_ADV.currentTab;
+  const all = type === 'ot' ? _mytAdvOTList(tab) : _mytAdvStList(tab);
+  const key = type === 'ot' ? 'orderTypes' : 'statuses';
+  const arr = (st[key] && st[key].length) ? st[key].slice() : all.slice();
   const idx = arr.indexOf(label);
-  if (idx >= 0) {
-    arr.splice(idx, 1);
-    el.classList.remove('selected');
-  } else {
-    arr.push(label);
-    el.classList.add('selected');
-  }
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(label);
+  st[key] = (arr.length === 0 || arr.length >= all.length) ? [] : arr;
+  mytAdvRenderChips(type === 'ot' ? 'mytAdvOTChips' : 'mytAdvStChips', all, st[key], type);
 }
 
 function mytAdvSetPreset(preset, silent) {
@@ -29314,10 +29372,17 @@ function mytScrollPickerToSelected(col) {
 }
 
 function mytAdvFilterReset() {
+  const tab = MYT_ADV.currentTab;
   const st = MYT_ADV.getState();
   st.orderTypes = [];
   st.statuses   = [];
   st.orderSorting = 'creation';
+  // [v4.27-FILTER-3] คืนค่าแถบบนเป็นค่าเริ่มต้นด้วย (เดิมแถบบนค้างค่าเก่า → สองชั้นขัดกัน)
+  const f = MYT.filters && MYT.filters[tab];
+  if (f && _mytAdvHasSheetOT(tab)) {
+    if ('orderType' in f) f.orderType = 'All';
+    if ('status' in f)    f.status    = (tab === 'order-history') ? 'Filled, Partially Filled' : 'All';
+  }
   mytAdvSetPreset('1W');
   // Re-open to refresh UI
   closeMytAdvFilter();
@@ -29326,13 +29391,76 @@ function mytAdvFilterReset() {
 
 function mytAdvFilterConfirm() {
   const tab = MYT_ADV.currentTab;
+  _mytAdvPushToTop(tab);   // [v4.27-FILTER-3] เขียนค่าที่เลือกกลับแถบบน (ป้ายปุ่มตรงกับที่กรองจริง)
   closeMytAdvFilter();
   mytRenderFilter(tab);
   mytRenderContent(tab);
   if (typeof showToast === 'function') showToast('✅ Filter applied');
 }
 
-// ── Extend getData to apply advFilter date/orderType/status ──
+// ══════════════════════════════════════════════════════════════════════════
+// [v4.27-FILTER] helpers ตัวกรอง My Trades (Futures-Contract + Futures-Direct)
+// ══════════════════════════════════════════════════════════════════════════
+function _mytStN(s) { return String(s == null ? '' : s).trim().toLowerCase().replace(/cancell?ed/g, 'canceled'); }   // Canceled = Cancelled
+function _mytOtN(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
+function _mytAdvHasSheetOT(tab) { return tab === 'order-history' || tab === 'spot-order-history' || tab === 'futd-order-history'; }
+function _mytAdvIsExact(tab)    { return tab === 'order-history' || tab === 'futd-order-history'; }   // เทียบตรงตัว (Spot คงวิธีเดิม)
+function _mytAdvOTList(tab) { return tab === 'spot-order-history' ? MYT_ADV.ORDER_TYPES_SPOT : (tab === 'futd-order-history' ? MYT_ADV.ORDER_TYPES_FUTD : MYT_ADV.ORDER_TYPES_FUTURES); }
+function _mytAdvStList(tab) { return tab === 'spot-order-history' ? MYT_ADV.STATUSES : MYT_ADV.STATUSES_FUT; }
+
+/** [from, to] ms ของช่วงวันที่ในหน้า Filter · เวลาท้องถิ่น · ยังไม่ตั้ง = ค่าเริ่มต้น 1W (ตรงกับที่หน้า Filter แสดง) */
+function _mytAdvDateRange(tab) {
+  const adv = (MYT.advFilter && MYT.advFilter[tab]) || {};
+  const now = new Date();
+  let from;
+  if (adv.dateFrom) {
+    from = new Date(adv.dateFrom + 'T00:00:00').getTime();
+  } else {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const p = adv.datePreset || '1W';
+    if (p === '1D') d.setDate(d.getDate() - 1);
+    else if (p === '1M') d.setMonth(d.getMonth() - 1);
+    else if (p === '6M') d.setMonth(d.getMonth() - 6);
+    else d.setDate(d.getDate() - 7);
+    from = d.getTime();
+  }
+  const to = adv.dateTo ? new Date(adv.dateTo + 'T23:59:59.999').getTime() : now.getTime() + 86400000;
+  return [from, to];
+}
+
+/** เวลาที่แสดงในแถว Order History ตามโหมด Order Sorting (Creation / Update) */
+function _mytOrdTimeBySort(tab, d) {
+  const a = (MYT.advFilter && MYT.advFilter[tab]) || {};
+  return (a.orderSorting === 'update' ? (d._updated || d.time) : (d._created || d.time)) || '';
+}
+
+/** หน้า Filter เปิดมา: ถ้าแถบบนเลือกไว้ (เช่น Filled, Partially Filled) ให้ชิปแสดงตามนั้น */
+function _mytAdvSyncFromTop(tab) {
+  const st = MYT.advFilter && MYT.advFilter[tab];
+  const f  = MYT.filters && MYT.filters[tab];
+  if (!st || !f || !_mytAdvHasSheetOT(tab)) return;
+  const pull = (fKey, listKey, all, norm) => {
+    if (!(fKey in f) || (st[listKey] && st[listKey].length)) return;
+    const v = f[fKey];
+    if (!v || v === 'All') return;
+    const arr = [];
+    String(v).split(',').forEach(x => { const m = all.find(a => norm(a) === norm(x)); if (m && arr.indexOf(m) < 0) arr.push(m); });
+    if (arr.length && arr.length < all.length) st[listKey] = arr;
+  };
+  pull('orderType', 'orderTypes', _mytAdvOTList(tab), _mytOtN);
+  pull('status',    'statuses',   _mytAdvStList(tab), _mytStN);
+}
+
+/** Confirm: เขียนค่าในหน้า Filter กลับแถบบน */
+function _mytAdvPushToTop(tab) {
+  const st = MYT.advFilter && MYT.advFilter[tab];
+  const f  = MYT.filters && MYT.filters[tab];
+  if (!st || !f || !_mytAdvHasSheetOT(tab)) return;
+  if ('orderType' in f) f.orderType = st.orderTypes.length ? st.orderTypes.join(', ') : 'All';
+  if ('status' in f)    f.status    = st.statuses.length   ? st.statuses.join(', ')   : 'All';
+}
+
+// ── Extend getData to apply advFilter date/orderType/status/sorting ──
 (function() {
   const _base = MYT.getData.bind(MYT);
   MYT.getData = function(tab) {
@@ -29340,19 +29468,28 @@ function mytAdvFilterConfirm() {
     const adv = MYT.advFilter && MYT.advFilter[tab];
     if (!adv) return items;
 
-    // Date filter — only apply if dateFrom is set
-    if (adv.dateFrom) {
-      const from = new Date(adv.dateFrom).getTime();
-      const to   = adv.dateTo ? new Date(adv.dateTo).getTime() + 86400000 : Infinity;
-      items = items.filter(d => !d.ts || (d.ts >= from && d.ts <= to));
+    // Date filter — Direct (futd-*) กรองใน base แล้ว · Contract ใช้ค่าเริ่มต้น 1W เหมือน Direct · แท็บอื่น (Spot ฯลฯ) กรองเมื่อกำหนดช่วงวันเอง
+    // [v4.27-FILTER-6] เวลาท้องถิ่น (เดิม new Date('YYYY-MM-DD') = UTC → ตกหล่น 00:00–07:00 ของวันเริ่มต้น)
+    if (String(tab).indexOf('futd-') !== 0 && (adv.dateFrom || (MYT.context === 'futures' && MYT_CTR_TABS.indexOf(tab) > -1))) {
+      const r = _mytAdvDateRange(tab);
+      items = items.filter(d => !d.ts || (d.ts >= r[0] && d.ts <= r[1]));
     }
+    const exact = _mytAdvIsExact(tab);
     // Order type multi-select (empty = All)
     if (adv.orderTypes && adv.orderTypes.length) {
-      items = items.filter(d => adv.orderTypes.some(t => (d.orderType||'').toLowerCase().includes(t.toLowerCase())));
+      const set = adv.orderTypes.map(_mytOtN);
+      items = items.filter(d => exact ? set.indexOf(_mytOtN(d.orderType)) > -1 : set.some(t => _mytOtN(d.orderType).includes(t)));
     }
-    // Status multi-select (empty = All)
+    // Status multi-select (empty = All) — Canceled = Cancelled · Futures เทียบตรงตัว
     if (adv.statuses && adv.statuses.length) {
-      items = items.filter(d => adv.statuses.some(s => (d.status||'').toLowerCase().includes(s.toLowerCase())));
+      const set = adv.statuses.map(_mytStN);
+      items = items.filter(d => exact ? set.indexOf(_mytStN(d.status)) > -1 : set.some(x => _mytStN(d.status).includes(x)));
+    }
+    // [v4.27-FILTER-1] Order Sorting — Creation Time / Update Time (Order History ของ Contract + Direct)
+    if (exact) {
+      const upd = adv.orderSorting === 'update';
+      const k = d => (upd ? (d._updatedTs || d.ts) : (d._createdTs || d.ts)) || 0;
+      items = items.slice().sort((a, b) => k(b) - k(a));
     }
     return items;
   };
@@ -29611,7 +29748,7 @@ function openMytPairSheet(tab) {
     else if (tab === 'spot-order-history') HIST.spotOrderHistory.forEach(d => allSrc.push(d.coin));
     else if (tab === 'spot-trade-history') HIST.spotTradeHistory && HIST.spotTradeHistory.forEach(d => allSrc.push(d.coin));
     // [v2.69-FIX] Futures-Direct pair sources
-    else if (tab === 'futd-order-history')    (HIST.futdOrderHistory    || []).forEach(d => allSrc.push(d.coin));
+    else if (tab === 'futd-order-history')    ((typeof _futdOrdHistAll === 'function') ? _futdOrdHistAll() : (HIST.futdOrderHistory || [])).forEach(d => allSrc.push(d.coin));   // [v4.25-FUTD-ORDDETAIL-2]
     else if (tab === 'futd-position-history') (HIST.futdPositionHistory || []).forEach(d => allSrc.push(d.coin));
     else if (tab === 'futd-trade-history')    (HIST.futdTradeHistory    || []).forEach(d => allSrc.push(d.coin));
   }
@@ -35265,6 +35402,8 @@ function _mapGasTradeHistory(r) {
     fee:          (parseFloat(r.fee) || 0).toFixed(6),
     role:         r.role ? (r.role.charAt(0).toUpperCase() + r.role.slice(1)) : 'Taker',
     realizedPnl:  parseFloat(parseFloat(r.realized_pnl) || 0).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4}),
+    _posId:       r.position_id ? String(r.position_id) : '',   // [v4.26-CTR-ORDDETAIL-2] ใช้จับคู่ Trade ↔ Order ในหน้ารายละเอียด
+    _sz:          parseFloat(r.filled) || 0,
   };
 }
 
@@ -35344,6 +35483,13 @@ function _mapGasOrderHistory(r) {
     _posId:     r.position_id ? String(r.position_id) : '', // [v8.2-ORDHIST] ใช้จับคู่/กันซ้ำกับแถวชั่วคราวจาก HIST.logOpen/logClose
     _kind:      isClose ? 'close' : 'open',
     _sz:        size,
+    // [v4.26-CTR-ORDDETAIL-2] ใช้ในหน้ารายละเอียด order (ไม่ถูกใช้ในตัวกรอง/การแสดงผลเดิม)
+    orderId:    r.order_id ? String(r.order_id) : '',
+    _synth:     /^rc(open|close)_/i.test(String(r.order_id || '')),   // แถวที่สร้างกลับจาก Positions/Trades ไม่มีเลข order จริง
+    _created:   _isoToHistTime(r.created_at || tsSrc),
+    _updated:   _isoToHistTime(tsSrc),
+    _createdTs: Date.parse(r.created_at || tsSrc) || 0,   // [v4.27-FILTER-1] ใช้เรียง Order Sorting
+    _updatedTs: Date.parse(tsSrc) || 0,
   };
 }
 
@@ -35371,16 +35517,26 @@ function _reconContractOrders(positions, trades, orderRows) {
       && (/^close[\s_-]?limit$/i.test(norm(o.order_type)) || /^cordc_/i.test(norm(o.order_id)))
   ).map(o => ({ pid: norm(o.position_id), sz: parseFloat(o.size) || 0, ms: Date.parse(o.updated_at || o.created_at) || 0, used: false }));
 
+  // [v4.26-CTR-ORDDETAIL-1] order_id ของแถว Filled ที่มีอยู่แล้ว (ไว้เช็คว่า Limit Open ของ position นี้ถูกส่งมาแล้วหรือยัง)
+  const _filledOrdIds = new Set((Array.isArray(orderRows) ? orderRows : [])
+    .filter(o => o && /^filled$/i.test(norm(o.status)) && norm(o.order_id))
+    .map(o => norm(o.order_id)));
+
   posList.forEach(p => {
     if (!p || p.id == null) return;
     const pid = norm(p.id);
-    if (!pid || /^limit_/i.test(pid)) return;
+    if (!pid) return;
+    // [v4.26-CTR-ORDDETAIL-1] Position จาก Limit (limit_<orderId>_<ts>): เดิมข้ามเสมอ (สมมติว่ามีแถว Filled ใน Orders) · แถวนั้นหลุดหน้าต่าง 50 แถวของ getDashboard ได้ → Open หาย
+    //   ใหม่: ข้ามเฉพาะเมื่อพบแถว Filled ของ orderId นั้นแล้ว · ไม่พบ → สร้างแถว Limit / Open (order_id = orderId จริง → id เดียวกับแถวจริง ถ้า getContractHistory ตามมาจะไม่ซ้ำ)
+    const _isLimitPos = /^limit_/i.test(pid);
+    const _limitOid   = _isLimitPos ? pid.replace(/^limit_/i, '').replace(/_\d+$/, '') : '';
+    if (_isLimitPos && (!_limitOid || _filledOrdIds.has(_limitOid))) return;
     const sz  = parseFloat(p.max_oi) || parseFloat(p.size) || 0;
     const tms = p.opened_at ? Date.parse(p.opened_at) : NaN;
     if (!(sz > 0) || isNaN(tms)) return;
     out.push({
-      order_id: 'rcopen_' + pid, contract_id: _cidOf(p), symbol: p.symbol || '',
-      order_type: 'Market', side: norm(p.side || 'long').toLowerCase(), size: sz,
+      order_id: _isLimitPos ? _limitOid : ('rcopen_' + pid), contract_id: _cidOf(p), symbol: p.symbol || '',
+      order_type: _isLimitPos ? 'Limit' : 'Market', side: norm(p.side || 'long').toLowerCase(), size: sz,
       limit_price: parseFloat(p.entry_price) || 0, status: 'Filled',
       created_at: p.opened_at, updated_at: p.opened_at, position_id: pid,
     });
@@ -35554,6 +35710,13 @@ function _mapGasFutdOrderHistory(r) {
     status:       r.status === 'Cancelled' ? 'Cancelled' : (r.status || 'Filled'),
     positionSide: posSide,
     reduceOnly:   isClose ? 'True' : 'False',
+    // [v4.25-FUTD-ORDDETAIL] ใช้ในหน้ารายละเอียด order + จับคู่กับ Trade
+    orderId:      r.order_id || '',
+    _posId:       r.position_id ? String(r.position_id) : '',
+    _created:     _isoToHistTime(r.created_at),
+    _updated:     _isoToHistTime(r.updated_at || r.created_at),
+    _createdTs:   Date.parse(r.created_at || tsSrc) || 0,   // [v4.27-FILTER-1] ใช้เรียง Order Sorting
+    _updatedTs:   Date.parse(tsSrc) || 0,
   };
 }
 
@@ -35583,6 +35746,8 @@ function _mapGasFutdTradeHistory(r) {
     realizedPnl:  parseFloat(parseFloat(r.realized_pnl)||0).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4}),
     positionSide: posSide,
     positionId:   r.position_id ? String(r.position_id) : '',   // [v8.4-RZPNL] ผูกรายการปิดกับ position ตรงตัว (futdPosRealizedPnl)
+    orderType:    r.order_type || 'Market',   // [v4.25-FUTD-ORDDETAIL] Market/Limit — ใช้แยก Market Open ที่ไม่มีแถวใน FuturesOrders
+    tradeId:      r.id ? String(r.id) : '',
   };
 }
 
@@ -35694,7 +35859,8 @@ function _futdDropLocalDupes(key, rows) {
       const rid = (r.id != null ? String(r.id) : 'i' + i);
       if (used.has(rid)) return false;
       if (key === 'futdTradeHistory') {
-        return h._posId && String(r.position_id || '') === h._posId && /close/i.test(String(r.dir || ''))
+        const _rIsClose = /close/i.test(String(r.dir || ''));   // [v4.25-FUTD-ORDDETAIL-2] แถวชั่วคราวฝั่งเปิด (_kind:'open') จับกับ TRADES แบบ open
+        return h._posId && String(r.position_id || '') === h._posId && (h._kind === 'open' ? !_rIsClose : _rIsClose)
           && near(num(r.filled) || num(r.size), h._sz, 1e-6 * Math.max(1, h._sz))
           && Math.abs(tsOf(r.created_at) - (h.ts || 0)) < WIN;
       }
@@ -44200,12 +44366,14 @@ async function _futdOptimisticOpenCommit(id, payload) {
         _futdOptimisticSync();
       }
     } catch (e) { console.warn('[futdOptimisticOpen] fill', e && e.message); }
+    _futdLogOpenToHist(res, payload);   // [v4.25-FUTD-ORDDETAIL-2]
     showToast(tccT('sys_open_ok') + (FUTD.hedgeMode ? ' [Hedge: ' + (payload.position_side || '') + ']' : ''));
     _futdRefreshDebounced(5000);   // รวม refresh เป็นครั้งเดียว — ดึง Summary + Liq map จริงจาก GAS
     return;
   }
   // GAS ตอบไม่ใช่ "position ใหม่ id เดิม" (race: มี position ที่ client ไม่รู้ → merge/net) → ทิ้ง optimistic แล้วดึงของจริงทันที
   _futdOptimisticOpenDrop(id);
+  _futdLogOpenToHist(res, payload);   // [v4.25-FUTD-ORDDETAIL-2]
   let _msg = tccT('sys_open_ok') + (FUTD.hedgeMode ? ' [Hedge: ' + (payload.position_side || '') + ']' : '');
   const _pn = ((res || {}).realized_pnl >= 0 ? '+' : '') + (parseFloat((res || {}).realized_pnl) || 0).toFixed(2);
   if (act === 'netted_reduce')     _msg = tccTF('sys_net_reduce', {rem: (parseFloat(res.remaining_size) || 0), pnl: _pn});
@@ -44500,6 +44668,7 @@ async function futdPlaceOrder(side) {
       const _res = await dbCallRaw('openFuturesPosition', _openPayload);
       // [V1_8-OPEN-SNAPSHOT] merge / net / flip (ไม่เข้า optimistic): วาดจาก snapshot ใน response ทันที ไม่รอ Summary · futdRefreshAccountStatus() ท้ายฟังก์ชันยืนยันค่าจริงตามเดิม
       _futdApplyOpenResult(_res, _openPayload);
+      _futdLogOpenToHist(_res, _openPayload);   // [v4.25-FUTD-ORDDETAIL-2]
       // [v2.68-NET] แสดงผลลัพธ์ตามจริง (netting / flip / new)
       const _act = (_res || {}).action;
       let _msg = tccT('sys_open_ok') + (FUTD.hedgeMode ? ' [Hedge: ' + _positionSide + ']' : '');
@@ -46334,6 +46503,277 @@ function _futdCalcLasting(openMs, closeMs) {
   if (h > 0) return h + 'h ' + m + 'm';
   return m + 'm';
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// [v4.25-FUTD-ORDDETAIL] Futures-Direct Order History: (1) เติม Market Open (2) หน้ารายละเอียด order
+//   (1) ตอนเปิดแบบ Market GAS บันทึกเฉพาะ TRADES (ไม่เขียน FuturesOrders) → สร้างแถว 'Market / Open Long|Short' จาก HIST.futdTradeHistory ตอนแสดงผล
+//       Limit Open อยู่ใน FuturesOrders อยู่แล้ว → ไม่สร้างซ้ำ (เช็ค order_type + position id + เวลา)  · ไม่แก้ HIST/ชีต/GAS
+//   (2) กดแถว → หน้ารายละเอียด (Order No./Type/Filled/Avg-Price/Reduce Only/Fee/Realized PNL/เวลา + Trade Details · Liquidation: Liq. Price + Liquidation Details/Review)
+// ══════════════════════════════════════════════════════════════════════════
+const _fodNum = v => parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+const _fodEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const _fodDec = (v, n) => { const x = _fodNum(v); return isFinite(x) ? x.toFixed(n) : '—'; };
+
+function _futdLevOfPos(pid) {
+  if (!pid) return 0;
+  const act = ((typeof FUTD !== 'undefined' && FUTD.status && FUTD.status.positions) || []).find(p => String(p.id) === String(pid));
+  if (act && parseFloat(act.lev)) return parseFloat(act.lev);
+  const h = (HIST.futdPositionHistory || []).find(p => String(p.id) === String(pid) || String(p._posId) === String(pid));
+  return h ? (parseFloat(h.lev) || 0) : 0;
+}
+
+function _futdDerivedOpenOrders() {
+  const trades = HIST.futdTradeHistory || [];
+  const ords   = HIST.futdOrderHistory || [];
+  const out = [];
+  trades.forEach(d => {
+    if (!d || (d.dirClass !== 'open-long' && d.dirClass !== 'open-short')) return;
+    if (String(d.orderType || 'Market').toLowerCase() === 'limit') return;            // Limit Open มีแถวใน FuturesOrders แล้ว
+    const dup = ords.some(o => o && o.reduceOnly === 'False' && o._posId && d.positionId
+      && String(o._posId) === String(d.positionId) && Math.abs((o.ts || 0) - (d.ts || 0)) < 600000);
+    if (dup) return;                                                                   // trade เก่าที่ไม่ได้ระบุ Limit แต่มีแถว Filled ของ position เดียวกันแล้ว
+    const lev = _futdLevOfPos(d.positionId);
+    const px = _fodNum(d.price), sz = _fodNum(d.size);
+    out.push({
+      id: 'futdOrdOpen_' + (d.tradeId || d.id || ((d.positionId || '') + '_' + d.ts)),
+      coin: d.coin, symbol: d.symbol || d.coin, badge: 'Direct',
+      orderType: 'Market', dir: d.dir || ('Market / ' + (d.dirClass === 'open-long' ? 'Open Long' : 'Open Short')), dirClass: d.dirClass,
+      time: d.time, ts: d.ts, size: d.size,
+      margin: (lev > 0 && isFinite(px) && isFinite(sz)) ? (px * sz / lev).toFixed(2) : '—',
+      price: d.price, status: 'Filled', positionSide: d.positionSide, reduceOnly: 'False',
+      orderId: '', _posId: d.positionId || '', _created: d.time, _updated: d.time, _derived: true, _tradeRef: d,
+    });
+  });
+  return out;
+}
+
+function _futdOrdHistAll() {
+  const base = HIST.futdOrderHistory || [];
+  let extra = [];
+  try { extra = _futdDerivedOpenOrders(); } catch (e) { console.warn('[futd-ordhist]', e && e.message); }
+  return extra.length ? base.concat(extra) : base;
+}
+
+/** [v4.25-FUTD-ORDDETAIL-2] เปิด Market ใน session เดียวกัน: GAS เขียน TRADES แล้ว แต่ HIST ยังไม่มีแถว (เติมเฉพาะตอนปิดผ่าน _futdLogCloseToHist) จนกว่า getDashboard จะ merge
+ *  → Order History ไม่เห็นรายการ Open ทันที · log แถว Trade 'Market / Open Long|Short' ชั่วคราว (_local) ลง HIST.futdTradeHistory เหมือนฝั่งปิด
+ *  → _futdDerivedOpenOrders แปลงเป็นแถว Order · พอ GAS ส่งแถวจริงมา _futdDropLocalDupes แทนที่ 1:1 (position id + ขนาด + เวลา ±10 นาที) · netted_reduce/netted_close = ไม่มีการเปิดใหม่ → ไม่ log */
+function _futdLogOpenToHist(res, payload) {
+  try {
+    if (!res || !payload) return;
+    const act = res.action;
+    if (act !== 'new' && act !== 'merged' && act !== 'netted_flip') return;
+    const sym  = String(res.symbol || payload.symbol || '').toUpperCase();
+    const side = String(res.side || payload.side || '').toLowerCase();
+    const pid  = res.id ? String(res.id) : '';
+    // new / flip: ขนาดที่เปิดจริง = res.size · merged: res.size = ขนาดรวมหลัง merge → ใช้ขนาดของออเดอร์นี้จาก payload
+    const size = parseFloat(act === 'merged' ? payload.size : (res.size != null ? res.size : payload.size)) || 0;
+    const px   = parseFloat(act === 'merged' ? payload.entry_price : (res.entry_price != null ? res.entry_price : payload.entry_price)) || 0;
+    if (!sym || (side !== 'long' && side !== 'short') || !pid || !(size > 0) || !(px > 0)) return;
+    if (!HIST.futdTradeHistory) HIST.futdTradeHistory = [];
+    const now = Date.now(), isLong = side === 'long';
+    HIST.futdTradeHistory.unshift({
+      id: HIST.genId(), coin: sym, badge: 'Direct',
+      dir: 'Market / ' + (isLong ? 'Open Long' : 'Open Short'), dirClass: isLong ? 'open-long' : 'open-short',
+      time: HIST.fmtTime(now), ts: now,
+      price: HIST.fmtPrice(px), size: HIST.fmtNum(size), filled: HIST.fmtNum(size),
+      fee: '0.000000', role: 'Taker', realizedPnl: '0.0000',
+      positionSide: String(res.position_side || payload.position_side || 'BOTH').toUpperCase(),
+      positionId: pid, orderType: 'Market',
+      _local: true, _kind: 'open', _posId: pid, _sz: size,
+    });
+  } catch (e) { console.warn('[_futdLogOpenToHist]', e && e.message); }
+}
+
+/** หา Trade ที่ตรงกับ order (position id + ทิศ + ขนาด + เวลา ±10 นาที) ไว้ดึง Fee / Realized PNL / Role */
+function _futdOrdFindTrade(o) {
+  if (o._tradeRef) return o._tradeRef;
+  const sz = _fodNum(o.size);
+  const baseOf = s => String(s || '').replace(/USDT$/i, '').replace(/-PERP$/i, '');
+  let best = null, bestDiff = Infinity;
+  (HIST.futdTradeHistory || []).forEach(t => {
+    if (!t || t.dirClass !== o.dirClass) return;
+    if (o._posId && t.positionId) { if (String(t.positionId) !== String(o._posId)) return; }
+    else if (baseOf(t.coin) !== baseOf(o.coin)) return;
+    const ts = _fodNum(t.size);
+    if (isFinite(sz) && isFinite(ts) && Math.abs(ts - sz) > 1e-6 * Math.max(1, sz)) return;
+    const diff = Math.abs((t.ts || 0) - (o.ts || 0));
+    if (diff < 600000 && diff < bestDiff) { best = t; bestDiff = diff; }
+  });
+  return best;
+}
+
+function _futdOrdDetailHtml(o) {
+  const E = _fodEsc;
+  const base   = String(o.symbol || o.coin || '').toUpperCase().replace(/USDT$/, '').replace(/-PERP$/, '');
+  const isLiq  = String(o.orderType || '').toLowerCase() === 'liquidation';
+  const stRaw  = String(o.status || 'Filled');
+  const isCan  = /cancel/i.test(stRaw), isPart = /partial/i.test(stRaw);
+  const stTxt  = isCan ? 'Cancelled' : (isPart ? 'Partially Filled' : 'Filled(100%)');
+  const typeCls = (o.dirClass === 'open-long' || o.dirClass === 'close-short') ? 'g' : 'r';   // เหมือนสีในรายการ (Close Short = เขียว, Close Long = แดง)
+  const tr     = isCan ? null : _futdOrdFindTrade(o);
+  const liqE   = isLiq ? (HIST.futdLiquidationHistory || []).find(x => x && (String(x.id) === String(o._posId) || String(x._posId) === String(o._posId))) : null;
+  const avg    = (tr && tr.price) ? tr.price : o.price;
+  const typ    = String(o.orderType || 'Market').toLowerCase();
+  const price2 = isLiq ? avg : (typ === 'market' ? 'Market' : o.price);
+  const pnlV   = tr ? _fodNum(tr.realizedPnl) : NaN;
+  const row = (l, v, cls) => `<div class="fod-row"><span class="fod-l">${E(l)}</span><span class="fod-v ${cls || ''}">${v}</span></div>`;
+  const orderNo = o.orderId ? `<span style="font-size:11px">${E(o.orderId)}</span><span class="myt-copy-ico" onclick="mytCopy('${E(o.orderId)}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>` : '—';
+  const ring = isCan
+    ? `<div class="fod-ring no"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>`
+    : `<div class="fod-ring ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>`;
+
+  let h = `<div class="fod-head"><span class="fod-back" onclick="futdOrdDetailClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></span>`
+    + `<div class="fod-title">${E(base)}USDT<span class="fod-tag">Perp</span></div></div><div class="fod-body" id="fodBody">`
+    + `<div class="fod-stat">${ring}<div class="fod-stxt ${isCan ? '' : 'g'}">${E(stTxt)}</div></div>`
+    + row('Order No.', orderNo)
+    + row('Type', E(o.dir || ''), typeCls)
+    + row('Filled/Amount (' + base + ')', E(isCan ? '0' : o.size) + ' / ' + E(o.size))
+    + row('Avg./Price', E(avg) + ' / ' + E(price2));
+  if (isLiq) h += row('Liq. Price', E(liqE && liqE.liqPrice ? liqE.liqPrice : '—'));
+  else       h += row('Reduce Only', ((o.reduceOnly != null && o.reduceOnly !== '') ? o.reduceOnly === 'True' : /^close/.test(String(o.dirClass || ''))) ? 'True' : 'False');   // [v4.25-FUTD-ORDDETAIL-2]
+  if (!isCan) {
+    h += `<div class="fod-sep"></div>`
+      + row('Fee', tr ? _fodDec(tr.fee, 8) + ' USDT' : '—')
+      + row('Realized PNL', tr ? _fodDec(tr.realizedPnl, 8) + ' USDT' : '—', isFinite(pnlV) ? (pnlV > 0 ? 'g' : (pnlV < 0 ? 'r' : '')) : '');
+  }
+  h += `<div class="fod-sep"></div>`
+    + row('Time Created', E(o._created || o.time || '—'))
+    + row('Time Updated', E(o._updated || o.time || '—'));
+  if (tr) {
+    h += `<div class="fod-sec"><span>Trade Details</span>${isLiq ? `<span class="fod-link" onclick="futdOrdLiqToggle()">Liquidation Details</span>` : ''}</div>`
+      + row('Date', E(tr.time || '—'))
+      + row('Quantity (' + base + ')', E(tr.size || '—'))
+      + row('Price', E(tr.price || '—'))
+      + row('Realized PNL', _fodDec(tr.realizedPnl, 8) + ' USDT', isFinite(pnlV) ? (pnlV > 0 ? 'g' : (pnlV < 0 ? 'r' : '')) : '')
+      + row('Fee', _fodDec(tr.fee, 8) + ' USDT')
+      + row('Role', E(tr.role || 'Taker'));
+  } else if (isLiq) {
+    h += `<div class="fod-sec"><span>Trade Details</span><span class="fod-link" onclick="futdOrdLiqToggle()">Liquidation Details</span></div>`;
+  }
+  if (isLiq) {
+    h += `<div class="fod-liq" id="fodLiq">`
+      + row('Liq. Price', E(liqE && liqE.liqPrice ? liqE.liqPrice : '—'))
+      + row('Avg. Entry', E(liqE && liqE.avgEntry ? liqE.avgEntry : '—'))
+      + row('Margin Lost', liqE && liqE.marginLost != null ? E(_fodDec(liqE.marginLost, 4)) + ' USDT' : '—')
+      + row('Mode', E(liqE && liqE.mode ? liqE.mode : '—'))
+      + row('Position Side', E(liqE && liqE.positionSide ? liqE.positionSide : (o.positionSide || 'BOTH')))
+      + `</div>`;
+  }
+  h += `</div>`;
+  if (isLiq) h += `<div class="fod-foot"><div class="fod-btn" onclick="futdOrdLiqToggle(true)">Liquidation Review</div></div>`;
+  return h;
+}
+
+function futdOrdDetailOpen(encId) {
+  let id = encId; try { id = decodeURIComponent(encId); } catch (e) {}
+  const o = _futdOrdHistAll().find(x => String(x.id) === String(id));
+  const root = document.getElementById('futdOrdDetail');
+  if (!o || !root) return;
+  try { root.innerHTML = _futdOrdDetailHtml(o); } catch (e) { console.warn('[futdOrdDetail]', e && e.message); return; }
+  root.classList.add('open');
+  const b = document.getElementById('fodBody'); if (b) b.scrollTop = 0;
+}
+function futdOrdDetailClose() { const r = document.getElementById('futdOrdDetail'); if (r) r.classList.remove('open'); }
+function futdOrdLiqToggle(forceOpen) {
+  const el = document.getElementById('fodLiq'); if (!el) return;
+  if (forceOpen) el.classList.add('show'); else el.classList.toggle('show');
+  if (el.classList.contains('show')) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// [v4.26-CTR-ORDDETAIL-2] Futures-Contract Order History: หน้ารายละเอียด order (กดแถวใน My Trades → Futures-Contract → Order History)
+//   ข้อมูลหลักมาจากแถว HIST.orderHistory · Fee / Realized PNL / Role ดึงจาก Trade ที่ตรงกัน (HIST.tradeHistory) · ไม่มีโครงแบบ Liquidation (Contract ไม่มี order ประเภทนี้)
+//   Market Open ไม่มี Trade ในชีต (GAS ไม่เขียน TRADES ตอนเปิดแบบ Market) → Fee / Realized PNL แสดง — · แถวที่สร้างกลับ (rcopen_/rcclose_) ไม่มี Order No. จริง → —
+// ══════════════════════════════════════════════════════════════════════════
+function _ctrOrdFindTrade(o) {
+  if (!o || /cancel/i.test(String(o.status || ''))) return null;
+  const dc = String(o.dirClass || '');
+  // ทิศของ Trade ที่สอดคล้องกับ order: Open Long / Close Short = Buy · Open Short / Close Long = Sell
+  const want = (dc === 'open-long' || dc === 'close-short') ? 'buy' : ((dc === 'open-short' || dc === 'close-long') ? 'sell' : '');
+  if (!want) return null;
+  const baseOf = s => String(s || '').toUpperCase().replace(/USDT$/, '').replace(/-PERP$/, '');
+  const osz = Number(o._sz);
+  let best = null, bestDiff = Infinity;
+  (HIST.tradeHistory || []).forEach(t => {
+    if (!t || String(t.dirClass || '').toLowerCase() !== want) return;
+    if (o.contractId && t.contractId && String(t.contractId) !== String(o.contractId)) return;
+    const byPos = !!(o._posId && t._posId);
+    if (byPos) { if (String(t._posId) !== String(o._posId)) return; }
+    else if (baseOf(t.coin) !== baseOf(o.coin)) return;
+    const tsz = Number(t._sz) > 0 ? Number(t._sz) : _fodNum(t.filled);
+    if (isFinite(osz) && osz > 0 && isFinite(tsz)) {
+      const tol = Number(t._sz) > 0 ? 1e-6 * Math.max(1, osz) : 6e-4;   // Trade ที่ไม่มี _sz เก็บขนาดเป็นสตริง 3 ตำแหน่ง
+      if (Math.abs(tsz - osz) > tol) return;
+    }
+    const diff = Math.abs((t.ts || 0) - (o.ts || 0));
+    if (diff < (byPos ? 1800000 : 600000) && diff < bestDiff) { best = t; bestDiff = diff; }
+  });
+  return best;
+}
+
+function _ctrOrdDetailHtml(o) {
+  const E = _fodEsc;
+  const base   = String(o.symbol || o.coin || '').toUpperCase().replace(/USDT$/, '').replace(/-PERP$/, '');
+  const stRaw  = String(o.status || 'Filled');
+  const isCan  = /cancel/i.test(stRaw), isPart = /partial/i.test(stRaw);
+  const stTxt  = isCan ? 'Cancelled' : (isPart ? 'Partially Filled' : 'Filled(100%)');
+  const typeCls = (o.dirClass === 'open-long' || o.dirClass === 'close-short') ? 'g' : 'r';   // เหมือนสีในรายการ
+  const tr     = isCan ? null : _ctrOrdFindTrade(o);
+  const ap     = String(o.amount || '').split('/').map(s => s.trim());   // 'filled/total' (แถว Cancelled ที่สร้างในเครื่อง = 'total/0.000')
+  const pp     = String(o.price  || '').split('/').map(s => s.trim());   // 'ราคาเติม/ราคาตั้ง|Market'
+  const amtTot = ap[0] || '—';
+  const amtFil = isCan ? '0' : (ap[1] || ap[0] || '—');
+  const avg    = (tr && tr.price) ? tr.price : (pp[0] || '—');
+  const price2 = pp[1] || pp[0] || '—';
+  const pnlV   = tr ? _fodNum(tr.realizedPnl) : NaN;
+  const pnlCls = isFinite(pnlV) ? (pnlV > 0 ? 'g' : (pnlV < 0 ? 'r' : '')) : '';
+  const row = (l, v, cls) => `<div class="fod-row"><span class="fod-l">${E(l)}</span><span class="fod-v ${cls || ''}">${v}</span></div>`;
+  const hasNo = !!(o.orderId && !o._synth);
+  const orderNo = hasNo ? `<span style="font-size:11px">${E(o.orderId)}</span><span class="myt-copy-ico" onclick="mytCopy('${E(o.orderId)}')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>` : '—';
+  const ring = isCan
+    ? `<div class="fod-ring no"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></div>`
+    : `<div class="fod-ring ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>`;
+  const reduce = (o.reduceOnly != null && o.reduceOnly !== '') ? (o.reduceOnly === 'True') : /^close/.test(String(o.dirClass || ''));
+
+  let h = `<div class="fod-head"><span class="fod-back" onclick="ctrOrdDetailClose()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5 8 12 15 19"/></svg></span>`
+    + `<div class="fod-title">${E(base)}USDT<span class="fod-tag">Perp</span></div></div><div class="fod-body">`
+    + `<div class="fod-stat">${ring}<div class="fod-stxt ${isCan ? '' : 'g'}">${E(stTxt)}</div></div>`
+    + row('Order No.', orderNo)
+    + row('Type', E(o.dir || ''), typeCls)
+    + row('Filled/Amount (' + base + ')', E(amtFil) + ' / ' + E(amtTot))
+    + row('Avg./Price', E(avg) + ' / ' + E(price2))
+    + row('Reduce Only', reduce ? 'True' : 'False');
+  if (!isCan) {
+    h += `<div class="fod-sep"></div>`
+      + row('Fee', tr ? _fodDec(tr.fee, 6) + ' USDT' : '—')
+      + row('Realized PNL', tr ? _fodDec(tr.realizedPnl, 4) + ' USDT' : '—', pnlCls);
+  }
+  h += `<div class="fod-sep"></div>`
+    + row('Time Created', E(o._created || o.time || '—'))
+    + row('Time Updated', E(o._updated || o.time || '—'));
+  if (tr) {
+    h += `<div class="fod-sec"><span>Trade Details</span></div>`
+      + row('Date', E(tr.time || '—'))
+      + row('Quantity (' + base + ')', E(tr.filled || '—'))
+      + row('Price', E(tr.price || '—'))
+      + row('Realized PNL', _fodDec(tr.realizedPnl, 4) + ' USDT', pnlCls)
+      + row('Fee', _fodDec(tr.fee, 6) + ' USDT')
+      + row('Role', E(tr.role || 'Taker'));
+  }
+  h += `</div>`;
+  return h;
+}
+
+function ctrOrdDetailOpen(encId) {
+  let id = encId; try { id = decodeURIComponent(encId); } catch (e) {}
+  const o = (HIST.orderHistory || []).find(x => x && String(x.id) === String(id));
+  const root = document.getElementById('ctrOrdDetail');
+  if (!o || !root) return;
+  try { root.innerHTML = _ctrOrdDetailHtml(o); } catch (e) { console.warn('[ctrOrdDetail]', e && e.message); return; }
+  root.classList.add('open');
+  const b = root.querySelector('.fod-body'); if (b) b.scrollTop = 0;
+}
+function ctrOrdDetailClose() { const r = document.getElementById('ctrOrdDetail'); if (r) r.classList.remove('open'); }
 
 async function futdCancelorder(orderId) {
   try {

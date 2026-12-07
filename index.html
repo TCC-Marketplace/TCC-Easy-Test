@@ -6226,6 +6226,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="maxcost-row">
       <div class="mc-line"><span>Max Open</span><span class="mc-val" id="maxOpen">0.000 BTC</span></div>
       <div class="mc-line"><span>Cost</span><span class="mc-val" id="costVal">0.00 USDT</span></div>
+      <div class="mc-line"><span>Est. Fee</span><span class="mc-val" id="estFee">— USDT</span></div>
     </div>
 
     <!-- Open Long -->
@@ -6237,6 +6238,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="maxcost-row">
       <div class="mc-line"><span>Max Open</span><span class="mc-val" id="maxOpenS">0.000 BTC</span></div>
       <div class="mc-line"><span>Cost</span><span class="mc-val" id="costValS">0.00 USDT</span></div>
+      <div class="mc-line"><span>Est. Fee</span><span class="mc-val" id="estFeeS">— USDT</span></div>
     </div>
 
     <!-- Open Short -->
@@ -6578,6 +6580,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="maxcost-row">
       <div class="mc-line"><span>Max Open</span><span class="mc-val" id="futdMaxOpen">0.000 BTC</span></div>
       <div class="mc-line"><span>Cost</span><span class="mc-val" id="futdCostVal">0.00 USDT</span></div>
+      <div class="mc-line"><span>Est. Fee</span><span class="mc-val" id="futdEstFee">— USDT</span></div>
     </div>
 
     <!-- Open Long button -->
@@ -6589,6 +6592,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="maxcost-row">
       <div class="mc-line"><span>Max Open</span><span class="mc-val" id="futdMaxOpenS">0.000 BTC</span></div>
       <div class="mc-line"><span>Cost</span><span class="mc-val" id="futdCostValS">0.00 USDT</span></div>
+      <div class="mc-line"><span>Est. Fee</span><span class="mc-val" id="futdEstFeeS">— USDT</span></div>
     </div>
 
     <!-- Open Short button -->
@@ -14108,6 +14112,7 @@ async function selectCoin(sym) {
   // Clear Max Open / Cost display
   ['maxOpen','maxOpenS'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0.000 ' + S.coin; });
   ['costVal','costValS'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '0.00 USDT'; });
+  ['estFee','estFeeS'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '— USDT'; });   // [v5.0-FEE]
 
   // Clear search box
   const ddSearch = document.getElementById('coinDDSearch');
@@ -14203,6 +14208,7 @@ function updateMaxCost() {
     if (cvEl) cvEl.textContent = fmtNum(margin,2) + ' USDT';
     if (mosEl) mosEl.textContent = amt.toFixed(3) + ' ' + S.coin;
     if (cvsEl) cvsEl.textContent = fmtNum(margin,2) + ' USDT';
+    _estFeeSet(['estFee','estFeeS'], 'contract', (S.orderType === 'Limit') ? 'maker' : 'taker', amt, price);   // [v5.0-FEE] ค่าเทรดประมาณการจากอัตราของ GAS
   }
 }
 
@@ -15461,6 +15467,7 @@ function futdSyncCoinFromTopbar(coin) {
     if (_mosEl) _mosEl.textContent = '0.000 ' + coin;
     if (_cvEl)  _cvEl.textContent  = '0.00 USDT';
     if (_cvsEl) _cvsEl.textContent = '0.00 USDT';
+    ['futdEstFee','futdEstFeeS'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '— USDT'; });   // [v5.0-FEE]
   }
 
   // [v2.57 FIX-24H] Reset 24h stats ให้แสดง — เพื่อหลีกเลี่ยงค่าเก่าค้างระหว่างโหลด
@@ -25821,7 +25828,9 @@ const HIST = {
     const dirClass = isLong ? 'open-long'  : 'open-short';
     const orderTypeTxt = (pos.type || 'Limit');
     const dirFull  = orderTypeTxt + ' / ' + dirLabel;
-    const fee      = +(pos.entry * pos.size * 0.0005).toFixed(6); // taker 0.05%
+    // [v5.0-FEE] แถวชั่วคราวในหน้า (GAS หักจริงและส่งแถวจริงมาแทนตอน refresh) — ใช้อัตราจาก GAS · Limit ที่ fill ภายหลัง = maker
+    const _feeRole = (pos.fillOrderId || orderTypeTxt === 'Limit') ? 'maker' : 'taker';
+    const fee      = +(feeEst('contract', _feeRole, pos.size, pos.entry) || 0).toFixed(6);
 
     // 1. Order History
     this.orderHistory.unshift({
@@ -25843,14 +25852,14 @@ const HIST = {
       orderNo: String(ts) + Math.floor(Math.random()*1000),
       contractId: pos.earnContractId || '', // [v6-MYT-CTR]
       price: this.fmtPrice(pos.entry), filled: this.fmtNum(pos.size),
-      fee: fee.toFixed(6), role:'Taker', realizedPnl: 0,
+      fee: fee.toFixed(6), role: (_feeRole === 'maker' ? 'Maker' : 'Taker'), realizedPnl: 0,
       _posId: pos.id, _sz: parseFloat(pos.size) || 0, // [v4.26-CTR-ORDDETAIL-2]
     });
 
     // 3. Transaction History — Commission
     this.transactionHistory.unshift({
       id: this.genId(), asset:'USDT', time: this.fmtTime(ts), ts,
-      type:'Commission', symbol: sym + ' Perpetual', amount: '-' + fee.toFixed(6),
+      type:'Contract Fee', symbol: sym + ' Perpetual', amount: '-' + fee.toFixed(6),   // [v5.0-FEE] เดิม type 'Commission' (ชนกับค่าคอมทีม)
       contractId: pos.earnContractId || '', // [v6-MYT-CTR]
     });
 
@@ -25895,7 +25904,9 @@ const HIST = {
     const dirClass = isLong ? 'close-long'  : 'close-short';
     const orderTypeTxt = (pos.type || 'Market');
     const dirFull  = orderTypeTxt + ' / ' + dirLabel;
-    const fee      = +(exitPrice * closeAmt * 0.0005).toFixed(6);
+    // [v5.0-FEE] แถวชั่วคราว — อัตราจาก GAS · ปิดแบบ Limit = maker อื่นๆ = taker
+    const _feeRole = (orderTypeTxt === 'Limit') ? 'maker' : 'taker';
+    const fee      = +(feeEst('contract', _feeRole, closeAmt, exitPrice) || 0).toFixed(6);
 
     // 1. Order History
     this.orderHistory.unshift({
@@ -25917,7 +25928,7 @@ const HIST = {
       orderNo: String(ts) + Math.floor(Math.random()*1000),
       contractId: pos.earnContractId || '', // [v6-MYT-CTR]
       price: this.fmtPrice(exitPrice), filled: this.fmtNum(closeAmt),
-      fee: fee.toFixed(6), role:'Taker',
+      fee: fee.toFixed(6), role: (_feeRole === 'maker' ? 'Maker' : 'Taker'),
       realizedPnl: +realizedPnl.toFixed(4),
       _posId: pos.id, _sz: parseFloat(closeAmt) || 0, // [v4.26-CTR-ORDDETAIL-2]
     });
@@ -25925,7 +25936,7 @@ const HIST = {
     // 3. Transaction History — Commission + Realized PNL
     this.transactionHistory.unshift({
       id: this.genId(), asset:'USDT', time: this.fmtTime(ts), ts,
-      type:'Commission', symbol: sym + ' Perpetual', amount: '-' + fee.toFixed(6),
+      type:'Contract Fee', symbol: sym + ' Perpetual', amount: '-' + fee.toFixed(6),   // [v5.0-FEE] เดิม type 'Commission' (ชนกับค่าคอมทีม)
       contractId: pos.earnContractId || '', // [v6-MYT-CTR]
     });
     if (Math.abs(realizedPnl) > 0.0001) {
@@ -29523,6 +29534,7 @@ const TXQ_KNOWN_TYPES = [
   'Earn Fixed Claim','Earn Claim PNL','Earn Redeem','Earn Liquidate','Earn Return','Earn Drawdown Warning',
   'Loan History','Loan Collateral Lock','Loan Collateral Unlock','Loan Borrow','Loan Repay','Correction',
   'Futures Direct PNL','Futures Direct Liquidation','Futures Direct Funding Fee',
+  'Contract Fee','Futures Direct Fee','Legacy Client Fee', // [v5.0-FEE] ค่าเทรดจริงที่ GAS หัก
 ];
 const TXQ = {
   category: 'all', q: '', limit: 50,
@@ -34741,6 +34753,51 @@ async function dbRead(action, data = {}, cacheKey, ttl) {
   return result;
 }
 
+// ══════════════════════════════════════════════════════════════════
+// [v5.0-FEE] อัตราค่าเทรด Futures — มาจาก GAS (getFeeRates) เท่านั้น · ไม่มีค่าคงที่ 0.05% ฝั่ง client อีกต่อไป
+//   GAS เป็นผู้หักค่าเทรดจริง (Contract Fee / Futures Direct Fee) ทุก fill · ฝั่งนี้ใช้ "แสดงประมาณการ" เท่านั้น
+//   ก่อนโหลดอัตราเสร็จ feeEst() คืน null → UI แสดง "—" (ไม่เดา)
+// ══════════════════════════════════════════════════════════════════
+const FEE_RATES = { direct: null, contract: null, _inflight: null, _ts: 0 };
+function _feeRateOk(v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= 0.05; }
+function feeRatesEnsure(force) {
+  try {
+    if (FEE_RATES._inflight) return FEE_RATES._inflight;
+    if (!force && FEE_RATES.direct && FEE_RATES.contract && (Date.now() - FEE_RATES._ts) < 600000) return Promise.resolve(FEE_RATES);
+    FEE_RATES._inflight = Promise.resolve(dbCallRaw('getFeeRates', {})).then(function (r) {
+      const g = function (a, k) { const v = parseFloat(r && r[a] && r[a][k]); return _feeRateOk(v) ? v : null; };
+      const d = { maker: g('direct', 'maker'), taker: g('direct', 'taker') };
+      const c = { maker: g('contract', 'maker'), taker: g('contract', 'taker') };
+      if (d.maker != null && d.taker != null && c.maker != null && c.taker != null) {
+        FEE_RATES.direct = d; FEE_RATES.contract = c; FEE_RATES._ts = Date.now();
+        try { feeRatesRefreshUI(); } catch (_) {}
+      }
+      return FEE_RATES;
+    }).catch(function (e) { console.warn('[FEE] getFeeRates ล้มเหลว:', e && e.message); return FEE_RATES; })
+      .then(function (x) { FEE_RATES._inflight = null; return x; });
+    return FEE_RATES._inflight;
+  } catch (e) { FEE_RATES._inflight = null; return Promise.resolve(FEE_RATES); }
+}
+/** ค่าเทรดประมาณการ (USDT) ของ fill 1 ขา — account 'direct'|'contract' · role 'maker'|'taker' · คืน null ถ้ายังไม่มีอัตราจาก GAS */
+function feeEst(account, role, size, price) {
+  const t = FEE_RATES[account === 'contract' ? 'contract' : 'direct'];
+  if (!t) { feeRatesEnsure(); return null; }
+  const sz = parseFloat(size), px = parseFloat(price);
+  if (!isFinite(sz) || !isFinite(px) || sz <= 0 || px <= 0) return 0;
+  return +(sz * px * (role === 'maker' ? t.maker : t.taker)).toFixed(8);
+}
+function _estFeeSet(ids, account, role, size, price) {
+  const f = feeEst(account, role, size, price);
+  const t = (f == null) ? '— USDT' : (f.toFixed(4) + ' USDT');
+  ids.forEach(function (id) { const el = document.getElementById(id); if (el) el.textContent = t; });
+}
+function feeRatesRefreshUI() {
+  try { if (typeof updateMaxCost === 'function') updateMaxCost(); } catch (_) {}
+  try { if (typeof futdUpdateMaxCost === 'function') futdUpdateMaxCost(); } catch (_) {}
+}
+setTimeout(function () { feeRatesEnsure(); }, 4000);
+setInterval(function () { feeRatesEnsure(true); }, 600000);
+
 function dbWrite(action, data, cacheUpdateFn) {
   if (typeof cacheUpdateFn === 'function') cacheUpdateFn();
   // [NO-CACHE] ส่งตรงไป GAS ทันทีก่อนเสมอ ไม่ผ่าน queue ตั้งแต่ต้น
@@ -36051,18 +36108,7 @@ function saveOpenPosition(pos) {
   // รอจนแถว Position นี้ถูกเขียนลง Sheet จริงก่อน ค่อยไปดึง liq_price_map (กัน race condition
   // ที่ getContractStatus อ่าน Sheet ก่อนแถวใหม่ถูกเขียนเสร็จ → liq_price_map ไม่มี id นี้ → "—" ค้าง)
   const _logOpenPromise = dbWrite('logOpen', data);
-  // [FIX] บันทึก Commission fee ไป GAS (taker 0.05%)
-  const _openFee = +(pos.entry * pos.size * 0.0005).toFixed(6);
-  if (_openFee > 0) {
-    dbWrite('logTransaction', {
-      uid,
-      type:   'Commission',
-      asset:  'USDT',
-      symbol: (pos.symbol || pos.coin + 'USDT') + ' Perpetual',
-      amount: '-' + _openFee.toFixed(8),
-      note:   'Open ' + (pos.side === 'long' ? 'Long' : 'Short') + ' @ ' + pos.entry,
-    });
-  }
+  // [v5.0-FEE] ถอดการคิด/ส่ง Commission 0.05% ออก — GAS (logPosition) หักค่าเทรดขาเปิดจากยอดสัญญาเอง + เขียนแถว 'Contract Fee'
   return _logOpenPromise;
 }
 
@@ -36161,22 +36207,7 @@ function saveClosePosition(pos, realizedPnl, roi, avgClose, isFull, closeAmt) {
       note:   (isFull ? 'Full Close' : 'Partial Close') + ' @ ' + (pos.exitPrice || pos.entry),
     });
   }
-  // [FIX] บันทึก Commission fee ฝั่ง Close ไป GAS (taker 0.05%)
-  if (uid) {
-    const _exitPrice = pos.exitPrice || pos.entry || 0;
-    const _closeSize = _closeSz; // [FIX-C1] เดิม pos.size (ถูกหักแล้วใน Close tab → ค่าคอมผิด/เป็น 0 ตอนปิดหมด)
-    const _closeFee = +(_exitPrice * _closeSize * 0.0005).toFixed(6);
-    if (_closeFee > 0) {
-      dbWrite('logTransaction', {
-        uid,
-        type:   'Commission',
-        asset:  'USDT',
-        symbol: (pos.symbol || ((pos.coin || '') + 'USDT')) + ' Perpetual',
-        amount: '-' + _closeFee.toFixed(8),
-        note:   (isFull ? 'Close' : 'Partial Close') + ' @ ' + _exitPrice,
-      });
-    }
-  }
+  // [v5.0-FEE] ถอดการคิด/ส่ง Commission 0.05% ฝั่งปิดออก — GAS (closePosition) หักค่าเทรดขาปิดเอง + เขียนแถว 'Contract Fee'
 }
 
 // ── Futures Trade ─────────────────────────────────────────────────
@@ -37307,8 +37338,7 @@ HIST.logClose = function(pos, closeAmt, exitPrice, realizedPnl, isFull) {
     order_type:   pos.type || 'Market',
     price:        exitPrice,
     filled:       closeAmt,
-    fee:          +(exitPrice * closeAmt * 0.0005).toFixed(6),
-    role:         'Taker',
+    // [v5.0-FEE] ไม่ส่ง fee/role — GAS ใส่ค่าจริงจากแถว 'Contract Fee' (logTrade → _sanitizeTradeFee_)
     realized_pnl: realizedPnl,
     status:       'Filled',
     created_at:   new Date().toISOString(),
@@ -43734,6 +43764,7 @@ function futdUpdateMaxCost() {
     if (cvEl)  cvEl.textContent  = margin.toFixed(2) + ' USDT';
     if (mosEl) mosEl.textContent = amt.toFixed(3) + ' ' + coin;
     if (cvsEl) cvsEl.textContent = margin.toFixed(2) + ' USDT';
+    _estFeeSet(['futdEstFee','futdEstFeeS'], 'direct', (FUTD.orderType === 'Limit') ? 'maker' : 'taker', amt, price);   // [v5.0-FEE] ค่าเทรดประมาณการจากอัตราของ GAS
   }
 }
 
@@ -46443,7 +46474,7 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
       id: HIST.genId(), coin: sym, badge: 'Direct',
       dir: 'Market / ' + dirLabel, dirClass, time: fmtTs, ts: now,
       price: fmtExit, size: HIST.fmtNum(size), filled: HIST.fmtNum(size),
-      fee: (exitPrice * size * 0.0005).toFixed(6), role: 'Taker',
+      fee: (feeEst('direct', 'taker', size, exitPrice) || 0).toFixed(6), role: 'Taker',   // [v5.0-FEE] อัตราจาก GAS (ปิด Market/Liquidation = taker)
       realizedPnl: fmtRpnl,
       positionSide: posSide,
       positionId: String(pos.id || ''),   // [v8.4-RZPNL]
@@ -49561,7 +49592,7 @@ function futdUpdateCandleCountdown() {
 
       /* funding entries */
       const funding = allTx
-        .filter(tx => tx.type === 'Funding Fee' || tx.type === 'Commission')
+        .filter(tx => tx.type === 'Funding Fee' || tx.type === 'Contract Fee' || tx.type === 'Futures Direct Fee')   // [v5.0-FEE] เดิม 'Commission' (client เขียนเอง)
         .slice(-20).reverse()
         .map(tx => ({
           date: tx.ts ? new Date(tx.ts).toISOString().replace('T',' ').slice(0,16) : '—',

@@ -1164,6 +1164,24 @@ tr:hover td{background:var(--bgh)}
           <button class="fb-btn" onclick="openAdjSystemBalance()">⚙️ ปรับยอด System Balance</button>
           <button class="fb-btn" onclick="rsystem()">🔄 รีเฟรช</button>
         </div>
+        <div class="card" id="futFeeCard" style="display:none">
+          <div class="ctitle">💹 บัญชีระบบค่าเทรด Futures (Direct / Contract)</div>
+          <div style="font-size:11px;color:var(--t3);margin-bottom:8px">อ่านจาก Main (SystemBalance fut_*) · ledger = SystemFeeLedger · ปรับมือไม่ได้ ถ้าเพี้ยนให้รัน reconcileSystemFee ด้านล่าง</div>
+          <div class="two">
+            <div>
+              <div class="dr"><div class="dk">Direct · ค่าเทรด (รายได้)</div><div class="dv mono" id="ffa-d-fee">—</div></div>
+              <div class="dr"><div class="dk">Direct · ยอดจาก Liquidation</div><div class="dv mono" id="ffa-d-liq">—</div></div>
+              <div class="dr"><div class="dk">Direct · Funding สุทธิ (ไม่ใช่รายได้)</div><div class="dv mono" id="ffa-d-fund">—</div></div>
+            </div>
+            <div>
+              <div class="dr"><div class="dk">Contract · ค่าเทรด (รายได้ 100%)</div><div class="dv mono" id="ffa-c-fee">—</div></div>
+              <div class="dr"><div class="dk">Contract · Funding สุทธิ (ไม่ใช่รายได้)</div><div class="dv mono" id="ffa-c-fund">—</div></div>
+              <div class="dr"><div class="dk">อัตราค่าเทรด Maker / Taker</div><div class="dv mono" id="ffa-rates" style="text-align:left;font-size:11px">—</div></div>
+            </div>
+          </div>
+          <div id="ffa-note" style="font-size:11px;color:var(--t3);margin-top:6px">แก้อัตราได้ที่ชีต Settings ของ Main: fee_direct_maker / fee_direct_taker / fee_contract_maker / fee_contract_taker (สัดส่วน เช่น 0.00045 = 0.045%)</div>
+          <div class="fb-act" style="margin-top:8px"><button class="fb-btn" onclick="loadFutFeeAccounts(true)">🔄 รีเฟรชบัญชีค่าเทรด</button></div>
+        </div>
         <div class="card" id="mainToolsCard" style="display:none">
           <div class="ctitle">🛠️ Main Tools (เฉพาะ Owner · ผ่าน GAS Admin → GAS Main)</div>
           <div style="font-size:11px;color:var(--t3);margin-bottom:8px">รันเครื่องมือซ่อมข้อมูลของ GAS Main · ปุ่ม "ทดลอง" = dry-run ไม่เขียนข้อมูล · ปุ่ม "รันจริง" จะถามยืนยันก่อน</div>
@@ -1174,6 +1192,10 @@ tr:hover td{background:var(--bgh)}
             <button class="fb-btn danger" onclick="runMainTool('repairFuturesLiqPrices',false)">Futures Liq Price (รันจริง)</button>
             <button class="fb-btn" onclick="runMainTool('auditEarnClaims',true)">Audit Earn Claims (ทดลอง)</button>
             <button class="fb-btn danger" onclick="runMainTool('auditEarnClaims',false)">Audit Earn Claims (รันจริง)</button>
+            <button class="fb-btn" onclick="runMainTool('reconcileSystemFee',true)">Reconcile ค่าเทรด (ทดลอง)</button>
+            <button class="fb-btn danger" onclick="runMainTool('reconcileSystemFee',false)">Reconcile ค่าเทรด (รันจริง)</button>
+            <button class="fb-btn" onclick="runMainTool('repairLegacyClientCommission',true)">Repair Commission เก่า (ทดลอง)</button>
+            <button class="fb-btn danger" onclick="runMainTool('repairLegacyClientCommission',false)">Repair Commission เก่า (รันจริง)</button>
           </div>
           <pre id="mtOut" style="font-size:11px;color:var(--t2);white-space:pre-wrap;word-break:break-all;margin-top:8px"></pre>
         </div>
@@ -1499,6 +1521,7 @@ function applyRoleUI(){
     while (n && !n.classList.contains('sb-sec')) { if (n.classList.contains('si') && n.style.display!=='none') any = true; n = n.nextElementSibling; }
     sec.style.display = any ? '' : 'none';
   });
+  const ffc = document.getElementById('futFeeCard'); if (ffc) ffc.style.display = (_role==='owner') ? '' : 'none';   // [FEE-ADM] adminGetSystemBalances = owner เท่านั้น
   const mtc = document.getElementById('mainToolsCard'); if (mtc) mtc.style.display = (_role==='owner') ? '' : 'none';   // [v4.2] Main Tools = owner เท่านั้น
   const mgr = document.getElementById('adminMgrRow');
   if (mgr) mgr.style.display = (_role==='owner') ? '' : 'none';
@@ -2010,7 +2033,9 @@ function populateDynamicFilters() {
     // ไฟล์หลัก v4 (v2.77-TXHIST) + type ที่ยังไม่ได้ใส่
     'Contract PNL','ReferralFlat','ReferralTier','ReferralReserved','ProfitShareTeam',
     // [v4.2] ตรงกับ TRANS_CATEGORY_TYPES ใน GAS Main v6.4
-    'Futures Direct Liquidation','Earn Claim PNL','ProfitShareLevelA','ProfitShareLevelB'
+    'Futures Direct Liquidation','Earn Claim PNL','ProfitShareLevelA','ProfitShareLevelB',
+    // [FEE-ADM] ค่าเทรด Futures (Main v5.0-FEE) + แถว Commission เก่าที่ client เคยเขียน
+    'Futures Direct Fee','Contract Fee','Legacy Client Fee'
   ];
   const txTypesFromData = [...new Set(D.txlog.map(t => t.type).filter(Boolean))].sort();
   // รวมทั้งจากข้อมูลจริงและ fallback ที่รู้จาก GAS schema
@@ -5921,6 +5946,29 @@ function rsystem() {
   document.getElementById('sys-insurance').textContent = fnum(ss.insurance_fund||0);
   document.getElementById('sys-feepool').textContent   = fnum(ss.fee_pool||0);
   document.getElementById('sysStatsRaw').textContent   = JSON.stringify(ss, null, 2);
+  loadFutFeeAccounts(false);   // [FEE-ADM] บัญชีค่าเทรด Futures (owner · แคช 30 วิ)
+}
+
+// [FEE-ADM] บัญชีระบบค่าเทรด Futures — adminGetSystemBalances → data.futures_fee_accounts
+let _ffaAt = 0;
+async function loadFutFeeAccounts(force) {
+  if (_role!=='owner') return;
+  if (!force && Date.now()-_ffaAt < 30000) return;
+  _ffaAt = Date.now();
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  const pct=v=>(parseFloat(v)*100).toFixed(4).replace(/\.?0+$/,'')+'%';
+  try {
+    const r = await gasAdminCall('adminGetSystemBalances');
+    const f = r && r.data && r.data.futures_fee_accounts;
+    if (!f) { set('ffa-note','⚠️ ไม่พบ futures_fee_accounts — ตรวจว่า deploy GAS Main เวอร์ชันค่าเทรดแล้ว'+(r&&r.message?' ('+r.message+')':'')); return; }
+    set('ffa-d-fee', fnum(f.direct.fee,6)+' USDT');
+    set('ffa-d-liq', fnum(f.direct.liq,6)+' USDT');
+    set('ffa-d-fund',fnum(f.direct.funding,6)+' USDT');
+    set('ffa-c-fee', fnum(f.contract.fee,6)+' USDT');
+    set('ffa-c-fund',fnum(f.contract.funding,6)+' USDT');
+    const fr=f.fee_rates||{};
+    set('ffa-rates','Direct '+pct(fr.direct&&fr.direct.maker)+' / '+pct(fr.direct&&fr.direct.taker)+'  ·  Contract '+pct(fr.contract&&fr.contract.maker)+' / '+pct(fr.contract&&fr.contract.taker));
+  } catch(e) { set('ffa-note','⚠️ โหลดบัญชีค่าเทรดไม่สำเร็จ: '+(e&&e.message||e)); }
 }
 
 function openAdjSystemBalance() {

@@ -17143,7 +17143,7 @@ function onSpSlider(el){
   }
 }
 function setSpSlider(v){const sl=document.getElementById('spSlider');sl.value=v;sl.style.setProperty('--pct',v+'%');onSpSlider(sl);}
-function spCalc(){const price=parseFloat(document.getElementById('spPriceInp')?.value)||SP.mark;const tot=parseFloat(document.getElementById('spTotalInp')?.value)||0;if(price>0&&tot>0){const amt=tot/price;const mb=document.getElementById('spMaxBuy');if(mb)mb.textContent=amt.toFixed(4)+' '+SP.coin;const fee=document.getElementById('spFee');if(fee)fee.textContent=(amt*.001).toFixed(5)+' '+SP.coin;}_spUpdateAvbl();}
+function spCalc(){const price=parseFloat(document.getElementById('spPriceInp')?.value)||SP.mark;const tot=parseFloat(document.getElementById('spTotalInp')?.value)||0;if(price>0&&tot>0){const amt=tot/price;const mb=document.getElementById('spMaxBuy');if(mb)mb.textContent=amt.toFixed(4)+' '+SP.coin;const fee=document.getElementById('spFee');if(fee)fee.textContent=(amt*spotFeeRate()).toFixed(5)+' '+SP.coin;}_spUpdateAvbl();}
 // [SPOT-FIX] _spUpdateAvbl — อัปเดต Avbl/MaxBuy/Fee ตาม side+coin ปัจจุบัน
 function _spUpdateAvbl() {
   const avblEl = document.getElementById('spAvbl');
@@ -17157,14 +17157,14 @@ function _spUpdateAvbl() {
     avblEl.innerHTML = fmtNum(usdt, 2) + ' USDT <span style="color:var(--y);cursor:pointer">＋</span>';
     // Max Buy = USDT / price
     if (mbEl) mbEl.textContent = (price > 0 ? fmtNum(usdt / price, 4) : '0') + ' ' + SP.coin;
-    if (feeEl) feeEl.textContent = (price > 0 ? (usdt / price * 0.001).toFixed(5) : '0.00000') + ' ' + SP.coin;
+    if (feeEl) feeEl.textContent = (price > 0 ? (usdt / price * spotFeeRate()).toFixed(5) : '0.00000') + ' ' + SP.coin;
   } else {
     // Avbl = ยอด coin ใน spotWallet
     const coinBal = (spotWallet[SP.coin] && spotWallet[SP.coin].bal) || 0;
     avblEl.innerHTML = fmtNum(coinBal, 6) + ' ' + SP.coin + ' <span style="color:var(--y);cursor:pointer">＋</span>';
     // Max Sell = coin balance
     if (mbEl) mbEl.textContent = fmtNum(coinBal, 6) + ' ' + SP.coin;
-    if (feeEl) feeEl.textContent = (coinBal * 0.001).toFixed(8) + ' ' + SP.coin;
+    if (feeEl) feeEl.textContent = (coinBal * spotFeeRate()).toFixed(8) + ' ' + SP.coin;
   }
 }
 function toggleSpSlippage(){document.getElementById('spSlipChk').classList.toggle('on');}
@@ -17316,7 +17316,7 @@ function placeSpot(){
   if (!execPrice || execPrice <= 0) { showToast(tccT('toast_no_price_fetch')); return; }
 
   const qty = tot / execPrice;
-  const fee = +(qty * execPrice * 0.001).toFixed(6); // 0.1% taker fee
+  const fee = +(qty * execPrice * spotFeeRate()).toFixed(6); // ประมาณการ — GAS (logSpotTrade) คิดค่าจริงจาก fee_spot_taker แล้วหัก/เครดิตระบบเอง
   const col = SP.side === 'buy' ? '🟢' : '🔴';
 
   // [SPOT-FIX-BAL] ตรวจยอดก่อนเทรด (client-side guard)
@@ -26071,7 +26071,7 @@ const HIST = {
     });
     this.transactionHistory.unshift({
       id: this.genId(), asset: 'USDT', time: this.fmtTime(ts), ts,
-      type: 'Commission', symbol: sym,
+      type: 'Spot Fee', symbol: sym,   // [v5.0-FEE] เดิม type 'Commission' (ชนกับค่าคอมทีม) — GAS บันทึกแถว 'Spot Fee' จริง
       amount: '-' + fee.toFixed(6),
     });
   },
@@ -29534,7 +29534,7 @@ const TXQ_KNOWN_TYPES = [
   'Earn Fixed Claim','Earn Claim PNL','Earn Redeem','Earn Liquidate','Earn Return','Earn Drawdown Warning',
   'Loan History','Loan Collateral Lock','Loan Collateral Unlock','Loan Borrow','Loan Repay','Correction',
   'Futures Direct PNL','Futures Direct Liquidation','Futures Direct Funding Fee',
-  'Contract Fee','Futures Direct Fee','Legacy Client Fee', // [v5.0-FEE] ค่าเทรดจริงที่ GAS หัก
+  'Contract Fee','Futures Direct Fee','Spot Fee','Legacy Client Fee', // [v5.0-FEE] ค่าเทรดจริงที่ GAS หัก
 ];
 const TXQ = {
   category: 'all', q: '', limit: 50,
@@ -34758,7 +34758,7 @@ async function dbRead(action, data = {}, cacheKey, ttl) {
 //   GAS เป็นผู้หักค่าเทรดจริง (Contract Fee / Futures Direct Fee) ทุก fill · ฝั่งนี้ใช้ "แสดงประมาณการ" เท่านั้น
 //   ก่อนโหลดอัตราเสร็จ feeEst() คืน null → UI แสดง "—" (ไม่เดา)
 // ══════════════════════════════════════════════════════════════════
-const FEE_RATES = { direct: null, contract: null, _inflight: null, _ts: 0 };
+const FEE_RATES = { direct: null, contract: null, spot: null, _inflight: null, _ts: 0 };
 function _feeRateOk(v) { return typeof v === 'number' && isFinite(v) && v >= 0 && v <= 0.05; }
 function feeRatesEnsure(force) {
   try {
@@ -34768,6 +34768,7 @@ function feeRatesEnsure(force) {
       const g = function (a, k) { const v = parseFloat(r && r[a] && r[a][k]); return _feeRateOk(v) ? v : null; };
       const d = { maker: g('direct', 'maker'), taker: g('direct', 'taker') };
       const c = { maker: g('contract', 'maker'), taker: g('contract', 'taker') };
+      const sp = g('spot', 'taker'); if (sp != null) FEE_RATES.spot = { taker: sp };   // Spot (GAS เก่าที่ยังไม่มี spot → คงค่าเดิม)
       if (d.maker != null && d.taker != null && c.maker != null && c.taker != null) {
         FEE_RATES.direct = d; FEE_RATES.contract = c; FEE_RATES._ts = Date.now();
         try { feeRatesRefreshUI(); } catch (_) {}
@@ -34777,6 +34778,11 @@ function feeRatesEnsure(force) {
       .then(function (x) { FEE_RATES._inflight = null; return x; });
     return FEE_RATES._inflight;
   } catch (e) { FEE_RATES._inflight = null; return Promise.resolve(FEE_RATES); }
+}
+/** อัตราค่าเทรด Spot (สัดส่วน) สำหรับ "แสดง/กันยอดไม่พอ" ฝั่ง client เท่านั้น — GAS คิดค่าจริงเอง (logSpotTrade) · ยังไม่ได้อัตราจาก GAS → 0.001 (ตรงค่าเริ่มต้นของ GAS) */
+function spotFeeRate() {
+  try { if (FEE_RATES.spot && _feeRateOk(FEE_RATES.spot.taker)) return FEE_RATES.spot.taker; feeRatesEnsure(); } catch (_) {}
+  return 0.001;
 }
 /** ค่าเทรดประมาณการ (USDT) ของ fill 1 ขา — account 'direct'|'contract' · role 'maker'|'taker' · คืน null ถ้ายังไม่มีอัตราจาก GAS */
 function feeEst(account, role, size, price) {

@@ -1,3 +1,7 @@
+<!-- [v4.24-FUTD-DEDUPE] (2026-12-06) Futures-Direct: ประวัติ (Position/Trade/Order/Transaction/Liquidation) ซ้ำหลังปิด position ในเซสชันเดียวกัน (เช่น BTCUSDT + BTC) — ค้นด้วยแท็ก v4.24-FUTD-DEDUPE
+     สาเหตุ: _futdLogCloseToHist สร้างแถวชั่วคราวฝั่ง client แล้ว _mergeIntoHIST('futd*') ไม่มีกติกาแทนที่ด้วยแถวจริงจาก GAS (มีเฉพาะ positionHistory/orderHistory ของ Contract) · ฐานข้อมูล (FuturesPositions/FuturesOrders) ไม่ซ้ำ — ซ้ำเฉพาะหน้าจอ
+     แก้: ติดป้าย _local ให้แถวชั่วคราว + _futdDropLocalDupes จับคู่ 1:1 กับแถวจริง (position id / ขนาด / เวลา ±10 นาที) แล้วตัดแถวชั่วคราวทิ้ง · แก้ Opened ของแถวชั่วคราวให้เป็นรูปแบบเดียวกับแถวจริง
+     ไม่แตะ: ฝั่ง GAS · สูตร PNL/margin · Futures-Contract/Earn · ตัวนับ Realized PNL (_futdRzLocalItems ยังกันนับซ้ำของตัวเอง) -->
 <!-- [v4.23-NETRETRY / v4.23-LESSPOLL] (2026-12-06) ลด error Failed to fetch / ERR_CONNECTION_CLOSED และลด polling ซ้ำ
      1) dbCallRaw: action อ่าน (_DB_READ_ACTIONS) ที่ network หลุดจะ retry 1 ครั้งหลังรอ 1.2 วิ · action เขียน/เงินไม่ถูกแตะ  2) msgRefreshBadge เงียบเมื่อ network หลุด
      3) ตัด setInterval(fetchSpOB,5000) ใน init() (ซ้ำกับตัว 3 วิ และยิงทุกหน้า)  4) interval allMids 10 วิ ใช้ผลของ fetchAllMids ถ้าเพิ่งได้ภายใน 5 วิ (ไม่ยิงซ้ำ)  — ค้นด้วย tag ด้านบน -->
@@ -35669,6 +35673,50 @@ function _applyTransactions(uid, transactions) {
 // ถ้า load แล้ว → append ปกติ (user action ใหม่ระหว่าง session)
 const _histFirstLoaded = {};
 
+/** [v4.24-FUTD-DEDUPE] Futures-Direct: ปิด position แล้ว _futdLogCloseToHist สร้างแถวชั่วคราว (_local) ลง 5 ชุด (Position/Trade/Order/Transaction/Liquidation)
+ *  พอ GAS ส่งแถวจริงของการปิดครั้งเดียวกันมา id ไม่เหมือนกัน (genId สุ่ม vs fpos_/ordc_/…) + ชื่อเหรียญต่างกัน (BTCUSDT vs BTC) → โผล่ซ้ำจนกว่าจะ reload
+ *  แก้: แถวจริง 1 แถวแทนแถวชั่วคราว 1 แถว (จับคู่ 1:1) · ไม่ตรง = เก็บแถวชั่วคราวไว้ (เหมือนเดิม) · แตะเฉพาะแถวที่มี _local จาก _futdLogCloseToHist เท่านั้น */
+function _futdDropLocalDupes(key, rows) {
+  const arr = HIST[key];
+  if (!Array.isArray(arr) || !Array.isArray(rows) || !rows.length) return;
+  if (!arr.some(h => h && h._local)) return;
+  const num  = v => parseFloat(String(v == null ? '' : v).replace(/,/g, ''));
+  const near = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(a - b) <= tol;
+  const tsOf = v => { const n = v ? Date.parse(v) : NaN; return isFinite(n) ? n : NaN; };
+  const WIN  = 600000;   // 10 นาที (เผื่อนาฬิกา client/server เหลื่อม)
+  const used = new Set();
+  let ids = null;
+  if (key === 'futdPositionHistory' || key === 'futdLiquidationHistory') ids = new Set(rows.map(r => String(r.id)));
+  HIST[key] = arr.filter(h => {
+    if (!h || !h._local) return true;
+    if (ids) return !(h._posId && ids.has(String(h._posId)));          // Position/Liquidation: จับด้วย position id ตรงตัว
+    const m = rows.find((r, i) => {
+      const rid = (r.id != null ? String(r.id) : 'i' + i);
+      if (used.has(rid)) return false;
+      if (key === 'futdTradeHistory') {
+        return h._posId && String(r.position_id || '') === h._posId && /close/i.test(String(r.dir || ''))
+          && near(num(r.filled) || num(r.size), h._sz, 1e-6 * Math.max(1, h._sz))
+          && Math.abs(tsOf(r.created_at) - (h.ts || 0)) < WIN;
+      }
+      if (key === 'futdOrderHistory') {
+        return h._posId && String(r.position_id || '') === h._posId
+          && String(r.order_type || 'Market').toLowerCase() === String(h.orderType || '').toLowerCase()
+          && near(num(r.size), h._sz, 1e-6 * Math.max(1, h._sz))
+          && Math.abs(tsOf(r.updated_at || r.created_at) - (h.ts || 0)) < WIN;
+      }
+      if (key === 'futdTransactionHistory') {
+        return String(r.type || '').toLowerCase() === String(h.type || '').toLowerCase()
+          && String(r.symbol || '') === String(h.symbol || '')
+          && near(num(r.amount), h._amt, 0.006)
+          && Math.abs(tsOf(r.created_at) - (h.ts || 0)) < WIN;
+      }
+      return false;
+    });
+    if (m) { used.add(m.id != null ? String(m.id) : 'i' + rows.indexOf(m)); return false; }
+    return true;
+  });
+}
+
 function _mergeIntoHIST(key, rows) {
   if (!Array.isArray(rows) || !rows.length) return;
   // [SESSION FIRST-LOAD] โหลดแรกของ session → replace แทน append
@@ -35712,6 +35760,7 @@ function _mergeIntoHIST(key, rows) {
       return !_incById.has(String(h.id));
     });
   }
+  if (key.indexOf('futd') === 0) { try { _futdDropLocalDupes(key, enriched); } catch (e) { console.warn('[futd-dedupe]', e && e.message); } }   // [v4.24-FUTD-DEDUPE]
   const existing = new Set((HIST[key] || []).map(r => r.id));
   let newRows = enriched.filter(r => !existing.has(r.id));
 
@@ -46205,13 +46254,15 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
       closedVol: HIST.fmtNum(size), size: HIST.fmtNum(size),
       avgEntry: fmtEntry, avgClose: fmtExit,
       maxOI: HIST.fmtNum(size),
-      opened: openedAt, openedTs: openedAt ? new Date(openedAt).getTime() : now,
+      opened: (openedAt && typeof _isoToHistTime === 'function') ? (_isoToHistTime(openedAt) || openedAt) : openedAt,   // [v4.24-FUTD-DEDUPE] เดิมโชว์ ISO ดิบ (2026-12-06T14:49:53Z) — ใช้รูปแบบเดียวกับแถวจาก GAS
+      openedTs: openedAt ? new Date(openedAt).getTime() : now,
       closed: fmtTs,    closedTs: now,
       lasting: _futdCalcLasting(openedAt ? new Date(openedAt).getTime() : now, now),
       status: isLiq ? 'Liquidated' : 'Closed',
       isLiquidated: isLiq,
       positionSide: posSide,
       ts: now,
+      _local: true, _posId: String(pos.id || ''),   // [v4.24-FUTD-DEDUPE] แถวชั่วคราว — ถูกแทนด้วยแถวจริงจาก GAS ใน _mergeIntoHIST
     };
     // ปิดบางส่วน: position ยัง Active บน server (ไม่มีแถว Closed) → ไม่ใส่ Position History (ตรงกับหลัง refresh) ; Trade/Transaction/Order ยังบันทึกครบ
     if (!HIST.futdPositionHistory) HIST.futdPositionHistory = [];
@@ -46227,6 +46278,7 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
       realizedPnl: fmtRpnl,
       positionSide: posSide,
       positionId: String(pos.id || ''),   // [v8.4-RZPNL]
+      _local: true, _posId: String(pos.id || ''), _sz: size,   // [v4.24-FUTD-DEDUPE]
     });
 
     // 3. futdTransactionHistory (Futures Direct PNL หรือ Liquidation)
@@ -46236,6 +46288,7 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
       type: isLiq ? 'Futures Direct Liquidation' : 'Futures Direct PNL',
       symbol: sym,
       amount: (rpnl >= 0 ? '+' : '') + fmtRpnl,
+      _local: true, _amt: rpnl,   // [v4.24-FUTD-DEDUPE]
     });
 
     // 4. futdLiquidationHistory — เฉพาะกรณีถูก Liquidate
@@ -46250,6 +46303,7 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
         avgEntry: fmtEntry, liqPrice: _liqDirOk ? HIST.fmtPrice(liqPrice) : '—',
         marginLost: _isCrossL ? (rpnl < 0 ? Math.abs(rpnl) : 0).toFixed(4) : (Math.abs(rpnl) > margin ? margin.toFixed(4) : Math.abs(rpnl).toFixed(4)),
         closed: fmtTs, ts: now, status: 'Liquidated',
+        _local: true, _posId: String(pos.id || ''),   // [v4.24-FUTD-DEDUPE]
       });
     }
 
@@ -46262,6 +46316,7 @@ function _futdLogCloseToHist(pos, exitPrice, result) {
       size: HIST.fmtNum(size), margin: margin.toFixed(2),
       price: fmtExit, status: 'Filled',
       positionSide: posSide,
+      _local: true, _posId: String(pos.id || ''), _sz: size,   // [v4.24-FUTD-DEDUPE]
     });
 
   } catch (e) {

@@ -11003,13 +11003,29 @@ function showChartLoading(show) {
   el.style.pointerEvents = show ? 'all' : 'none';
 }
 
+// [V3-FUND-NEXT] rate รอบถัดไป (รายชั่วโมง) จาก metaAndAssetCtxs — ใช้แสดงผลเท่านั้น (ไม่ยุ่งกับ S._fundingRates / S.funding.rate ที่ใช้หัก funding)
+const _fundNextCache = {};
+async function hlNextFundingRate(coin) {
+  try {
+    const dp = _dexParam(coin), key = JSON.stringify(dp || {}), now = Date.now();
+    let c = _fundNextCache[key];
+    if (!c || now - c.t > 30000) { c = _fundNextCache[key] = { t: now, mc: await hlPost({ type: 'metaAndAssetCtxs', ...dp }) }; }
+    const mc = c.mc;
+    if (Array.isArray(mc) && mc[0] && mc[1]) {
+      const idx = (mc[0].universe || []).findIndex(function (u) { return u && u.name === _wsCoinName(coin); });
+      if (idx > -1 && mc[1][idx]) { const f = parseFloat(mc[1][idx].funding); if (isFinite(f)) return f; }
+    }
+  } catch (e) {}
+  return null;
+}
+
 async function fetchFunding() {
   if (!S._fundingRates) S._fundingRates = {};
   // [FIX funding-all-coins] ดึง rate ของ coin ที่กำลังดูอยู่ก่อน (เพื่อ UI topbar)
   try {
     const coin = S.coinMap[S.symbol] || S.coin;
     // [XYZ-ROUTE] สลับเหรียญ → ล้าง rate ของเหรียญก่อนหน้า (ไม่ให้ค้างแสดง/ถูกใช้เป็น fallback ของเหรียญใหม่)
-    if (S._fundingCoin !== coin) { S._fundingCoin = coin; S.funding.rate = 0; updateFunding(); }
+    if (S._fundingCoin !== coin) { S._fundingCoin = coin; S.funding.rate = 0; S.funding.next = null; updateFunding(); }
     // [XYZ-ROUTE] เหรียญ xyz ต้องส่ง 'xyz:COIN' + dex:'xyz' (เหมือน candleSnapshot / l2Book / FUTD fundingHistory)
     const d = await hlPost({ type: 'fundingHistory', coin: _wsCoinName(coin), startTime: Date.now() - 28800000, ..._dexParam(coin) });
     if (d && d.length) {
@@ -11018,6 +11034,12 @@ async function fetchFunding() {
       S._fundingRates[coin] = parseFloat(latest.fundingRate);
       updateFunding();
     }
+  } catch(e) {}
+  // [V3-FUND-NEXT] แถบแสดง Next Rate (รอบถัดไป) ให้ตรงกับแผง Funding Rate
+  try {
+    const _c2 = S.coinMap[S.symbol] || S.coin;
+    const _nx = await hlNextFundingRate(_c2);
+    if (_nx != null && S._fundingCoin === _c2) { S.funding.next = _nx * 100; updateFunding(); }
   } catch(e) {}
 
   // [FIX funding-all-coins] ดึง rate ของทุก coin ที่มี open position (parallel)
@@ -11135,7 +11157,8 @@ function startFundingTimer() {
 function updateFunding() {
   const el = document.getElementById('fundingVal');
   const _lb = document.getElementById('fundingLbl'); if (_lb) _lb.textContent = `Funding (${fundingIntervalH()}h) / Countdown`;
-  if (el) el.textContent = `${(S.funding.rate * Math.max(1, fundingIntervalH())).toFixed(5)}%/${S.funding.countdown||'--:--:--'}`;   // [v5.1-FUND-UI] แสดง rate ต่อรอบ
+  const _rShow = (S.funding.next != null) ? S.funding.next : S.funding.rate;   // [V3-FUND-NEXT] แสดง Next Rate
+  if (el) el.textContent = `${(_rShow * Math.max(1, fundingIntervalH())).toFixed(5)}%/${S.funding.countdown||'--:--:--'}`;   // [v5.1-FUND-UI] แสดง rate ต่อรอบ
 }
 
 function setApiStatus(ok, msg) {
@@ -34870,46 +34893,158 @@ async function openFundingSheet(mode) {
       ps.forEach(function (q) { const amt = q.size * q.px * nextH * iv; est += (q.side === 'long' ? -amt : amt); });
     }
   } catch (_) { est = null; }
-  const capPct = 4 * iv;   // Hyperliquid: เพดาน funding 4%/ชม.
-  addRow('Pair', coin + 'USDT');
+  const capPct = 4 * iv;   // Hyperliquid: เพดาน funding 4%/ชม. × ชั่วโมงของรอบ (GAS ไม่ clamp — ใช้ rate จาก Hyperliquid ตรงๆ)
   addRow('Interval', iv + 'h');
-  addRow('Funding Cap / Floor', _fsFmtPct(capPct, 5) + ' / -' + _fsFmtPct(capPct, 5));
+  addRow('Funding Cap / Floor', '±' + _fsFmtPct(capPct, 5));
   addRow('Previous Rate / Annualized', _fsFmtPct(per(prevH)) + ' / ' + _fsFmtPct(ann(prevH), 2));
   addRow('Next Rate / Annualized', _fsFmtPct(per(nextH)) + ' / ' + _fsFmtPct(ann(nextH), 2));
-  addRow('Next Funding In', (isD ? FUTD.funding.countdown : S.funding.countdown) || '--:--:--');
   addRow('Estimated Funding Fee', est == null ? '--' : ((est >= 0 ? '+' : '') + est.toFixed(6) + ' USDT'), est == null ? '' : (est >= 0 ? 'var(--g)' : 'var(--r)'));
-  const dirEl = addRow('Direction', nextH > 0 ? 'Long Pays Short' : (nextH < 0 ? 'Short Pays Long' : '--'));
-  if (nextH > 0) dirEl.style.color = 'var(--g)'; else if (nextH < 0) dirEl.style.color = 'var(--r)';
+  const dirEl = addRow('Direction', '');
+  if (nextH > 0 || nextH < 0) {   // [V3-FUND-UI] Long (เขียว) Pays (ขาว) Short (แดง)
+    const _seg = function (t, c) { const sp = document.createElement('span'); sp.textContent = t; if (c) sp.style.color = c; return sp; };
+    const _L = function () { return _seg('Long', 'var(--g)'); }, _S = function () { return _seg('Short', 'var(--r)'); };
+    const _a = nextH > 0 ? _L() : _S(), _b = nextH > 0 ? _S() : _L();
+    dirEl.appendChild(_a); dirEl.appendChild(_seg(' Pays ')); dirEl.appendChild(_b);
+  } else dirEl.textContent = '--';
   const note = document.createElement('div');
   note.style.cssText = 'color:var(--t2);font-size:11px;line-height:1.5;margin:12px 0;border-top:1px solid var(--border);padding-top:10px';
-  note.textContent = '* The payment rate exchanged between the long and short positions for the next funding. If the funding rate is positive, longs pay shorts. If negative, shorts pay longs. Rate shown is per ' + iv + 'h interval (Hyperliquid hourly rate × ' + iv + ').';
+  note.textContent = '* The payment rate exchanged between the long and short positions for the next funding. If the funding rate is positive, longs pay shorts. If negative, shorts pay longs.';
   box.appendChild(note);
-  const histBox = document.createElement('div'); histBox.style.cssText = 'display:none;margin-bottom:10px;font-family:var(--mono);font-size:11px';
-  hist.forEach(function (x) {
-    const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;padding:3px 0;color:var(--t2)';
-    const t = document.createElement('span'); t.textContent = new Date(x.time).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-    const v = document.createElement('span'); const fr = parseFloat(x.fundingRate); v.textContent = _fsFmtPct(fr * 100, 5) + ' /h'; v.style.color = fr >= 0 ? 'var(--g)' : 'var(--r)';
-    r.appendChild(t); r.appendChild(v); histBox.appendChild(r);
-  });
   const mkBtn = function (txt, primary, fn) {
     const b = document.createElement('button');
     b.textContent = txt;
     b.style.cssText = 'width:100%;border:0;border-radius:8px;padding:13px;font-size:15px;font-weight:600;margin-top:8px;cursor:pointer;' + (primary ? 'background:var(--y);color:#000' : 'background:var(--bg3);color:var(--t1)');
     b.onclick = fn; return b;
   };
-  box.appendChild(histBox);
-  box.appendChild(mkBtn('Funding Rate History', true, function () { histBox.style.display = histBox.style.display === 'none' ? 'block' : 'none'; }));
-  const anBox = document.createElement('div'); anBox.style.cssText = 'display:none;margin-top:10px;font-size:12px;color:var(--t2);line-height:1.6';
+  // [V3-FUND-HIST] ปุ่ม → หน้าเต็ม Funding Rate History
+  box.appendChild(mkBtn('Funding Rate History', true, function () { closeFundingSheet(); openFundingHistory(coin, iv, nextH, capPct); }));
+  // [V3-FUND-ANALYSIS] ปุ่ม → Futures PNL Analysis แท็บ Funding & Trans
   box.appendChild(mkBtn('Funding & Trade Analysis', false, function () {
-    // สรุปจากประวัติ funding ที่ผู้ใช้ได้/จ่ายจริง (HIST) ของเหรียญนี้
-    let list = [];
-    try { list = ((isD ? HIST.futdFundingFee : HIST.fundingFee) || []).filter(function (d) { return String(d.symbol || d.pair || '').replace('USDT', '') === coin; }); } catch (_) {}
-    let tot = 0, n = 0;
-    list.forEach(function (d) { const a = parseFloat(d.amount != null ? d.amount : d.amt); if (isFinite(a)) { tot += a; n++; } });
-    anBox.textContent = n ? ('Funding payments (' + coin + '): ' + n + ' records · net ' + (tot >= 0 ? '+' : '') + tot.toFixed(6) + ' USDT') : ('No funding records for ' + coin + ' yet.');
-    anBox.style.display = 'block';
+    closeFundingSheet();
+    if (typeof openFuturesPnlPanel !== 'function') return;
+    openFuturesPnlPanel(isD ? 'direct' : 'contract');
+    const _t = document.querySelector('.fpnl-nav-tab[data-fpnl-nav="funding"]'); if (_t) _t.click();
   }));
-  box.appendChild(anBox);
+}
+// ══════════════════════════════════════════════════════════════════
+// [V3-FUND-HIST] หน้าเต็ม Funding Rate History (Contract + Direct)
+//   rate: Hyperliquid fundingHistory (รายชั่วโมง × ชั่วโมงของรอบ — รอบ >1 ชม. เลือกค่าสุดท้ายของแต่ละรอบ) · Mark Price: ราคาปิดแท่ง 1h ก่อนเวลา settle (Hyperliquid ไม่ส่ง mark มากับ fundingHistory)
+// ══════════════════════════════════════════════════════════════════
+function closeFundingHistory() {
+  const o = document.getElementById('fundHistOv');
+  if (o) { if (o._tm) clearInterval(o._tm); o.remove(); }
+}
+async function openFundingHistory(coin, iv, nextH, capPct) {
+  closeFundingHistory();
+  iv = Math.max(1, iv || 1);
+  const ivMs = iv * 3600000, PAGE = 10;
+  const ov = document.createElement('div');
+  ov.id = 'fundHistOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:var(--bg);color:var(--t1);max-width:480px;margin:0 auto;display:flex;flex-direction:column;font-size:13px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+  const hd = document.createElement('div');
+  hd.style.cssText = 'display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)';
+  const bk = document.createElement('button');
+  bk.textContent = '‹'; bk.style.cssText = 'background:none;border:0;color:var(--t1);font-size:28px;line-height:1;cursor:pointer;padding:0 6px';
+  bk.onclick = closeFundingHistory;
+  const tt = document.createElement('div'); tt.style.cssText = 'font-size:17px;font-weight:600'; tt.textContent = coin + 'USDT Funding Rate History';
+  hd.appendChild(bk); hd.appendChild(tt); ov.appendChild(hd);
+  const body = document.createElement('div'); body.style.cssText = 'flex:1;overflow-y:auto;padding:16px'; ov.appendChild(body);
+  const mk = function (tag, css, txt) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
+  const pct = function (x, d) { return isFinite(x) ? x.toFixed(d == null ? 5 : d) + '%' : '--'; };
+  const pad = function (n) { return String(n).padStart(2, '0'); };
+  const fmtT = function (t) { const d = new Date(t); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+  const fmtP = function (p) { return (p == null || !isFinite(p)) ? '--' : p.toFixed(p >= 100 ? 2 : (p >= 1 ? 4 : 6)); };
+
+  const curLbl = mk('div', 'color:var(--t2);margin-bottom:4px', 'Funding Rate');
+  const curVal = mk('div', 'font-size:26px;font-weight:600;font-family:var(--mono)', pct(nextH == null ? NaN : nextH * 100 * iv));
+  if (nextH != null) curVal.style.color = nextH >= 0 ? 'var(--g)' : 'var(--r)';
+  body.appendChild(curLbl); body.appendChild(curVal);
+  const sel = mk('select', 'margin:14px 0 8px;background:var(--bg3);color:var(--t1);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:13px');
+  [[1, 'Last 24 hours'], [7, 'Last 7 days'], [30, 'Last 30 days']].forEach(function (o) { const op = mk('option', '', o[1]); op.value = o[0]; if (o[0] === 7) op.selected = true; sel.appendChild(op); });
+  body.appendChild(sel);
+  const chart = mk('div', 'height:140px;margin-bottom:12px'); body.appendChild(chart);
+  const info = mk('div', 'border-top:1px solid var(--border);padding-top:6px;margin-bottom:12px'); body.appendChild(info);
+  const irow = function (l, v) { const r = mk('div', 'display:flex;justify-content:space-between;padding:6px 0'); r.appendChild(mk('span', 'color:var(--t2)', l)); const b = mk('span', 'font-family:var(--mono)', v); r.appendChild(b); info.appendChild(r); return b; };
+  irow('Interval', iv + 'h');
+  const cd = irow('Time to Next Funding', '--:--:--');
+  irow('Interest Rate', pct(0.00125 * iv) + '');   // Hyperliquid: interest 0.01%/8h = 0.00125%/ชม.
+  irow('Funding Cap / Floor', '±' + pct(capPct));
+  const tick = function () {
+    const diff = (Math.floor(Date.now() / ivMs) + 1) * ivMs - Date.now();
+    cd.textContent = pad(Math.floor(diff / 3600000)) + ':' + pad(Math.floor((diff % 3600000) / 60000)) + ':' + pad(Math.floor((diff % 60000) / 1000));
+  };
+  tick(); ov._tm = setInterval(tick, 1000);
+  const th = mk('div', 'display:flex;justify-content:space-between;color:var(--t2);padding:8px 0;border-bottom:1px solid var(--border)');
+  ['Time', 'Funding Rate', 'Mark Price'].forEach(function (t, i) { th.appendChild(mk('span', 'flex:1;' + (i === 1 ? 'text-align:center' : (i === 2 ? 'text-align:right' : '')), t)); });
+  body.appendChild(th);
+  const rowsEl = mk('div', 'font-family:var(--mono);font-size:12px'); body.appendChild(rowsEl);
+  const pager = mk('div', 'display:flex;justify-content:center;gap:6px;margin:14px 0 4px;flex-wrap:wrap'); body.appendChild(pager);
+  document.body.appendChild(ov);
+
+  let rows = [], page = 1;
+  const drawChart = function () {
+    chart.textContent = '';
+    if (rows.length < 2) { chart.appendChild(mk('div', 'color:var(--t2);text-align:center;padding-top:50px', rows.length ? '' : 'No data')); return; }
+    const pts = rows.slice().reverse(), W = 320, H = 130, L = 4, R = 4, T = 10, B = 10;
+    let mn = Math.min.apply(null, pts.map(function (x) { return x.r; })), mx = Math.max.apply(null, pts.map(function (x) { return x.r; }));
+    if (mx === mn) { mx += 0.00001; mn -= 0.00001; }
+    const X = function (i) { return L + (W - L - R) * i / (pts.length - 1); }, Y = function (v) { return T + (H - T - B) * (mx - v) / (mx - mn); };
+    let d = ''; pts.forEach(function (x, i) { d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x.r).toFixed(1); });
+    const zero = (mn < 0 && mx > 0) ? '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#5e6673" stroke-dasharray="3 3" stroke-width="1"/>' : '';
+    chart.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="none">' + zero + '<path d="' + d + '" fill="none" stroke="#f0b90b" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+    const lg = mk('div', 'display:flex;justify-content:space-between;color:var(--t2);font-size:10px;font-family:var(--mono)');
+    lg.appendChild(mk('span', '', 'max ' + pct(mx))); lg.appendChild(mk('span', '', 'min ' + pct(mn))); chart.appendChild(lg);
+  };
+  const drawTable = function () {
+    rowsEl.textContent = '';
+    const tp = Math.max(1, Math.ceil(rows.length / PAGE)); if (page > tp) page = tp;
+    rows.slice((page - 1) * PAGE, page * PAGE).forEach(function (x) {
+      const r = mk('div', 'display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)');
+      r.appendChild(mk('span', 'flex:1;color:var(--t2)', fmtT(x.t)));
+      r.appendChild(mk('span', 'flex:1;text-align:center;color:' + (x.r >= 0 ? 'var(--g)' : 'var(--r)'), pct(x.r)));
+      r.appendChild(mk('span', 'flex:1;text-align:right', fmtP(x.mark)));
+      rowsEl.appendChild(r);
+    });
+    if (!rows.length) rowsEl.appendChild(mk('div', 'color:var(--t2);text-align:center;padding:18px 0', 'No data'));
+    pager.textContent = '';
+    const pb = function (t, pg, on, dis) {
+      const b = mk('button', 'min-width:34px;padding:6px 8px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:12px;' + (on ? 'background:var(--y);color:#000;border-color:var(--y)' : 'background:var(--bg3);color:var(--t1)') + (dis ? ';opacity:.4;cursor:default' : ''), t);
+      if (!dis) b.onclick = function () { page = pg; drawTable(); }; pager.appendChild(b);
+    };
+    if (tp > 1) {
+      pb('‹', page - 1, false, page <= 1);
+      let a = Math.max(1, page - 2), z = Math.min(tp, a + 4); a = Math.max(1, z - 4);
+      for (let i = a; i <= z; i++) pb(String(i), i, i === page, false);
+      pb('›', page + 1, false, page >= tp);
+    }
+  };
+  const load = async function (days) {
+    rowsEl.textContent = ''; rowsEl.appendChild(mk('div', 'color:var(--t2);text-align:center;padding:18px 0', 'Loading…')); pager.textContent = ''; chart.textContent = '';
+    const end = Date.now(), start = end - days * 86400000;
+    let all = [], from = start;
+    try {
+      for (let i = 0; i < 4; i++) {   // Hyperliquid ส่งสูงสุด ~500 แถวต่อครั้ง
+        const d = await hlPost({ type: 'fundingHistory', coin: _wsCoinName(coin), startTime: from, endTime: end, ..._dexParam(coin) });
+        if (!Array.isArray(d) || !d.length) break;
+        all = all.concat(d); if (d.length < 500) break; from = d[d.length - 1].time + 1;
+      }
+    } catch (e) { console.warn('[fundHist] history', e && e.message); }
+    let cm = {};
+    try {
+      const cs = await hlPost({ type: 'candleSnapshot', req: { coin: _wsCoinName(coin), interval: '1h', startTime: start - 3600000, endTime: end }, ..._dexParam(coin) });
+      if (Array.isArray(cs)) cs.forEach(function (c) { cm[c.t] = c; });
+    } catch (e) { console.warn('[fundHist] candles', e && e.message); }
+    if (!document.body.contains(ov)) return;
+    const byB = {};   // รอบ >1 ชม.: เลือกค่าสุดท้ายของแต่ละรอบ (ตรงกับ "rate ล่าสุด" ที่ GAS ใช้)
+    all.forEach(function (x) { byB[iv > 1 ? Math.floor(x.time / ivMs) : x.time] = x; });
+    rows = Object.keys(byB).map(function (k) {
+      const x = byB[k], t = x.time, h = Math.floor(t / 3600000) * 3600000, c = cm[h - 3600000] || null, c2 = cm[h] || null;
+      return { t: t, r: parseFloat(x.fundingRate) * 100 * iv, mark: c ? parseFloat(c.c) : (c2 ? parseFloat(c2.o) : null) };
+    }).filter(function (x) { return isFinite(x.r); }).sort(function (a, b) { return b.t - a.t; });
+    page = 1; drawChart(); drawTable();
+  };
+  sel.onchange = function () { load(parseFloat(sel.value) || 7); };
+  load(7);
 }
 setTimeout(function () { feeRatesEnsure(); }, 4000);
 setInterval(function () { feeRatesEnsure(true); }, 600000);
@@ -39054,6 +39189,13 @@ function handleBackButton() {
     document.querySelectorAll('.ast-sheet-overlay.visible, .ddl-sheet-overlay.open').forEach(o => {
       o.classList.remove('visible'); o.classList.remove('open');
     });
+    try { history.pushState({ tccPage: currentPage }, '', '#' + currentPage); } catch(e) {}
+    return;
+  }
+
+  // [V3-FUND-HIST] หน้า Funding Rate History เปิดอยู่ → back = ปิดหน้านั้นเท่านั้น
+  if (document.getElementById('fundHistOv')) {
+    if (typeof closeFundingHistory === 'function') closeFundingHistory();
     try { history.pushState({ tccPage: currentPage }, '', '#' + currentPage); } catch(e) {}
     return;
   }
@@ -43553,6 +43695,10 @@ async function futdFetchFunding() {
       FUTD.funding.rate = parseFloat(latest.fundingRate) * 100; // convert to %
     }
     futdUpdateFundingVal();
+    // [V3-FUND-NEXT] แถบแสดง Next Rate (รอบถัดไป) — FUTD.funding.rate (Previous) ไม่ถูกแก้
+    if (FUTD._fundNextCoin !== coin) { FUTD._fundNextCoin = coin; FUTD.funding.next = null; }
+    const _nx = await hlNextFundingRate(coin);
+    if (_nx != null && (FUTD.symbolCoin || 'BTC') === coin) { FUTD.funding.next = _nx * 100; futdUpdateFundingVal(); }
   } catch(e) {
     console.warn('[futdFetchFunding] fail:', e.message);
   }
@@ -43572,6 +43718,7 @@ function futdStartFundingTimer() {
     const ss = Math.floor((diff % 60000) / 1000);
     FUTD.funding.countdown = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
     futdUpdateFundingVal();
+    if ((FUTD._fundTickN = (FUTD._fundTickN || 0) + 1) % 60 === 0) futdFetchFunding();   // [V3-FUND-NEXT] Next Rate เปลี่ยนระหว่างชั่วโมง → รีเฟรชทุก 60 วิ
     // re-fetch rate ทุก 8 ชั่วโมงเมื่อข้าม boundary
     const curFundingHour = Math.floor(now.getTime() / (fundingIntervalH() * 3600000));   // [v5.1-FUND-UI]
     if (!FUTD._lastFundingHour) FUTD._lastFundingHour = curFundingHour;
@@ -43589,11 +43736,11 @@ function futdUpdateFundingVal() {
   const el = document.getElementById('futdFundingVal');
   if (!el) return;
   const _lb = document.getElementById('futdFundingLbl'); if (_lb) _lb.textContent = 'Funding (' + fundingIntervalH() + 'h) / Countdown';
-  const rateStr = ((FUTD.funding.rate || 0) * Math.max(1, fundingIntervalH())).toFixed(5) + '%';   // [v5.1-FUND-UI] rate ต่อรอบ
+  const _rShow = (FUTD.funding.next != null) ? FUTD.funding.next : (FUTD.funding.rate || 0);   // [V3-FUND-NEXT]
+  const rateStr = (_rShow * Math.max(1, fundingIntervalH())).toFixed(5) + '%';   // [v5.1-FUND-UI] rate ต่อรอบ
   const cdStr   = FUTD.funding.countdown || '--:--:--';
   el.textContent = rateStr + '/' + cdStr;
-  // สีตาม rate: บวก = เขียว, ลบ = แดง (Long จ่าย Short รับ เมื่อ rate บวก)
-  el.style.color = FUTD.funding.rate >= 0 ? 'var(--g)' : 'var(--r)';
+  el.style.color = '';   // [V3-FUND-NEXT] สีขาวปกติ (ตามภาพ) — ไม่ใส่เขียว/แดงตาม rate
 }
 
 // ── Leverage (Direct: 1x–150x) ─────────────────────────────────

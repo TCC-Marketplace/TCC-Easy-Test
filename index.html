@@ -183,6 +183,8 @@
      แก้: ตัดสินใจ "ข้าม Splash หรือไม่" ที่นี่ก่อนเริ่มวาดหน้า ด้วยเงื่อนไขเดียวกับ initSplash (มี hash / กลับจาก Whale / มี view-state ที่จำไว้ ≤12 ชม. และไม่ใช่ login) → ใส่ class ที่ <html> ให้ CSS ซ่อน Splash ตั้งแต่เฟรมแรก
      เปิดแอปครั้งแรก (ไม่มีสถานะ) ยังแสดง Splash เต็มตามเดิม · ไม่แตะลอจิก initSplash -->
 <script>
+// [v5.1-FUND-UI] รอบ funding (ชม.) — ต้องประกาศก่อน script อื่นทั้งหมด · ค่าจริงมาจาก GAS (getFeeRates) แล้วเก็บใน window._fundingH_ · ยังไม่ได้ค่า = 8
+function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 24) ? v : 8; }
 (function(){
   try {
     var q = location.search || '';
@@ -6107,8 +6109,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <!-- LEFT: TRADE PANEL -->
   <div class="left-panel">
     <!-- Funding -->
-    <div style="padding:5px 8px 4px;border-bottom:1px solid var(--border)">
-      <div style="font-size:9px;color:var(--t2)">Funding (8h) / Countdown</div>
+    <div style="padding:5px 8px 4px;border-bottom:1px solid var(--border);cursor:pointer" onclick="openFundingSheet('contract')" title="Funding Rate">
+      <div style="font-size:9px;color:var(--t2)" id="fundingLbl">Funding (8h) / Countdown</div>
       <div style="font-size:10px;font-family:var(--mono);color:var(--t1);font-weight:500" id="fundingVal">0.01000%/--:--:--</div>
     </div>
 
@@ -6468,8 +6470,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <div class="left-panel">
 
     <!-- Funding / Countdown (Direct-specific ids: futd-funding*) -->
-    <div style="padding:5px 8px 4px;border-bottom:1px solid var(--border)">
-      <div style="font-size:9px;color:var(--t2)">Funding (8h) / Countdown</div>
+    <div style="padding:5px 8px 4px;border-bottom:1px solid var(--border);cursor:pointer" onclick="openFundingSheet('direct')" title="Funding Rate">
+      <div style="font-size:9px;color:var(--t2)" id="futdFundingLbl">Funding (8h) / Countdown</div>
       <div style="font-size:10px;font-family:var(--mono);color:var(--t1);font-weight:500" id="futdFundingVal">0.01000%/--:--:--</div>
     </div>
 
@@ -11039,18 +11041,16 @@ function startFundingTimer() {
   function tick() {
     const now = new Date();
     const h = now.getUTCHours();
-    const next8h = (Math.floor(h / 8) + 1) * 8;
-    const nextTime = new Date(now);
-    nextTime.setUTCHours(next8h % 24, 0, 0, 0);
-    if (next8h >= 24) nextTime.setUTCDate(nextTime.getUTCDate() + 1);
-    const diff = nextTime - now;
+    // [v5.1-FUND-UI] รอบ funding ตาม Settings จริง (8 ชม. = 00/08/16 UTC เหมือนเดิม · 1 ชม. = ขอบชั่วโมง)
+    const _ivMs = fundingIntervalH() * 3600000;
+    const diff = (Math.floor(now.getTime() / _ivMs) + 1) * _ivMs - now.getTime();
     const hh = Math.floor(diff / 3600000);
     const mm = Math.floor((diff % 3600000) / 60000);
     const ss = Math.floor((diff % 60000) / 1000);
     S.funding.countdown = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
 
     // Log funding fee when crossing the 8h mark
-    const currentFundingHour = Math.floor(h / 8) * 8;
+    const currentFundingHour = Math.floor(now.getTime() / (fundingIntervalH() * 3600000));   // [v5.1-FUND-UI] id ของรอบ (ไม่ผูก 8 ชม.)
     if (_lastFundingHour !== currentFundingHour && typeof HIST !== 'undefined' && S.positions.length > 0) {
       // ⚠️ [AI WARNING - Fix4][v9 FIX] ตรวจ Sync Lock ก่อนหัก funding เสมอ
       // ถ้า loadOfflineState ยังไม่เสร็จ (refresh lock/grace period ยังคงอยู่) → ข้าม funding tick รอบนี้
@@ -11091,7 +11091,7 @@ function startFundingTimer() {
           ? S._fundingRates[p.coin]
           : (p.coin === S.coin ? S.funding.rate / 100 : 0);
         if (!fundingRate) return; // ยังไม่มี rate → ข้าม (จะได้รอบหน้าที่ cache พร้อม)
-        const fundingAmt = notional * fundingRate;
+        const fundingAmt = notional * fundingRate * Math.max(1, fundingIntervalH());   // [v5.1-FUND-SCALE] rate Hyperliquid = ต่อชั่วโมง → × ชั่วโมงของรอบ (ตรงกับ GAS)
         const charged = p.side === 'long' ? -fundingAmt : fundingAmt; // long pays, short receives
         // บันทึกประวัติ funding ทุก position (log ปกติทุก position)
         HIST.logFunding(p.symbol || (p.coin + 'USDT'), charged, p.earnContractId); // [v6-MYT-CTR]
@@ -11134,7 +11134,8 @@ function startFundingTimer() {
 
 function updateFunding() {
   const el = document.getElementById('fundingVal');
-  if (el) el.textContent = `${S.funding.rate.toFixed(5)}%/${S.funding.countdown||'--:--:--'}`;
+  const _lb = document.getElementById('fundingLbl'); if (_lb) _lb.textContent = `Funding (${fundingIntervalH()}h) / Countdown`;
+  if (el) el.textContent = `${(S.funding.rate * Math.max(1, fundingIntervalH())).toFixed(5)}%/${S.funding.countdown||'--:--:--'}`;   // [v5.1-FUND-UI] แสดง rate ต่อรอบ
 }
 
 function setApiStatus(ok, msg) {
@@ -34768,6 +34769,7 @@ function feeRatesEnsure(force) {
       const g = function (a, k) { const v = parseFloat(r && r[a] && r[a][k]); return _feeRateOk(v) ? v : null; };
       const d = { maker: g('direct', 'maker'), taker: g('direct', 'taker') };
       const c = { maker: g('contract', 'maker'), taker: g('contract', 'taker') };
+      try { const fh = parseFloat(r && r.funding && r.funding.interval_hours); if (fh > 0 && fh <= 24) { window._fundingH_ = fh; try { updateFunding(); } catch (_) {} try { futdUpdateFundingVal(); } catch (_) {} } } catch (_) {}   // [v5.1-FUND-UI]
       const sp = g('spot', 'taker'); if (sp != null) FEE_RATES.spot = { taker: sp };   // Spot (GAS เก่าที่ยังไม่มี spot → คงค่าเดิม)
       if (d.maker != null && d.taker != null && c.maker != null && c.taker != null) {
         FEE_RATES.direct = d; FEE_RATES.contract = c; FEE_RATES._ts = Date.now();
@@ -34800,6 +34802,114 @@ function _estFeeSet(ids, account, role, size, price) {
 function feeRatesRefreshUI() {
   try { if (typeof updateMaxCost === 'function') updateMaxCost(); } catch (_) {}
   try { if (typeof futdUpdateMaxCost === 'function') futdUpdateMaxCost(); } catch (_) {}
+}
+
+// ══════════════════════════════════════════════════════════════════
+// [v5.1-FUND-UI] แผง Funding Rate (กดที่แถบ "Funding (Nh) / Countdown") — ใช้ร่วม Contract + Direct
+//   ข้อมูล: Hyperliquid fundingHistory (rate ที่ settle ล่าสุด) + metaAndAssetCtxs (rate รอบถัดไป) · รอบ/ฐานคิดตรงกับ GAS (rate รายชั่วโมง × ชั่วโมงของรอบ)
+// ══════════════════════════════════════════════════════════════════
+// fundingIntervalH() ย้ายไปประกาศใน <script> แรกสุดของหน้า (ต้องมีก่อน startFundingTimer/futdStartFundingTimer ที่ทำงานตอนโหลด)
+function _fsFmtPct(x, d) { return (isFinite(x) ? (x >= 0 ? '' : '') + x.toFixed(d == null ? 5 : d) + '%' : '--'); }
+function closeFundingSheet() { const o = document.getElementById('fundSheetOv'); if (o) o.remove(); }
+async function openFundingSheet(mode) {
+  closeFundingSheet();
+  const isD = (mode === 'direct');
+  const coin = isD ? (FUTD.symbolCoin || 'BTC') : (S.coinMap[S.symbol] || S.coin);
+  const iv = Math.max(1, fundingIntervalH());
+  const ov = document.createElement('div');
+  ov.id = 'fundSheetOv';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+  ov.onclick = function (e) { if (e.target === ov) closeFundingSheet(); };
+  const box = document.createElement('div');
+  box.style.cssText = 'width:100%;max-width:480px;background:var(--bg2);color:var(--t1);border-radius:16px 16px 0 0;padding:18px 18px 22px;max-height:88vh;overflow:auto;font-size:13px';
+  ov.appendChild(box);
+  document.body.appendChild(ov);
+  const title = document.createElement('div');
+  title.style.cssText = 'font-size:18px;font-weight:600;margin-bottom:14px';
+  title.textContent = 'Funding Rate';
+  box.appendChild(title);
+  const rowsEl = document.createElement('div'); box.appendChild(rowsEl);
+  const addRow = function (label, value, color) {
+    const r = document.createElement('div');
+    r.style.cssText = 'display:flex;justify-content:space-between;padding:7px 0';
+    const a = document.createElement('span'); a.style.color = 'var(--t2)'; a.textContent = label;
+    const b = document.createElement('span'); b.style.cssText = 'font-family:var(--mono);' + (color ? 'color:' + color : ''); b.textContent = value;
+    r.appendChild(a); r.appendChild(b); rowsEl.appendChild(r); return b;
+  };
+  rowsEl.textContent = 'Loading…';
+  let prevH = null, nextH = null, hist = [];
+  try {
+    const hd = await hlPost({ type: 'fundingHistory', coin: _wsCoinName(coin), startTime: Date.now() - 86400000, ..._dexParam(coin) });
+    if (Array.isArray(hd) && hd.length) { hist = hd.slice(-24).reverse(); prevH = parseFloat(hd[hd.length - 1].fundingRate); }
+  } catch (e) { console.warn('[fundSheet] history', e && e.message); }
+  try {
+    const mc = await hlPost({ type: 'metaAndAssetCtxs', ..._dexParam(coin) });
+    if (Array.isArray(mc) && mc[0] && mc[1]) {
+      const idx = (mc[0].universe || []).findIndex(function (u) { return u && u.name === _wsCoinName(coin); });
+      if (idx > -1 && mc[1][idx]) { const f = parseFloat(mc[1][idx].funding); if (isFinite(f)) nextH = f; }
+    }
+  } catch (e) { console.warn('[fundSheet] ctx', e && e.message); }
+  if (nextH == null) nextH = prevH;
+  if (!document.body.contains(ov)) return;          // ผู้ใช้ปิดแผงระหว่างโหลด
+  rowsEl.textContent = '';
+  const ann = function (h) { return h == null ? NaN : h * 24 * 365 * 100; };
+  const per = function (h) { return h == null ? NaN : h * 100 * iv; };
+  // ประมาณการ funding fee ของ position ที่ถืออยู่ในเหรียญนี้ (long จ่ายเมื่อ rate>0)
+  let est = null;
+  try {
+    let ps = [];
+    if (isD) {
+      ps = ((FUTD.status && FUTD.status.positions) || []).filter(function (x) { return String(x.symbol || '').replace('USDT', '') === coin; })
+        .map(function (x) { return { side: String(x.side || '').toLowerCase(), size: parseFloat(x.size) || 0, px: parseFloat((FUTD.prices || {})[coin]) || parseFloat(x.entry_price) || 0 }; });
+    } else {
+      ps = (S.positions || []).filter(function (x) { return x.coin === coin && !x._direct; })
+        .map(function (x) { return { side: x.side, size: x.size, px: parseFloat(S.coinPrices[coin]) || x.mark || x.entry || 0 }; });
+    }
+    if (ps.length && nextH != null) {
+      est = 0;
+      ps.forEach(function (q) { const amt = q.size * q.px * nextH * iv; est += (q.side === 'long' ? -amt : amt); });
+    }
+  } catch (_) { est = null; }
+  const capPct = 4 * iv;   // Hyperliquid: เพดาน funding 4%/ชม.
+  addRow('Pair', coin + 'USDT');
+  addRow('Interval', iv + 'h');
+  addRow('Funding Cap / Floor', _fsFmtPct(capPct, 5) + ' / -' + _fsFmtPct(capPct, 5));
+  addRow('Previous Rate / Annualized', _fsFmtPct(per(prevH)) + ' / ' + _fsFmtPct(ann(prevH), 2));
+  addRow('Next Rate / Annualized', _fsFmtPct(per(nextH)) + ' / ' + _fsFmtPct(ann(nextH), 2));
+  addRow('Next Funding In', (isD ? FUTD.funding.countdown : S.funding.countdown) || '--:--:--');
+  addRow('Estimated Funding Fee', est == null ? '--' : ((est >= 0 ? '+' : '') + est.toFixed(6) + ' USDT'), est == null ? '' : (est >= 0 ? 'var(--g)' : 'var(--r)'));
+  const dirEl = addRow('Direction', nextH > 0 ? 'Long Pays Short' : (nextH < 0 ? 'Short Pays Long' : '--'));
+  if (nextH > 0) dirEl.style.color = 'var(--g)'; else if (nextH < 0) dirEl.style.color = 'var(--r)';
+  const note = document.createElement('div');
+  note.style.cssText = 'color:var(--t2);font-size:11px;line-height:1.5;margin:12px 0;border-top:1px solid var(--border);padding-top:10px';
+  note.textContent = '* The payment rate exchanged between the long and short positions for the next funding. If the funding rate is positive, longs pay shorts. If negative, shorts pay longs. Rate shown is per ' + iv + 'h interval (Hyperliquid hourly rate × ' + iv + ').';
+  box.appendChild(note);
+  const histBox = document.createElement('div'); histBox.style.cssText = 'display:none;margin-bottom:10px;font-family:var(--mono);font-size:11px';
+  hist.forEach(function (x) {
+    const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;padding:3px 0;color:var(--t2)';
+    const t = document.createElement('span'); t.textContent = new Date(x.time).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+    const v = document.createElement('span'); const fr = parseFloat(x.fundingRate); v.textContent = _fsFmtPct(fr * 100, 5) + ' /h'; v.style.color = fr >= 0 ? 'var(--g)' : 'var(--r)';
+    r.appendChild(t); r.appendChild(v); histBox.appendChild(r);
+  });
+  const mkBtn = function (txt, primary, fn) {
+    const b = document.createElement('button');
+    b.textContent = txt;
+    b.style.cssText = 'width:100%;border:0;border-radius:8px;padding:13px;font-size:15px;font-weight:600;margin-top:8px;cursor:pointer;' + (primary ? 'background:var(--y);color:#000' : 'background:var(--bg3);color:var(--t1)');
+    b.onclick = fn; return b;
+  };
+  box.appendChild(histBox);
+  box.appendChild(mkBtn('Funding Rate History', true, function () { histBox.style.display = histBox.style.display === 'none' ? 'block' : 'none'; }));
+  const anBox = document.createElement('div'); anBox.style.cssText = 'display:none;margin-top:10px;font-size:12px;color:var(--t2);line-height:1.6';
+  box.appendChild(mkBtn('Funding & Trade Analysis', false, function () {
+    // สรุปจากประวัติ funding ที่ผู้ใช้ได้/จ่ายจริง (HIST) ของเหรียญนี้
+    let list = [];
+    try { list = ((isD ? HIST.futdFundingFee : HIST.fundingFee) || []).filter(function (d) { return String(d.symbol || d.pair || '').replace('USDT', '') === coin; }); } catch (_) {}
+    let tot = 0, n = 0;
+    list.forEach(function (d) { const a = parseFloat(d.amount != null ? d.amount : d.amt); if (isFinite(a)) { tot += a; n++; } });
+    anBox.textContent = n ? ('Funding payments (' + coin + '): ' + n + ' records · net ' + (tot >= 0 ? '+' : '') + tot.toFixed(6) + ' USDT') : ('No funding records for ' + coin + ' yet.');
+    anBox.style.display = 'block';
+  }));
+  box.appendChild(anBox);
 }
 setTimeout(function () { feeRatesEnsure(); }, 4000);
 setInterval(function () { feeRatesEnsure(true); }, 600000);
@@ -43454,18 +43564,16 @@ function futdStartFundingTimer() {
   function tick() {
     const now = new Date();
     const h = now.getUTCHours();
-    const next8h = (Math.floor(h / 8) + 1) * 8;
-    const nextTime = new Date(now);
-    nextTime.setUTCHours(next8h % 24, 0, 0, 0);
-    if (next8h >= 24) nextTime.setUTCDate(nextTime.getUTCDate() + 1);
-    const diff = nextTime - now;
+    // [v5.1-FUND-UI] รอบ funding ตาม Settings จริง (8 ชม. = 00/08/16 UTC เหมือนเดิม · 1 ชม. = ขอบชั่วโมง)
+    const _ivMs = fundingIntervalH() * 3600000;
+    const diff = (Math.floor(now.getTime() / _ivMs) + 1) * _ivMs - now.getTime();
     const hh = Math.floor(diff / 3600000);
     const mm = Math.floor((diff % 3600000) / 60000);
     const ss = Math.floor((diff % 60000) / 1000);
     FUTD.funding.countdown = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0') + ':' + String(ss).padStart(2,'0');
     futdUpdateFundingVal();
     // re-fetch rate ทุก 8 ชั่วโมงเมื่อข้าม boundary
-    const curFundingHour = Math.floor(h / 8) * 8;
+    const curFundingHour = Math.floor(now.getTime() / (fundingIntervalH() * 3600000));   // [v5.1-FUND-UI]
     if (!FUTD._lastFundingHour) FUTD._lastFundingHour = curFundingHour;
     if (FUTD._lastFundingHour !== curFundingHour) {
       FUTD._lastFundingHour = curFundingHour;
@@ -43480,7 +43588,8 @@ function futdStartFundingTimer() {
 function futdUpdateFundingVal() {
   const el = document.getElementById('futdFundingVal');
   if (!el) return;
-  const rateStr = (FUTD.funding.rate || 0).toFixed(5) + '%';
+  const _lb = document.getElementById('futdFundingLbl'); if (_lb) _lb.textContent = 'Funding (' + fundingIntervalH() + 'h) / Countdown';
+  const rateStr = ((FUTD.funding.rate || 0) * Math.max(1, fundingIntervalH())).toFixed(5) + '%';   // [v5.1-FUND-UI] rate ต่อรอบ
   const cdStr   = FUTD.funding.countdown || '--:--:--';
   el.textContent = rateStr + '/' + cdStr;
   // สีตาม rate: บวก = เขียว, ลบ = แดง (Long จ่าย Short รับ เมื่อ rate บวก)

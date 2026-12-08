@@ -4242,11 +4242,20 @@ html{
           <span class="msb-src-pill" style="background:rgba(41,182,246,.12);color:var(--b);border:1px solid rgba(41,182,246,.3);" data-i18n="wr.fc.pSharpe">📡 Sharpe Data</span>
           <span class="msb-src-pill sheet" data-i18n="wr.fc.pBin">📋 Binance Data</span>
           <span class="msb-src-pill live">⚡ Hyperliquid</span>
-          <span class="msb-src-pill" style="background:rgba(255,213,79,.1);color:var(--y);border:1px solid rgba(255,213,79,.3);">📊 Binance OI/L-S</span>
+          <span class="msb-src-pill" style="background:rgba(255,213,79,.1);color:var(--y);border:1px solid rgba(255,213,79,.3);">📊 OI/L-S</span>
           <span class="msb-src-pill" style="background:rgba(206,147,216,.12);color:var(--p);border:1px solid rgba(206,147,216,.3);">🦎 CoinGecko/F&G</span>
           <span class="msb-src-pill" style="background:rgba(64,217,192,.1);color:#40d9c0;border:1px solid rgba(64,217,192,.3);">📈 CVD/OB</span>
           <span class="msb-src-pill ai" data-i18n="wr.fc.pAI">🤖 AI Synthesis</span>
         </div>
+      </div>
+
+      <!-- v65: สัญญาณจากเครื่องคำนวณเดียวกับบอท (ตัวหลัก) -->
+      <div id="msbBotSignal" style="padding:10px 14px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11px;line-height:1.7;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <b style="color:var(--g);">🤖 TCC Signal (Bot)</b>
+          <button type="button" onclick="msbLoadBotSignal()" style="margin-left:auto;padding:2px 10px;border-radius:5px;border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer;">🔄</button>
+        </div>
+        <div id="msbBotBody" style="color:var(--t2);">กด 🔄 หรือ วิเคราะห์ · Press 🔄 or Analyze</div>
       </div>
 
       <!-- Verdict + Confidence -->
@@ -4398,13 +4407,13 @@ html{
         <!-- Col 5 (v15 NEW): Binance OI / Long-Short Ratio -->
         <div class="msb-signal-col" style="border-color:rgba(255,213,79,.2);">
           <div class="msb-signal-col-title" style="color:var(--y);">
-            <span>📊</span> Binance OI/L-S
+            <span>📊</span> OI/L-S
             <span id="msbBinanceStatus" style="margin-left:auto;font-family:var(--mono);font-size:8px;color:var(--t2);font-weight:400;" data-i18n="s2.110">⏳ รอดึง...</span>
           </div>
           <div style="font-family:var(--mono);font-size:8px;color:var(--t2);margin-bottom:3px;">Open Interest · Long/Short Ratio · Taker</div>
           <!-- v17: data source indicator -->
           <div id="msbBinanceDataSrc" style="font-family:var(--mono);font-size:8px;color:var(--t2);margin-bottom:4px;">
-            📡 fapi.binance.com <span id="msbBinanceSrcStatus" style="color:var(--t2);">⏳</span>
+            📡 Binance / OKX <span id="msbBinanceSrcStatus" style="color:var(--t2);">⏳</span>
             &nbsp;·&nbsp; <span data-i18n="wr.fc.hlFb">HL fallback:</span> <span id="msbBinanceHlFallback" style="color:var(--t2);">—</span>
             &nbsp;|&nbsp; <span data-i18n="wr.fc.coins">coins:</span> <span id="msbBinanceCoinList" style="color:var(--y);">—</span>
           </div>
@@ -4435,7 +4444,7 @@ html{
           </div>
           <div style="font-family:var(--mono);font-size:8px;color:var(--t2);margin-bottom:3px;">Cumulative Vol Delta · Bid/Ask Depth · Futures</div>
           <div id="msbCVDDataSrc" style="font-family:var(--mono);font-size:8px;color:var(--t2);margin-bottom:4px;">
-            📡 fapi.binance.com <span id="msbCVDSrcStatus" style="color:var(--t2);">⏳</span>
+            📡 Binance / OKX / HL <span id="msbCVDSrcStatus" style="color:var(--t2);">⏳</span>
             &nbsp;|&nbsp; <span data-i18n="wr.fc.coins">coins:</span> <span id="msbCVDCoinList" style="color:#40d9c0;">—</span>
           </div>
           <div id="msbCVDDir" class="msb-signal-direction wait" style="display:none;">—</div>
@@ -6575,6 +6584,18 @@ async function _obFetchHLCVD(coin) {
   return _obBuildCVDFromHLTrades(trades);
 }
 
+// v65: ป้ายแหล่ง CVD ตามข้อมูลจริง
+function cvdSrcLabel(cvd) {
+  const n = {};
+  Object.values(cvd || {}).forEach(v => {
+    if (!v || !v.fetchOk) return;
+    const s = String(v.source || '').toLowerCase();
+    const k = s.indexOf('okx') >= 0 ? 'OKX' : (s.indexOf('hyper') >= 0 || s === 'hl') ? 'HL' : s.indexOf('binance') >= 0 ? 'BN' : '?';
+    n[k] = (n[k] || 0) + 1;
+  });
+  return Object.keys(n).map(k => k + ' ' + n[k]).join(' + ') || '—';
+}
+
 // ── OB: ดึง CVD จาก Binance ผ่าน GAS (เพราะ CORS block) ──────────────────────
 async function _obFetchBinanceCVD(coins) {
   if (!ALERT_CONFIG.appsScriptURL) return {};
@@ -6611,33 +6632,18 @@ async function obFetchData() {
   if (rowsEl) rowsEl.innerHTML = '<div class="ob-loading"><span class="ob-spin"></span>' + whT('s2.134') + (obRetryCount>0?whT('ob.retry',{a:obRetryCount,b:OB_MAX_RETRY}):'') + '</div>';
 
   try {
-    // ── Round 1: HL l2Book + HL recentTrades สำหรับทุก coin พร้อมกัน (browser direct) ──
-    const obPromises  = OB_COINS.map(c => _obFetchHLBook(c).catch(e => ({fetchOk:false,source:'hyperliquid',dataQuality:'none',error:e.message})));
-    const cvdPromises = OB_COINS.map(c => _obFetchHLCVD(c).catch(e  => ({fetchOk:false,source:'hyperliquid',dataQuality:'none',error:e.message})));
-    const [obResults, cvdResults] = await Promise.all([
-      Promise.all(obPromises),
-      Promise.all(cvdPromises),
+    // v65: Order book = HL · CVD = Binance/OKX ผ่าน GAS ก่อน → HL recentTrades เฉพาะเหรียญที่ไม่ได้
+    const [obResults, extCVD] = await Promise.all([
+      Promise.all(OB_COINS.map(c => _obFetchHLBook(c).catch(e => ({fetchOk:false,source:'hyperliquid',dataQuality:'none',error:e.message})))),
+      _obFetchBinanceCVD(OB_COINS),
     ]);
-
     const orderBook = {};
     const cvd       = {};
-    OB_COINS.forEach((coin,i) => {
+    await Promise.all(OB_COINS.map(async (coin,i) => {
       orderBook[coin] = obResults[i];
-      cvd[coin]       = cvdResults[i];
-    });
-
-    // ── Round 2 (optional): Binance CVD ผ่าน GAS เฉพาะ coin ที่ HL CVD fail ──
-    const cvdHLFailed = OB_COINS.filter(c => !cvd[c].fetchOk);
-    const cvdHLOk     = OB_COINS.filter(c =>  cvd[c].fetchOk);
-    // ลอง Binance CVD เฉพาะเมื่อ HL CVD fail ทั้งหมด (ป้องกัน quota waste)
-    if (cvdHLFailed.length > 0 && ALERT_CONFIG.appsScriptURL) {
-      const binCVD = await _obFetchBinanceCVD(cvdHLFailed);
-      cvdHLFailed.forEach(coin => {
-        if (binCVD[coin] && binCVD[coin].fetchOk) {
-          cvd[coin] = Object.assign(binCVD[coin], {dataQuality:'high'});
-        }
-      });
-    }
+      cvd[coin] = extCVD[coin] && extCVD[coin].fetchOk ? extCVD[coin]
+        : await _obFetchHLCVD(coin).catch(e => ({fetchOk:false,source:'hyperliquid',dataQuality:'none',error:e.message}));
+    }));
 
     // ── Build dataQualitySummary ──
     const cvdHighCount   = Object.values(cvd).filter(c=>c.dataQuality==='high').length;
@@ -6654,7 +6660,7 @@ async function obFetchData() {
     obRetryCount = 0;
 
     const dqs      = d.dataQualitySummary;
-    const qualBadge = dqs.isFallback?' 🔄HL':dqs.isPartialFallback?' ⚡mix':' ✅BN';
+    const qualBadge = ' CVD:' + cvdSrcLabel(d.cvd);
     console.log('[OB v41c] Browser direct — OB:', obOkCount+'/'+OB_COINS.length, '| CVD high='+cvdHighCount+' medium='+cvdMedCount);
 
     obRenderAll();
@@ -12724,7 +12730,7 @@ async function msbSynthesize() {
 
   // ── สร้างข้อความแจ้ง failed sources สำหรับ UI และ prompt ──
   const failedNames = { news:'Economic Calendar', sharpe:'TCC Data/Sharpe', sheet:'Whale Flow (Live+Historical)',
-                        binance:'Binance OI/L-S', cg:'CoinGecko/F&G', cvd:'CVD+OrderBook' };
+                        binance:'OI/L-S', cg:'CoinGecko/F&G', cvd:'CVD+OrderBook' };
   const failedList = failedSources.map(s => failedNames[s.key] || s.key).join(', ');
   const failedNote = failedSources.length > 0
     ? `\n⚠️ แหล่งข้อมูลที่ไม่มีข้อมูลจริง (${failedSources.length}/6 แหล่ง — ถูกยกเว้นจากการคำนวณ): ${failedList}`
@@ -12739,7 +12745,7 @@ async function msbSynthesize() {
   const dqBadge = document.getElementById('msbDataQualityBadge');
   if (dqBadge) {
     dqBadge.style.display = 'inline-block';
-    if (realCount === 7) {
+    if (realCount === 6) {
       dqBadge.textContent = whT('fc.dq6');
       dqBadge.style.borderColor = 'rgba(0,230,118,.4)';
       dqBadge.style.background  = 'rgba(0,230,118,.07)';
@@ -12766,6 +12772,9 @@ async function msbSynthesize() {
     return `${tf}: ${g.dir} ${g.conf}% (Bull:${g.bullScore}% Bear:${g.bearScore}%)`;
   }).join('\n');
 
+  await window._msbBotPromise;
+  const botNote = st.botText ? `\n━━━ สัญญาณจากบอท TCC (ผลหลัก — ให้อธิบายประกอบ ห้ามออกคำแนะนำสวนทาง ถ้าข้อมูลขัดกันให้ระบุว่าขัดและแนะนำรอ) ━━━\n${st.botText}\n` : '';
+
   const prompt = `คุณคือ Master Signal AI — สรุปสัญญาณเทรด crypto จาก ${realCount} แหล่งข้อมูลที่มีข้อมูลจริง (จากทั้งหมด 6 แหล่ง) พร้อม TIME-GRID FORECAST ล่วงหน้า 6 ช่วงเวลา เพื่อใช้วางแผนเข้าออก Order
 ${failedNote}
 
@@ -12779,7 +12788,7 @@ ${st.sharpeHasData ? (st.sharpeText||'').replace(/^[*_\s]*DIRECTION[^\n]*\n?/im,
 ${st.sheetHasData ? '✅' : '⛔'} [3] 🐋 Whale Flow (Live ≤90น. + Historical + Small Whale) → ${st.sheetDir} | ${st.sheetConf}% (น้ำหนัก 28% — สำคัญสุด)
 ${st.sheetHasData ? (st.sheetSummary||'').replace(/^[*_\s]*DIRECTION[^\n]*\n?/im,'').replace(/^[*_\s]*CONFIDENCE[^\n]*\n?/im,'').replace(/^[*_\s]*FORECAST_\d+H[^\n]*\n?/gim,'').trim().slice(0,340) : '⚠️ ยังไม่มีข้อมูล Whale Flow — ยกเว้นจากการคำนวณ'}
 
-${st.binanceHasData ? '✅' : '⛔'} [4] Binance OI / Long-Short → ${st.binanceDir} | ${st.binanceConf}% (น้ำหนัก 15%)
+${st.binanceHasData ? '✅' : '⛔'} [4] OI / Long-Short (Binance หรือ OKX) → ${st.binanceDir} | ${st.binanceConf}% (น้ำหนัก 15%)
 ${st.binanceHasData ? (st.binanceSummary||'').replace(/^[*_\s]*DIRECTION[^\n]*\n?/im,'').replace(/^[*_\s]*CONFIDENCE[^\n]*\n?/im,'').replace(/^[*_\s]*FORECAST_\d+H[^\n]*\n?/gim,'').trim().slice(0,160) : '⚠️ Binance Geo-block HTTP 451 (GAS server อยู่นอก TH) — ยกเว้นจากการคำนวณ'}
 
 ${st.cgHasData ? '✅' : '⛔'} [5] CoinGecko F&G + Dominance → ${st.cgDir} | ${st.cgConf}% (น้ำหนัก 7%)
@@ -12792,6 +12801,7 @@ ${st.cvdHasData && st.cvdData ? `• OB: ${Object.entries(st.cvdData.orderBook||
 
 🌐 Market Context:
 ${buildMarketCtxPromptText(st.marketCtx)}
+${botNote}
 
 ━━━ VOTE SUMMARY (เฉพาะ source ที่มีข้อมูลจริง ${realCount}/6 แหล่ง) ━━━
 ${bulls} BULLISH | ${bears} BEARISH | ${neutrals} NEUTRAL (จาก ${realCount} แหล่งที่มีข้อมูล)
@@ -13094,7 +13104,8 @@ async function msbAnalyzeBinanceOI() {
     if (bd.takerRatio) {
       takerLine = ` | Taker Buy/Sell: ${bd.takerRatio.buyRatio.toFixed(2)}`;
     }
-    binanceLines.push(`${coin}: OI ${oiStr}${lsLine}${takerLine}`);
+    const srcTag = bd.longShortRatio && bd.longShortRatio._source === 'okx' ? ' [L/S: OKX]' : '';
+    binanceLines.push(`${coin}: OI ${oiStr}${lsLine}${takerLine}${srcTag}`);
   }
 
   // HL Funding เป็น input เพิ่มเติม (ถ้ามี)
@@ -13481,7 +13492,7 @@ async function msbAnalyzeCVDOrderBook() {
     const obOkCoins  = Object.keys(d.orderBook || {}).filter(c => d.orderBook[c].fetchOk);
     // ✅ v41b: แสดง quality badge จาก dataQualitySummary (high=Binance, medium=HL fallback)
     const dqsF = d.dataQualitySummary || {};
-    const qualLabel = dqsF.isFallback ? '🔄HL' : dqsF.isPartialFallback ? '⚡mix' : '✅BN';
+    const qualLabel = cvdSrcLabel(d.cvd);
     if (srcStatusEl) { srcStatusEl.innerHTML = `<span style="color:${dqsF.isFallback ? 'var(--y)' : 'var(--g)'};">${qualLabel} CVD:${cvdOkCoins.length} OB:${obOkCoins.length}</span>`; }
     if (coinListEl)  coinListEl.textContent = cvdOkCoins.join(', ') || '—';
 
@@ -13548,15 +13559,7 @@ async function msbAnalyzeCVDOrderBook() {
   const cvdMedCount       = dqs.cvdMedium || 0;
 
   // สร้าง note สำหรับ AI prompt ตาม quality จริง (ไม่ลด confidence แบบ flat -10% อีกต่อไป)
-  let cvdFallbackNote = '';
-  if (isCVDFallback) {
-    // Binance fail ทั้งหมด → HL fallback ทุก coin → CVD noisy กว่า (aggregate จาก trades)
-    cvdFallbackNote = '\n⚠️ CVD/OB มาจาก Hyperliquid L2 ทั้งหมด (Binance geo-blocked) — CVD คำนวณจาก recentTrades aggregate (noisy กว่า klines) ให้ CONFIDENCE 1H/3H -10%, 6H+ -15%\n';
-  } else if (isPartialFallback) {
-    // บาง coin ได้ Binance บาง coin ได้ HL → ระบุให้ AI ทราบ
-    cvdFallbackNote = '\n📊 CVD/OB คุณภาพผสม: Binance klines (high quality) ' + cvdHighCount + ' coins, Hyperliquid fallback (medium quality) ' + cvdMedCount + ' coins — ใช้ Binance coins เป็น primary signal\n';
-  }
-  // isCVDFallback=false และ isPartialFallback=false → Binance ทุก coin → ไม่มี note ลด confidence
+  let cvdFallbackNote = '\n📊 แหล่ง CVD (จำนวนเหรียญ): ' + cvdSrcLabel(cvdData.cvd) + ' — BN=Binance, OKX=OKX, HL=Hyperliquid (HL คำนวณจากเทรดจำนวนน้อย ให้ลดความมั่นใจ)\n';
 
   const prompt = `คุณคือผู้เชี่ยวชาญ Futures Market Order Flow วิเคราะห์ CVD และ Order Book Depth สำหรับตลาด Crypto Derivatives พร้อม FORECAST ทิศทางล่วงหน้าทุก timeframe
 ${cvdFallbackNote}
@@ -13629,8 +13632,37 @@ Futures Risk: (1 ประโยค — ความเสี่ยง squeeze/l
   }
 }
 
+// v65: ดึงผลล่าสุดของบอท (ต้องเป็นสมาชิกที่ login — token ถูกแนบโดย fetch wrapper)
+async function msbLoadBotSignal() {
+  const el = document.getElementById('msbBotBody');
+  if (!el) return;
+  const th = (document.documentElement.getAttribute('data-lang') || 'th') === 'th';
+  const say = (a, b) => th ? a : b;
+  window._msbState.botText = '';
+  el.textContent = say('กำลังดึง...', 'Loading...');
+  try {
+    const r = await fetch(ALERT_CONFIG.appsScriptURL, { method:'POST', headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ action:'getSignalSnapshot' }), signal: AbortSignal.timeout(20000) });
+    const d = await r.json();
+    if (d.error === 'AUTH_REQUIRED') { el.textContent = say('สำหรับสมาชิก กรุณาเข้าสู่ระบบ', 'Members only. Please log in.'); return; }
+    if (d.shadow) { el.textContent = say('กำลังทดสอบระบบ ยังไม่เผยแพร่สัญญาณ', 'Testing in progress. Signals are not published yet.'); return; }
+    if (!d.ok || !d.signal) { el.textContent = say('ยังไม่มีสัญญาณ', 'No signal yet.'); return; }
+    if (d.ageMin > 90) { el.textContent = say('สัญญาณเก่า ' + d.ageMin + ' นาที จึงไม่แสดง', 'Signal is ' + d.ageMin + ' min old, hidden.'); return; }
+    const num = v => Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const lines = d.signal.coins.map(c => !c.dir
+      ? c.coin + '  ⏸ ' + say('รอดู', 'Wait') + (c.why ? ' (' + c.why + ')' : '')
+      : c.coin + '  ' + (c.dir > 0 ? '🟢 LONG ' : '🔴 SHORT ') + '★'.repeat(c.stars || 0) +
+        ' · Entry ' + num(c.entry[0]) + '–' + num(c.entry[1]) + ' · TP ' + num(c.tp[0]) + '–' + num(c.tp[1]) + ' · SL ' + num(c.sl));
+    window._msbState.botText = lines.join('\n');
+    el.style.whiteSpace = 'pre-line';
+    el.textContent = lines.join('\n') + '\n' + d.signal.timeStr + ' · ' +
+      say('ผลวิเคราะห์ AI ด้านล่างเป็นข้อมูลประกอบ · ไม่ใช่คำแนะนำการลงทุน', 'AI analysis below is supplementary · Not investment advice');
+  } catch (e) { el.textContent = say('ดึงสัญญาณไม่สำเร็จ', 'Could not load signal.'); }
+}
+
 async function msbRunAnalysis() {
   if (window._msbState.running) return;
+  window._msbBotPromise = msbLoadBotSignal();
   window._msbState.running = true;
 
   const btn = document.getElementById('msbRunBtn');

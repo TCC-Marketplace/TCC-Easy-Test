@@ -7387,11 +7387,8 @@ function _bkkHour() {
   return _bkkNow().getHours();
 }
 function _bkkTimeStr(d) {
-  // คืน "HH:MM:SS" ของ Date ที่ระบุ เป็น Bangkok time
-  // แทน d.toTimeString().slice(0,8) ซึ่งใช้ local timezone
-  const bkk = new Date((d || new Date()).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
-  const pad = n => String(n).padStart(2, '0');
-  return pad(bkk.getHours()) + ':' + pad(bkk.getMinutes()) + ':' + pad(bkk.getSeconds());
+  const t = (d || new Date()).getTime();   // v66: ไทย = UTC+7 คำนวณตรง เร็วกว่า toLocaleString
+  return isNaN(t) ? '' : new Date(t + 25200000).toISOString().slice(11, 19);
 }
 function _bkkTimeShort(d) {
   // คืน "HH:MM" ของ Date ที่ระบุ เป็น Bangkok time (ใช้แทน toTimeString().slice(0,5))
@@ -7581,25 +7578,36 @@ function addTrade(t) {
   if (t.mkt==='perps') { if(t.direction==='long'){lV+=t.usd;lC++;}else{sV+=t.usd;sC++;} }
   else { if(t.direction==='buy'){sbV+=t.usd;sbC++;}else{ssV+=t.usd;ssC++;} }
   if (t.usd >= 5000000) { megaTradesCount++; addMegaTrade(t); set('sbMegaCount', megaTradesCount+' 🐋'); }
-  updateStats();
-  renderFeed();
-  maybeMobileRefresh();
+  queueFeed();
   if (t.mkt==='perps' && t.usd>=50000 && t.wallet && t.wallet!=='—') {
     fetchLevForWallet(t.wallet, t.coin).then(lev => {
       if (lev) t.lev = lev;
-      checkAndAlert(t); renderFeed();
-      if (isMobile() && mobCurrentTab==='feed') renderMobileFeed();
+      checkAndAlert(t); queueFeed();
     });
     setTimeout(() => {
       if (!t.lev && t.wallet!=='—') {
         _levCache.delete(t.wallet.toLowerCase()+'|'+t.coin);
         fetchLevForWallet(t.wallet, t.coin).then(lev => {
-          if (lev && !t.lev) { t.lev=lev; renderFeed(); if(isMobile()&&mobCurrentTab==='feed')renderMobileFeed(); }
+          if (lev && !t.lev) { t.lev=lev; queueFeed(); }
         });
       }
     }, 3000);
   } else { checkAndAlert(t); }
 }
+
+// v66: รวมการวาด Feed วินาทีละครั้ง และไม่วาดเมื่อมองไม่เห็น
+let _feedT = null;
+function queueFeed() { if (!_feedT && !document.hidden) _feedT = setTimeout(flushFeedUI, 1000); }
+function flushFeedUI() {
+  _feedT = null;
+  if (_levCache.size > 2000) _levCache.clear();
+  updateStats();
+  const b = document.getElementById('tBody');
+  if (b && b.closest('table').getClientRects().length) renderFeed();
+  const m = document.getElementById('mobileCards');
+  if (m && m.getClientRects().length) maybeMobileRefresh();
+}
+document.addEventListener('visibilitychange', queueFeed);
 
 function renderFeed() {
   let rows = allTrades;
@@ -8473,12 +8481,7 @@ async function loadSheetData(opts) {
   }
   if (opts.waitFull && _AD.runP) await Promise.race([_AD.runP.full, _adSleep(opts.maxWaitMs || 15000)]);
 }
-// โหลดเงียบๆ ล่วงหน้าตั้งแต่เปิดหน้า (ผู้ใช้เข้าแท็บ Analytics/Forecast จะเห็นข้อมูลทันที)
-(function () {
-  const go = () => setTimeout(() => { const run = () => { try { loadSheetData({ prefetch: true }).catch(() => {}); } catch (e) {} };
-    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 6000 }); else run(); }, 3000);
-  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
-})();
+// v66: ไม่โหลดล่วงหน้าแล้ว — โหลดเมื่อเปิดแท็บ Analytics/Forecast
 
 // (v53 เดิม — ใช้เป็น fallback เมื่อ GAS ยังไม่ได้ Deploy v54 เท่านั้น)
 async function _loadSheetDataLegacy() {
@@ -14318,6 +14321,8 @@ function fcSubTab(tab) {
       reject(new Error('GViz Script error GID ' + gid));
       _wdGvizFlush();
     };
+    script.onload = () => script.remove();
+    script.addEventListener('error', () => script.remove());
     document.head.appendChild(script);
   }
 
@@ -14650,6 +14655,15 @@ function fcSubTab(tab) {
      เดิม: Apps Script ก่อน แต่ parser ผิดรูปแบบ (ได้ 0 แถวเสมอ) → เสียเวลารอ 2 request แล้วค่อยตกมา GViz */
   let _wdLoading = false;
   async function wdLoadAll() {
+    try {   // v66: ใช้ cache ชุดเดียวกับ Analytics (D1 ก่อน · ดึงเฉพาะแถวใหม่)
+      await loadSheetData({ force: true, waitFull: true, maxWaitMs: 60000 });
+      const W = _AD.st.W, S = _AD.st.S;
+      if (W.done && S.done && Date.now() - W.newest < 3600000) {
+        const conv = r => ({ timestamp: new Date(r[7]), wallet: String(r[1] || '').trim(), coin: String(r[2] || '').toUpperCase(),
+          direction: String(r[3] || '').toUpperCase(), usdValue: r[4], hour: +r[0].slice(11, 13) });
+        return { big: W.rows.map(conv), small: S.rows.filter(r => r[4] >= WD_SW_MIN_USD).map(conv), via: 'Cache D1/GAS' };
+      }
+    } catch (e) { console.warn('WD: cache ใช้ไม่ได้', e); }
     try {
       const b = await wdLoadCsvGViz(WD_BIG_GID);
       const s = await wdLoadCsvGViz(WD_SMALL_GID, WD_SW_MIN_USD);
@@ -15308,7 +15322,7 @@ function calcLiqZonesFrontend(pAgg) {
 ═══════════════════════════════════════════════════════ */
 let _hlTag = 0; // instance tag — ป้องกัน stale onclose ของ instance เก่า fire หลัง replace
 function connectWS() {
-  if (window.__pgFrozen) return;   // v37c
+  if (window.__pgFrozen || window.__hunterPaused) return;   // v37c
   if (ws) { try { ws.close(); } catch (_) {} }
   document.getElementById('wsLbl').textContent = whT('hn.wsConnecting');
   document.getElementById('wsDot').classList.remove('live');
@@ -15361,7 +15375,7 @@ function connectWS() {
 ═══════════════════════════════════════════════════════ */
 let _bnTag = 0; // instance tag — ป้องกัน stale onclose ของ instance เก่า fire หลัง replace
 function connectBinanceWS() {
-  if (window.__pgFrozen) return;   // v37c
+  if (window.__pgFrozen || window.__hunterPaused) return;   // v37c
   if (bnWS) { try { bnWS.close(); } catch (_) {} }
   if (wsIsBlocked('binance')) return; // blocked ถาวรแล้ว — ไม่ลองใหม่
   const sym = exchSymbol().toLowerCase();
@@ -15424,7 +15438,7 @@ function connectBinanceWS() {
 ═══════════════════════════════════════════════════════ */
 let _bnLiqTag = 0; // instance tag — ป้องกัน stale onclose ของ instance เก่า
 function connectBinanceLiqWS() {
-  if (window.__pgFrozen) return;   // v37c
+  if (window.__pgFrozen || window.__hunterPaused) return;   // v37c
   if (bnLiqWS) { try { bnLiqWS.close(); } catch (_) {} }
   if (wsIsBlocked('binanceLiq')) return; // blocked ถาวรแล้ว — ไม่ลองใหม่
   const tag = ++_bnLiqTag;
@@ -17940,6 +17954,26 @@ window.HistoryModule = (function () {
     try { connectAllExchangeFeeds(); } catch (_) {}
     try { connectBinanceLiqWS(); } catch (_) {}
   });
+})();
+</script>
+<script>
+/* v66: หยุด Hunter เมื่อออกจากแท็บหรือซ่อนหน้าต่าง แล้วต่อใหม่เมื่อกลับมา */
+(function () {
+  function sync() {
+    if (!window._hunterInited || typeof rafId === 'undefined' || !rafId) return;
+    const p = document.getElementById('hunterPanel');
+    const off = document.hidden || !p || p.style.display === 'none';
+    if (off === !!window.__hunterPaused) return;
+    window.__hunterPaused = off;
+    if (!off) { resize(); startLoop(); init(); return; }
+    cancelAnimationFrame(rafId);
+    clearInterval(aggTimer); clearInterval(priceTimer);
+    clearTimeout(hmTimer); hmTimer = null; clearTimeout(_pricePendTimer); _pricePendTimer = null;
+    LQ.pollGen++; _hlTag++; _bnTag++; _bnLiqTag++; _sseTag++;
+    [ws, bnWS, bnLiqWS, tradesSSE].forEach(c => { try { if (c) c.close(); } catch (_) {} });
+  }
+  setInterval(sync, 1000);
+  document.addEventListener('visibilitychange', sync);
 })();
 </script>
 </body>

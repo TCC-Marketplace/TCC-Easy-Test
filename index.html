@@ -1,4 +1,4 @@
-<!-- [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
+<!-- [v4.36-OVERLAY-Z] หน้าเต็มจอฝากเหรียญอยู่เหนือเมนูบน + Esc ปิด · [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
@@ -53256,6 +53256,11 @@ render();
   #page-home>.hm-tabs,#astTopTabs{display:none!important}
   /* [v4.33-SUBNAV-ALWAYS] แสดงค้างทุกหน้า · ไม่มีเส้นคั่น เมนูต่อเนื่องในเฟรมเดียว · ซ่อนเมนู Assets (ย้ายไปอยู่ในแท็บย่อยแทน) */
   #ni-assets{display:none!important}
+  /* [v4.36-OVERLAY-Z] หน้าเต็มจอของ Assets (เลือกเหรียญ/เลือกเครือข่าย/ที่อยู่ฝาก) เดิม z-index 300–500 ต่ำกว่าเมนูบน (500) → ส่วนหัวที่มีปุ่ม ← ถูกเมนูบนบัง กดออกไม่ได้
+     ยกให้อยู่เหนือเมนูบน (ลำดับซ้อนเดิมคงไว้: ที่อยู่ฝาก < เลือกเหรียญ < เลือกเครือข่าย) เหมือน overlay ค้นหาเหรียญของ Trade ที่ 600 */
+  #ast-page-deposit-address{z-index:600!important}
+  #ast-overlay-select-coin{z-index:610!important}
+  #ast-overlay-choose-network{z-index:620!important}
   .bnav .dsk-subnav.on{display:flex;align-items:center;height:var(--nav-h);margin-left:0;padding-left:0;border-left:0;min-width:0;overflow-x:auto;scrollbar-width:none}
   .bnav .dsk-subnav.on::-webkit-scrollbar{display:none}
   .bnav .dsk-sub{flex:none;padding:0 12px;height:var(--nav-h);display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;position:relative;white-space:nowrap;transition:color .15s}
@@ -53736,6 +53741,16 @@ render();
   window.addEventListener('load', subInit);
   MQ.addEventListener && MQ.addEventListener('change', subSync);
   setInterval(subSync, 500);
+
+  /* [v4.36-OVERLAY-Z] กด Esc = ปิดหน้าเต็มจอบนสุดของ Assets (เรียกฟังก์ชันปิดเดิม) · เฉพาะเดสก์ท็อป */
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Escape' || !MQ.matches) return;
+    var chain=[['ast-overlay-choose-network','astCloseChooseNetwork'],['ast-overlay-select-coin','astCloseSelectCoin'],['ast-page-deposit-address','astCloseDepositAddress']];
+    for(var i=0;i<chain.length;i++){
+      var el=$(chain[i][0]), fn=window[chain[i][1]];
+      if(el && typeof fn==='function' && getComputedStyle(el).display!=='none'){ try{ fn(); }catch(er){} e.preventDefault(); return; }
+    }
+  });
 
   placeFutdPanel();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', placeFutdPanel);

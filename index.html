@@ -1,3 +1,5 @@
+<!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
+<!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
      [v4.27-FILTER-1] Order Sorting (Creation / Update Time) ใช้งานได้จริง: เรียงตาม _createdTs / _updatedTs (เพิ่มใน _mapGasOrderHistory + _mapGasFutdOrder) · เวลาที่แสดงในแถวตามโหมดที่เลือก (Contract + Direct)
      [v4.27-FILTER-2] Status: คำสะกด Cancelled/Canceled เทียบแบบ normalize (_mytStN) · เทียบแบบตรงตัว (เดิม includes → เลือก Filled แล้วติด Partially Filled / เลือก Partially Filled แล้วติด Filled)
@@ -3369,6 +3371,8 @@ setTimeout(tccSyncUrlLang,0);
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;700&family=Cinzel:wght@900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
+  /* [v4.28-RESPONSIVE] ความกว้างกรอบแอป/overlay — มือถือ 480 · แท็บเล็ตและเดสก์ท็อปปรับที่บล็อกท้ายไฟล์ */
+  --app-max:480px;--ov-max:480px;--nav-w:0px;
   --bg:#0b0e11;--bg2:#161a1e;--bg3:#1c2127;--bg4:#252930;--bgh:#2a2f38;
   --t1:#eaecef;--t2:#848e9c;--t3:#5e6673;
   --g:#0ecb81;--gbg:#0d2c1e;--r:#f6465d;--rbg:#2d1117;
@@ -3507,7 +3511,7 @@ details[open] .comm-donut-summary .chev{transform:rotate(180deg)}
 .comm-pag-btn{padding:5px 11px;border-radius:8px;font-size:12px;font-weight:700}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;overflow-x:hidden}
-body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px;max-width:480px;margin:0 auto;min-height:100vh}
+body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px;max-width:var(--app-max);margin:0 auto;min-height:100vh}
 ::-webkit-scrollbar{width:3px;height:3px}
 /* ═══ PAGE SYSTEM ═══ */
 .page{display:none!important}
@@ -3966,7 +3970,7 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .ast-spot-seg-tab.active{background:var(--bg3);border-radius:8px 8px 0 0;color:var(--t1);border-bottom-color:var(--y)}
 .ast-sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
 .ast-sheet-overlay.visible{opacity:1;pointer-events:all}
-.ast-bottom-sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;background:var(--bg2);border-radius:16px 16px 0 0;z-index:201;transition:transform .35s cubic-bezier(.32,1,.23,1);max-height:90vh;overflow-y:auto}
+.ast-bottom-sheet{position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:var(--ov-max);background:var(--bg2);border-radius:16px 16px 0 0;z-index:201;transition:transform .35s cubic-bezier(.32,1,.23,1);max-height:90vh;overflow-y:auto}
 .ast-bottom-sheet.open{transform:translateX(-50%) translateY(0)}
 
 /* ── [v9] Back-button exit confirm + Soft Refresh FAB ── */
@@ -3985,7 +3989,7 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .ast-dep-method-item{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;border-radius:12px;margin:0 12px 10px;background:var(--bg3);transition:background .15s}
 .ast-dep-method-item:hover{background:#2e333b}
 .ast-dep-method-icon{width:44px;height:44px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-#ast-overlay-select-coin{position:fixed;inset:0;background:var(--bg);z-index:400;max-width:480px;margin:0 auto;display:none;flex-direction:column}
+#ast-overlay-select-coin{position:fixed;inset:0;background:var(--bg);z-index:400;max-width:var(--ov-max);margin:0 auto;display:none;flex-direction:column}
 #ast-overlay-select-coin.active{display:flex}
 .ast-select-coin-header{display:flex;align-items:center;padding:14px 16px 12px;gap:12px;background:var(--bg)}
 .ast-select-coin-header h2{font-size:17px;font-weight:700;flex:1;text-align:center}
@@ -4004,12 +4008,12 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .ast-coin-list-item:hover{background:var(--bg3)}
 .ast-coin-name{font-size:15px;font-weight:600}
 .ast-coin-fullname{font-size:12px;color:var(--t2);margin-top:2px}
-#ast-overlay-choose-network{position:fixed;inset:0;background:var(--bg);z-index:500;max-width:480px;margin:0 auto;display:none;flex-direction:column;overflow-y:auto}
+#ast-overlay-choose-network{position:fixed;inset:0;background:var(--bg);z-index:500;max-width:var(--ov-max);margin:0 auto;display:none;flex-direction:column;overflow-y:auto}
 #ast-overlay-choose-network.active{display:flex;flex-direction:column}
 .ast-choose-net-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
 .ast-network-item{margin:0 16px 12px;background:var(--bg3);border-radius:12px;padding:16px;cursor:pointer;transition:background .15s;border:1.5px solid transparent}
 .ast-network-item:hover{border-color:var(--y)}
-#ast-page-deposit-address{display:none;position:fixed;inset:0;background:var(--bg);z-index:300;max-width:480px;margin:0 auto;overflow-y:auto}
+#ast-page-deposit-address{display:none;position:fixed;inset:0;background:var(--bg);z-index:300;max-width:var(--ov-max);margin:0 auto;overflow-y:auto}
 #ast-page-deposit-address.active{display:block}
 .ast-dep-addr-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
 .ast-hideable{transition:filter .2s}
@@ -4326,7 +4330,7 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .ch-tooltip-time{font-size:9px;color:var(--t3);font-family:var(--mono);margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid rgba(43,49,57,0.6)}
 
 /* ── BOTTOM NAV ── */
-.bnav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:200}
+.bnav{position:fixed;bottom:0;left:0;right:0;max-width:var(--app-max);margin:0 auto;background:var(--bg2);border-top:1px solid var(--border);display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:200}
 .ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 0 5px;gap:3px;cursor:pointer;user-select:none;transition:opacity .15s}
 .ni:hover{opacity:.8}
 .ni svg{width:19px;height:19px}
@@ -4479,7 +4483,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   inset:0;
   background:var(--bg);
   z-index:600;
-  max-width:480px;
+  max-width:var(--ov-max);
   margin:0 auto;
   flex-direction:column;
   overflow:hidden;
@@ -4505,7 +4509,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   inset:0;
   background:var(--bg);
   z-index:700;
-  max-width:480px;
+  max-width:var(--ov-max);
   margin:0 auto;
   flex-direction:column;
   overflow-y:auto;
@@ -4649,7 +4653,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   inset:0;
   background:var(--bg);
   z-index:3001; /* [fix] ต้องสูงกว่า #myTradesOverlay (3000) ไม่งั้นโดนบังตอนเปิดจาก Transaction History */
-  max-width:480px;
+  max-width:var(--ov-max);
   margin:0 auto;
   flex-direction:column;
   overflow-y:auto;
@@ -5391,7 +5395,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     </div>
   </div>
 
-  <div style="overflow-y:auto;flex:1;padding-bottom:68px">
+  <div style="overflow-y:auto;flex:1;padding-bottom:68px" id="spTradeWrap">
     <!-- SYMBOL HEADER -->
     <div class="sp-sym-hdr">
       <div class="sp-sym-name" onclick="openSpotCoinSearch()">
@@ -5512,6 +5516,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <div class="sp-ob-col-hdr">
           <span>Price<br><span style="font-size:8px;color:var(--t3)">(USDT)</span></span>
           <span style="text-align:right">Amount<br><span style="font-size:8px;color:var(--t3)" id="spObUnit">(ETH)</span></span>
+          <span class="sp-ob-th-total" style="text-align:right">Total</span><!-- [v4.29-BINANCE-DESKTOP] -->
         </div>
         <!-- Asks (sells) - shown reversed (lowest ask at bottom) -->
         <div class="sp-ob-asks" id="spAskList"></div>
@@ -5629,7 +5634,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       position:fixed;
       bottom:52px;
       left:0;right:0;
-      max-width:480px;
+      max-width:var(--app-max);
       margin:0 auto;
       z-index:150;
       background:var(--bg);
@@ -5842,7 +5847,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #transferOverlay{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #transferOverlay.open{display:flex}
 #transferSheet{
-  width:100%;max-width:480px;background:var(--bg);
+  width:100%;max-width:var(--ov-max);background:var(--bg);
   border-radius:16px 16px 0 0;
   max-height:92vh;overflow:hidden;display:flex;flex-direction:column;
   transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1,.23,1);
@@ -5897,7 +5902,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #tfWalletSheet{position:fixed;inset:0;z-index:2100;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
 #tfWalletSheet.open{display:flex}
 .tf-wallet-panel{
-  width:100%;max-width:480px;background:var(--bg);
+  width:100%;max-width:var(--ov-max);background:var(--bg);
   border-radius:16px 16px 0 0;
   max-height:75vh;overflow:hidden;display:flex;flex-direction:column;
   transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1,.23,1);
@@ -5923,7 +5928,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #tfSuccessSheet{position:fixed;inset:0;z-index:2200;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 #tfSuccessSheet.open{display:flex}
 .tf-success-panel{
-  width:100%;max-width:480px;background:var(--bg);
+  width:100%;max-width:var(--ov-max);background:var(--bg);
   border-radius:16px 16px 0 0;padding:32px 24px 40px;
   text-align:center;
   transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1,.23,1);
@@ -5950,7 +5955,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #tpslSheet.open #tpslSheetBg{opacity:1}
 #tpslSheetPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   max-height:90vh;overflow-y:auto;
@@ -5963,7 +5968,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #closeConfirmSheet.open #closeConfirmBg{opacity:1}
 #closeConfirmPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   overflow:hidden;
@@ -5974,7 +5979,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #cpsSheet.open{pointer-events:all}
 #cpsBg{position:absolute;inset:0;background:rgba(0,0,0,.62);opacity:0;transition:opacity .25s}
 #cpsSheet.open #cpsBg{opacity:1}
-#cpsPanel{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(105%);width:100%;max-width:480px;
+#cpsPanel{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(105%);width:100%;max-width:var(--ov-max);
   max-height:94vh;overflow-y:auto;overscroll-behavior:contain;background:#1e2431;color:#eaecef;border-radius:16px 16px 0 0;
   padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));transition:transform .3s cubic-bezier(.32,1,.23,1);
   font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
@@ -6315,7 +6320,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   position:fixed;
   bottom:52px;
   left:0;right:0;
-  max-width:480px;
+  max-width:var(--app-max);
   margin:0 auto;
   z-index:150;
   background:var(--bg);
@@ -6812,7 +6817,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     .aft-empty-sub{font-size:12px;color:var(--t3)}
     .aft-empty-btn{margin-top:6px;padding:8px 22px;background:var(--y);color:#1a1d22;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer}
     /* Dropdown filter sheet */
-    .aft-filter-sheet{position:fixed;bottom:-100%;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg2);border-radius:16px 16px 0 0;z-index:500;transition:bottom .28s ease;padding-bottom:24px;box-shadow:0 -4px 24px rgba(0,0,0,.4)}
+    .aft-filter-sheet{position:fixed;bottom:-100%;left:50%;transform:translateX(-50%);width:100%;max-width:var(--ov-max);background:var(--bg2);border-radius:16px 16px 0 0;z-index:500;transition:bottom .28s ease;padding-bottom:24px;box-shadow:0 -4px 24px rgba(0,0,0,.4)}
     .aft-filter-sheet.open{bottom:0}
     .aft-filter-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:499;display:none}
     .aft-filter-overlay.open{display:block}
@@ -7177,7 +7182,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     }
     .claim-confirm-overlay.open{display:flex}
     .claim-confirm-sheet{
-      width:100%;max-width:480px;background:var(--bg2);
+      width:100%;max-width:var(--ov-max);background:var(--bg2);
       border-radius:20px 20px 0 0;padding:0 0 env(safe-area-inset-bottom,0);
       transform:translateY(100%);transition:transform .28s cubic-bezier(.32,1,.5,1);
     }
@@ -7264,7 +7269,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     /* Modal overlay */
     .earn-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:800;display:none;align-items:flex-end;justify-content:center}
     .earn-modal-overlay.open{display:flex}
-    .earn-modal{background:var(--bg2);border-radius:16px 16px 0 0;width:100%;max-width:480px;padding-bottom:env(safe-area-inset-bottom,20px);max-height:90vh;overflow-y:auto}
+    .earn-modal{background:var(--bg2);border-radius:16px 16px 0 0;width:100%;max-width:var(--ov-max);padding-bottom:env(safe-area-inset-bottom,20px);max-height:90vh;overflow-y:auto}
     .earn-modal-handle{width:40px;height:4px;background:var(--bg3);border-radius:2px;margin:12px auto 8px}
     .earn-modal-title{font-size:17px;font-weight:700;padding:4px 20px 14px;border-bottom:1px solid var(--border)}
     .earn-form-group{padding:14px 20px 0}
@@ -8674,7 +8679,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 <!-- ดู astOpenCommissionDashboard()/astCloseCommissionDashboard() ด้านล่าง — เป็นการ "เปิด/ปิด" -->
 <!-- overlay ล้วนๆ ไม่มีการ navigate ทั้งหน้าอีกต่อไป member2.html เองไม่ถูกแก้ business logic ใดๆ -->
 <!-- (แก้เฉพาะ goBack()/_tcGoToCommissionTransfer() ให้ postMessage แทนการ redirect เมื่ออยู่ใน iframe) -->
-<div id="astCommDashOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:4500;max-width:480px;margin:0 auto;flex-direction:column">
+<div id="astCommDashOverlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:4500;max-width:var(--ov-max);margin:0 auto;flex-direction:column">
   <iframe id="astCommDashFrame" src="about:blank" title="Referral / Team" style="flex:1;width:100%;height:100%;border:0;background:var(--bg)"></iframe>
 </div>
 
@@ -8682,7 +8687,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 <!-- แยกจาก transferOverlay/TF เจตนา — one-direction: Commission → Spot Wallet -->
 <!-- ใช้ layout เดียวกับ transferOverlay (tf-header / tf-body / tf-from-to / tf-coin / tf-amount) -->
 <div id="commTfOverlay" onclick="astCommTfOverlayClick(event)" style="position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center">
-  <div id="commTfSheet" style="background:var(--bg);width:100%;max-width:480px;border-radius:16px 16px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1,.23,1)">
+  <div id="commTfSheet" style="background:var(--bg);width:100%;max-width:var(--ov-max);border-radius:16px 16px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,1,.23,1)">
 
     <!-- Header -->
     <div class="tf-header">
@@ -8875,7 +8880,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 </div>
 
 <!-- ════ SPOT: COIN SEARCH OVERLAY ════ -->
-<div id="spot-coin-search-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:600;max-width:480px;margin:0 auto;flex-direction:column">
+<div id="spot-coin-search-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:600;max-width:var(--ov-max);margin:0 auto;flex-direction:column">
   <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--bg2)">
     <span style="cursor:pointer;font-size:20px;color:var(--t2);line-height:1" onclick="closeSpotCoinSearch()">←</span>
     <div style="flex:1;background:var(--bg4);border:1px solid var(--bl);border-radius:20px;display:flex;align-items:center;gap:7px;padding:7px 12px">
@@ -9152,7 +9157,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 /* ── Chart panel (page-futures-direct) ── */
 #futdChartPanel{
   position:fixed;bottom:52px;left:0;right:0;
-  max-width:480px;margin:0 auto;
+  max-width:var(--app-max);margin:0 auto;
   z-index:150;background:var(--bg);
   border-top:1px solid var(--border);
   box-shadow:0 -2px 12px rgba(0,0,0,.35);
@@ -9202,7 +9207,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #futdTpslSheet.open #futdTpslBg{opacity:1}
 #futdTpslPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   max-height:80vh;overflow-y:auto;
@@ -9215,7 +9220,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #futdEditOrderSheet.open #futdEditOrderBg{opacity:1}
 #futdEditOrderPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   max-height:85vh;overflow-y:auto;
@@ -9575,7 +9580,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
 <!-- ════ [v4.25-FUTD-ORDDETAIL] FUTURES-DIRECT: Order detail page (My Trades → Order History → กดแถว) ════ -->
 <style>
-#futdOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#futdOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:var(--ov-max);overflow:hidden;visibility:hidden}
 #futdOrdDetail.open{transform:translateX(0);visibility:visible}
 .fod-head{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 16px;flex-shrink:0}
 .fod-back{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;padding:6px;color:var(--t1);cursor:pointer}
@@ -9604,7 +9609,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
 <!-- ════ [v4.26-CTR-ORDDETAIL-2] FUTURES-CONTRACT: Order detail page (My Trades → Futures-Contract → Order History → กดแถว) · ใช้คลาส .fod-* ร่วมกับ Direct ════ -->
 <style>
-#ctrOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#ctrOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:var(--ov-max);overflow:hidden;visibility:hidden}
 #ctrOrdDetail.open{transform:translateX(0);visibility:visible}
 </style>
 <div id="ctrOrdDetail"></div>
@@ -9615,7 +9620,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #futdRzSheet.open{pointer-events:all}
 #futdRzBg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
 #futdRzSheet.open #futdRzBg{opacity:1}
-#futdRzPanel{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;background:var(--bg2);border-radius:16px 16px 0 0;transition:transform .35s cubic-bezier(.32,1,.23,1);max-height:80vh;display:flex;flex-direction:column}
+#futdRzPanel{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:var(--ov-max);background:var(--bg2);border-radius:16px 16px 0 0;transition:transform .35s cubic-bezier(.32,1,.23,1);max-height:80vh;display:flex;flex-direction:column}
 #futdRzSheet.open #futdRzPanel{transform:translateX(-50%) translateY(0)}
 .futd-rz-sum{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
 .futd-rz-lbl{font-size:10px;color:var(--t3);margin-bottom:2px}
@@ -9657,7 +9662,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #futdMarginSheet.open #futdMarginBg{opacity:1}
 #futdMarginPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   max-height:80vh;overflow-y:auto;
@@ -9739,7 +9744,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 #futdLevSheet.open #futdLevSheetBg{opacity:1}
 #futdLevSheetPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:16px 16px 0 0;
   transition:transform .35s cubic-bezier(.32,1,.23,1);
   max-height:90vh;overflow-y:auto;
@@ -10216,7 +10221,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   position: fixed;
   bottom: calc(52px + env(safe-area-inset-bottom, 0px));
   left: 0; right: 0;
-  max-width: 480px;
+  max-width:var(--app-max);
   margin: 0 auto;
   z-index: 199;
   background: var(--bg2);
@@ -10259,7 +10264,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 /* ── Logo header ── */
 .lg-header {
   width: 100%;
-  max-width: 480px;
+  max-width:var(--ov-max);
   padding: 32px 20px 0;
   text-align: center;
 }
@@ -10676,7 +10681,7 @@ textarea.tc-inp{resize:vertical;min-height:72px;}
 .ecoP-btn{margin-top:8px;width:100%}
 #ecoP-ov{display:none;position:fixed;inset:0;z-index:9800;background:rgba(0,0,0,.72)}
 #ecoP-ov.on{display:block}
-.ecoP-box{width:100%;max-width:480px;height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.ecoP-box{width:100%;max-width:var(--ov-max);height:100%;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
 .ecoP-bar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid var(--border);background:var(--bg2);font-size:.8rem;font-weight:700;color:var(--y)}
 .ecoP-x{background:var(--bg3);border:1px solid var(--border);color:var(--t1);border-radius:20px;padding:6px 14px;font-family:inherit;font-weight:600;font-size:.76rem;cursor:pointer}
 #ecoP-fr{flex:1;width:100%;border:0;background:#050914}
@@ -16824,12 +16829,15 @@ async function loadSpotData() {
   }
 }
 
+// [v4.29-BINANCE-DESKTOP] เดสก์ท็อปแสดง 20 ระดับ มือถือ 11 เท่าเดิม
+function _deskFmtK(v){ v=+v||0; if(v>=1e9)return (v/1e9).toFixed(2)+'B'; if(v>=1e6)return (v/1e6).toFixed(2)+'M'; if(v>=1e3)return (v/1e3).toFixed(2)+'K'; return v.toFixed(2); }
+function _spObDepth(){ try{ return window.matchMedia('(min-width:1024px)').matches ? 20 : 11; }catch(e){ return 11; } }
 async function fetchSpOB() {
   try {
     const d = await hlPost({ type: 'l2Book', coin: SP.coin });
     if (d?.levels) {
-      SP.asks = d.levels[0].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
-      SP.bids = d.levels[1].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
+      SP.asks = d.levels[0].slice(0,_spObDepth()).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
+      SP.bids = d.levels[1].slice(0,_spObDepth()).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
       if (SP.asks.length && SP.bids.length) {
         SP.prevMark = SP.mark;
         SP.mark = (SP.asks[SP.asks.length-1].p + SP.bids[0].p) / 2;
@@ -16847,11 +16855,11 @@ function renderSpOB() {
   const bEl = document.getElementById('spBidList');
   if (aEl) aEl.innerHTML = SP.asks.map(a => {
     const pct = Math.min(100, a.s/maxAsk*100);
-    return `<div class="sp-ob-row-bn" onclick="spClickPrice(${a.p})"><div class="sp-ob-bar-bn ask" style="width:${pct}%"></div><span class="sp-ob-p-bn ask">${fmtP(a.p)}</span><span class="sp-ob-a-bn">${a.s.toFixed(3)}</span></div>`;
+    return `<div class="sp-ob-row-bn" onclick="spClickPrice(${a.p})"><div class="sp-ob-bar-bn ask" style="width:${pct}%"></div><span class="sp-ob-p-bn ask">${fmtP(a.p)}</span><span class="sp-ob-a-bn">${a.s.toFixed(3)}</span><span class="sp-ob-t-bn">${_deskFmtK(a.p*a.s)}</span></div>`;
   }).join('');
   if (bEl) bEl.innerHTML = SP.bids.map(b => {
     const pct = Math.min(100, b.s/maxBid*100);
-    return `<div class="sp-ob-row-bn" onclick="spClickPrice(${b.p})"><div class="sp-ob-bar-bn bid" style="width:${pct}%"></div><span class="sp-ob-p-bn bid">${fmtP(b.p)}</span><span class="sp-ob-a-bn">${b.s.toFixed(3)}</span></div>`;
+    return `<div class="sp-ob-row-bn" onclick="spClickPrice(${b.p})"><div class="sp-ob-bar-bn bid" style="width:${pct}%"></div><span class="sp-ob-p-bn bid">${fmtP(b.p)}</span><span class="sp-ob-a-bn">${b.s.toFixed(3)}</span><span class="sp-ob-t-bn">${_deskFmtK(b.p*b.s)}</span></div>`;
   }).join('');
   const mid = document.getElementById('spMidP');
   if (mid && SP.mark) { mid.textContent = fmtP(SP.mark); mid.className = 'sp-ob-mid-p ' + (SP.mark >= SP.prevMark ? 'up' : 'dn'); }
@@ -25315,7 +25323,7 @@ function tfShowCoinDDHint() {
   transform:translateX(100%);
   transition:transform .28s cubic-bezier(.32,1,.23,1);
   display:flex;flex-direction:column;
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   overflow:hidden;
   /* ป้องกัน panel ลอยออกมาโดยไม่ได้ตั้งใจ */
   visibility:hidden;
@@ -25329,7 +25337,7 @@ function tfShowCoinDDHint() {
   transform:translateX(100%);
   transition:transform .28s cubic-bezier(.32,1,.23,1);
   display:flex;flex-direction:column;
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   overflow:hidden;
   visibility:hidden;
 }
@@ -25510,7 +25518,7 @@ function tfShowCoinDDHint() {
 .myt-dd-overlay.open{display:block}
 .myt-dd-panel{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);
-  width:100%;max-width:480px;background:var(--bg2);
+  width:100%;max-width:var(--ov-max);background:var(--bg2);
   border-radius:16px 16px 0 0;z-index:3101;
   padding:16px 0 32px;
 }
@@ -25551,7 +25559,7 @@ function tfShowCoinDDHint() {
 .ddl-sheet-overlay.open{display:block}
 .ddl-bottom-sheet{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
-  width:100%;max-width:480px;background:var(--bg2);
+  width:100%;max-width:var(--ov-max);background:var(--bg2);
   border-radius:16px 16px 0 0;z-index:4001;
   padding:16px 0 32px;transition:transform .3s cubic-bezier(.4,0,.2,1);
 }
@@ -25589,7 +25597,7 @@ function tfShowCoinDDHint() {
 .myt-adv-overlay.open{display:block}
 .myt-adv-sheet{
   position:fixed;bottom:-100%;left:50%;transform:translateX(-50%);
-  width:100%;max-width:480px;background:var(--bg2);
+  width:100%;max-width:var(--ov-max);background:var(--bg2);
   border-radius:16px 16px 0 0;z-index:4101;
   transition:bottom .28s cubic-bezier(.32,1,.23,1);
   padding-bottom:env(safe-area-inset-bottom,12px);
@@ -25668,7 +25676,7 @@ function tfShowCoinDDHint() {
 .myt-pair-overlay.open{display:block}
 .myt-pair-sheet{
   position:fixed;bottom:-100%;left:50%;transform:translateX(-50%);
-  width:100%;max-width:480px;background:var(--bg2);
+  width:100%;max-width:var(--ov-max);background:var(--bg2);
   border-radius:16px 16px 0 0;z-index:4201;
   transition:bottom .28s cubic-bezier(.32,1,.23,1);
   height:80vh;display:flex;flex-direction:column
@@ -25696,7 +25704,7 @@ function tfShowCoinDDHint() {
 /* ── Direction sheet ── */
 .myt-dir-sheet{
   position:fixed;bottom:-100%;left:50%;transform:translateX(-50%);
-  width:100%;max-width:480px;background:var(--bg2);
+  width:100%;max-width:var(--ov-max);background:var(--bg2);
   border-radius:16px 16px 0 0;z-index:4201;
   transition:bottom .28s cubic-bezier(.32,1,.23,1);
   padding-bottom:24px
@@ -26509,11 +26517,9 @@ function openMyTrades(opts){
   _mytCtrApplyOpenDefault(opts); // [v6-MYT-CTR] opts.fromFutures → สัญญาที่เลือกในหน้า Futures · ไม่ส่ง/อื่นๆ → All
   const ov = document.getElementById('myTradesOverlay');
   const body = document.body;
-  const rect = body.getBoundingClientRect();
-  const left = Math.max(0, rect.left);
-  const width = Math.min(480, rect.width || window.innerWidth);
-  ov.style.left = left + 'px';
-  ov.style.width = width + 'px';
+  // [v4.28-RESPONSIVE] จัดตำแหน่ง/ความกว้างด้วย CSS (--ov-max + margin:0 auto) แทน JS ที่ล็อก 480px
+  ov.style.left = '';
+  ov.style.width = '';
   ov.classList.add('open');
   // [v8] ดึง positions + DD Map จาก GAS ทุกครั้งที่เปิด My Trades
   setTimeout(() => { if (typeof loadOpenPositionsWithDD === 'function') loadOpenPositionsWithDD(); }, 300);
@@ -27976,7 +27982,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- ══════════════════════════════════════════════════════════
      DATA DOWNLOAD CENTER
 ══════════════════════════════════════════════════════════ -->
-<div id="page-data-download" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:3000;max-width:480px;margin:0 auto;overflow-y:auto;flex-direction:column">
+<div id="page-data-download" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:3000;max-width:var(--ov-max);margin:0 auto;overflow-y:auto;flex-direction:column">
 
   <!-- Header -->
   <div style="display:flex;align-items:center;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10">
@@ -28782,7 +28788,7 @@ function aftSetFilter(contractId) {
 #closeAllBg{position:absolute;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(2px)}
 #closeAllPanel{
   position:absolute;bottom:0;left:50%;transform:translateX(-50%);
-  width:100%;max-width:480px;
+  width:100%;max-width:var(--ov-max);
   background:var(--bg2);border-radius:18px 18px 0 0;
   padding-bottom:env(safe-area-inset-bottom,16px);
   animation:slideUpCA .25s ease;
@@ -30534,7 +30540,7 @@ function _scShowActionBar(msg, type) {
     bar.id = 'scActionBar';
     bar.style.cssText = `
       position:fixed;bottom:0;left:50%;transform:translateX(-50%);
-      width:100%;max-width:480px;z-index:10100;
+      width:100%;max-width:var(--ov-max);z-index:10100;
       background:#1a1d22;border-top:1px solid #2b3139;
       padding:0;font-family:'Roboto',sans-serif;
       transition:transform .3s cubic-bezier(.32,1,.23,1);
@@ -34844,7 +34850,7 @@ async function openFundingSheet(mode) {
   ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
   ov.onclick = function (e) { if (e.target === ov) closeFundingSheet(); };
   const box = document.createElement('div');
-  box.style.cssText = 'width:100%;max-width:480px;background:var(--bg2);color:var(--t1);border-radius:16px 16px 0 0;padding:18px 18px 22px;max-height:88vh;overflow:auto;font-size:13px';
+  box.style.cssText = 'width:100%;max-width:var(--ov-max);background:var(--bg2);color:var(--t1);border-radius:16px 16px 0 0;padding:18px 18px 22px;max-height:88vh;overflow:auto;font-size:13px';
   ov.appendChild(box);
   document.body.appendChild(ov);
   const title = document.createElement('div');
@@ -34940,7 +34946,7 @@ async function openFundingHistory(coin, iv, nextH, capPct) {
   const ivMs = iv * 3600000, PAGE = 10;
   const ov = document.createElement('div');
   ov.id = 'fundHistOv';
-  ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:var(--bg);color:var(--t1);max-width:480px;margin:0 auto;display:flex;flex-direction:column;font-size:13px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:var(--bg);color:var(--t1);max-width:var(--ov-max);margin:0 auto;display:flex;flex-direction:column;font-size:13px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
   const hd = document.createElement('div');
   hd.style.cssText = 'display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)';
   const bk = document.createElement('button');
@@ -41744,7 +41750,7 @@ window.wltGetLocalWallets= (typeof wltGetLocalWallets=== 'function') ? wltGetLoc
      HOME WALLET MODAL OVERLAY
      เปิดจากหน้า Home > Wallet tab โดยไม่ต้อง navTo('assets')
      ═══════════════════════════════════════════════════════════════ -->
-<div id="hmWltModal" style="display:none;position:fixed;inset:0;z-index:3500;background:var(--bg);flex-direction:column;max-width:480px;margin:0 auto;overflow:hidden">
+<div id="hmWltModal" style="display:none;position:fixed;inset:0;z-index:3500;background:var(--bg);flex-direction:column;max-width:var(--ov-max);margin:0 auto;overflow:hidden">
   <!-- TopBar -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg)">
     <button id="hmWltModalBack" onclick="hmWltBack()" style="background:none;border:none;color:var(--t1);cursor:pointer;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;font-family:var(--sans);padding:0">
@@ -42677,7 +42683,7 @@ function _wltShareDownloadAndPrompt(addr, qrB64, platform) {
 
 <!-- ══ WALLET QR SHARE SHEET ══ -->
 <div id="wlt-share-sheet" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:flex-end;justify-content:center" onclick="if(event.target===this)wltCloseShareSheet()">
-  <div style="background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px 32px;box-shadow:0 -4px 32px rgba(0,0,0,.5)">
+  <div style="background:var(--bg2);border-radius:20px 20px 0 0;width:100%;max-width:var(--ov-max);padding:20px 16px 32px;box-shadow:0 -4px 32px rgba(0,0,0,.5)">
     <!-- Handle bar -->
     <div style="width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px"></div>
     <div style="font-size:15px;font-weight:700;text-align:center;margin-bottom:4px" id="wlt-share-title"><span data-i18n="sys_share_qr">แชร์ QR Code</span></div>
@@ -49335,7 +49341,7 @@ function futdUpdateCandleCountdown() {
 /* ── Overlay wrapper ── */
 #fpnlOverlay {
   display:none; position:fixed; inset:0; background:var(--bg,#0d0e12);
-  z-index:5000; max-width:480px; margin:0 auto;
+  z-index:5000; max-width:var(--ov-max); margin:0 auto;
   flex-direction:column; overflow:hidden;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -52331,14 +52337,14 @@ function fit(){
   • overlay ปิด = ส่ง sc-visible:false ให้ iframe หยุด poll/ส่ง "อ่านแล้ว" · badge poll หยุดเมื่อแท็บถูกซ่อน
   ═══════════════════════════════════════════════════════════════════ -->
 <style>
-.sch-ov{display:none;position:fixed;inset:0;z-index:9000;max-width:480px;margin:0 auto;background:var(--bg);flex-direction:column}
+.sch-ov{display:none;position:fixed;inset:0;z-index:9000;max-width:var(--ov-max);margin:0 auto;background:var(--bg);flex-direction:column}
 .sch-ov.on{display:flex}
 .sch-ov iframe{flex:1;width:100%;height:100%;border:0;background:var(--bg)}
 .sch-ld{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:var(--bg);z-index:2}
 .sch-sp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(240,165,0,.25);border-top-color:#f0a500;animation:schspin .8s linear infinite}
 @keyframes schspin{to{transform:rotate(360deg)}}
 /* [VISITOR-FAB] ปุ่มโลโก้ TCC AI ลอยหน้าระบบล็อกอิน → เปิดแชทโหมด Visitor (ถามเมนู FAQ ได้ ไม่ต้องล็อกอิน) */
-.sch-fab{display:none;position:fixed;z-index:8000;right:max(14px,calc(50% - 240px + 14px));bottom:calc(env(safe-area-inset-bottom) + 190px);align-items:center;gap:8px;padding:5px 14px 5px 5px;border:1px solid rgba(240,165,0,.55);border-radius:999px;background:rgba(20,24,33,.94);color:#f0b90b;font:600 13px/1.2 inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 0 3px rgba(240,165,0,.12)}
+.sch-fab{display:none;position:fixed;z-index:8000;right:max(14px,calc(50% - var(--app-max)/2 + 14px));bottom:calc(env(safe-area-inset-bottom) + 190px);align-items:center;gap:8px;padding:5px 14px 5px 5px;border:1px solid rgba(240,165,0,.55);border-radius:999px;background:rgba(20,24,33,.94);color:#f0b90b;font:600 13px/1.2 inherit;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 18px rgba(0,0,0,.45),0 0 0 3px rgba(240,165,0,.12)}
 .sch-fab.drag{cursor:grabbing;transition:none}
 .sch-fab.snap{transition:left .18s ease,top .18s ease}
 .sch-fab.on{display:flex}
@@ -52926,5 +52932,712 @@ window.addEventListener('tcc_lang_changed',render);
 render();
 })();
 </script>
+
+<!-- [v4.28-RESPONSIVE] Tablet / Desktop layout — ค้นด้วยแท็ก v4.28-RESPONSIVE
+     มือถือ (<600px) ไม่เปลี่ยน · แท็บเล็ต 600–1023 = คอลัมน์กว้างขึ้น + overlay แบบกลางจอ · เดสก์ท็อป ≥1024 = เมนูข้าง (sidebar) + เนื้อหากว้างขึ้น
+     ตัวแปร: --app-max (กรอบหน้า/แถบเมนู) · --ov-max (overlay/bottom-sheet/modal) · --nav-w (ความกว้าง sidebar) -->
+<style id="tcc-responsive">
+/* ── Tablet + Desktop (≥600px) ── */
+@media (min-width:600px){
+  :root{--app-max:760px;--ov-max:520px}
+
+  /* overlay แบบเต็มหน้า → แสดงเป็นแผงกึ่งกลาง + ฉากหลังมืด (ปิดอยู่ = display:none/visibility:hidden จึงไม่เห็นเงา) */
+  #ast-overlay-select-coin,#ast-overlay-choose-network,#ast-page-deposit-address,
+  #ast-page-send-form,#ast-overlay-send-confirm,#wd-processing-overlay,#wd-details-overlay,
+  #astCommDashOverlay,#spot-coin-search-overlay,#futdOrdDetail,#ctrOrdDetail,
+  #myTradesOverlay,#commHistOverlay,#page-data-download,#hmWltModal,#fpnlOverlay,
+  .sch-ov,#fundHistOv,#tccSymFrame{
+    box-shadow:0 0 0 100vmax rgba(0,0,0,.62);
+  }
+  #ast-overlay-select-coin,#ast-overlay-choose-network,#ast-page-deposit-address,
+  #ast-page-send-form,#ast-overlay-send-confirm,#wd-processing-overlay,#wd-details-overlay,
+  #astCommDashOverlay,#spot-coin-search-overlay,#futdOrdDetail,#ctrOrdDetail,
+  #myTradesOverlay,#commHistOverlay,#page-data-download,#hmWltModal,#fpnlOverlay,
+  .sch-ov,#fundHistOv{
+    border-left:1px solid var(--border);border-right:1px solid var(--border);
+  }
+  /* overlay ที่เดิมมี left:0 แต่ไม่มี margin:auto → จัดกึ่งกลาง */
+  #myTradesOverlay,#commHistOverlay{margin:0 auto}
+
+  /* เมนูบริบท My Trades ที่เดิมกว้างเต็มจอ */
+  #mytContextMenu{max-width:var(--ov-max)!important;margin:0 auto!important}
+  /* แผงแจ้งเตือน Telegram แบบเต็มจอ (มือถือ) */
+  #mobTgPanel{max-width:var(--ov-max)!important;margin:0 auto!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.62)}
+
+  /* หน้า Login: ไม่ยืดตามกรอบกว้าง */
+  #page-login{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+
+  /* ปุ่มลอย: เหนือแถบเมนูล่างตามเดิม แต่ชิดขอบกรอบแอป */
+  .fab-refresh{right:max(14px,calc(50% - var(--app-max)/2 + 14px))}
+}
+
+/* [v4.29-BINANCE-DESKTOP] เดสก์ท็อป ≥1024px ย้ายไปบล็อก <style id="tcc-binance-desktop"> ด้านล่าง (เมนูบนแบบ Binance แทน sidebar เดิม) */
+</style>
+<script>
+/* [v4.28-RESPONSIVE] แท็บเล็ต/เดสก์ท็อป: เปิดให้ซูมได้ (มือถือยังล็อกตามเดิม) */
+(function(){
+  try {
+    if (Math.min(screen.width, screen.height) >= 600) {
+      var m = document.querySelector('meta[name="viewport"]');
+      if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0');
+    }
+  } catch(e) {}
+})();
+</script>
+<!-- [v4.29-BINANCE-DESKTOP] เลย์เอาต์เดสก์ท็อป ≥1024px ให้โครงสร้างใกล้เคียง Binance
+     · เมนูบนแนวนอน (แทน sidebar) · Trade = Order Book | กราฟ+ฟอร์ม | รายการเหรียญ+Market Trades · Futures = กราฟ | แผงเทรดขวา
+     · Markets = ตาราง · Home = 2 คอลัมน์   มือถือ (<1024px) ไม่เปลี่ยน — ค้นด้วยแท็ก v4.29-BINANCE-DESKTOP
+     ต้องอยู่ท้ายสุดของไฟล์ เพื่อ override บล็อก <style> ก่อนหน้า -->
+<style id="tcc-binance-desktop">
+/* ซ่อนองค์ประกอบเฉพาะเดสก์ท็อปบนมือถือ/แท็บเล็ต */
+.sp-ob-t-bn,.sp-ob-th-total,.sp-desk-only{display:none}
+
+@media (min-width:1024px){
+  :root{--app-max:100%;--nav-h:60px;--nav-w:0px;--dcard:#181a20;--dgap:#0b0e11;--dline:#2b3139}
+  html{background:var(--dgap)}
+  body{max-width:none;margin:0;padding-top:var(--nav-h);padding-left:0;box-shadow:none;background:var(--dgap)}
+  body:has(> .bnav[style*="display: none"]){padding-top:0}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-thumb{background:#363c46;border-radius:3px}
+
+  /* ═══ เมนูบนแบบ Binance ═══ */
+  .bnav{
+    top:0;bottom:auto;left:0;right:0;width:100%;max-width:none;margin:0;height:var(--nav-h);
+    flex-direction:row;align-items:center;justify-content:flex-start;gap:2px;
+    padding:0 24px 0 20px;background:var(--bg);border-top:0;border-bottom:1px solid var(--dline);
+    overflow:visible;z-index:500;
+  }
+  .bnav::before{
+    /* [v4.30-BRAND] โลโก้ + TRADER CAFE CLUB (แทน ◆ TCC TRADER CAFE) */
+    content:'TRADER CAFE CLUB';position:static;margin-right:28px;display:inline-block;
+    height:34px;line-height:34px;padding-left:44px;
+    background:url('https://i.ibb.co/NgQ08PZJ/TCC-Small-1-Logo.png') no-repeat left center/34px 34px;
+    font-size:17px;font-weight:800;letter-spacing:.5px;color:var(--y);white-space:nowrap;
+  }
+  .ni{flex:none;flex-direction:row;justify-content:center;align-items:center;gap:0;
+    height:var(--nav-h);padding:0 14px;border-radius:0;opacity:1;position:relative;background:none}
+  .ni:hover{opacity:1;background:none}
+  .ni svg,.ni-dot{display:none!important}
+  .ni-label{font-size:14px;font-weight:500;color:var(--t1);transition:color .15s}
+  .ni:hover .ni-label{color:var(--y)}
+  .ni.active .ni-label{color:var(--y);font-weight:600}
+  .ni.active::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:2px;background:var(--y)}
+
+  /* องค์ประกอบ sticky เดิมต้องเลื่อนลงมาใต้เมนูบน */
+  .topbar,.fut-tab-bar{top:var(--nav-h)}
+  #page-futures>.topbar{top:auto}  /* หน้า Futures ตั้ง position:relative ไว้แล้ว */
+  .fab-refresh{bottom:24px}
+  .sch-fab{bottom:24px!important}
+  .whale-nav-split{left:0!important;right:0!important;bottom:0!important;max-width:none!important;margin:0!important;width:100%!important}
+
+  /* หน้าฟอร์ม/รายการสั้น ไม่ยืดเต็มความกว้าง */
+  #page-profile,#page-account-info,#page-verification,#page-termcondition,
+  #page-loan,#page-loan-flexible{max-width:720px;margin-left:auto;margin-right:auto}
+  #page-assets{max-width:1280px;margin-left:auto;margin-right:auto}
+
+  /* ═══ HOME — 2 คอลัมน์ ═══ */
+  #page-home.active{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:24px;align-items:start;align-content:start;max-width:1280px;margin:0 auto;padding:12px 24px 40px}
+  #page-home>*{grid-column:1}
+  #page-home>.hm-topbar{grid-column:1/-1;padding:16px 0}
+  #page-home>.hm-tabs{padding:0}
+  #page-home>.hm-balance-area{padding:20px 0 14px}
+  #page-home>.hm-quick-grid{justify-content:flex-start;gap:28px;padding:10px 0 16px}
+  #page-home>.hm-mkt-card{grid-column:2;grid-row:2/span 4;margin:0}
+  #page-home>.hm-whale-bar{grid-column:1/-1}
+  #page-home>#hm-wallet-section{grid-column:1/-1}
+  #page-home .hm-mkt-row{padding:12px 16px}
+
+  /* ═══ MARKETS — ตารางแบบ Binance ═══ */
+  #page-markets.active{max-width:1280px;margin:0 auto;padding:16px 24px 40px}
+  #page-markets .mkt-col-hdr,#page-markets .mkt-row{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 160px;padding-left:16px;padding-right:16px}
+  #page-markets .mkt-row{padding-top:13px;padding-bottom:13px}
+  #page-markets .mkt-row:hover{background:#2b3139}
+  #page-markets .mkt-price-col{padding-right:0}
+  #page-markets .mkt-chg-box{background:transparent!important;height:auto;justify-content:flex-end;font-size:14px;font-weight:500}
+  #page-markets .mkt-chg-box.up{color:var(--g)}
+  #page-markets .mkt-chg-box.dn{color:var(--r)}
+  #page-markets .mkt-chg-box.flat{color:var(--t2)}
+  #page-markets #mktList{padding-bottom:24px}
+
+  /* ═══════════════════════════════════════════
+     TRADE (Spot) — Order Book | กราฟ + ฟอร์ม | รายการเหรียญ + Market Trades
+     ═══════════════════════════════════════════ */
+  #page-trade{min-height:calc(100vh - var(--nav-h));padding-bottom:0!important;background:var(--dgap)}
+  #page-trade.active{display:block!important}
+  #page-trade>.spot-nav-bn{display:none}
+  #spTradeWrap{
+    display:grid;overflow:visible;padding:4px!important;gap:4px;background:var(--dgap);
+    grid-template-columns:clamp(260px,22%,430px) minmax(0,1fr) clamp(290px,22%,420px);
+    grid-template-areas:"hdr hdr hdr" "ob chart pairs" "ob form trades" "tabs tabs tabs" "panel panel panel";
+    grid-template-rows:auto auto auto auto auto;
+  }
+  #spTradeWrap>.sp-sym-hdr,#spTradeWrap .sp-left-bn,#spTradeWrap .sp-ob-right,#spTradeWrap #spChartArea,
+  #spTradeWrap .sp-tabs-row,#spTradeWrap>[id^="spPanel-"],.sp-desk-card{background:var(--dcard);border-radius:8px;border:0}
+  #spTradeWrap .sp-trade-area{display:contents}
+
+  /* — Header: สัญลักษณ์ + สถิติ 24 ชม. — */
+  #spTradeWrap>.sp-sym-hdr{grid-area:hdr;padding:10px 16px;gap:22px;border-bottom:0;min-height:64px}
+  #spTradeWrap .sp-sym-name,#spTradeWrap #spotSym{font-size:20px!important}
+  #spTradeWrap .sp-sym-chg{font-size:14px}
+  #spTradeWrap .sp-hdr-actions{display:none}
+  .sp-desk-only{display:flex}
+  .sp-desk-stats{display:flex;align-items:center;gap:26px;margin-left:6px;flex:1;min-width:0;overflow:hidden}
+  .sp-ds-px{font-size:22px;font-weight:600;font-family:var(--mono);line-height:1.1}
+  .sp-ds-px small{display:block;font-size:12px;font-weight:400;color:var(--t2);margin-top:2px}
+  .sp-ds-px.up{color:var(--g)}.sp-ds-px.dn{color:var(--r)}
+  .sp-ds{display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+  .sp-ds .l{font-size:11px;color:var(--t2)}
+  .sp-ds .v{font-size:12px;font-family:var(--mono);color:var(--t1)}
+  .sp-ds .v.up{color:var(--g)}.sp-ds .v.dn{color:var(--r)}
+
+  /* — Order Book (ซ้าย สูงเท่ากราฟ+ฟอร์ม) — */
+  #spTradeWrap .sp-ob-right{grid-area:ob;border-left:0;contain:size;min-height:0;overflow:hidden}
+  #spTradeWrap .sp-ob-right::before{content:'Order Book';display:block;padding:14px 16px 8px;font-size:15px;font-weight:600;color:var(--t1)}
+  #spTradeWrap .sp-ob-top{display:none}
+  #spTradeWrap .sp-ob-col-hdr,#spTradeWrap .sp-ob-row-bn{grid-template-columns:1.1fr 1fr 1fr;padding-left:16px;padding-right:16px}
+  #spTradeWrap .sp-ob-col-hdr{font-size:11px;border-bottom:0}
+  #spTradeWrap .sp-ob-col-hdr br,#spTradeWrap .sp-ob-col-hdr span span{display:none}
+  .sp-ob-th-total,.sp-ob-t-bn{display:block}
+  #spTradeWrap .sp-ob-asks,#spTradeWrap .sp-ob-bids{flex:1 1 0;min-height:0;height:auto;overflow:hidden}
+  #spTradeWrap .sp-ob-asks{justify-content:flex-start}
+  #spTradeWrap .sp-ob-row-bn{padding-top:2px;padding-bottom:2px;font-size:12px}
+  #spTradeWrap .sp-ob-p-bn,#spTradeWrap .sp-ob-a-bn,.sp-ob-t-bn{font-size:12px}
+  .sp-ob-t-bn{font-family:var(--mono);text-align:right;position:relative;z-index:1;color:var(--t1)}
+  #spTradeWrap .sp-ob-mid-bn{background:transparent;border:0;padding:8px 16px;gap:8px;align-items:center}
+  #spTradeWrap .sp-ob-mid-p{font-size:20px}
+  #spTradeWrap .sp-ob-ratio-bn{padding:6px 16px}
+  #spTradeWrap .sp-ob-sz-row{padding:6px 16px 12px}
+
+  /* — กราฟ (กลางบน) — */
+  #spChartArea{
+    position:static!important;grid-area:chart;bottom:auto!important;left:auto!important;right:auto!important;
+    max-width:none!important;width:auto!important;margin:0!important;box-shadow:none!important;z-index:auto;
+    overflow:hidden;min-width:0;
+  }
+  #spChartArea #spChartInner{display:block!important}
+  #spChartArea .chart-drag-handle,#spChartArea #spChartHdrBtn,#spChartArea #spTFToggle{display:none!important}
+  #spChartArea .tf-bar{padding:10px 12px 8px;border-bottom:1px solid var(--dline);background:transparent}
+  #spChartArea .tf-label{font-size:13px;padding:3px 8px}
+  #spChartArea .ma-row{background:transparent;padding:8px 14px 4px;font-size:12px}
+  #spChartArea .chart-wrap{height:clamp(260px,40vh,560px)!important;background:transparent}
+  #spChartArea #spVolWrap{height:64px!important;background:transparent}
+  #spChartArea .ind-toggle-bar,#spChartArea .chart-time-row{background:transparent}
+
+  /* — ฟอร์มสั่งซื้อ (กลางล่าง) 2 คอลัมน์ — */
+  #spTradeWrap .sp-left-bn{grid-area:form;min-height:0;padding:12px 16px 16px;column-count:2;column-gap:36px;display:block}
+  #spTradeWrap .sp-left-bn>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+  #spTradeWrap .sp-bs-row,#spTradeWrap .sp-ot-row{column-span:all}
+  #spTradeWrap .sp-bs-row{border-bottom:1px solid var(--dline);margin:0 -16px 6px;padding:0 16px}
+  #spTradeWrap .sp-bs-btn{font-size:14px;padding:12px 0}
+  #spTradeWrap .sp-field{margin:0 0 10px;padding:10px 12px;background:#2b3139;border-color:transparent}
+  #spTradeWrap .sp-field:focus-within{border-color:var(--y)}
+  #spTradeWrap .sp-field-inp{font-size:14px}
+  #spTradeWrap .sp-field-lbl,#spTradeWrap .sp-field-unit{font-size:13px}
+  #spTradeWrap .sp-sl-wrap{padding:6px 0 22px}
+  #spTradeWrap .sp-slip-row{padding:4px 0 10px}
+  #spTradeWrap .sp-meta{padding:3px 0;font-size:12px}
+  #spTradeWrap .sp-action-btn{width:100%;margin:14px 0 0;padding:13px 0;font-size:15px}
+
+  /* — แถวล่าง Open Orders / Holdings / Bots — */
+  #spTradeWrap .sp-tabs-row{grid-area:tabs;border:0;border-bottom:1px solid var(--dline);border-radius:8px 8px 0 0;margin-top:2px}
+  #spTradeWrap .sp-tab-bn{padding:14px 16px 12px;font-size:14px}
+  #spTradeWrap>[id^="spPanel-"]{grid-area:panel;border-radius:0 0 8px 8px;min-height:180px}
+  #spTradeWrap>#spPanel-orders{display:block}
+
+  /* — คอลัมน์ขวา: รายการเหรียญ + Market Trades — */
+  .sp-desk-card{contain:size;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+  #spDeskPairs{grid-area:pairs}
+  #spDeskTrades{grid-area:trades}
+  .sp-desk-search{margin:12px 12px 6px;display:flex;align-items:center;gap:8px;background:#2b3139;border-radius:6px;padding:8px 10px}
+  .sp-desk-search input{flex:1;background:transparent;border:0;outline:0;color:var(--t1);font-size:13px;min-width:0}
+  .sp-desk-tabs{display:flex;gap:16px;padding:6px 14px;font-size:13px;color:var(--t2)}
+  .sp-desk-tabs b{color:var(--t1);font-weight:600;position:relative}
+  .sp-desk-tabs b::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--y)}
+  .sp-dp-hdr,.sp-dp-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 78px;padding:0 14px;align-items:center}
+  .sp-dp-hdr{font-size:11px;color:var(--t2);padding-top:8px;padding-bottom:4px}
+  .sp-dp-hdr span:nth-child(n+2),.sp-dp-row span:nth-child(n+2){text-align:right}
+  .sp-dp-list{flex:1;min-height:0;overflow-y:auto}
+  .sp-dp-row{height:27px;font-size:12px;cursor:pointer;font-family:var(--mono)}
+  .sp-dp-row:hover,.sp-dp-row.sel{background:#2b3139}
+  .sp-dp-row .n{font-family:var(--sans);font-weight:500;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sp-dp-row .n i{font-style:normal;color:var(--t3);font-size:11px;margin-left:3px}
+  .sp-dp-row .up{color:var(--g)}.sp-dp-row .dn{color:var(--r)}
+  .sp-dt-title{padding:14px 16px 6px;font-size:15px;font-weight:600;color:var(--t1);display:flex;gap:18px}
+  .sp-dt-title span{font-size:14px;font-weight:500;color:var(--t2)}
+  .sp-dt-title span.on{color:var(--t1)}
+  .sp-dt-hdr,.sp-dt-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:0 16px;font-size:12px}
+  .sp-dt-hdr{color:var(--t2);font-size:11px;padding-top:6px;padding-bottom:4px}
+  .sp-dt-hdr span:nth-child(n+2),.sp-dt-row span:nth-child(n+2){text-align:right}
+  .sp-dt-row{height:21px;align-items:center;font-family:var(--mono)}
+  .sp-dt-row .up{color:var(--g)}.sp-dt-row .dn{color:var(--r)}
+  .sp-dt-row span:nth-child(n+2){color:var(--t1)}
+
+  /* ═══════════════════════════════════════════
+     FUTURES — กราฟ/ตำแหน่ง ซ้าย · แผงเทรด + Order Book ขวา
+     ═══════════════════════════════════════════ */
+  #page-futures{padding-bottom:0!important}
+  #page-futures>.topbar{padding-left:20px;padding-right:20px}
+  /* [v4.30-FUT3COL] เลย์เอาต์แบบ Binance: แถบข้อมูลบนเต็มความกว้าง · แถวกลาง = กราฟ | Order Book | ฟอร์มเทรด · แถวล่าง = Positions/ประวัติ (กว้างเท่ากราฟ+OB) | Margin Ratio
+     [v4.31-FUT-BOTTOM] แผงล่างเต็มความกว้างใต้กราฟ+Order Book · คอลัมน์ขวาล่าง = กล่อง Margin Ratio */
+  #fut-tab-contract.active,#fut-tab-direct.active{
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(260px,18vw,340px) clamp(300px,22vw,380px);
+    column-gap:4px;row-gap:0;align-items:start;align-content:start;padding:4px;background:var(--dgap);
+  }
+  #fut-tab-contract.active>*,#fut-tab-direct.active>*{grid-column:1/3;min-width:0;margin-bottom:4px}
+  #fut-tab-contract.active>.main-split,#fut-tab-direct.active>.main-split{display:contents;border:0;min-height:0}
+  #fut-tab-contract.active>.main-split>.right-panel,#fut-tab-direct.active>.main-split>.right-panel,
+  #fut-tab-contract.active>.main-split>.left-panel,#fut-tab-direct.active>.main-split>.left-panel{
+    grid-row:2;min-width:0;margin:0;background:var(--dcard);border:0;border-radius:8px;overflow:hidden;
+  }
+  #fut-tab-contract.active>.main-split>.right-panel,#fut-tab-direct.active>.main-split>.right-panel{grid-column:2!important;align-self:stretch}
+  #fut-tab-contract.active>.main-split>.left-panel,#fut-tab-direct.active>.main-split>.left-panel{grid-column:3!important;align-self:start}
+  /* แถบข้อมูลบนสุด (Funding · Mark · 24h High/Low/Vol) เต็มความกว้าง */
+  #tickerStrip,#futdTickerStrip{
+    grid-column:1/-1!important;grid-row:1;order:-2;background:var(--dcard)!important;border:0!important;
+    border-radius:8px;gap:6px!important;padding:0 6px;
+  }
+  #tickerStrip>div,#futdTickerStrip>div{flex:none!important;padding:8px 18px 8px 12px!important;border:0!important}
+  #tickerStrip>div>div:first-child,#futdTickerStrip>div>div:first-child{font-size:11px!important;white-space:nowrap}
+  #tickerStrip>div>div:last-child,#futdTickerStrip>div>div:last-child{font-size:13px!important;white-space:nowrap}
+  /* แท็บล่าง: ประวัติ (Order/Trade/Transaction/Position/Assets) */
+  #fut-tab-contract .tabs-bar,#fut-tab-direct .tabs-bar{overflow-x:auto;scrollbar-width:none}
+  #fut-tab-contract .tabs-bar::-webkit-scrollbar,#fut-tab-direct .tabs-bar::-webkit-scrollbar{display:none}
+  .tabs-bar .tab.dsk-only{display:block}
+  #fut-tab-contract.dsk-hist-on>.filter-row,#fut-tab-direct.dsk-hist-on>.filter-row,
+  #fut-tab-contract.dsk-hist-on>.scrollable,#fut-tab-direct.dsk-hist-on>.scrollable{display:none!important}
+  .dsk-dock{display:none;background:var(--dcard);border-radius:0 0 8px 8px;height:clamp(260px,38vh,520px);overflow:hidden;position:relative;margin-bottom:4px}
+  .dsk-hist-on>.dsk-dock{display:flex;flex-direction:column}
+  .dsk-dock #myTradesOverlay{position:static!important;transform:none!important;visibility:visible!important;transition:none!important;
+    width:100%!important;max-width:none!important;height:auto;flex:1 1 auto;min-height:0;z-index:auto;margin:0;background:var(--dcard)}
+  .dsk-dock .myt-header,.dsk-dock #mytTabsRow{display:none!important}
+  .dsk-dock .myt-content{flex:1 1 auto;overflow-y:auto;min-height:0}
+  .dsk-assets{padding:14px 16px;font-size:12px;color:var(--t1)}
+  .dsk-assets .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--dline)}
+  .dsk-assets .r span:first-child{color:var(--t2)}
+  .dsk-assets button{margin-top:12px;background:var(--y);color:#000;border:0;border-radius:4px;padding:7px 14px;font-weight:600;cursor:pointer}
+  /* กล่อง Margin Ratio (คอลัมน์ขวาล่าง) */
+  .dsk-mr.dsk-only{display:block;grid-column:3!important;grid-row:3/span 8;align-self:start;margin:0;
+    background:var(--dcard);border-radius:8px;padding:14px 16px}
+  .dsk-mr .t{font-size:13px;font-weight:600;color:var(--t1);margin-bottom:10px}
+  .dsk-mr .r{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px}
+  .dsk-mr .r span:first-child{color:var(--t2)}
+  .dsk-mr .r b{font-family:var(--mono);font-weight:500;color:var(--t1)}
+  #futuresChartPanel,#futdChartPanel{
+    grid-column:1!important;grid-row:2;
+    position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
+    max-width:none!important;width:auto!important;margin:0!important;box-shadow:none!important;z-index:auto;
+    background:var(--dcard);border:0;border-radius:8px;overflow:hidden;order:-1;
+  }
+  #futuresChartPanel .chart-drag-handle,#futdChartPanel .chart-drag-handle,#futdChartPanel .futd-chart-drag,#futdChartPanel .futd-chart-collapsed-hdr,#futdChartArr,#futdChartArrOpen{display:none!important}
+  #futdChartPanel #futdChartSec{display:block!important}
+  #futdScrollable{padding-bottom:16px!important}
+  #futuresChartPanel .chart-wrap,#futdChartPanel .chart-wrap{height:clamp(280px,42vh,600px)!important}
+  #fut-tab-contract .tabs-bar,#fut-tab-direct .tabs-bar,#fut-tab-contract .filter-row,#fut-tab-direct .filter-row,
+  #futuresScrollable,#futdScrollable{background:var(--dcard)}
+  #futuresScrollable,#futdScrollable{padding-bottom:16px;border-radius:0 0 8px 8px;min-height:140px}
+  #futd-chart-spacer{display:none}
+
+  /* ═══ Overlay (ปิดอยู่) ไม่กระทบเลย์เอาต์ ═══ */
+  #tccSymFrame{max-width:1100px!important}
+}
+
+/* จอกว้างมาก: ขยายคอลัมน์กลางต่อ ไม่ยืดเกินจำเป็น */
+@media (min-width:1920px){
+  #spTradeWrap{grid-template-columns:clamp(300px,22%,460px) minmax(0,1fr) clamp(330px,22%,460px)}
+  #spChartArea .chart-wrap{height:clamp(340px,44vh,700px)!important}
+}
+/* [v4.31] องค์ประกอบเฉพาะเดสก์ท็อป ซ่อนบนมือถือ/แท็บเล็ต */
+.dsk-only{display:none}
+</style>
+<script>
+/* [v4.29-BINANCE-DESKTOP] ส่วนเสริมเฉพาะเดสก์ท็อป: สถิติ 24 ชม. · รายการเหรียญ · Market Trades (WebSocket Hyperliquid)
+   ไม่ทำงานเมื่อจอ <1024px — ไม่แตะ logic เดิม อ่านค่า SP / mktData เท่านั้น */
+(function(){
+  var MQ = window.matchMedia('(min-width:1024px)');
+  function $(id){ return document.getElementById(id); }
+  var _gfmtP = window.fmtP;
+  function fmtP(p){ try{ return typeof _gfmtP==='function' ? _gfmtP(p) : (+p).toFixed(2); }catch(e){ return (+p).toFixed(2); } }
+  function fmtK(v){ v=+v||0; if(v>=1e9)return (v/1e9).toFixed(2)+'B'; if(v>=1e6)return (v/1e6).toFixed(2)+'M'; if(v>=1e3)return (v/1e3).toFixed(2)+'K'; return v.toFixed(2); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  var wrap, hdr, ready=false, stats={hi:0,lo:0,vol:0,coin:''}, pairQ='', trades=[], ws=null, wsCoin='';
+
+  function build(){
+    wrap = $('spTradeWrap'); hdr = wrap && wrap.querySelector('.sp-sym-hdr');
+    if(!wrap || !hdr || ready) return;
+    ready = true;
+    // 1) สถิติใน header
+    var st = document.createElement('div');
+    st.className = 'sp-desk-only sp-desk-stats'; st.id = 'spDeskStats';
+    st.innerHTML = '<div class="sp-ds-px" id="spDsPx">—<small id="spDsPxUsd">—</small></div>'
+      + '<div class="sp-ds"><span class="l">24h Change</span><span class="v" id="spDsChg">—</span></div>'
+      + '<div class="sp-ds"><span class="l">24h High</span><span class="v" id="spDsHi">—</span></div>'
+      + '<div class="sp-ds"><span class="l">24h Low</span><span class="v" id="spDsLo">—</span></div>'
+      + '<div class="sp-ds"><span class="l" id="spDsVolBL">24h Volume</span><span class="v" id="spDsVolB">—</span></div>'
+      + '<div class="sp-ds"><span class="l">24h Volume (USDT)</span><span class="v" id="spDsVolQ">—</span></div>';
+    var chg = hdr.querySelector('.sp-sym-chg'); if(chg) chg.style.display='none';
+    hdr.insertBefore(st, hdr.querySelector('.sp-hdr-actions'));
+
+    // 2) รายการเหรียญ (ขวาบน)
+    var pairs = document.createElement('div');
+    pairs.className = 'sp-desk-only sp-desk-card'; pairs.id = 'spDeskPairs';
+    pairs.innerHTML = '<div class="sp-desk-search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="spDeskPairQ" placeholder="Search" autocomplete="off"></div>'
+      + '<div class="sp-desk-tabs"><b>USDT</b><span>All</span></div>'
+      + '<div class="sp-dp-hdr"><span>Pair</span><span>Last Price</span><span>24h Chg</span></div>'
+      + '<div class="sp-dp-list" id="spDeskPairList"></div>';
+    wrap.appendChild(pairs);
+
+    // 3) Market Trades (ขวาล่าง)
+    var tr = document.createElement('div');
+    tr.className = 'sp-desk-only sp-desk-card'; tr.id = 'spDeskTrades';
+    tr.innerHTML = '<div class="sp-dt-title"><span class="on">Market Trades</span></div>'
+      + '<div class="sp-dt-hdr"><span>Price (USDT)</span><span id="spDtAmtL">Amount</span><span>Time</span></div>'
+      + '<div class="sp-dp-list" id="spDeskTradeList"></div>';
+    wrap.appendChild(tr);
+
+    var q = $('spDeskPairQ');
+    if(q) q.addEventListener('input', function(){ pairQ = q.value.trim().toLowerCase(); renderPairs(); });
+    var list = $('spDeskPairList');
+    if(list) list.addEventListener('click', function(e){
+      var r = e.target.closest('.sp-dp-row'); if(!r) return;
+      var c = r.getAttribute('data-coin');
+      if(c && typeof selectSpotCoin==='function'){ selectSpotCoin(c,'USDT'); afterCoinChange(); }
+    });
+  }
+
+  function curCoin(){ try{ return (typeof SP!=='undefined' && SP.coin) || ''; }catch(e){ return ''; } }
+
+  /* ── สถิติ 24 ชม. จากแท่งเทียน 1 ชม. ── */
+  async function fetch24h(){
+    var coin = curCoin(); if(!coin || typeof hlPost!=='function') return;
+    try{
+      var now = Date.now();
+      var d = await hlPost({type:'candleSnapshot', req:{coin:coin, interval:'1h', startTime:now-24*3600*1000, endTime:now}});
+      if(!d || !d.length || coin!==curCoin()) return;
+      var hi=-Infinity, lo=Infinity, vol=0, q=0;
+      d.forEach(function(c){ var h=+c.h, l=+c.l, v=+c.v, cl=+c.c; if(h>hi)hi=h; if(l<lo)lo=l; vol+=v; q+=v*cl; });
+      stats = {hi:hi, lo:lo, vol:vol, q:q, coin:coin};
+      paintStats();
+    }catch(e){}
+  }
+  function paintStats(){
+    if(!ready) return;
+    var coin = curCoin(), px = 0, chg = null;
+    try{ px = (typeof SP!=='undefined' && SP.mark) || 0; }catch(e){}
+    try{
+      var row = (typeof mktData!=='undefined') && mktData.filter(function(r){return r.coin===coin;})[0];
+      if(row){ chg = row.chg; if(!px) px = row.price; }
+    }catch(e){}
+    var pe=$('spDsPx'), up = chg===null || chg>=0;
+    if(pe){
+      pe.className = 'sp-ds-px ' + (up?'up':'dn');
+      pe.firstChild.nodeValue = px ? fmtP(px) : '—';
+    }
+    var u=$('spDsPxUsd'); if(u) u.textContent = px ? '$'+fmtP(px) : '—';
+    var ce=$('spDsChg'); if(ce){ ce.textContent = chg===null?'—':((chg>=0?'+':'')+chg.toFixed(2)+'%'); ce.className='v '+(chg===null?'':(chg>=0?'up':'dn')); }
+    if(stats.coin===coin){
+      var h=$('spDsHi'), l=$('spDsLo'), vb=$('spDsVolB'), vq=$('spDsVolQ'), bl=$('spDsVolBL');
+      if(h) h.textContent=fmtP(stats.hi); if(l) l.textContent=fmtP(stats.lo);
+      if(vb) vb.textContent=fmtK(stats.vol); if(vq) vq.textContent=fmtK(stats.q);
+      if(bl) bl.textContent='24h Vol('+coin+')';
+    }
+  }
+
+  /* ── รายการเหรียญ ── */
+  function renderPairs(){
+    var list=$('spDeskPairList'); if(!list || !MQ.matches) return;
+    var data=[]; try{ data = (typeof mktData!=='undefined' ? mktData : []).filter(function(r){ return r.type!=='spot' && !r.isMetal; }); }catch(e){}
+    if(!data.length){ list.innerHTML='<div style="padding:18px;text-align:center;color:var(--t3);font-size:12px">Loading…</div>'; return; }
+    var cur=curCoin();
+    data = data.slice().sort(function(a,b){ return (b.vol||0)-(a.vol||0); });
+    if(pairQ) data = data.filter(function(r){ return r.coin.toLowerCase().indexOf(pairQ)>-1; });
+    list.innerHTML = data.slice(0,150).map(function(r){
+      var up=r.chg>=0, px=(typeof _mktFmtPx==='function')?_mktFmtPx(r.price):fmtP(r.price);
+      return '<div class="sp-dp-row'+(r.coin===cur?' sel':'')+'" data-coin="'+esc(r.coin)+'"><span class="n">'+esc(r.coin)+'<i>/USDT</i></span><span>'+px+'</span><span class="'+(up?'up':'dn')+'">'+(up?'+':'')+r.chg.toFixed(2)+'%</span></div>';
+    }).join('');
+  }
+
+  /* ── Market Trades ── */
+  function renderTrades(){
+    var list=$('spDeskTradeList'); if(!list) return;
+    list.innerHTML = trades.map(function(t){
+      return '<div class="sp-dt-row"><span class="'+(t.buy?'up':'dn')+'">'+fmtP(t.p)+'</span><span>'+(+t.s).toFixed(3)+'</span><span>'+t.time+'</span></div>';
+    }).join('');
+  }
+  function hhmmss(ms){ var d=new Date(ms), z=function(n){return (n<10?'0':'')+n;}; return z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); }
+  function connectWS(){
+    var coin=curCoin();
+    if(!MQ.matches || !coin) return;
+    if(ws && wsCoin===coin && ws.readyState<=1) return;
+    try{ if(ws){ ws.onclose=null; ws.close(); } }catch(e){}
+    trades=[]; renderTrades();
+    var al=$('spDtAmtL'); if(al) al.textContent='Amount ('+coin+')';
+    wsCoin=coin;
+    try{
+      ws = new WebSocket('wss://api.hyperliquid.xyz/ws');
+      ws.onopen=function(){ ws.send(JSON.stringify({method:'subscribe',subscription:{type:'trades',coin:coin}})); };
+      ws.onmessage=function(ev){
+        try{
+          var m=JSON.parse(ev.data);
+          if(m.channel!=='trades' || !m.data || wsCoin!==coin) return;
+          m.data.forEach(function(t){ trades.unshift({p:+t.px,s:+t.sz,buy:t.side==='B',time:hhmmss(t.time)}); });
+          trades = trades.slice(0,40);
+          if(currentPageIsTrade()) renderTrades();
+        }catch(e){}
+      };
+      ws.onclose=function(){ ws=null; setTimeout(function(){ if(currentPageIsTrade()) connectWS(); },3000); };
+    }catch(e){}
+  }
+  function currentPageIsTrade(){ var p=$('page-trade'); return !!(p && p.classList.contains('active') && MQ.matches); }
+
+  function afterCoinChange(){ paintStats(); renderPairs(); fetch24h(); connectWS(); }
+
+  /* ── วงจรทำงาน: ทำเฉพาะตอนอยู่หน้า Trade บนจอ ≥1024px ── */
+  var lastCoin='';
+  setInterval(function(){
+    if(!MQ.matches) return;
+    if(!ready) build();
+    if(!ready) return;
+    if(!currentPageIsTrade()){ if(ws){ try{ws.onclose=null;ws.close();}catch(e){} ws=null; wsCoin=''; } return; }
+    var c=curCoin();
+    if(c!==lastCoin){ lastCoin=c; afterCoinChange(); } else { paintStats(); }
+    if(!ws) connectWS();
+  }, 1000);
+  setInterval(function(){ if(currentPageIsTrade()){ fetch24h(); renderPairs(); } }, 30000);
+
+  /* ย้าย #futdChartPanel (เดิมอยู่ระดับ body, position:fixed) เข้าไปใน #fut-tab-direct บนเดสก์ท็อป ให้เหมือนแท็บ Contract
+     กลับตำแหน่งเดิมเมื่อจอ <1024px  — ไม่เปลี่ยน id/logic เดิม */
+  var _fdHome = null;
+  function placeFutdPanel(){
+    var pn=$('futdChartPanel'), tab=$('fut-tab-direct'); if(!pn||!tab) return;
+    if(MQ.matches){
+      if(pn.parentNode!==tab){ if(!_fdHome) _fdHome={p:pn.parentNode,n:pn.nextSibling}; tab.insertBefore(pn, tab.firstChild); }
+    } else if(_fdHome && pn.parentNode===tab){
+      _fdHome.p.insertBefore(pn, _fdHome.n && _fdHome.n.parentNode===_fdHome.p ? _fdHome.n : null);
+    }
+    setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80);
+  }
+  /* [v4.30-FUT3COL] ย้ายกล่อง Funding/Countdown (เดิมอยู่บนสุดของฟอร์มเทรด) ไปเป็นช่องแรกของแถบข้อมูลบน บนเดสก์ท็อป
+     ย้ายโหนดเดิม (id/onclick ครบ) · กลับตำแหน่งเดิมเมื่อจอ <1024px */
+  var _fundHome = {};
+  function placeFundingBoxes(){
+    [['fundingLbl','tickerStrip'],['futdFundingLbl','futdTickerStrip']].forEach(function(pr){
+      var lbl=$(pr[0]), strip=$(pr[1]); if(!lbl||!strip) return;
+      var box=lbl.parentNode; if(!box) return;
+      if(MQ.matches){
+        if(box.parentNode!==strip){ if(!_fundHome[pr[0]]) _fundHome[pr[0]]={p:box.parentNode,n:box.nextSibling}; strip.insertBefore(box, strip.firstChild); }
+      } else if(_fundHome[pr[0]] && box.parentNode===strip){
+        var h=_fundHome[pr[0]]; h.p.insertBefore(box, h.n && h.n.parentNode===h.p ? h.n : h.p.firstChild);
+      }
+    });
+    setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80);
+  }
+  placeFundingBoxes();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', placeFundingBoxes);
+  window.addEventListener('load', placeFundingBoxes);
+  MQ.addEventListener && MQ.addEventListener('change', placeFundingBoxes);
+
+  /* [v4.31-CHART-H] กราฟ Direct: บนเดสก์ท็อปให้ความสูง canvas = ความสูงจริงของกรอบ (เดิมใช้ FUTD.chart.wrapH=200 คงที่ → แถบดำใต้กราฟ)
+     Contract วัด clientHeight ตอนวาดอยู่แล้ว ไม่ต้องแก้ · มือถือไม่เปลี่ยน */
+  function syncFutdChartH(){
+    try{
+      if(!MQ.matches || typeof FUTD==='undefined' || !FUTD.chart) return;
+      var w=$('futdChartWrap'); if(!w) return;
+      var h=w.clientHeight; if(!(h>=80)) return;
+      if(Math.abs((FUTD.chart.wrapH||0)-h)>1){
+        FUTD.chart.wrapH=h;
+        if(FUTD.chart.candles && FUTD.chart.candles.length && typeof futdChartDraw==='function') futdChartDraw();
+      }
+    }catch(e){}
+  }
+  var _origSetH = window.futdChartSetH;
+  if(typeof _origSetH==='function'){
+    window.futdChartSetH = function(h){
+      if(MQ.matches){ var w=$('futdChartWrap'); if(w && w.clientHeight>=80){ syncFutdChartH(); return; } }
+      return _origSetH.apply(this, arguments);
+    };
+  }
+  (function(){
+    function attach(){
+      var w=$('futdChartWrap'); if(!w || w._dskRO) return; w._dskRO=true;
+      if(window.ResizeObserver) new ResizeObserver(syncFutdChartH).observe(w);
+      syncFutdChartH();
+    }
+    attach();
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', attach);
+    window.addEventListener('load', attach);
+    MQ.addEventListener && MQ.addEventListener('change', function(){ setTimeout(syncFutdChartH,100); });
+  })();
+
+  /* [v4.31-FUT-BOTTOM] แผงล่างแบบ Binance (เดสก์ท็อป): Positions · Open Orders · Order History · Trade History · Transaction History · Position History · Bots · Assets
+     ประวัติใช้ My Trades เดิมทั้งหมด (ฝัง #myTradesOverlay เข้าแผงล่าง + สลับ context ตามแท็บ Contract/Direct) — ไม่มีโค้ด render ใหม่
+     + กล่อง Margin Ratio (คอลัมน์ขวาล่าง) อ่านค่าจากฟังก์ชัน/ข้อมูลเดิม ไม่เพิ่มสูตรใหม่ · มือถือไม่เปลี่ยน */
+  var DSK = { hist:{contract:null,direct:null}, home:null, fetched:false };
+  var DSK_CFG = {
+    contract:{ tab:'fut-tab-contract', ctx:'futures',        pre:'',      bot:'tabBot' },
+    direct:  { tab:'fut-tab-direct',   ctx:'futures_direct', pre:'futd-', bot:'futdTabBot' }
+  };
+  var DSK_TABS = [['order-history','Order History'],['trade-history','Trade History'],['transaction-history','Transaction History'],['position-history','Position History']];
+
+  function dskBuild(){
+    ['contract','direct'].forEach(function(k){
+      var cfg=DSK_CFG[k], tab=$(cfg.tab); if(!tab || tab._dskBuilt) return;
+      var bar=tab.querySelector('.tabs-bar'), bot=$(cfg.bot); if(!bar || !bot) return;
+      tab._dskBuilt=true;
+      DSK_TABS.forEach(function(t){
+        var d=document.createElement('div'); d.className='tab dsk-only'; d.setAttribute('data-dsk',t[0]); d.textContent=t[1];
+        bar.insertBefore(d,bot);
+      });
+      var as=document.createElement('div'); as.className='tab dsk-only'; as.setAttribute('data-dsk','assets'); as.textContent='Assets';
+      bar.insertBefore(as, bot.nextSibling);
+      bar.addEventListener('click', function(e){
+        var t=e.target.closest ? e.target.closest('.tab') : null; if(!t || !bar.contains(t)) return;
+        if(t.hasAttribute('data-dsk')) dskOpen(k, t.getAttribute('data-dsk')); else dskClose(k);
+      });
+      var dock=document.createElement('div'); dock.className='dsk-dock dsk-only'; dock.id='dskDock-'+k;
+      var ad=document.createElement('div'); ad.className='dsk-assets'; ad.id='dskAssets-'+k; ad.style.display='none';
+      dock.appendChild(ad); tab.appendChild(dock);
+      var mr=document.createElement('div'); mr.className='dsk-mr dsk-only'; mr.id='dskMr-'+k;
+      var rows = k==='direct'
+        ? [['Margin Ratio','mrPct'],['Maintenance Margin','mrMaint'],['Margin Balance','mrBal']]
+        : [['Drawdown (DD)','mrPct'],['Contract Balance','mrMaint'],['Available','mrBal']];
+      mr.innerHTML='<div class="t">'+(k==='direct'?'Margin Ratio':'Contract Risk')+'</div>'
+        + rows.map(function(r){ return '<div class="r"><span>'+r[0]+'</span><b id="dsk-'+k+'-'+r[1]+'">—</b></div>'; }).join('');
+      tab.appendChild(mr);
+    });
+  }
+  function dskActiveKey(){
+    if(!MQ.matches) return null;
+    if($('fut-tab-contract') && $('fut-tab-contract').classList.contains('active')) return 'contract';
+    if($('fut-tab-direct') && $('fut-tab-direct').classList.contains('active')) return 'direct';
+    return null;
+  }
+  function dskUndock(){
+    var ov=$('myTradesOverlay'); if(!ov || !DSK.home) return;
+    if(ov.parentNode && ov.parentNode.classList && ov.parentNode.classList.contains('dsk-dock')){
+      DSK.home.p.insertBefore(ov, DSK.home.n && DSK.home.n.parentNode===DSK.home.p ? DSK.home.n : null);
+      if(!DSK.home.wasOpen) ov.classList.remove('open');
+      ov.style.display='';
+    }
+  }
+  function dskSync(){
+    var k=dskActiveKey(), name=k ? DSK.hist[k] : null, ov=$('myTradesOverlay');
+    if(!ov) return;
+    if(!k || !name){ dskUndock(); return; }
+    var dock=$('dskDock-'+k); if(!dock) return;
+    if(ov.parentNode!==dock){
+      if(!DSK.home) DSK.home={p:ov.parentNode,n:ov.nextSibling,wasOpen:ov.classList.contains('open')};
+      dock.insertBefore(ov, dock.firstChild);
+    }
+    ov.classList.add('open');
+    var ad=$('dskAssets-'+k);
+    if(name==='assets'){ ov.style.display='none'; if(ad){ ad.style.display='block'; dskRenderAssets(k); } return; }
+    ov.style.display=''; if(ad) ad.style.display='none';
+    var cfg=DSK_CFG[k], id=cfg.pre+name;
+    try{
+      if(typeof MYT!=='undefined'){
+        if(MYT.context!==cfg.ctx && typeof mytSetContext==='function') mytSetContext(cfg.ctx);
+        if(typeof mytSwitchTab==='function') mytSwitchTab(id, document.querySelector('.myt-tab[data-tab="'+id+'"]'));
+      }
+      if(!DSK.fetched && typeof _astFetchAllHistoryIfEmpty==='function'){ DSK.fetched=true; _astFetchAllHistoryIfEmpty(); }
+    }catch(e){ console.warn('[dskSync]',e); }
+  }
+  function dskOpen(k,name){
+    var tab=$(DSK_CFG[k].tab), bar=tab && tab.querySelector('.tabs-bar'); if(!bar) return;
+    var prev=DSK.hist[k];
+    if(!prev && k==='contract' && typeof _mytCtrApplyOpenDefault==='function'){ try{ _mytCtrApplyOpenDefault({fromFutures:true}); }catch(e){} }
+    DSK.hist[k]=name;
+    bar.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-dsk')===name); });
+    tab.classList.add('dsk-hist-on');
+    dskSync();
+  }
+  function dskClose(k){
+    var tab=$(DSK_CFG[k].tab); if(!tab) return;
+    DSK.hist[k]=null; tab.classList.remove('dsk-hist-on');
+    tab.querySelectorAll('.tabs-bar .tab[data-dsk]').forEach(function(t){ t.classList.remove('active'); });
+    dskSync();
+  }
+  function dskRenderAssets(k){
+    var d=$('dskAssets-'+k); if(!d) return;
+    var rows=[];
+    if(k==='direct'){
+      var b=$('futd-balance-chip'), m=$('futd-margin-chip');
+      rows=[['Futures-Direct',''],['Balance',b?b.textContent.replace(/^\s*Bal:\s*/,''):'—'],['Margin',m?m.textContent.replace(/^\s*Margin:\s*/,''):'—']];
+    } else {
+      var e=$('earnSelText'), g=$('earnMarginBadge');
+      rows=[['Futures-Contract',''],['Contract',e?e.textContent:'—'],['Available',g?g.textContent.replace(/^\s*Avbl:\s*/,''):'—']];
+    }
+    d.innerHTML=rows.map(function(r,i){ return i===0 ? '<div style="font-weight:600;margin-bottom:6px">'+r[0]+'</div>' : '<div class="r"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join('')
+      + '<button onclick="if(typeof navTo===\'function\')navTo(\'assets\')">เปิดหน้า Assets</button>';
+  }
+  /* ── Margin Ratio box: Direct = ฟังก์ชันเดิม (_futdMarginRatio / _futdCrossEquityLive) · Contract = อ่านจากแถบสัญญาเดิม ── */
+  function dskSet(id,txt,color){ var e=$(id); if(!e) return; if(e.textContent!==txt) e.textContent=txt; e.style.color=color||''; }
+  function dskUpdateMr(){
+    if(!MQ.matches) return;
+    try{
+      var k=dskActiveKey(); if(!k) return;
+      if(k==='direct' && typeof FUTD!=='undefined'){
+        var st=FUTD.status||{}, pos=(st.positions&&st.positions.length)?st.positions:[];
+        var mr=NaN, eq=NaN, maint=0;
+        if(typeof _futdMarginRatio==='function') mr=_futdMarginRatio({mode:'cross'}, pos);
+        if(typeof _futdCrossEquityLive==='function') eq=_futdCrossEquityLive(st,pos);
+        pos.forEach(function(pp){
+          if(String(pp.mode||'isolated').toLowerCase()!=='cross') return;
+          var sz=parseFloat(pp.size)||0, mk=(typeof _aftdPosMark==='function' && _aftdPosMark(pp)) || parseFloat(pp.entry_price) || 0;
+          if(sz>0) maint+=0.005*mk*sz;
+        });
+        dskSet('dsk-direct-mrPct', typeof _futdMrTxt==='function'?_futdMrTxt(mr):'—', typeof _futdMrColor==='function'?_futdMrColor(mr):'');
+        dskSet('dsk-direct-mrMaint', isFinite(eq)? maint.toFixed(4)+' USDT' : '—');
+        dskSet('dsk-direct-mrBal',   isFinite(eq)? eq.toFixed(4)+' USDT' : '—');
+      } else if(k==='contract'){
+        var e=$('earnSelText'), g=$('earnMarginBadge'), t=e?e.textContent:'';
+        var bal=/Bal:\s*([\d.,]+)/.exec(t), dd=/DD:\s*(-?[\d.]+%)/.exec(t);
+        dskSet('dsk-contract-mrPct', dd?dd[1]:'—');
+        dskSet('dsk-contract-mrMaint', bal?bal[1]+' USDT':'—');
+        dskSet('dsk-contract-mrBal', g? g.textContent.replace(/^\s*Avbl:\s*/,'')||'—' : '—');
+      }
+      if(DSK.hist[k]==='assets') dskRenderAssets(k);
+    }catch(e){}
+  }
+  /* ไอคอน/ปุ่มเปิด My Trades ในหน้า Futures → เดสก์ท็อปใช้แผงล่างแทน overlay เต็มจอ · จุดเรียกอื่น (Assets ฯลฯ) ใช้ overlay เดิม */
+  var _omc=window.openMyTradesCtx;
+  if(typeof _omc==='function') window.openMyTradesCtx=function(ctx,opts){
+    try{
+      var k = ctx==='futures' ? 'contract' : (ctx==='futures_direct' ? 'direct' : null);
+      var pg=$('page-futures');
+      if(k && MQ.matches && pg && pg.offsetWidth>0 && dskActiveKey()===k){ dskOpen(k,'order-history'); return; }
+    }catch(e){}
+    return _omc.apply(this, arguments);
+  };
+  var _om=window.openMyTrades;
+  if(typeof _om==='function') window.openMyTrades=function(){
+    try{ ['contract','direct'].forEach(function(k){ if(DSK.hist[k]) dskClose(k); }); dskUndock(); }catch(e){}
+    return _om.apply(this, arguments);
+  };
+  function dskInit(){
+    dskBuild();
+    ['fut-tab-contract','fut-tab-direct'].forEach(function(id){
+      var t=$(id); if(t && !t._dskMO && window.MutationObserver){ t._dskMO=true; new MutationObserver(function(){ dskSync(); setTimeout(dskUpdateMr,50); }).observe(t,{attributes:true,attributeFilter:['class']}); }
+    });
+    dskSync(); dskUpdateMr();
+  }
+  dskInit();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', dskInit);
+  window.addEventListener('load', dskInit);
+  MQ.addEventListener && MQ.addEventListener('change', function(){ dskSync(); dskUpdateMr(); });
+  setInterval(dskUpdateMr, 1500);
+
+  placeFutdPanel();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', placeFutdPanel);
+  window.addEventListener('load', placeFutdPanel);
+  MQ.addEventListener && MQ.addEventListener('change', placeFutdPanel);
+
+  // กราฟ canvas วาดใหม่เมื่อ layout เปลี่ยน (เปลี่ยนขนาดหน้าต่าง/ข้ามจุดตัด 1024px)
+  MQ.addEventListener && MQ.addEventListener('change', function(){ setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+</script>
+
 </body>
 </html>

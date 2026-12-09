@@ -1,4 +1,4 @@
-<!-- [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
+<!-- [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
@@ -53365,7 +53365,7 @@ render();
     var coin = curCoin(), px = 0, chg = null;
     try{ px = (typeof SP!=='undefined' && SP.mark) || 0; }catch(e){}
     try{
-      var row = (typeof mktData!=='undefined') && mktData.filter(function(r){return r.coin===coin;})[0];
+      var row = pairSource().filter(function(r){return r.coin===coin;})[0];
       if(row){ chg = row.chg; if(!px) px = row.price; }
     }catch(e){}
     var pe=$('spDsPx'), up = chg===null || chg>=0;
@@ -53384,10 +53384,33 @@ render();
   }
 
   /* ── รายการเหรียญ ── */
+  /* [v4.35-PAIRS-LOAD] รายการเหรียญขวาบนเคยพึ่ง mktData ที่โหลดเฉพาะตอนเปิดหน้า Markets/Home → เข้า #trade ตรงๆ หรือโหลดพลาดจะค้าง "Loading…"
+     ใหม่: อยู่หน้า Trade แล้ว mktData ว่าง → สั่ง loadMarketData() เอง · ถ้ายังว่าง (โหลดพลาด/ติด rate limit) → ดึง metaAndAssetCtxs + allMids โดยตรงเป็นข้อมูลสำรอง · ลองซ้ำทุก 6 วินาทีจนกว่าจะได้ */
+  var _pairFb=[], _pairTry=0, _pairBusy=false, pairsShown=false;
+  function pairSource(){ try{ if(typeof mktData!=='undefined' && mktData.length) return mktData; }catch(e){} return _pairFb; }
+  function ensurePairData(){
+    var have=false; try{ have = typeof mktData!=='undefined' && mktData.length>0; }catch(e){}
+    if(have || _pairBusy || !currentPageIsTrade()) return;
+    var now=Date.now(); if(now-_pairTry<6000) return; _pairTry=now; _pairBusy=true;
+    var done=function(){ _pairBusy=false; pairsShown=false; renderPairs(); paintStats(); };
+    var p; try{ p = (typeof loadMarketData==='function') ? loadMarketData() : Promise.resolve(); }catch(e){ p=Promise.resolve(); }
+    Promise.resolve(p).catch(function(){}).then(function(){
+      var ok=false; try{ ok = mktData.length>0; }catch(e){}
+      if(ok || typeof hlPost!=='function') return;
+      return Promise.all([hlPost({type:'metaAndAssetCtxs'}), hlPost({type:'allMids'})]).then(function(r){
+        var meta=r[0], mids=r[1]||{}; if(!meta || !meta[0] || !meta[1]) return;
+        _pairFb = meta[0].universe.slice(0,120).map(function(m,i){
+          var c=meta[1][i]||{}, px=parseFloat(mids[m.name])||parseFloat(c.markPx)||0, pd=parseFloat(c.prevDayPx)||0;
+          return {coin:m.name, price:px, chg:pd>0?((px-pd)/pd)*100:0, vol:parseFloat(c.dayNtlVlm)||0, type:'perp'};
+        }).filter(function(x){ return x.price>0; });
+      });
+    }).catch(function(){}).then(done);
+  }
   function renderPairs(){
     var list=$('spDeskPairList'); if(!list || !MQ.matches) return;
-    var data=[]; try{ data = (typeof mktData!=='undefined' ? mktData : []).filter(function(r){ return r.type!=='spot' && !r.isMetal; }); }catch(e){}
-    if(!data.length){ list.innerHTML='<div style="padding:18px;text-align:center;color:var(--t3);font-size:12px">Loading…</div>'; return; }
+    var data=[]; try{ data = pairSource().filter(function(r){ return r.type!=='spot' && !r.isMetal; }); }catch(e){}
+    if(!data.length){ pairsShown=false; list.innerHTML='<div style="padding:18px;text-align:center;color:var(--t3);font-size:12px">Loading…</div>'; return; }
+    pairsShown=true;
     var cur=curCoin();
     data = data.slice().sort(function(a,b){ return (b.vol||0)-(a.vol||0); });
     if(pairQ) data = data.filter(function(r){ return r.coin.toLowerCase().indexOf(pairQ)>-1; });
@@ -53440,7 +53463,8 @@ render();
     if(!ready) return;
     if(!currentPageIsTrade()){ if(ws){ try{ws.onclose=null;ws.close();}catch(e){} ws=null; wsCoin=''; } return; }
     var c=curCoin();
-    if(c!==lastCoin){ lastCoin=c; afterCoinChange(); } else { paintStats(); }
+    ensurePairData();
+    if(c!==lastCoin){ lastCoin=c; afterCoinChange(); } else { paintStats(); if(!pairsShown) renderPairs(); }
     if(!ws) connectWS();
   }, 1000);
   setInterval(function(){ if(currentPageIsTrade()){ fetch24h(); renderPairs(); } }, 30000);

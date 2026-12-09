@@ -9575,7 +9575,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
 <!-- ════ [v4.25-FUTD-ORDDETAIL] FUTURES-DIRECT: Order detail page (My Trades → Order History → กดแถว) ════ -->
 <style>
-#futdOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#futdOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
 #futdOrdDetail.open{transform:translateX(0);visibility:visible}
 .fod-head{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 16px;flex-shrink:0}
 .fod-back{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;padding:6px;color:var(--t1);cursor:pointer}
@@ -9604,7 +9604,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
 <!-- ════ [v4.26-CTR-ORDDETAIL-2] FUTURES-CONTRACT: Order detail page (My Trades → Futures-Contract → Order History → กดแถว) · ใช้คลาส .fod-* ร่วมกับ Direct ════ -->
 <style>
-#ctrOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
+#ctrOrdDetail{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3002;background:var(--bg);transform:translateX(100%);transition:transform .28s cubic-bezier(.32,1,.23,1);display:flex;flex-direction:column;width:100%;max-width:480px;overflow:hidden;visibility:hidden}
 #ctrOrdDetail.open{transform:translateX(0);visibility:visible}
 </style>
 <div id="ctrOrdDetail"></div>
@@ -25310,7 +25310,7 @@ function tfShowCoinDDHint() {
 <style>
 /* ── My Trades Overlay ── */
 #myTradesOverlay{
-  position:fixed;top:0;bottom:0;left:0;right:0;z-index:3000;
+  position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;z-index:3000;   /* [V3-CENTER] */
   background:var(--bg);
   transform:translateX(100%);
   transition:transform .28s cubic-bezier(.32,1,.23,1);

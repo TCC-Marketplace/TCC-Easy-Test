@@ -1,3 +1,4 @@
+<!-- [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
@@ -15843,7 +15844,7 @@ function renderSpHoldings() {
     const usdStr = '≈ $' + r.usd.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const initial = r.coin.charAt(0);
     return `<div class="sp-hold-row" onclick="selectSpotCoin('${r.coin}','USDT');closeSpotCoinSearch && closeSpotCoinSearch()">
-      <div class="sp-hold-icon" style="background:${color}">${initial}</div>
+      <div class="sp-hold-icon" style="background:${color};overflow:hidden">${tccCoinImg(r.coin, initial)}</div>
       <div class="sp-hold-info">
         <div class="sp-hold-coin">${r.coin}</div>
         <div class="sp-hold-name">${name}</div>
@@ -17226,6 +17227,34 @@ function coinStyle(coin) {
   return COIN_ICON_STYLE[coin] || { bg: COIN_COLORS[coin] || '#363c46', color: '#eaecef' };
 }
 
+// [v4.34-COIN-LOGO] โลโก้เหรียญชุดเดียวกับหน้า Markets/Home (รูปจาก Hyperliquid) · โหลดไม่ได้ = กลับไปใช้ตัวอักษร/สัญลักษณ์เดิม
+// ใช้ในกล่องค้นหาเหรียญ (Trade/Spot) และรายการ Balances ของแท็บ Spot — ต้องวางใน container ที่เป็น flex + overflow:hidden
+function tccCoinImg(coin, fallback) {
+  var c = String(coin == null ? '' : coin);
+  if (!c) return fallback;
+  return '<img src="https://app.hyperliquid.xyz/coins/' + encodeURIComponent(c) + '.svg" loading="lazy" alt="" '
+    + 'style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block" '
+    + 'onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'
+    + '<span style="display:none;align-items:center;justify-content:center;width:100%;height:100%">' + fallback + '</span>';
+}
+// [v4.34-COIN-LOGO] รายการที่เขียนเป็น HTML ตายตัว (เลือกเหรียญฝาก · โทเคนในแท็บ Wallet) → อัปเกรดไอคอนเป็นโลโก้ตอนโหลดหน้า (อ่านชื่อเหรียญจากข้างๆ ไอคอน)
+function tccUpgradeStaticCoinIcons() {
+  [['.ast-coin-list-item', '.ast-coin-icon', '.ast-coin-name'], ['.wlt-tok-row', '.wlt-tok-logo', '.wlt-tok-name']].forEach(function (d) {
+    document.querySelectorAll(d[0]).forEach(function (row) {
+      var ic = row.querySelector(d[1]), nm = row.querySelector(d[2]);
+      if (!ic || !nm || ic.getAttribute('data-lg')) return;
+      var coin = (nm.textContent || '').trim();
+      if (!/^[A-Za-z0-9]{2,10}$/.test(coin)) return;
+      ic.setAttribute('data-lg', '1');
+      ic.style.overflow = 'hidden';
+      ic.innerHTML = tccCoinImg(coin, ic.innerHTML);
+    });
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tccUpgradeStaticCoinIcons);
+else tccUpgradeStaticCoinIcons();
+window.addEventListener('load', tccUpgradeStaticCoinIcons);
+
 async function openSpotCoinSearch() {
   const overlay = document.getElementById('spot-coin-search-overlay');
   if (!overlay) return;
@@ -17299,7 +17328,7 @@ function renderSpotCoinList(q) {
     const chgStr = (c.chg24h >= 0 ? '+' : '') + c.chg24h.toFixed(2) + '%';
     const priceStr = c.price >= 1000 ? c.price.toLocaleString('en', {maximumFractionDigits:2}) : c.price >= 1 ? c.price.toFixed(3) : c.price.toFixed(6);
     return `<div class="scs-coin-row" onclick="selectSpotCoin('${c.coin}','USDT');closeSpotCoinSearch()">
-      <div class="scs-coin-icon" style="background:${st.bg};color:${st.color}">${c.coin.charAt(0)}</div>
+      <div class="scs-coin-icon" style="background:${st.bg};color:${st.color};overflow:hidden">${tccCoinImg(c.coin, c.coin.charAt(0))}</div>
       <div style="flex:1;min-width:0">
         <div class="scs-coin-name">${c.coin}</div>
         <div class="scs-coin-sub">${c.coin}/USDT</div>
@@ -18970,7 +18999,7 @@ function renderSpotBalanceList() {
   listEl.innerHTML = rows.map(r => `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">
-        <div class="ast-coin-icon" style="background:${r.bg};color:${r.color};width:36px;height:36px;font-size:14px">${r.icon}</div>
+        <div class="ast-coin-icon" style="background:${r.bg};color:${r.color};width:36px;height:36px;font-size:14px;overflow:hidden">${tccCoinImg(r.coin, r.icon)}</div>
         <div>
           <div style="font-size:15px;font-weight:600">${r.coin}</div>
           <div style="font-size:12px;color:var(--t2);margin-top:2px">${r.name}</div>
@@ -19676,7 +19705,7 @@ function renderSndCoinList(q) {
     return `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(43,49,57,.4);cursor:pointer;transition:background .1s" onclick="astSelectSendCoin('${c.coin}')" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
       <div style="display:flex;align-items:center;gap:12px">
-        <div class="ast-coin-icon" style="background:${c.bg};color:${c.color};width:38px;height:38px;font-size:15px;flex-shrink:0">${c.icon}</div>
+        <div class="ast-coin-icon" style="background:${c.bg};color:${c.color};width:38px;height:38px;font-size:15px;flex-shrink:0;overflow:hidden">${tccCoinImg(c.coin, c.icon)}</div>
         <div>
           <div style="font-size:15px;font-weight:700;color:var(--t1)">${c.coin}</div>
           <div style="font-size:12px;color:var(--t2);margin-top:2px">${c.name}</div>
@@ -28360,7 +28389,7 @@ function renderAstFuturesTab() {
       <div class="aft-pos-card" onclick="aftGoPosition('${p.earnContractId || ''}','${p.id}')">
         <div class="aft-pos-card-header">
           <div class="aft-pos-symbol-row">
-            <div class="aft-pos-icon" style="background:${cs.bg};color:${cs.color}">${(p.coin||'?').slice(0,3)}</div>
+            <div class="aft-pos-icon" style="background:${cs.bg};color:${cs.color};overflow:hidden">${tccCoinImg(p.coin, (p.coin||'?').slice(0,3))}</div>
             <div>
               <div style="display:flex;align-items:center;gap:5px">
                 <span class="aft-pos-sym">${p.symbol || p.coin + 'USDT'}</span>
@@ -39914,7 +39943,7 @@ function loanOpenCoinPicker() {
                padding:14px 16px;border-bottom:1px solid var(--bl);cursor:pointer;
                background:${isActive ? 'rgba(240,185,11,.07)' : 'transparent'};">
         <div style="display:flex;align-items:center;gap:12px;">
-          <div class="loan-coin-ico" style="background:${c.bg};width:36px;height:36px;font-size:16px;">${c.ico}</div>
+          <div class="loan-coin-ico" style="background:${c.bg};width:36px;height:36px;font-size:16px;overflow:hidden">${tccCoinImg(c.symbol, c.ico)}</div>
           <div>
             <div style="font-size:14px;font-weight:700;color:var(--t1);">${c.symbol}</div>
             <div style="font-size:11px;color:var(--t3);">${c.name}</div>
@@ -53223,6 +53252,16 @@ render();
   .dsk-mr .r{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12px}
   .dsk-mr .r span:first-child{color:var(--t2)}
   .dsk-mr .r b{font-family:var(--mono);font-weight:500;color:var(--t1)}
+  /* [v4.32-SUBNAV] แท็บย่อยของหน้า (Home: Exchange/Wallet · Assets: Overview/Futures/Earn/Spot/Commission) ย้ายขึ้นเมนูบน ต่อท้ายรายการเมนู · ซ่อนแถบเดิมในหน้า (ยังถูกกดผ่านโค้ด) */
+  #page-home>.hm-tabs,#astTopTabs{display:none!important}
+  /* [v4.33-SUBNAV-ALWAYS] แสดงค้างทุกหน้า · ไม่มีเส้นคั่น เมนูต่อเนื่องในเฟรมเดียว · ซ่อนเมนู Assets (ย้ายไปอยู่ในแท็บย่อยแทน) */
+  #ni-assets{display:none!important}
+  .bnav .dsk-subnav.on{display:flex;align-items:center;height:var(--nav-h);margin-left:0;padding-left:0;border-left:0;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .bnav .dsk-subnav.on::-webkit-scrollbar{display:none}
+  .bnav .dsk-sub{flex:none;padding:0 12px;height:var(--nav-h);display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--t2);cursor:pointer;position:relative;white-space:nowrap;transition:color .15s}
+  .bnav .dsk-sub:hover{color:var(--y)}
+  .bnav .dsk-sub.active{color:var(--t1);font-weight:600}
+  .bnav .dsk-sub.active::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--y)}
   #futuresChartPanel,#futdChartPanel{
     grid-column:1!important;grid-row:2;
     position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
@@ -53627,6 +53666,52 @@ render();
   window.addEventListener('load', dskInit);
   MQ.addEventListener && MQ.addEventListener('change', function(){ dskSync(); dskUpdateMr(); });
   setInterval(dskUpdateMr, 1500);
+
+  /* [v4.32-SUBNAV] เมนูบน: แท็บย่อยตามหน้า — Home = Exchange · Wallet / Assets = Overview · Futures · Earn · Spot · Commission
+     คลิกแล้วสั่ง .click() ที่แท็บเดิมในหน้า (ฟังก์ชัน _hmSetTab / astSwitchTab เดิมทำงานเหมือนเดิม) · สถานะ active อ่านจากแท็บเดิม · เฉพาะเดสก์ท็อป */
+  var SUB_DEF = {
+    home:  [['Wallet', function(){ return $('hm-tab-wl'); }]],
+    assets:['Overview','Futures','Earn','Spot','Commission'].map(function(n){
+      return [n, function(){ var a=document.querySelectorAll('#astTopTabs .ast-tab-item'); for(var i=0;i<a.length;i++){ if(a[i].textContent.trim()===n) return a[i]; } return null; }];
+    })
+  };
+  var SUB_PAGE = {home:'home', assets:'assets'};
+  var _subBox=null, _subItems=[];
+  function subBuild(){
+    var nav=document.querySelector('.bnav'); if(!nav || nav._dskSub) return; nav._dskSub=true;
+    _subBox=document.createElement('div'); _subBox.className='dsk-subnav dsk-only'; _subBox.id='dskSubNav';
+    Object.keys(SUB_DEF).forEach(function(grp){
+      SUB_DEF[grp].forEach(function(d){
+        var it=document.createElement('div'); it.className='dsk-sub'; it.textContent=d[0]; it.style.display='none';
+        it._grp=grp; it._orig=d[1];
+        it.addEventListener('click', function(e){
+          e.stopPropagation();
+          /* [v4.33] อยู่คนละหน้า → navTo ไปหน้านั้นก่อน แล้วค่อยสั่งแท็บเดิม */
+          var need = !subVisible('page-'+SUB_PAGE[grp]);
+          if(need && typeof navTo==='function') navTo(SUB_PAGE[grp]);
+          setTimeout(function(){ var o=it._orig(); if(o) o.click(); setTimeout(subSync,60); }, need ? 60 : 0);
+        });
+        _subBox.appendChild(it); _subItems.push(it);
+      });
+    });
+    nav.appendChild(_subBox);
+  }
+  function subVisible(id){ var e=$(id); return !!(e && e.offsetWidth>0 && e.offsetHeight>0); }
+  function subSync(){
+    if(!_subBox) return;
+    _subBox.classList.toggle('on', !!MQ.matches);
+    _subItems.forEach(function(it){
+      it.style.display = '';
+      var o=it._orig(), pgOn=subVisible('page-'+SUB_PAGE[it._grp]);
+      it.classList.toggle('active', !!(pgOn && o && o.classList.contains('active')));
+    });
+  }
+  function subInit(){ subBuild(); subSync(); }
+  subInit();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', subInit);
+  window.addEventListener('load', subInit);
+  MQ.addEventListener && MQ.addEventListener('change', subSync);
+  setInterval(subSync, 500);
 
   placeFutdPanel();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', placeFutdPanel);

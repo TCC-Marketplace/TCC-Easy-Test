@@ -1,4 +1,4 @@
-<!-- [v4.36-OVERLAY-Z] หน้าเต็มจอฝากเหรียญอยู่เหนือเมนูบน + Esc ปิด · [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
+<!-- [v4.37-TPSL-CLEAR] ปุ่มล้าง TP/SL · ปิด Trailing · ล็อกแถบ Amount ที่ 100% (Direct) · [v4.36-OVERLAY-Z] หน้าเต็มจอฝากเหรียญอยู่เหนือเมนูบน + Esc ปิด · [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
@@ -9368,6 +9368,9 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 .futd-tssh-amt-full{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--t1);margin-bottom:6px}
 .futd-tssh-liq-note{font-size:11px;color:var(--r);background:rgba(246,70,93,.08);border-radius:6px;padding:6px 10px;margin-bottom:12px}
 .futd-tssh-confirm-btn{display:block;width:100%;padding:14px 0;background:var(--y);color:#000;font-size:15px;font-weight:700;border:none;border-radius:8px;cursor:pointer;margin-bottom:2px}
+/* [v4.37-TPSL-CLEAR] ปุ่มล้าง TP/SL · ปิด Trailing + โน้ต "ปิดทั้ง Position" แทนแถบ Amount ที่ใช้ไม่ได้จริง */
+.futd-tssh-clear-btn{display:none;width:100%;padding:11px 0;margin-top:8px;background:transparent;color:var(--r);font-size:13px;font-weight:600;border:1px solid var(--r);border-radius:8px;cursor:pointer}
+.futd-tssh-fullnote{font-size:11px;color:var(--t3);margin-top:6px;line-height:1.5}
 /* Trailing stop styles */
 .futd-tssh-cb-row{display:flex;gap:6px;margin-bottom:10px}
 .futd-tssh-cb-btn{flex:1;padding:6px 0;text-align:center;background:var(--bg3);border:1px solid var(--bl);border-radius:4px;font-size:12px;color:var(--t2);cursor:pointer;transition:all .15s}
@@ -9457,11 +9460,13 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <div class="tssh-mark" onclick="futdTsshSetAmtSlider(100)"></div>
         </div>
         <div style="font-size:11px;color:var(--t3);margin-top:6px">Position Amount <span id="futdTsshPosAmt">—</span></div>
+        <div class="futd-tssh-fullnote">TP/SL ปิดตาม % ที่เลือกเมื่อราคาถึง (100% = ทั้ง Position) · ส่วนที่เหลือคงอยู่ · closes the selected % when hit</div>
       </div>
       <div class="futd-tssh-liq-note">
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNote">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
       </div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTpsl()">Confirm</button>
+      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn1" onclick="futdClearTpsl()">ล้าง TP/SL / Clear TP/SL</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -9491,6 +9496,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNotePosTab">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
       </div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTpslFromPositionTab()">Confirm</button>
+      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn2" onclick="futdClearTpsl()">ล้าง TP/SL / Clear TP/SL</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -9523,9 +9529,11 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <div class="tssh-mark" onclick="futdTsshSetTrailSlider(100)"></div>
         </div>
         <div style="font-size:11px;color:var(--t3);margin-top:6px">Position Amount <span id="futdTsshTrailPosAmt">—</span></div>
+        <div class="futd-tssh-fullnote">Trailing Stop ปิดทั้ง Position (100%) · closes the whole position</div>
       </div>
       <div class="futd-tssh-divider"></div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTrailingStop()">Confirm</button>
+      <button class="futd-tssh-clear-btn" id="futdTrailClearBtn" onclick="futdClearTrailing()">ปิด Trailing Stop / Turn off Trailing Stop</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -12197,12 +12205,12 @@ function buildPosCard(p) {
       ${(p.tp || p.sl) ? `<div style="display:flex;gap:6px;padding:5px 9px 7px;border-top:1px solid rgba(255,255,255,0.06);background:rgba(0,0,0,0.15)">
         ${p.tp ? `<div style="display:flex;align-items:center;gap:4px;flex:1;min-width:0">
           <span style="font-size:9px;font-weight:700;color:var(--g);background:rgba(14,203,129,0.12);padding:1px 5px;border-radius:3px;flex-shrink:0">TP</span>
-          <span style="font-size:11px;font-weight:600;color:var(--g);font-family:var(--mono)">${typeof fmtP==='function'?fmtP(p.tp):p.tp}</span>
+          <span style="font-size:11px;font-weight:600;color:var(--g);font-family:var(--mono)">${typeof fmtP==='function'?fmtP(p.tp):p.tp}${(p.tpPct > 0 && p.tpPct < 100) ? ' · ' + p.tpPct + '%' : ''}</span>
         </div>` : '<div style="flex:1"></div>'}
         ${(p.tp && p.sl) ? '<div style="width:1px;background:rgba(255,255,255,0.08);align-self:stretch;margin:0 2px;flex-shrink:0"></div>' : ''}
         ${p.sl ? `<div style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;justify-content:${p.tp?'flex-end':'flex-start'}">
           <span style="font-size:9px;font-weight:700;color:var(--r);background:rgba(246,70,93,0.12);padding:1px 5px;border-radius:3px;flex-shrink:0">SL</span>
-          <span style="font-size:11px;font-weight:600;color:var(--r);font-family:var(--mono)">${typeof fmtP==='function'?fmtP(p.sl):p.sl}</span>
+          <span style="font-size:11px;font-weight:600;color:var(--r);font-family:var(--mono)">${typeof fmtP==='function'?fmtP(p.sl):p.sl}${(p.slPct > 0 && p.slPct < 100) ? ' · ' + p.slPct + '%' : ''}</span>
         </div>` : '<div style="flex:1"></div>'}
       </div>` : ''}
     </div>
@@ -13202,11 +13210,13 @@ function updatePositionsPNL() {
     // [v4 FIX Bug1] เพิ่ม grace period เป็น 10 วิ (จาก 3 วิ)
     // เหตุผล: WS อัปเดตทุก tick เร็วมาก 3 วิไม่พอ โดยเฉพาะหลัง refresh ที่ coinPrices ยังไม่ stable
     const _tpslReady = isTpslReady(p);
-    if (_tpslReady && p.tp && ((p.side === 'long' && mp >= p.tp) || (p.side === 'short' && mp <= p.tp))) {
+    // [v4.38-TPSL-PARTIAL] TP/SL ที่ตั้งปิดบางส่วน (% < 100) → ให้ GAS Engine (ทุก 1 นาที) เป็นผู้ปิดเพียงทางเดียว กันฝั่ง browser กับ server ยิงซ้ำ · ตั้ง 100%/ไม่ตั้ง % → ปิดทั้งหมดทันทีเหมือนเดิม
+    const _tpPart = p.tpPct > 0 && p.tpPct < 100, _slPart = p.slPct > 0 && p.slPct < 100;
+    if (_tpslReady && !_tpPart && p.tp && ((p.side === 'long' && mp >= p.tp) || (p.side === 'short' && mp <= p.tp))) {
       showToast(tccTF('toast_tp_triggered',{coin:p.coin,price:fmtP(mp)}));
       posClose(p.id); return;
     }
-    if (_tpslReady && p.sl && ((p.side === 'long' && mp <= p.sl) || (p.side === 'short' && mp >= p.sl))) {
+    if (_tpslReady && !_slPart && p.sl && ((p.side === 'long' && mp <= p.sl) || (p.side === 'short' && mp >= p.sl))) {
       showToast(tccTF('toast_sl_triggered',{coin:p.coin,price:fmtP(mp)}));
       posClose(p.id); return;
     }
@@ -14987,6 +14997,16 @@ function openTpslSheet(posId) {
   setVal('tssh-amt-coin', coinLabel);
   setVal('tssh-pos-amt', p.size.toFixed(3) + ' ' + coinLabel);
   setVal('tssh-amt-pct', `100% (≈${p.size.toFixed(3)})`);
+  // [v4.38-TPSL-PARTIAL] แถบ Amount (แท็บ TP/SL) = % ที่จะปิดเมื่อ TP/SL ทริกเกอร์ · ค่าเริ่มต้น = ค่าที่เคยตั้ง หรือ 100% · Trailing ปิดทั้งหมดเสมอ
+  setTsshAmtSlider(Math.max(1, Math.min(100, Math.round(p.tpPct || p.slPct || 100))));
+  {
+    const _tsl = document.getElementById('tssh-trail-slider');
+    if (_tsl) {
+      _tsl.value = 100; _tsl.style.setProperty('--pct', '100%');
+      _tsl.disabled = true; _tsl.style.opacity = '.45'; _tsl.style.pointerEvents = 'none';
+      const _tmk = _tsl.nextElementSibling; if (_tmk) { _tmk.style.pointerEvents = 'none'; _tmk.style.opacity = '.45'; }
+    }
+  }
   setVal('tssh-trail-amt-coin', coinLabel);
   setVal('tssh-trail-pos-amt', p.size.toFixed(3) + ' ' + coinLabel);
   setVal('tssh-trail-amt-pct', `100% (≈${p.size.toFixed(3)})`);
@@ -15077,7 +15097,8 @@ function setTrailingCb(el, val) {
 }
 
 function onTsshAmtSlider(el) {
-  const v = parseInt(el.value);
+  let v = parseInt(el.value);
+  if (!(v >= 1)) { v = 1; el.value = 1; }   // [v4.38-TPSL-PARTIAL] อย่างน้อย 1%
   el.style.setProperty('--pct', v + '%');
   const p = S.positions.find(x => x.id == _tpslTargetId);
   if (!p) return;
@@ -15211,8 +15232,15 @@ function confirmTpsl(tab) {
       }
     }
 
+    // [v4.38-TPSL-PARTIAL] % ของ Position ที่จะปิดเมื่อทริกเกอร์ (แถบ Amount) · 100 = ทั้งหมด (เก็บเป็น 0)
+    const _amtSl = document.getElementById('tssh-amt-slider');
+    let _pct = _amtSl ? parseInt(_amtSl.value) : 100;
+    if (!(_pct >= 1)) _pct = 1;
+    if (_pct > 100)   _pct = 100;
     p.tp = tpVal;
     p.sl = slVal;
+    p.tpPct = (tpVal && _pct < 100) ? _pct : 0;
+    p.slPct = (slVal && _pct < 100) ? _pct : 0;
     // [v4 FIX Bug1] grace period 10 วินาทีหลังตั้ง TP/SL (เพิ่มจาก 3 วิ)
     p._tpslSetAt = Date.now();
     // [FIX-TPSL-ACTION] ใช้ action 'updateTpsl' แทน 'logOpen' — หลีกเลี่ยง _guardDuplicateWrite
@@ -15223,9 +15251,10 @@ function confirmTpsl(tab) {
         id: p.id, uid: USER_PROFILE.uid,
         tp: tpVal !== null ? tpVal : null,
         sl: slVal !== null ? slVal : null,
+        tp_pct: _pct, sl_pct: _pct,   // [v4.38-TPSL-PARTIAL] GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
         tpsl_set_at: p._tpslSetAt,
       }).then(() => {
-        showToast(tccT('tpsl_updated') + (p.tp ? ' | TP: '+fmtP(p.tp) : '') + (p.sl ? ' | SL: '+fmtP(p.sl) : ''));
+        showToast(tccT('tpsl_updated') + (p.tp ? ' | TP: '+fmtP(p.tp) : '') + (p.sl ? ' | SL: '+fmtP(p.sl) : '') + (_pct < 100 && (p.tp || p.sl) ? ' | ' + _pct + '%' : ''));
       }).catch(err => {
         // [FIX-TPSL-ACTION] แสดง error จริงถ้า GAS ตอบกลับมาว่าล้มเหลว (ไม่ใช่แค่เงียบๆ)
         showToast(tccTF('toast_tpsl_save_fail',{msg:err.message||tccT('err_server_no_response')}), 'warn');
@@ -36884,7 +36913,7 @@ function _cposSave() {
       if (p.status && !/^(active|partially closed)$/i.test(String(p.status))) return;
       pos.push({
         id: p.id, uid: p.uid, coin: p.coin, symbol: p.symbol, side: p.side, lev: p.lev,
-        entry: p.entry, size: p.size, margin: p.margin, tp: p.tp || null, sl: p.sl || null,
+        entry: p.entry, size: p.size, margin: p.margin, tp: p.tp || null, sl: p.sl || null, tpPct: p.tpPct || 0, slPct: p.slPct || 0,
         earnContractId: p.earnContractId || '', type: p.type, realized: p.realized || 0,
         openedTs: p.openedTs, mode: p.mode,
       });
@@ -36908,7 +36937,7 @@ function _cposHydrate() {
       if (!r || !r.id) return;
       S.positions.push({
         id: r.id, uid: r.uid, coin: r.coin, symbol: r.symbol, side: r.side, lev: r.lev,
-        entry: r.entry, size: r.size, margin: r.margin, liq: 0, tp: r.tp || null, sl: r.sl || null,
+        entry: r.entry, size: r.size, margin: r.margin, liq: 0, tp: r.tp || null, sl: r.sl || null, tpPct: r.tpPct || 0, slPct: r.slPct || 0,
         earnContractId: r.earnContractId || '', status: 'Active', type: r.type || 'Market', realized: r.realized || 0,
         pnl: 0, roi: 0, mark: r.entry, marginRatio: 0, openedTs: r.openedTs || now, mode: r.mode || 'Cross',
         _tpslSetAt: now, _hyd: true,
@@ -37052,6 +37081,8 @@ async function _loadOfflineStateCore() {
         liq:            liq,
         tp:             parseFloat(r.tp) || null,
         sl:             parseFloat(r.sl) || null,
+        tpPct:          parseFloat(r.tp_pct) || 0,   // [v4.38-TPSL-PARTIAL] % ที่จะปิดเมื่อถึง TP (0 = ทั้งหมด)
+        slPct:          parseFloat(r.sl_pct) || 0,   // [v4.38-TPSL-PARTIAL] % ที่จะปิดเมื่อถึง SL (0 = ทั้งหมด)
         earnContractId: r.earnContractId || r.earn_contract_id || '',
         status:         'Active',
         type:           r.order_type || 'Market',   // [v6 FIX] buildPosCard ใช้ p.type
@@ -43445,10 +43476,10 @@ function aftdRenderDirectPosList(positions, liqPriceMap) {
     const tp = parseFloat(p.tp) || 0;
     const sl = parseFloat(p.sl) || 0;
     const tpChip = tp > 0
-      ? `<span class="futd-tpsl-chip tp">TP: ${tp.toLocaleString('en',{maximumFractionDigits:4})}</span>`
+      ? `<span class="futd-tpsl-chip tp">TP: ${tp.toLocaleString('en',{maximumFractionDigits:4})}${(parseFloat(p.tp_pct) > 0 && parseFloat(p.tp_pct) < 100) ? ' · ' + parseFloat(p.tp_pct) + '%' : ''}</span>`
       : `<span class="futd-tpsl-chip none">TP: —</span>`;
     const slChip = sl > 0
-      ? `<span class="futd-tpsl-chip sl">SL: ${sl.toLocaleString('en',{maximumFractionDigits:4})}</span>`
+      ? `<span class="futd-tpsl-chip sl">SL: ${sl.toLocaleString('en',{maximumFractionDigits:4})}${(parseFloat(p.sl_pct) > 0 && parseFloat(p.sl_pct) < 100) ? ' · ' + parseFloat(p.sl_pct) + '%' : ''}</span>`
       : `<span class="futd-tpsl-chip none">SL: —</span>`;
 
     const markStr = fmtPosPx(markP); // [vx13-POS-PX]
@@ -45913,10 +45944,10 @@ function futdRenderPositions(positions) {
     const tp = parseFloat(p.tp) || 0;
     const sl = parseFloat(p.sl) || 0;
     const tpChip = tp > 0
-      ? `<span class="futd-tpsl-chip tp">TP: ${tp.toLocaleString('en',{maximumFractionDigits:4})}</span>`
+      ? `<span class="futd-tpsl-chip tp">TP: ${tp.toLocaleString('en',{maximumFractionDigits:4})}${(parseFloat(p.tp_pct) > 0 && parseFloat(p.tp_pct) < 100) ? ' · ' + parseFloat(p.tp_pct) + '%' : ''}</span>`
       : `<span class="futd-tpsl-chip none">TP: —</span>`;
     const slChip = sl > 0
-      ? `<span class="futd-tpsl-chip sl">SL: ${sl.toLocaleString('en',{maximumFractionDigits:4})}</span>`
+      ? `<span class="futd-tpsl-chip sl">SL: ${sl.toLocaleString('en',{maximumFractionDigits:4})}${(parseFloat(p.sl_pct) > 0 && parseFloat(p.sl_pct) < 100) ? ' · ' + parseFloat(p.sl_pct) + '%' : ''}</span>`
       : `<span class="futd-tpsl-chip none">SL: —</span>`;
 
     // [v2.68-TRAIL] Trailing Stop chip
@@ -47288,10 +47319,28 @@ function futdOpenTpslSheet(posId) {
   setTxt('futdTsshTrailAmtPct',   `100% (≈${size > 0 ? size : '—'})`);
 
   // Reset sliders
-  ['futdTsshAmtSlider','futdTsshTrailSlider'].forEach(id => {
-    const sl = document.getElementById(id);
-    if (sl) { sl.value = 100; sl.style.setProperty('--pct','100%'); }
-  });
+  // [v4.38-TPSL-PARTIAL] แถบ Amount ของแท็บ TP/SL ใช้งานได้จริง = % ของ Position ที่จะปิดเมื่อ TP/SL ทริกเกอร์ (ค่าเริ่มต้น = ค่าที่เคยบันทึก หรือ 100%)
+  //   Trailing Stop ยังปิดทั้ง Position (ล็อกที่ 100%)
+  {
+    const _sld = document.getElementById('futdTsshAmtSlider');
+    if (_sld) {
+      _sld.disabled = false; _sld.style.opacity = ''; _sld.style.pointerEvents = '';
+      const _mk = _sld.nextElementSibling; if (_mk) { _mk.style.pointerEvents = ''; _mk.style.opacity = ''; }
+      const _p0 = Math.round(parseFloat(pos.tp_pct) || parseFloat(pos.sl_pct) || 100);
+      futdTsshSetAmtSlider(Math.max(1, Math.min(100, _p0)));
+    }
+    const _slt = document.getElementById('futdTsshTrailSlider');
+    if (_slt) {
+      _slt.value = 100; _slt.style.setProperty('--pct','100%');
+      _slt.disabled = true; _slt.style.opacity = '.45'; _slt.style.pointerEvents = 'none';
+      const _mkt = _slt.nextElementSibling; if (_mkt) { _mkt.style.pointerEvents = 'none'; _mkt.style.opacity = '.45'; }
+    }
+  }
+  // [v4.37-TPSL-CLEAR] แสดงปุ่มล้าง/ปิดเฉพาะเมื่อมีค่าตั้งอยู่จริง
+  const _hasTpSl  = tp > 0 || sl > 0;
+  const _hasTrail = (pos.trailingActive || String(pos.trailing_active || '').toLowerCase() === 'true') && (parseFloat(pos.trailingCb != null ? pos.trailingCb : pos.trailing_cb) || 0) > 0;
+  ['futdTpslClearBtn1','futdTpslClearBtn2'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = _hasTpSl ? 'block' : 'none'; });
+  const _tb = document.getElementById('futdTrailClearBtn'); if (_tb) _tb.style.display = _hasTrail ? 'block' : 'none';
 
   // Pre-fill TP/SL inputs
   const tpInp     = document.getElementById('futdTpslTpInp');
@@ -47411,7 +47460,8 @@ function futdTsshUpdateHints() {
 
 /** [v2.55] Amount slider handlers */
 function futdTsshOnAmtSlider(el) {
-  const v = parseInt(el.value);
+  let v = parseInt(el.value);
+  if (!(v >= 1)) { v = 1; el.value = 1; }   // [v4.38-TPSL-PARTIAL] อย่างน้อย 1%
   el.style.setProperty('--pct', v + '%');
   const pos = FUTD.tpslPosId && ((FUTD.status && FUTD.status.positions) || []).find(p => p.id === FUTD.tpslPosId);
   if (!pos) return;
@@ -47456,6 +47506,51 @@ async function futdConfirmTpslFromPositionTab() {
   if (mainTp) mainTp.value = ptpVal;
   if (mainSl) mainSl.value = pslVal;
   await futdConfirmTpsl();
+}
+
+/** [v4.37-TPSL-CLEAR] ล้าง TP/SL ของ Position (ไม่แตะ Trailing) — ส่ง tp/sl = null ผ่าน updateFuturesTpSl เดิม (GAS เขียนค่าว่าง) */
+async function futdClearTpsl() {
+  const uid = _futdCurrentUid();
+  if (!uid || !FUTD.tpslPosId) return;
+  const posId = FUTD.tpslPosId;
+  const idx = ((FUTD.status && FUTD.status.positions) || []).findIndex(p => p.id === posId);
+  if (idx < 0) { futdCloseTpslSheet(); return; }
+  const prevTp = FUTD.status.positions[idx].tp, prevSl = FUTD.status.positions[idx].sl;
+  const prevTpPct = FUTD.status.positions[idx].tp_pct, prevSlPct = FUTD.status.positions[idx].sl_pct;   // [v4.38-TPSL-PARTIAL]
+  FUTD.status.positions[idx].tp = null; FUTD.status.positions[idx].sl = null;
+  FUTD.status.positions[idx].tp_pct = ''; FUTD.status.positions[idx].sl_pct = '';
+  futdRenderPositions(FUTD.status.positions || []);
+  futdCloseTpslSheet();
+  try {
+    await dbCallRaw('updateFuturesTpSl', { id: posId, uid, tp: null, sl: null });
+    showToast('✅ ล้าง TP/SL แล้ว · TP/SL cleared');
+  } catch (e) {
+    const _lp = (FUTD.status.positions || []).find(p => p.id === posId);
+    if (_lp) { _lp.tp = prevTp; _lp.sl = prevSl; _lp.tp_pct = prevTpPct; _lp.sl_pct = prevSlPct; futdRenderPositions(FUTD.status.positions || []); }
+    showToast(tccT('sys_tpsl_save_fail_p') + (e.message || tccT('sys_try_again')));
+  }
+}
+
+/** [v4.37-TPSL-CLEAR] ปิด Trailing Stop — ส่ง trailing_active:false ผ่าน updateFuturesTpSl เดิม (เอนจินเช็คเฉพาะ active=true และ cb>0) */
+async function futdClearTrailing() {
+  const uid = _futdCurrentUid();
+  if (!uid || !FUTD.tpslPosId) return;
+  const posId = FUTD.tpslPosId;
+  const idx = ((FUTD.status && FUTD.status.positions) || []).findIndex(p => p.id === posId);
+  if (idx < 0) { futdCloseTpslSheet(); return; }
+  const P = FUTD.status.positions[idx];
+  const prev = { cb: P.trailingCb, active: P.trailingActive, peak: P.trailingPeak, scb: P.trailing_cb, sact: P.trailing_active };
+  P.trailingCb = 0; P.trailingActive = false; P.trailingPeak = 0; P.trailing_cb = 0; P.trailing_active = 'false';
+  futdRenderPositions(FUTD.status.positions || []);
+  futdCloseTpslSheet();
+  try {
+    await dbCallRaw('updateFuturesTpSl', { uid, id: posId, trailing_cb: 0, trailing_peak: 0, trailing_active: false });
+    showToast('✅ ปิด Trailing Stop แล้ว · Trailing Stop off');
+  } catch (e) {
+    const _lp = (FUTD.status.positions || []).find(p => p.id === posId);
+    if (_lp) { _lp.trailingCb = prev.cb; _lp.trailingActive = prev.active; _lp.trailingPeak = prev.peak; _lp.trailing_cb = prev.scb; _lp.trailing_active = prev.sact; futdRenderPositions(FUTD.status.positions || []); }
+    showToast(tccT('sys_trailing_save_fail') + (e.message || 'server error'), 'warn');
+  }
 }
 
 /** [v2.68-TRAIL] Confirm Trailing Stop — persist trailingCb ใน FUTD.status.positions และ GAS Sheet */
@@ -47532,7 +47627,19 @@ async function futdConfirmTpsl() {
   const idx = (FUTD.status.positions || []).findIndex(p => p.id === tpslPosId);
   const prevTp = idx >= 0 ? FUTD.status.positions[idx].tp : undefined;
   const prevSl = idx >= 0 ? FUTD.status.positions[idx].sl : undefined;
-  if (idx >= 0) { FUTD.status.positions[idx].tp = tpVal; FUTD.status.positions[idx].sl = slVal; }
+  // [v4.38-TPSL-PARTIAL] % ของ Position ที่จะปิดเมื่อทริกเกอร์ (จากแถบ Amount) · 100 = ทั้งหมด · เก็บเป็น '' เมื่อไม่ใช่ partial
+  const _amtEl  = document.getElementById('futdTsshAmtSlider');
+  let   _pct    = _amtEl ? parseInt(_amtEl.value) : 100;
+  if (!(_pct >= 1)) _pct = 1;
+  if (_pct > 100)   _pct = 100;
+  const _pctStore = _pct < 100 ? _pct : '';
+  const prevTpPct = idx >= 0 ? FUTD.status.positions[idx].tp_pct : undefined;
+  const prevSlPct = idx >= 0 ? FUTD.status.positions[idx].sl_pct : undefined;
+  if (idx >= 0) {
+    FUTD.status.positions[idx].tp = tpVal; FUTD.status.positions[idx].sl = slVal;
+    FUTD.status.positions[idx].tp_pct = tpVal ? _pctStore : '';
+    FUTD.status.positions[idx].sl_pct = slVal ? _pctStore : '';
+  }
 
   // render ทันที — ผู้ใช้เห็นผลโดยไม่ต้อง refresh
   futdRenderPositions(FUTD.status.positions || []);
@@ -47544,11 +47651,15 @@ async function futdConfirmTpsl() {
       id: tpslPosId, uid,
       tp: tpVal !== null ? tpVal : null,
       sl: slVal !== null ? slVal : null,
+      tp_pct: _pct, sl_pct: _pct,   // [v4.38-TPSL-PARTIAL] GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
     });
-    showToast(tccT('sys_tpsl_saved') + (tpVal ? ' | TP: ' + tpVal : '') + (slVal ? ' | SL: ' + slVal : ''));
+    showToast(tccT('sys_tpsl_saved') + (tpVal ? ' | TP: ' + tpVal : '') + (slVal ? ' | SL: ' + slVal : '') + (_pct < 100 && (tpVal || slVal) ? ' | ' + _pct + '%' : ''));
   } catch (e) {
     // GAS ผิดพลาด — ย้อน optimistic กลับ
-    if (idx >= 0) { FUTD.status.positions[idx].tp = prevTp; FUTD.status.positions[idx].sl = prevSl; }
+    if (idx >= 0) {
+      FUTD.status.positions[idx].tp = prevTp; FUTD.status.positions[idx].sl = prevSl;
+      FUTD.status.positions[idx].tp_pct = prevTpPct; FUTD.status.positions[idx].sl_pct = prevSlPct;
+    }
     futdRenderPositions(FUTD.status.positions || []);
     showToast(tccT('sys_tpsl_save_fail_p') + (e.message || tccT('sys_try_again')));
   }

@@ -13658,7 +13658,8 @@ async function msbLoadBotSignal() {
         ' · Entry ' + num(c.entry[0]) + '–' + num(c.entry[1]) + ' · TP ' + num(c.tp[0]) + '–' + num(c.tp[1]) + ' · SL ' + num(c.sl));
     window._msbState.botText = lines.join('\n');
     el.style.whiteSpace = 'pre-line';
-    el.textContent = lines.join('\n') + '\n' + d.signal.timeStr + ' · ' +
+    el.textContent = lines.join('\n') + '\n' + new Date(d.signal.ts || Date.now()).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' +   // v69: เวลาตามเครื่องผู้ดู
+      
       say('ผลวิเคราะห์ AI ด้านล่างเป็นข้อมูลประกอบ · ไม่ใช่คำแนะนำการลงทุน', 'AI analysis below is supplementary · Not investment advice');
   } catch (e) { el.textContent = say('ดึงสัญญาณไม่สำเร็จ', 'Could not load signal.'); }
 }

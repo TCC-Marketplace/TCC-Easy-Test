@@ -9414,53 +9414,77 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <span style="width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block"></span>Take Profit
       </div>
       <div class="futd-tssh-row">
-        <div class="futd-tssh-sel">TP Trigger <span style="font-size:8px;margin-left:2px">▼</span></div>
-        <span>Last</span><span style="font-size:8px">▼</span>
-        <div class="futd-tssh-sel">PnL <span style="font-size:8px;margin-left:2px">▼</span></div>
-        <span>USDT</span><span style="font-size:8px">▼</span>
+        <div class="futd-tssh-sel" style="cursor:default">TP Trigger</div>
+        <span>Last</span>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTpslTpModeLbl">Price</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTpslTpMode" onchange="tpslSelMode('d-tp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTpslTpUnitLbl">USDT</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTpslTpUnit" onchange="tpslSelUnit('d-tp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
       </div>
       <div class="futd-tssh-inp-wrap">
-        <input class="futd-tssh-inp" id="futdTpslTpInp" type="number" placeholder="TP Trigger Price" oninput="futdTsshUpdateHints()">
-        <span class="futd-tssh-inp-unit">USDT <span style="font-size:8px">▼</span></span>
+        <input class="futd-tssh-inp" id="futdTpslTpVal" type="number" step="any" data-ph="TP Trigger Price" placeholder="TP Trigger Price" oninput="tpslSelSync('d-tp')">
+        <input type="hidden" id="futdTpslTpInp">
+        <span class="futd-tssh-inp-unit" id="futdTpslTpChip">USDT</span>
       </div>
       <span class="futd-tssh-live-pnl" id="futdTsshTpLivePnl"></span>
       <div class="futd-tssh-hint" id="futdTpslTpHint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="futdTsshTpHintPrice">—</b> <span data-i18n="ui_0109">จะทริกเกอร์ TP Market และปิด Position PnL ≈</span> <b id="futdTsshTpHintPnl">—</b></div>
+      <!-- [TPSL-SPLIT-PCT] แถบ % ของ TP -->
+      <div class="futd-tssh-amt-row">
+        <div class="futd-tssh-amt-label">Amount (TP)</div>
+        <div class="futd-tssh-amt-full">
+          <span id="futdTsshTpAmtPct">100% (≈—)</span>
+        </div>
+        <input type="range" class="pct-slider" id="futdTsshTpAmtSlider" min="0" max="100" value="100"
+               style="width:100%;margin-top:4px" oninput="futdTsshOnAmtSlider(this,'tp')">
+        <div class="tssh-slider-marks">
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('tp',0)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('tp',25)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('tp',50)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('tp',75)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('tp',100)"></div>
+        </div>
+      </div>
       <div class="futd-tssh-divider"></div>
       <!-- Stop Loss -->
       <div class="futd-tssh-section" style="color:var(--r)">
         <span style="width:8px;height:8px;border-radius:50%;background:var(--r);display:inline-block"></span>Stop Loss
       </div>
       <div class="futd-tssh-row">
-        <div class="futd-tssh-sel">SL Trigger <span style="font-size:8px;margin-left:2px">▼</span></div>
-        <span>Last</span><span style="font-size:8px">▼</span>
-        <div class="futd-tssh-sel">PnL <span style="font-size:8px;margin-left:2px">▼</span></div>
-        <span>USDT</span><span style="font-size:8px">▼</span>
+        <div class="futd-tssh-sel" style="cursor:default">SL Trigger</div>
+        <span>Last</span>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTpslSlModeLbl">Price</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTpslSlMode" onchange="tpslSelMode('d-sl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTpslSlUnitLbl">USDT</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTpslSlUnit" onchange="tpslSelUnit('d-sl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
       </div>
       <div class="futd-tssh-inp-wrap">
-        <input class="futd-tssh-inp" id="futdTpslSlInp" type="number" placeholder="Stop Loss Price" oninput="futdTsshUpdateHints()">
-        <span class="futd-tssh-inp-unit">USDT <span style="font-size:8px">▼</span></span>
+        <input class="futd-tssh-inp" id="futdTpslSlVal" type="number" step="any" data-ph="Stop Loss Price" placeholder="Stop Loss Price" oninput="tpslSelSync('d-sl')">
+        <input type="hidden" id="futdTpslSlInp">
+        <span class="futd-tssh-inp-unit" id="futdTpslSlChip">USDT</span>
       </div>
       <span class="futd-tssh-live-pnl" id="futdTsshSlLivePnl"></span>
       <div class="futd-tssh-hint" id="futdTpslSlHint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="futdTsshSlHintPrice">—</b> <span data-i18n="ui_0110">จะทริกเกอร์ SL Market และปิด Position PnL ≈</span> <b id="futdTsshSlHintPnl">—</b></div>
-      <div class="futd-tssh-divider"></div>
-      <!-- Amount -->
+      <!-- [TPSL-SPLIT-PCT] แถบ % ของ SL -->
       <div class="futd-tssh-amt-row">
-        <div class="futd-tssh-amt-label">Amount</div>
+        <div class="futd-tssh-amt-label">Amount (SL)</div>
         <div class="futd-tssh-amt-full">
-          <span id="futdTsshAmtPct">100% (≈—)</span>
-          <span style="color:var(--t2);font-size:12px" id="futdTsshAmtCoin">—</span>
+          <span id="futdTsshSlAmtPct">100% (≈—)</span>
         </div>
-        <input type="range" class="pct-slider" id="futdTsshAmtSlider" min="0" max="100" value="100"
-               style="width:100%;margin-top:4px" oninput="futdTsshOnAmtSlider(this)">
+        <input type="range" class="pct-slider" id="futdTsshSlAmtSlider" min="0" max="100" value="100"
+               style="width:100%;margin-top:4px" oninput="futdTsshOnAmtSlider(this,'sl')">
         <div class="tssh-slider-marks">
-          <div class="tssh-mark" onclick="futdTsshSetAmtSlider(0)"></div>
-          <div class="tssh-mark" onclick="futdTsshSetAmtSlider(25)"></div>
-          <div class="tssh-mark" onclick="futdTsshSetAmtSlider(50)"></div>
-          <div class="tssh-mark" onclick="futdTsshSetAmtSlider(75)"></div>
-          <div class="tssh-mark" onclick="futdTsshSetAmtSlider(100)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('sl',0)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('sl',25)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('sl',50)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('sl',75)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('sl',100)"></div>
         </div>
-        <div style="font-size:11px;color:var(--t3);margin-top:6px">Position Amount <span id="futdTsshPosAmt">—</span></div>
-        <div class="futd-tssh-fullnote">TP/SL ปิดตาม % ที่เลือกเมื่อราคาถึง (100% = ทั้ง Position) · ส่วนที่เหลือคงอยู่ · closes the selected % when hit</div>
+      </div>
+      <div class="futd-tssh-divider"></div>
+      <!-- [TPSL-SPLIT-PCT] Position Amount (อ้างอิง) — แถบ % แยกอยู่ใต้ TP และ SL -->
+      <div class="futd-tssh-amt-row">
+        <div style="font-size:11px;color:var(--t3)">Position Amount <span id="futdTsshPosAmt">—</span></div>
+        <div class="futd-tssh-fullnote">TP/SL ปิดตาม % ที่เลือกของแต่ละฝั่งเมื่อราคาถึง (100% = ทั้ง Position) · ส่วนที่เหลือคงอยู่ · each side closes its own selected % when hit</div>
       </div>
       <div class="futd-tssh-liq-note">
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNote">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
@@ -9473,24 +9497,70 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <!-- ── TAB 2: Position TP/SL ── -->
     <div class="futd-tssh-panel" id="futdTsshPanelPosition">
       <div class="futd-tssh-section" style="justify-content:space-between;color:var(--t1)">
-        Take Profit <span style="font-size:11px;font-weight:400;color:var(--t2)">Last <span style="font-size:8px">▼</span></span>
+        Take Profit <span style="font-size:11px;font-weight:400;color:var(--t2)">Last</span>
+      </div>
+      <div class="futd-tssh-row">
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTsshPosTpModeLbl">Price</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTsshPosTpMode" onchange="tpslSelMode('d-ptp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTsshPosTpUnitLbl">USDT</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTsshPosTpUnit" onchange="tpslSelUnit('d-ptp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
       </div>
       <div class="futd-tssh-inp-wrap">
-        <input class="futd-tssh-inp" id="futdTsshPosTpInp" type="number" placeholder="Trigger Price" oninput="futdTsshUpdateHints()">
-        <span class="futd-tssh-inp-unit">USDT</span>
+        <input class="futd-tssh-inp" id="futdTsshPosTpVal" type="number" step="any" data-ph="Trigger Price" placeholder="Trigger Price" oninput="tpslSelSync('d-ptp')">
+        <input type="hidden" id="futdTsshPosTpInp">
+        <span class="futd-tssh-inp-unit" id="futdTsshPosTpChip">USDT</span>
       </div>
       <span class="futd-tssh-live-pnl" id="futdTsshPosTpLivePnl"></span>
       <div class="futd-tssh-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="futdTsshPosTpHintPrice">—</b> <span data-i18n="ui_0112">จะทริกเกอร์ Take Profit Market เพื่อปิด Position PnL ≈</span> <b id="futdTsshPosTpHintPnl">—</b></div>
+      <!-- [TPSL-SPLIT-PCT] แถบ % ของ TP (แท็บ Position) -->
+      <div class="futd-tssh-amt-row">
+        <div class="futd-tssh-amt-label">Amount (TP)</div>
+        <div class="futd-tssh-amt-full">
+          <span id="futdTsshPosTpAmtPct">100% (≈—)</span>
+        </div>
+        <input type="range" class="pct-slider" id="futdTsshPosTpAmtSlider" min="0" max="100" value="100"
+               style="width:100%;margin-top:4px" oninput="futdTsshOnAmtSlider(this,'ptp')">
+        <div class="tssh-slider-marks">
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('ptp',0)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('ptp',25)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('ptp',50)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('ptp',75)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('ptp',100)"></div>
+        </div>
+      </div>
       <div class="futd-tssh-divider"></div>
       <div class="futd-tssh-section" style="justify-content:space-between;color:var(--t1)">
-        Stop Loss <span style="font-size:11px;font-weight:400;color:var(--t2)">Last <span style="font-size:8px">▼</span></span>
+        Stop Loss <span style="font-size:11px;font-weight:400;color:var(--t2)">Last</span>
+      </div>
+      <div class="futd-tssh-row">
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTsshPosSlModeLbl">Price</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTsshPosSlMode" onchange="tpslSelMode('d-psl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+        <div class="futd-tssh-sel" style="position:relative"><span id="futdTsshPosSlUnitLbl">USDT</span><span style="font-size:8px;margin-left:2px">▼</span>
+          <select id="futdTsshPosSlUnit" onchange="tpslSelUnit('d-psl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
       </div>
       <div class="futd-tssh-inp-wrap">
-        <input class="futd-tssh-inp" id="futdTsshPosSlInp" type="number" placeholder="Trigger Price" oninput="futdTsshUpdateHints()">
-        <span class="futd-tssh-inp-unit">USDT</span>
+        <input class="futd-tssh-inp" id="futdTsshPosSlVal" type="number" step="any" data-ph="Trigger Price" placeholder="Trigger Price" oninput="tpslSelSync('d-psl')">
+        <input type="hidden" id="futdTsshPosSlInp">
+        <span class="futd-tssh-inp-unit" id="futdTsshPosSlChip">USDT</span>
       </div>
       <span class="futd-tssh-live-pnl" id="futdTsshPosSlLivePnl"></span>
       <div class="futd-tssh-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="futdTsshPosSlHintPrice">—</b> <span data-i18n="ui_0113">จะทริกเกอร์ Stop Market เพื่อปิด Position PnL ≈</span> <b id="futdTsshPosSlHintPnl">—</b></div>
+      <!-- [TPSL-SPLIT-PCT] แถบ % ของ SL (แท็บ Position) -->
+      <div class="futd-tssh-amt-row">
+        <div class="futd-tssh-amt-label">Amount (SL)</div>
+        <div class="futd-tssh-amt-full">
+          <span id="futdTsshPosSlAmtPct">100% (≈—)</span>
+        </div>
+        <input type="range" class="pct-slider" id="futdTsshPosSlAmtSlider" min="0" max="100" value="100"
+               style="width:100%;margin-top:4px" oninput="futdTsshOnAmtSlider(this,'psl')">
+        <div class="tssh-slider-marks">
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('psl',0)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('psl',25)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('psl',50)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('psl',75)"></div>
+          <div class="tssh-mark" onclick="futdTsshSetAmtSlider('psl',100)"></div>
+        </div>
+      </div>
       <div class="futd-tssh-divider"></div>
       <div class="futd-tssh-liq-note">
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNotePosTab">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
@@ -14991,14 +15061,17 @@ function openTpslSheet(posId) {
   const posSlInp = document.getElementById('tssh-pos-sl-inp');
   if (posTpInp) posTpInp.value = p.tp || '';
   if (posSlInp) posSlInp.value = p.sl || '';
+  tpslSelInit('c');   // [TPSL-SEL] รีเซ็ตดรอปดาวน์ทุกช่องเป็น Price/USDT แล้ววาดช่องกรอกจากราคา
 
   // Amount display
   const coinLabel = p.coin || S.coin;
-  setVal('tssh-amt-coin', coinLabel);
   setVal('tssh-pos-amt', p.size.toFixed(3) + ' ' + coinLabel);
-  setVal('tssh-amt-pct', `100% (≈${p.size.toFixed(3)})`);
   // [v4.38-TPSL-PARTIAL] แถบ Amount (แท็บ TP/SL) = % ที่จะปิดเมื่อ TP/SL ทริกเกอร์ · ค่าเริ่มต้น = ค่าที่เคยตั้ง หรือ 100% · Trailing ปิดทั้งหมดเสมอ
-  setTsshAmtSlider(Math.max(1, Math.min(100, Math.round(p.tpPct || p.slPct || 100))));
+  // [TPSL-SPLIT-PCT] TP และ SL มีแถบ % แยกกัน — เริ่มจากค่าที่เคยตั้งของแต่ละระดับ (ไม่มีค่า = 100%)
+  setTsshAmtSlider('tp', Math.max(1, Math.min(100, Math.round(p.tpPct || 100))));
+  setTsshAmtSlider('sl', Math.max(1, Math.min(100, Math.round(p.slPct || 100))));
+  setTsshAmtSlider('ptp', Math.max(1, Math.min(100, Math.round(p.tpPct || 100))));   // แท็บ Position TP/SL (อิสระจากแท็บ TP/SL)
+  setTsshAmtSlider('psl', Math.max(1, Math.min(100, Math.round(p.slPct || 100))));
   {
     const _tsl = document.getElementById('tssh-trail-slider');
     if (_tsl) {
@@ -15051,6 +15124,7 @@ function openTpslSheet(posId) {
       if (curSlInp && curSlInp.value === expectedSl) curSlInp.value = freshPos.sl || '';
       if (curPosTpInp && curPosTpInp.value === expectedTp) curPosTpInp.value = freshPos.tp || '';
       if (curPosSlInp && curPosSlInp.value === expectedSl) curPosSlInp.value = freshPos.sl || '';
+      if (typeof tpslSelRefresh === 'function') ['c-tp', 'c-sl', 'c-ptp', 'c-psl'].forEach(tpslSelRefresh);   // [TPSL-SEL]
       // Re-run hints with refreshed values
       const pRef = S.positions[idx] || p;
       if (typeof _updateTpslHints === 'function') _updateTpslHints(pRef);
@@ -15096,20 +15170,28 @@ function setTrailingCb(el, val) {
   if (inp) inp.value = val;
 }
 
-function onTsshAmtSlider(el) {
+// [TPSL-SPLIT-PCT] which: 'tp' | 'sl' (แท็บ TP/SL) · 'ptp' | 'psl' (แท็บ Position TP/SL) — แต่ละแถบอิสระต่อกัน
+function _tsshAmtIds(which) {
+  const pos = which === 'ptp' || which === 'psl';
+  const lvl = (which === 'sl' || which === 'psl') ? 'sl' : 'tp';
+  const pre = pos ? 'tssh-pos-' + lvl : 'tssh-' + lvl;
+  return { sld: pre + '-amt-slider', pct: pre + '-amt-pct' };
+}
+function onTsshAmtSlider(el, which) {
+  const ids = _tsshAmtIds(which);
   let v = parseInt(el.value);
   if (!(v >= 1)) { v = 1; el.value = 1; }   // [v4.38-TPSL-PARTIAL] อย่างน้อย 1%
   el.style.setProperty('--pct', v + '%');
   const p = S.positions.find(x => x.id == _tpslTargetId);
   if (!p) return;
   const amt = (p.size * v / 100).toFixed(3);
-  const el2 = document.getElementById('tssh-amt-pct');
+  const el2 = document.getElementById(ids.pct);
   if (el2) el2.textContent = `${v}% (≈${amt})`;
 }
 
-function setTsshAmtSlider(v) {
-  const sl = document.getElementById('tssh-amt-slider');
-  if (sl) { sl.value = v; sl.style.setProperty('--pct', v + '%'); onTsshAmtSlider(sl); }
+function setTsshAmtSlider(which, v) {
+  const sl = document.getElementById(_tsshAmtIds(which).sld);
+  if (sl) { sl.value = v; sl.style.setProperty('--pct', v + '%'); onTsshAmtSlider(sl, which); }
 }
 
 function onTrailAmtSlider(el) {
@@ -15188,6 +15270,135 @@ function _updateTpslHints(p) {
 }
 
 // Live hint update on input change — registered dynamically in openTpslSheet()
+// ═══════════════════════════════════════════════
+//  [TPSL-SEL] ดรอปดาวน์ Basis/Unit ของช่อง TP/SL — ใช้ร่วมกันทั้ง Contract (c-) และ Direct (d-) · แท็บ TP/SL (tp, sl) และ Position (ptp, psl)
+//   ช่องที่ผู้ใช้เห็น = *Val · ราคาจริงที่ระบบใช้ = hidden *Inp (confirm / hints / prefill อ่านตัวนี้ตามเดิม)
+//   Basis: Price = กรอกราคา trigger · PnL = USDT หรือ % (ROI บน margin) · Change = % เปลี่ยนจาก Entry
+//   TP กรอกเป็นกำไร · SL กรอกเป็นขาดทุน (เลขบวก = ขาดทุนเท่านี้) → แปลงกลับเป็นราคาให้อัตโนมัติ
+//   "TP Trigger" / "Last" เป็นป้ายคงที่ (ระบบมีราคาเดียว ไม่แยก Last/Mark และมี Trigger ชนิดเดียว)
+// ═══════════════════════════════════════════════
+const _TPSL_SEL_ST = {};
+const _TPSL_SEL_KEYS = { c: ['c-tp', 'c-sl', 'c-ptp', 'c-psl'], d: ['d-tp', 'd-sl', 'd-ptp', 'd-psl'] };
+function _tpslSelUnits(mode) { return mode === 'pnl' ? ['USDT', '%'] : mode === 'chg' ? ['%'] : ['USDT']; }
+function _tpslSelIds(key) {
+  const m = key[0], t = key.slice(2), lvl = t.slice(-2), isPos = t.length === 3;
+  if (m === 'c') {
+    const pre = isPos ? 'tssh-pos-' + lvl + '-' : 'tssh-' + lvl + '-';
+    return { val: pre + 'val', hid: pre + 'inp', mode: pre + 'mode', modeLbl: pre + 'mode-lbl', unit: pre + 'unit', unitLbl: pre + 'unit-lbl', chip: pre + 'chip' };
+  }
+  const L = lvl === 'tp' ? 'Tp' : 'Sl', pre = isPos ? 'futdTsshPos' + L : 'futdTpsl' + L;
+  return { val: pre + 'Val', hid: pre + 'Inp', mode: pre + 'Mode', modeLbl: pre + 'ModeLbl', unit: pre + 'Unit', unitLbl: pre + 'UnitLbl', chip: pre + 'Chip' };
+}
+function _tpslSelLevel(key) { return key.slice(-2); }
+function _tpslSelPos(key) {
+  if (key[0] === 'c') {
+    const p = S.positions.find(x => x.id == _tpslTargetId);
+    return p ? { side: p.side, entry: parseFloat(p.entry) || 0, size: parseFloat(p.size) || 0, margin: parseFloat(p.margin) || 0, raw: p } : null;
+  }
+  const pos = FUTD.tpslPosId && ((FUTD.status && FUTD.status.positions) || []).find(x => x.id === FUTD.tpslPosId);
+  return pos ? { side: pos.side, entry: parseFloat(pos.entry_price) || 0, size: parseFloat(pos.size) || 0, margin: parseFloat(pos.margin) || 0, raw: pos } : null;
+}
+function _tpslSelState(key) { return _TPSL_SEL_ST[key] || (_TPSL_SEL_ST[key] = { mode: 'price', unit: 'USDT' }); }
+
+function _tpslSelToPrice(key, raw) {
+  const st = _tpslSelState(key), P = _tpslSelPos(key), level = _tpslSelLevel(key);
+  const v = parseFloat(raw);
+  if (!isFinite(v) || v === 0) return null;
+  if (st.mode === 'price') return v > 0 ? v : null;
+  if (!P || !(P.entry > 0)) return null;
+  const dir = ((P.side === 'long') === (level === 'tp')) ? 1 : -1;   // +1 = ราคาสูงกว่า Entry
+  let delta;
+  if (st.mode === 'chg') {
+    delta = P.entry * v / 100;
+  } else {
+    if (!(P.size > 0)) return null;
+    const usdt = st.unit === '%' ? ((P.margin > 0) ? P.margin * v / 100 : 0) : v;
+    delta = usdt / P.size;
+  }
+  const price = P.entry + dir * delta;
+  return price > 0 ? Number(price.toPrecision(8)) : null;
+}
+
+function _tpslSelFromPrice(key, price) {
+  const st = _tpslSelState(key), P = _tpslSelPos(key), level = _tpslSelLevel(key);
+  if (!(price > 0)) return '';
+  if (st.mode === 'price') return String(price);
+  if (!P || !(P.entry > 0)) return '';
+  const gain = (price - P.entry) * (P.side === 'long' ? 1 : -1);   // + = กำไร
+  const mag  = level === 'tp' ? gain : -gain;                      // SL แสดงเป็นขาดทุน (บวก)
+  let out;
+  if (st.mode === 'chg') out = mag / P.entry * 100;
+  else {
+    const usdt = mag * P.size;
+    out = st.unit === '%' ? (P.margin > 0 ? usdt / P.margin * 100 : 0) : usdt;
+  }
+  return String(Math.round(out * 100) / 100);
+}
+
+function _tpslSelRender(key) {
+  const st = _tpslSelState(key), ids = _tpslSelIds(key), level = _tpslSelLevel(key);
+  const g = id => document.getElementById(id);
+  const names = { price: 'Price', pnl: 'PnL', chg: 'Change' };
+  if (g(ids.mode)) g(ids.mode).value = st.mode;
+  if (g(ids.modeLbl)) g(ids.modeLbl).textContent = names[st.mode];
+  const unitSel = g(ids.unit);
+  if (unitSel) {
+    unitSel.innerHTML = _tpslSelUnits(st.mode).map(u => '<option value="' + u + '">' + u + '</option>').join('');
+    unitSel.value = st.unit;
+  }
+  if (g(ids.unitLbl)) g(ids.unitLbl).textContent = st.unit;
+  if (g(ids.chip)) g(ids.chip).textContent = st.unit;
+  const val = g(ids.val);
+  if (val) {
+    const isTp = level === 'tp';
+    val.placeholder = st.mode === 'price' ? (val.getAttribute('data-ph') || 'Trigger Price')
+      : st.mode === 'chg' ? (isTp ? 'Profit %' : 'Loss %')
+      : (st.unit === '%' ? (isTp ? 'ROI % (profit)' : 'ROI % (loss)') : (isTp ? 'Profit (USDT)' : 'Loss (USDT)'));
+  }
+}
+
+function tpslSelRefresh(key) {     // ราคาจริง (hidden) → ช่องที่แสดงตามโหมดปัจจุบัน
+  const ids = _tpslSelIds(key);
+  const hid = document.getElementById(ids.hid), val = document.getElementById(ids.val);
+  if (!hid || !val) return;
+  val.value = _tpslSelFromPrice(key, parseFloat(hid.value));
+}
+
+function tpslSelSync(key) {        // ช่องที่แสดง → ราคาจริง (hidden) → อัปเดต hint/PnL สด
+  const ids = _tpslSelIds(key);
+  const hid = document.getElementById(ids.hid), val = document.getElementById(ids.val);
+  if (!hid || !val) return;
+  const price = _tpslSelToPrice(key, val.value);
+  hid.value = price != null ? price : '';
+  const P = _tpslSelPos(key);
+  if (!P) return;
+  if (key[0] === 'c') _updateTpslHints(P.raw); else futdTsshUpdateHints();
+}
+
+function tpslSelMode(key) {
+  const st = _tpslSelState(key), sel = document.getElementById(_tpslSelIds(key).mode);
+  st.mode = sel ? sel.value : 'price';
+  const units = _tpslSelUnits(st.mode);
+  if (units.indexOf(st.unit) < 0) st.unit = units[0];
+  _tpslSelRender(key);
+  tpslSelRefresh(key);             // คงราคาเดิมไว้ แปลงตัวเลขที่แสดงให้ตรงโหมดใหม่
+}
+
+function tpslSelUnit(key) {
+  const st = _tpslSelState(key), sel = document.getElementById(_tpslSelIds(key).unit);
+  if (sel) st.unit = sel.value;
+  _tpslSelRender(key);
+  tpslSelRefresh(key);
+}
+
+function tpslSelInit(m) {          // เรียกตอนเปิด sheet — กลับเป็น Price/USDT และวาดช่องจากราคาที่ตั้งไว้
+  _TPSL_SEL_KEYS[m].forEach(k => {
+    const st = _tpslSelState(k); st.mode = 'price'; st.unit = 'USDT';
+    _tpslSelRender(k);
+    tpslSelRefresh(k);
+  });
+}
+
 function _attachTpslInputListeners(p) {
   ['tssh-tp-inp','tssh-sl-inp','tssh-pos-tp-inp','tssh-pos-sl-inp'].forEach(id => {
     const el = document.getElementById(id);
@@ -15232,15 +15443,21 @@ function confirmTpsl(tab) {
       }
     }
 
-    // [v4.38-TPSL-PARTIAL] % ของ Position ที่จะปิดเมื่อทริกเกอร์ (แถบ Amount) · 100 = ทั้งหมด (เก็บเป็น 0)
-    const _amtSl = document.getElementById('tssh-amt-slider');
-    let _pct = _amtSl ? parseInt(_amtSl.value) : 100;
-    if (!(_pct >= 1)) _pct = 1;
-    if (_pct > 100)   _pct = 100;
+    // [TPSL-SPLIT-PCT] % ที่จะปิดเมื่อทริกเกอร์ — แยกแถบ TP / SL · 100 = ทั้งหมด (เก็บเป็น 0)
+    const _readPct = id => {
+      const el = document.getElementById(id);
+      let n = el ? parseInt(el.value) : 100;
+      if (!(n >= 1)) n = 1;
+      if (n > 100)   n = 100;
+      return n;
+    };
+    // แต่ละแท็บใช้แถบของตัวเอง — ไม่ปนกัน
+    const _pctTp = _readPct(tab === 'tpsl' ? 'tssh-tp-amt-slider' : 'tssh-pos-tp-amt-slider');
+    const _pctSl = _readPct(tab === 'tpsl' ? 'tssh-sl-amt-slider' : 'tssh-pos-sl-amt-slider');
     p.tp = tpVal;
     p.sl = slVal;
-    p.tpPct = (tpVal && _pct < 100) ? _pct : 0;
-    p.slPct = (slVal && _pct < 100) ? _pct : 0;
+    p.tpPct = (tpVal && _pctTp < 100) ? _pctTp : 0;
+    p.slPct = (slVal && _pctSl < 100) ? _pctSl : 0;
     // [v4 FIX Bug1] grace period 10 วินาทีหลังตั้ง TP/SL (เพิ่มจาก 3 วิ)
     p._tpslSetAt = Date.now();
     // [FIX-TPSL-ACTION] ใช้ action 'updateTpsl' แทน 'logOpen' — หลีกเลี่ยง _guardDuplicateWrite
@@ -15251,10 +15468,10 @@ function confirmTpsl(tab) {
         id: p.id, uid: USER_PROFILE.uid,
         tp: tpVal !== null ? tpVal : null,
         sl: slVal !== null ? slVal : null,
-        tp_pct: _pct, sl_pct: _pct,   // [v4.38-TPSL-PARTIAL] GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
+        tp_pct: _pctTp, sl_pct: _pctSl,   // [TPSL-SPLIT-PCT] แยกต่อระดับ · GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
         tpsl_set_at: p._tpslSetAt,
       }).then(() => {
-        showToast(tccT('tpsl_updated') + (p.tp ? ' | TP: '+fmtP(p.tp) : '') + (p.sl ? ' | SL: '+fmtP(p.sl) : '') + (_pct < 100 && (p.tp || p.sl) ? ' | ' + _pct + '%' : ''));
+        showToast(tccT('tpsl_updated') + (p.tp ? ' | TP: '+fmtP(p.tp) : '') + (p.sl ? ' | SL: '+fmtP(p.sl) : '') + (p.tp && _pctTp < 100 ? ' | TP ' + _pctTp + '%' : '') + (p.sl && _pctSl < 100 ? ' | SL ' + _pctSl + '%' : ''));
       }).catch(err => {
         // [FIX-TPSL-ACTION] แสดง error จริงถ้า GAS ตอบกลับมาว่าล้มเหลว (ไม่ใช่แค่เงียบๆ)
         showToast(tccTF('toast_tpsl_save_fail',{msg:err.message||tccT('err_server_no_response')}), 'warn');
@@ -24536,53 +24753,76 @@ window.addEventListener('resize', () => {
         <!-- Take Profit -->
         <div class="tssh-section-title"><div class="dot" style="background:var(--g)"></div>Take Profit <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:5px"><div class="tssh-sq" id="tssh-tp-limit-chk" onclick="toggleTsshChk('tssh-tp-limit-chk')"></div>Limit Order</span></div>
         <div class="tssh-row">
-          <div class="tssh-sel" onclick="cycleTsshTrigger('tp')"><span id="tssh-tp-trigger-lbl">TP Trigger</span><div class="arr" style="border-top-color:var(--t3)"></div></div>
-          <span style="color:var(--t3);font-size:11px">Last</span><span style="color:var(--t3);font-size:8px">▼</span>
-          <div class="tssh-sel" onclick="cycleTsshPnlUnit('tp')"><span id="tssh-tp-pnl-lbl">PnL</span><div class="arr" style="border-top-color:var(--t3)"></div></div>
-          <span style="color:var(--t3);font-size:11px">USDT</span><span style="color:var(--t3);font-size:8px">▼</span>
+          <div class="tssh-sel" style="cursor:default"><span>TP Trigger</span></div>
+          <span style="color:var(--t3);font-size:11px">Last</span>
+          <div class="tssh-sel" style="position:relative"><span id="tssh-tp-mode-lbl">Price</span><div class="arr" style="border-top-color:var(--t3)"></div>
+            <select id="tssh-tp-mode" onchange="tpslSelMode('c-tp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+          <div class="tssh-sel" style="position:relative"><span id="tssh-tp-unit-lbl">USDT</span><div class="arr" style="border-top-color:var(--t3)"></div>
+            <select id="tssh-tp-unit" onchange="tpslSelUnit('c-tp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
         </div>
         <div class="tssh-inp-wrap" style="margin-bottom:6px">
-          <input class="tssh-inp" id="tssh-tp-inp" type="number" placeholder="TP Trigger">
-          <span class="tssh-inp-unit">USDT <span style="font-size:8px">▼</span></span>
+          <input class="tssh-inp" id="tssh-tp-val" type="number" step="any" data-ph="TP Trigger" placeholder="TP Trigger" oninput="tpslSelSync('c-tp')">
+          <input type="hidden" id="tssh-tp-inp">
+          <span class="tssh-inp-unit" id="tssh-tp-chip" style="cursor:default">USDT</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
           <span id="tssh-tp-live-pnl" style="display:none;font-size:12px;font-weight:700;font-family:var(--mono);padding:3px 10px;border-radius:4px"></span>
         </div>
         <div class="tssh-hint" id="tssh-tp-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="tssh-tp-hint-price">—</b> <span data-i18n="ui_0109">จะทริกเกอร์ TP Market และปิด Position PnL ≈</span> <b id="tssh-tp-hint-pnl">—</b></div>
+        <!-- [TPSL-SPLIT-PCT] แถบ % ของ TP (แยกจาก SL) -->
+        <div class="tssh-amt-row" style="margin-top:8px">
+          <div class="tssh-amt-label">Amount (TP)</div>
+          <div class="tssh-amt-full">
+            <span id="tssh-tp-amt-pct">100% (≈—)</span>
+          </div>
+          <input type="range" class="pct-slider" id="tssh-tp-amt-slider" min="0" max="100" value="100" style="width:100%;margin-top:8px" oninput="onTsshAmtSlider(this,'tp')">
+          <div class="tssh-slider-marks">
+            <div class="tssh-mark" onclick="setTsshAmtSlider('tp',0)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('tp',25)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('tp',50)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('tp',75)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('tp',100)"></div>
+          </div>
+        </div>
         <div class="tssh-divider"></div>
         <!-- Stop Loss -->
         <div class="tssh-section-title"><div class="dot" style="background:var(--r)"></div>Stop Loss <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:5px"><div class="tssh-sq" id="tssh-sl-limit-chk" onclick="toggleTsshChk('tssh-sl-limit-chk')"></div>Limit Order</span></div>
         <div class="tssh-row">
-          <div class="tssh-sel"><span>SL Trigger</span><div class="arr" style="border-top-color:var(--t3)"></div></div>
-          <span style="color:var(--t3);font-size:11px">Last</span><span style="color:var(--t3);font-size:8px">▼</span>
-          <div class="tssh-sel"><span>PnL</span><div class="arr" style="border-top-color:var(--t3)"></div></div>
-          <span style="color:var(--t3);font-size:11px">USDT</span><span style="color:var(--t3);font-size:8px">▼</span>
+          <div class="tssh-sel" style="cursor:default"><span>SL Trigger</span></div>
+          <span style="color:var(--t3);font-size:11px">Last</span>
+          <div class="tssh-sel" style="position:relative"><span id="tssh-sl-mode-lbl">Price</span><div class="arr" style="border-top-color:var(--t3)"></div>
+            <select id="tssh-sl-mode" onchange="tpslSelMode('c-sl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option></select></div>
+          <div class="tssh-sel" style="position:relative"><span id="tssh-sl-unit-lbl">USDT</span><div class="arr" style="border-top-color:var(--t3)"></div>
+            <select id="tssh-sl-unit" onchange="tpslSelUnit('c-sl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark"><option value="USDT">USDT</option></select></div>
         </div>
         <div class="tssh-inp-wrap" style="margin-bottom:6px">
-          <input class="tssh-inp" id="tssh-sl-inp" type="number" placeholder="Stop Loss Price">
-          <span class="tssh-inp-unit">USDT <span style="font-size:8px">▼</span></span>
+          <input class="tssh-inp" id="tssh-sl-val" type="number" step="any" data-ph="Stop Loss Price" placeholder="Stop Loss Price" oninput="tpslSelSync('c-sl')">
+          <input type="hidden" id="tssh-sl-inp">
+          <span class="tssh-inp-unit" id="tssh-sl-chip" style="cursor:default">USDT</span>
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
           <span id="tssh-sl-live-pnl" style="display:none;font-size:12px;font-weight:700;font-family:var(--mono);padding:3px 10px;border-radius:4px"></span>
         </div>
         <div class="tssh-hint" id="tssh-sl-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="tssh-sl-hint-price">—</b> <span data-i18n="ui_0110">จะทริกเกอร์ SL Market และปิด Position PnL ≈</span> <b id="tssh-sl-hint-pnl">—</b></div>
-        <div class="tssh-divider"></div>
-        <!-- Amount -->
-        <div class="tssh-amt-row">
-          <div class="tssh-amt-label">Amount</div>
+        <!-- [TPSL-SPLIT-PCT] แถบ % ของ SL (แยกจาก TP) -->
+        <div class="tssh-amt-row" style="margin-top:8px">
+          <div class="tssh-amt-label">Amount (SL)</div>
           <div class="tssh-amt-full">
-            <span id="tssh-amt-pct">100% (≈—)</span>
-            <span style="color:var(--t2);font-size:12px" id="tssh-amt-coin">SOL</span>
+            <span id="tssh-sl-amt-pct">100% (≈—)</span>
           </div>
-          <input type="range" class="pct-slider" id="tssh-amt-slider" min="0" max="100" value="100" style="width:100%;margin-top:8px" oninput="onTsshAmtSlider(this)">
+          <input type="range" class="pct-slider" id="tssh-sl-amt-slider" min="0" max="100" value="100" style="width:100%;margin-top:8px" oninput="onTsshAmtSlider(this,'sl')">
           <div class="tssh-slider-marks">
-            <div class="tssh-mark" onclick="setTsshAmtSlider(0)"></div>
-            <div class="tssh-mark" onclick="setTsshAmtSlider(25)"></div>
-            <div class="tssh-mark" onclick="setTsshAmtSlider(50)"></div>
-            <div class="tssh-mark" onclick="setTsshAmtSlider(75)"></div>
-            <div class="tssh-mark" onclick="setTsshAmtSlider(100)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('sl',0)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('sl',25)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('sl',50)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('sl',75)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('sl',100)"></div>
           </div>
-          <div style="font-size:11px;color:var(--t3);margin-top:6px">Position Amount <span id="tssh-pos-amt">— SOL</span></div>
+        </div>
+        <div class="tssh-divider"></div>
+        <!-- [TPSL-SPLIT-PCT] Position Amount (อ้างอิง) — แถบ % แยกอยู่ใต้ TP และ SL -->
+        <div class="tssh-amt-row">
+          <div style="font-size:11px;color:var(--t3);margin-top:2px">Position Amount <span id="tssh-pos-amt">— SOL</span></div>
         </div>
         <button class="tssh-confirm-btn" onclick="confirmTpsl('tpsl')">Confirm</button>
       </div>
@@ -24591,40 +24831,84 @@ window.addEventListener('resize', () => {
     <div class="tssh-panel" id="tssh-panel-position">
       <div class="tssh-body">
         <!-- Take Profit -->
-        <div class="tssh-section-title" style="justify-content:space-between">Take Profit <span style="font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:4px">Last <span style="font-size:8px">▼</span></span></div>
+        <div class="tssh-section-title" style="justify-content:space-between">Take Profit <span style="font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:4px">Last</span></div>
         <div class="tssh-row" style="margin-bottom:4px">
           <div class="tssh-inp-wrap" style="flex:1.2">
-            <input class="tssh-inp" id="tssh-pos-tp-inp" type="number" placeholder="Trigger Price">
+            <input class="tssh-inp" id="tssh-pos-tp-val" type="number" step="any" data-ph="Trigger Price" placeholder="Trigger Price" oninput="tpslSelSync('c-ptp')">
+            <input type="hidden" id="tssh-pos-tp-inp">
           </div>
-          <div class="tssh-sel" style="flex:1">
-            <span>PnL</span><span style="font-size:8px">▼</span>
+          <div class="tssh-sel" style="flex:1;position:relative">
+            <span id="tssh-pos-tp-mode-lbl">Price</span><span style="font-size:8px">▼</span>
+            <select id="tssh-pos-tp-mode" onchange="tpslSelMode('c-ptp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark">
+              <option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option>
+            </select>
           </div>
-          <div class="tssh-sel" style="flex:0.8">
-            <span>USDT</span><span style="font-size:8px">▼</span>
+          <div class="tssh-sel" style="flex:0.8;position:relative">
+            <span id="tssh-pos-tp-unit-lbl">USDT</span><span style="font-size:8px">▼</span>
+            <select id="tssh-pos-tp-unit" onchange="tpslSelUnit('c-ptp')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark">
+              <option value="USDT">USDT</option>
+            </select>
           </div>
         </div>
         <div style="display:flex;align-items:center;margin-bottom:2px">
           <span id="tssh-pos-tp-live-pnl" style="display:none;font-size:12px;font-weight:700;font-family:var(--mono);padding:3px 10px;border-radius:4px"></span>
         </div>
         <div class="tssh-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="tssh-pos-tp-hint-price">—</b> <span data-i18n="ui_0112">จะทริกเกอร์ Take Profit Market เพื่อปิด Position PnL ≈</span> <b id="tssh-pos-tp-hint-pnl">—</b></div>
+        <!-- [TPSL-SPLIT-PCT] แถบ % ของ TP (แท็บ Position) -->
+        <div class="tssh-amt-row" style="margin-top:8px">
+          <div class="tssh-amt-label">Amount (TP)</div>
+          <div class="tssh-amt-full">
+            <span id="tssh-pos-tp-amt-pct">100% (≈—)</span>
+          </div>
+          <input type="range" class="pct-slider" id="tssh-pos-tp-amt-slider" min="0" max="100" value="100" style="width:100%;margin-top:8px" oninput="onTsshAmtSlider(this,'ptp')">
+          <div class="tssh-slider-marks">
+            <div class="tssh-mark" onclick="setTsshAmtSlider('ptp',0)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('ptp',25)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('ptp',50)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('ptp',75)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('ptp',100)"></div>
+          </div>
+        </div>
         <div class="tssh-divider"></div>
         <!-- Stop Loss -->
-        <div class="tssh-section-title" style="justify-content:space-between">Stop Loss <span style="font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:4px">Last <span style="font-size:8px">▼</span></span></div>
+        <div class="tssh-section-title" style="justify-content:space-between">Stop Loss <span style="font-size:11px;font-weight:400;color:var(--t2);display:flex;align-items:center;gap:4px">Last</span></div>
         <div class="tssh-row" style="margin-bottom:4px">
           <div class="tssh-inp-wrap" style="flex:1.2">
-            <input class="tssh-inp" id="tssh-pos-sl-inp" type="number" placeholder="Trigger Price">
+            <input class="tssh-inp" id="tssh-pos-sl-val" type="number" step="any" data-ph="Trigger Price" placeholder="Trigger Price" oninput="tpslSelSync('c-psl')">
+            <input type="hidden" id="tssh-pos-sl-inp">
           </div>
-          <div class="tssh-sel" style="flex:1">
-            <span>PnL</span><span style="font-size:8px">▼</span>
+          <div class="tssh-sel" style="flex:1;position:relative">
+            <span id="tssh-pos-sl-mode-lbl">Price</span><span style="font-size:8px">▼</span>
+            <select id="tssh-pos-sl-mode" onchange="tpslSelMode('c-psl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark">
+              <option value="price">Price</option><option value="pnl">PnL</option><option value="chg">Change</option>
+            </select>
           </div>
-          <div class="tssh-sel" style="flex:0.8">
-            <span>USDT</span><span style="font-size:8px">▼</span>
+          <div class="tssh-sel" style="flex:0.8;position:relative">
+            <span id="tssh-pos-sl-unit-lbl">USDT</span><span style="font-size:8px">▼</span>
+            <select id="tssh-pos-sl-unit" onchange="tpslSelUnit('c-psl')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:14px;color-scheme:dark">
+              <option value="USDT">USDT</option>
+            </select>
           </div>
         </div>
         <div style="display:flex;align-items:center;margin-bottom:2px">
           <span id="tssh-pos-sl-live-pnl" style="display:none;font-size:12px;font-weight:700;font-family:var(--mono);padding:3px 10px;border-radius:4px"></span>
         </div>
         <div class="tssh-hint"><span data-i18n="when">เมื่อ</span> <b>Last Price</b> <span data-i18n="ui_0108">ถึง</span> <b id="tssh-pos-sl-hint-price">—</b> <span data-i18n="ui_0113">จะทริกเกอร์ Stop Market เพื่อปิด Position PnL ≈</span> <b id="tssh-pos-sl-hint-pnl">—</b></div>
+        <!-- [TPSL-SPLIT-PCT] แถบ % ของ SL (แท็บ Position) -->
+        <div class="tssh-amt-row" style="margin-top:8px">
+          <div class="tssh-amt-label">Amount (SL)</div>
+          <div class="tssh-amt-full">
+            <span id="tssh-pos-sl-amt-pct">100% (≈—)</span>
+          </div>
+          <input type="range" class="pct-slider" id="tssh-pos-sl-amt-slider" min="0" max="100" value="100" style="width:100%;margin-top:8px" oninput="onTsshAmtSlider(this,'psl')">
+          <div class="tssh-slider-marks">
+            <div class="tssh-mark" onclick="setTsshAmtSlider('psl',0)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('psl',25)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('psl',50)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('psl',75)"></div>
+            <div class="tssh-mark" onclick="setTsshAmtSlider('psl',100)"></div>
+          </div>
+        </div>
         <div class="tssh-divider"></div>
         <div style="display:flex;align-items:center;gap:6px;padding:6px 0 10px;font-size:12px;color:var(--t2);cursor:pointer">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -47312,8 +47596,6 @@ function futdOpenTpslSheet(posId) {
   // Amount display
   const sizeStr = size > 0 ? size + ' ' + coin : '—';
   setTxt('futdTsshPosAmt',        sizeStr);
-  setTxt('futdTsshAmtCoin',       coin);
-  setTxt('futdTsshAmtPct',        `100% (≈${size > 0 ? size : '—'})`);
   setTxt('futdTsshTrailAmtCoin',  coin);
   setTxt('futdTsshTrailPosAmt',   sizeStr);
   setTxt('futdTsshTrailAmtPct',   `100% (≈${size > 0 ? size : '—'})`);
@@ -47322,13 +47604,15 @@ function futdOpenTpslSheet(posId) {
   // [v4.38-TPSL-PARTIAL] แถบ Amount ของแท็บ TP/SL ใช้งานได้จริง = % ของ Position ที่จะปิดเมื่อ TP/SL ทริกเกอร์ (ค่าเริ่มต้น = ค่าที่เคยบันทึก หรือ 100%)
   //   Trailing Stop ยังปิดทั้ง Position (ล็อกที่ 100%)
   {
-    const _sld = document.getElementById('futdTsshAmtSlider');
-    if (_sld) {
+    // [TPSL-SPLIT-PCT] TP และ SL มีแถบ % แยกกัน — เริ่มจากค่าที่เคยบันทึกของแต่ละระดับ (ไม่มี = 100%)
+    [['tp', pos.tp_pct], ['sl', pos.sl_pct], ['ptp', pos.tp_pct], ['psl', pos.sl_pct]].forEach(([w, raw]) => {
+      const _sld = document.getElementById(_futdAmtIds(w).sld);
+      if (!_sld) return;
       _sld.disabled = false; _sld.style.opacity = ''; _sld.style.pointerEvents = '';
       const _mk = _sld.nextElementSibling; if (_mk) { _mk.style.pointerEvents = ''; _mk.style.opacity = ''; }
-      const _p0 = Math.round(parseFloat(pos.tp_pct) || parseFloat(pos.sl_pct) || 100);
-      futdTsshSetAmtSlider(Math.max(1, Math.min(100, _p0)));
-    }
+      const _p0 = Math.round(parseFloat(raw) || 100);
+      futdTsshSetAmtSlider(w, Math.max(1, Math.min(100, _p0)));
+    });
     const _slt = document.getElementById('futdTsshTrailSlider');
     if (_slt) {
       _slt.value = 100; _slt.style.setProperty('--pct','100%');
@@ -47351,6 +47635,7 @@ function futdOpenTpslSheet(posId) {
   if (slInp)    slInp.value    = sl > 0 ? sl : '';
   if (posTpInp) posTpInp.value = tp > 0 ? tp : '';
   if (posSlInp) posSlInp.value = sl > 0 ? sl : '';
+  tpslSelInit('d');   // [TPSL-SEL] รีเซ็ตดรอปดาวน์ทุกช่องเป็น Price/USDT แล้ววาดช่องกรอกจากราคา
 
   // Reset trailing
   const cbInp = document.getElementById('futdTsshCbInp');
@@ -47459,21 +47744,27 @@ function futdTsshUpdateHints() {
 }
 
 /** [v2.55] Amount slider handlers */
-function futdTsshOnAmtSlider(el) {
+// [TPSL-SPLIT-PCT] which: 'tp' | 'sl' (แท็บ TP/SL) · 'ptp' | 'psl' (แท็บ Position TP/SL) — แต่ละแถบอิสระต่อกัน
+function _futdAmtIds(which) {
+  const m = { tp: 'Tp', sl: 'Sl', ptp: 'PosTp', psl: 'PosSl' };
+  const k = m[which] || 'Tp';
+  return { sld: 'futdTssh' + k + 'AmtSlider', pct: 'futdTssh' + k + 'AmtPct' };
+}
+function futdTsshOnAmtSlider(el, which) {
+  const ids = _futdAmtIds(which);
   let v = parseInt(el.value);
   if (!(v >= 1)) { v = 1; el.value = 1; }   // [v4.38-TPSL-PARTIAL] อย่างน้อย 1%
   el.style.setProperty('--pct', v + '%');
   const pos = FUTD.tpslPosId && ((FUTD.status && FUTD.status.positions) || []).find(p => p.id === FUTD.tpslPosId);
   if (!pos) return;
-  const coin = (pos.symbol || '').replace('USDT', '');
   const size = parseFloat(pos.size) || 0;
   const amt  = (size * v / 100).toFixed(3);
-  const el2 = document.getElementById('futdTsshAmtPct');
+  const el2 = document.getElementById(ids.pct);
   if (el2) el2.textContent = `${v}% (≈${amt})`;
 }
-function futdTsshSetAmtSlider(v) {
-  const sl = document.getElementById('futdTsshAmtSlider');
-  if (sl) { sl.value = v; sl.style.setProperty('--pct', v + '%'); futdTsshOnAmtSlider(sl); }
+function futdTsshSetAmtSlider(which, v) {
+  const sl = document.getElementById(_futdAmtIds(which).sld);
+  if (sl) { sl.value = v; sl.style.setProperty('--pct', v + '%'); futdTsshOnAmtSlider(sl, which); }
 }
 function futdTsshOnTrailSlider(el) {
   const v = parseInt(el.value);
@@ -47498,14 +47789,8 @@ function futdTsshSetCb(el, val) {
 
 /** [v2.55] Confirm จาก Position TP/SL tab — ดึงค่าจาก posTp/posSlInp แล้วส่งเข้า futdConfirmTpsl */
 async function futdConfirmTpslFromPositionTab() {
-  // sync ค่าจาก Position tab → main inputs ก่อนส่ง
-  const ptpVal = document.getElementById('futdTsshPosTpInp')?.value || '';
-  const pslVal = document.getElementById('futdTsshPosSlInp')?.value || '';
-  const mainTp = document.getElementById('futdTpslTpInp');
-  const mainSl = document.getElementById('futdTpslSlInp');
-  if (mainTp) mainTp.value = ptpVal;
-  if (mainSl) mainSl.value = pslVal;
-  await futdConfirmTpsl();
+  // [TPSL-SPLIT-PCT] อ่านค่าจากแท็บ Position โดยตรง (เดิม copy ไปทับช่องของแท็บ TP/SL ทำให้ค่าแท็บนั้นเพี้ยนถ้า validate ไม่ผ่าน)
+  await futdConfirmTpsl('position');
 }
 
 /** [v4.37-TPSL-CLEAR] ล้าง TP/SL ของ Position (ไม่แตะ Trailing) — ส่ง tp/sl = null ผ่าน updateFuturesTpSl เดิม (GAS เขียนค่าว่าง) */
@@ -47598,15 +47883,16 @@ function futdUpdateTpslHints(pos, markP) {
   futdTsshUpdateHints();
 }
 
-async function futdConfirmTpsl() {
+async function futdConfirmTpsl(tab) {
+  const _isPosTab = tab === 'position';   // [TPSL-SPLIT-PCT] แท็บ Position ใช้ช่องราคาและแถบ % ของตัวเอง
   const uid = _futdCurrentUid();
   if (!uid || !FUTD.tpslPosId) return;
 
   const pos = ((FUTD.status && FUTD.status.positions) || []).find(p => p.id === FUTD.tpslPosId);
   if (!pos) { futdCloseTpslSheet(); return; }
 
-  const tpVal = parseFloat(document.getElementById('futdTpslTpInp')?.value) || null;
-  const slVal = parseFloat(document.getElementById('futdTpslSlInp')?.value) || null;
+  const tpVal = parseFloat(document.getElementById(_isPosTab ? 'futdTsshPosTpInp' : 'futdTpslTpInp')?.value) || null;
+  const slVal = parseFloat(document.getElementById(_isPosTab ? 'futdTsshPosSlInp' : 'futdTpslSlInp')?.value) || null;
 
   // Validate TP/SL direction vs mark price
   const coin  = (pos.symbol || '').replace('USDT', '');
@@ -47627,18 +47913,22 @@ async function futdConfirmTpsl() {
   const idx = (FUTD.status.positions || []).findIndex(p => p.id === tpslPosId);
   const prevTp = idx >= 0 ? FUTD.status.positions[idx].tp : undefined;
   const prevSl = idx >= 0 ? FUTD.status.positions[idx].sl : undefined;
-  // [v4.38-TPSL-PARTIAL] % ของ Position ที่จะปิดเมื่อทริกเกอร์ (จากแถบ Amount) · 100 = ทั้งหมด · เก็บเป็น '' เมื่อไม่ใช่ partial
-  const _amtEl  = document.getElementById('futdTsshAmtSlider');
-  let   _pct    = _amtEl ? parseInt(_amtEl.value) : 100;
-  if (!(_pct >= 1)) _pct = 1;
-  if (_pct > 100)   _pct = 100;
-  const _pctStore = _pct < 100 ? _pct : '';
+  // [TPSL-SPLIT-PCT] % ที่จะปิดเมื่อทริกเกอร์ — แยกแถบ TP / SL · 100 = ทั้งหมด · เก็บเป็น '' เมื่อไม่ใช่ partial
+  const _readPct = id => {
+    const el = document.getElementById(id);
+    let n = el ? parseInt(el.value) : 100;
+    if (!(n >= 1)) n = 1;
+    if (n > 100)   n = 100;
+    return n;
+  };
+  const _pctTp = _readPct(_isPosTab ? 'futdTsshPosTpAmtSlider' : 'futdTsshTpAmtSlider');
+  const _pctSl = _readPct(_isPosTab ? 'futdTsshPosSlAmtSlider' : 'futdTsshSlAmtSlider');
   const prevTpPct = idx >= 0 ? FUTD.status.positions[idx].tp_pct : undefined;
   const prevSlPct = idx >= 0 ? FUTD.status.positions[idx].sl_pct : undefined;
   if (idx >= 0) {
     FUTD.status.positions[idx].tp = tpVal; FUTD.status.positions[idx].sl = slVal;
-    FUTD.status.positions[idx].tp_pct = tpVal ? _pctStore : '';
-    FUTD.status.positions[idx].sl_pct = slVal ? _pctStore : '';
+    FUTD.status.positions[idx].tp_pct = (tpVal && _pctTp < 100) ? _pctTp : '';
+    FUTD.status.positions[idx].sl_pct = (slVal && _pctSl < 100) ? _pctSl : '';
   }
 
   // render ทันที — ผู้ใช้เห็นผลโดยไม่ต้อง refresh
@@ -47651,9 +47941,9 @@ async function futdConfirmTpsl() {
       id: tpslPosId, uid,
       tp: tpVal !== null ? tpVal : null,
       sl: slVal !== null ? slVal : null,
-      tp_pct: _pct, sl_pct: _pct,   // [v4.38-TPSL-PARTIAL] GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
+      tp_pct: _pctTp, sl_pct: _pctSl,   // [TPSL-SPLIT-PCT] แยกต่อระดับ · GAS เก็บเฉพาะ 1–99 (100 = ปิดทั้งหมด)
     });
-    showToast(tccT('sys_tpsl_saved') + (tpVal ? ' | TP: ' + tpVal : '') + (slVal ? ' | SL: ' + slVal : '') + (_pct < 100 && (tpVal || slVal) ? ' | ' + _pct + '%' : ''));
+    showToast(tccT('sys_tpsl_saved') + (tpVal ? ' | TP: ' + tpVal : '') + (slVal ? ' | SL: ' + slVal : '') + (tpVal && _pctTp < 100 ? ' | TP ' + _pctTp + '%' : '') + (slVal && _pctSl < 100 ? ' | SL ' + _pctSl + '%' : ''));
   } catch (e) {
     // GAS ผิดพลาด — ย้อน optimistic กลับ
     if (idx >= 0) {

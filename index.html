@@ -53473,6 +53473,47 @@ render();
 /* [v4.29-BINANCE-DESKTOP] เดสก์ท็อป ≥1200px ย้ายไปบล็อก <style id="tcc-binance-desktop"> ด้านล่าง (เมนูบนแบบ Binance แทน sidebar เดิม) */
 </style>
 
+<!-- [v4.42-PROFILE-DESKTOP] หน้า Profile / Account Info / Verification บนเดสก์ท็อป ≥1200 — โครงสร้างเดียวกับ Home (กรอบ 1280 · 2 คอลัมน์ · ระยะขอบ 24)
+     เดิมถูกบีบเป็นคอลัมน์เดียวกว้าง 720px · มือถือ (<600) และแท็บเล็ต (600–1199) ไม่เปลี่ยน · ไม่แตะ id/logic · ค้นด้วยแท็ก v4.42-PROFILE-DESKTOP -->
+<style id="tcc-profile-desktop">
+@media (min-width:1200px){
+  #page-profile,#page-account-info,#page-verification{width:100%;max-width:1280px;margin-left:auto;margin-right:auto}
+  #page-profile.active,#page-account-info.active,#page-verification.active{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;row-gap:12px;
+    align-items:start;align-content:start;overflow:visible;padding:12px 24px 40px;background:var(--dgap);
+  }
+  #page-profile.active>.prf-topbar,#page-account-info.active>.prf-topbar,#page-verification.active>.prf-topbar{
+    grid-column:1/-1;grid-row:1;top:var(--nav-h);border-radius:10px;border:1px solid var(--dline);background:var(--dcard);
+  }
+
+  /* ── Profile: ซ้าย = โปรไฟล์/VIP/ภาษา · ขวา = Shortcut + Recommend ── */
+  #page-profile.active>*{grid-column:1}
+  #page-profile.active>.prf-hero{grid-row:2}
+  #page-profile.active>.prf-vip-card{grid-row:3}
+  #page-profile.active>.tcc-lang-section{grid-row:4}
+  #page-profile.active>.prf-vip-card+.prf-section{grid-column:2;grid-row:2/span 2}
+  #page-profile.active>.prf-section+.prf-section{grid-column:2;grid-row:4/span 2}
+  #page-profile.active>.prf-hero,#page-profile.active>.prf-section,#page-profile.active>.tcc-lang-section{
+    background:var(--dcard);border:1px solid var(--dline);border-radius:12px;
+  }
+  #page-profile.active>.prf-section,#page-profile.active>.tcc-lang-section{padding-left:16px;padding-right:16px}
+
+  /* ── Account Info: ซ้าย = การ์ดผู้ใช้ · ขวา = เมนู + Log Out ── */
+  #page-account-info.active>*{grid-column:2}
+  #page-account-info.active>.ai-user-card{grid-column:1;grid-row:2/span 3;margin:0}
+  #page-account-info.active>.prf-menu-list{grid-row:2;background:var(--dcard);border:1px solid var(--dline);border-radius:12px;overflow:hidden}
+  #page-account-info.active>.prf-logout-btn{margin:0}
+
+  /* ── Verification: ซ้าย = โปรไฟล์/Upgrade/หมายเหตุ · ขวา = Limits + Personal ── */
+  #page-verification.active>*{grid-column:1}
+  #page-verification.active>.vf-hero{grid-row:2;margin:0;border-radius:12px}
+  #page-verification.active>.vf-upgrade-card{grid-row:3;margin:0}
+  #page-verification.active>.vf-notice{grid-row:4;margin:0}
+  #page-verification.active>.vf-limits-card{grid-column:2;grid-row:2/span 2;margin:0}
+  #page-verification.active>.vf-personal-card{grid-column:2;grid-row:4/span 2;margin:0}
+}
+</style>
+
 <!-- [v4.40-TABLET] เลย์เอาต์แท็บเล็ต 600–1199 (สูง ≥480) แยกจากมือถือ — ค้นด้วยแท็ก v4.40-TABLET
      แนวตั้ง 600–839  : 1 คอลัมน์ · กราฟอยู่บนสุด (ไม่ลอย) → [ฟอร์ม │ Order Book] → แท็บล่างเต็มกว้าง
      แนวนอน 840–1199 : 2 คอลัมน์ [กราฟ + ตาราง │ ฟอร์ม + Order Book] · เมนูหลักยังเป็นแถบล่าง
@@ -53635,7 +53676,8 @@ render();
   .whale-nav-split{left:0!important;right:0!important;bottom:0!important;max-width:none!important;margin:0!important;width:100%!important}
 
   /* หน้าฟอร์ม/รายการสั้น ไม่ยืดเต็มความกว้าง */
-  #page-profile,#page-account-info,#page-verification,#page-termcondition,
+  /* [v4.42-PROFILE-DESKTOP] #page-profile/#page-account-info/#page-verification ถอดออกจากกฎ 720px — ใช้กรอบ 1280 · 2 คอลัมน์ จากบล็อก tcc-profile-desktop (ก่อนหน้านี้กฎนี้อยู่ท้ายไฟล์จึงทับไว้) */
+  #page-termcondition,
   #page-loan,#page-loan-flexible{max-width:720px;margin-left:auto;margin-right:auto}
   #page-assets{max-width:1280px;margin-left:auto;margin-right:auto}
 

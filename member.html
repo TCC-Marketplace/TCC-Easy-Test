@@ -3,6 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script id="tcc-layout-detector">
+/* [v4.40-LAYOUT] ตัวตรวจ layout กลางที่เดียว — ค้นด้วยแท็ก v4.40-LAYOUT
+   mobile  : กว้าง <600 หรือ สูง <480 (มือถือแนวนอน ไม่ได้ layout แท็บเล็ต)
+   tablet  : 600–1199 และสูง ≥480   (data-tabw="narrow" 600–839 แนวตั้ง · "wide" ≥840 แนวนอน)
+   desktop : ≥1200
+   จุดตัดเลขเดียวกันนี้ต้องตรงกับ @media ในบล็อก CSS แท็บเล็ต (tcc-tablet) และเดสก์ท็อป (tcc-binance-desktop) ท้ายไฟล์ (CSS ใช้ตัวแปรใน @media ไม่ได้)
+   ใช้: html[data-layout] · window.TCC_LAYOUT · event 'tcc_layout_changed' · --bnav-h (ความสูงแถบเมนูล่างจริง) */
+(function(){
+  var BP = { tablet:600, wide:840, desktop:1200, minTabH:480 };
+  var mqD = window.matchMedia('(min-width:'+BP.desktop+'px)');
+  var mqT = window.matchMedia('(min-width:'+BP.tablet+'px) and (min-height:'+BP.minTabH+'px)');
+  var mqW = window.matchMedia('(min-width:'+BP.wide+'px) and (min-height:'+BP.minTabH+'px)');
+  var mqWide = window.matchMedia('(min-width:'+BP.desktop+'px), (min-width:'+BP.tablet+'px) and (min-height:'+BP.minTabH+'px)');
+  var root = document.documentElement, vp = null, vpOrig = null, _last = '';
+  function get(){ return mqD.matches ? 'desktop' : (mqT.matches ? 'tablet' : 'mobile'); }
+  function tabletWide(){ return get()==='tablet' && mqW.matches; }
+  /* จำนวนแถว Order Book ต่อฝั่ง — ผูกกับ layout (เดิมฮาร์ดโค้ด Contract=11, Direct=12) */
+  function obDepth(kind){
+    var l = get(), w = tabletWide();
+    if (kind==='spot')   return l==='desktop' ? 20 : (w ? 14 : 11);
+    if (kind==='direct') return l==='desktop' ? 17 : (w ? 15 : 12);
+    return l==='desktop' ? 16 : (w ? 14 : 11);
+  }
+  function setNavH(){
+    var l = get(), n = document.querySelector('.bnav'), h = 52;
+    if (l==='desktop') h = 0;
+    else if (n && n.offsetHeight>0) h = n.offsetHeight;
+    root.style.setProperty('--bnav-h', h+'px');
+  }
+  function syncViewport(l){
+    try{
+      if (!vp){ vp = document.querySelector('meta[name="viewport"]'); if (vp) vpOrig = vp.getAttribute('content'); }
+      if (!vp) return;
+      /* แท็บเล็ต/เดสก์ท็อป: ซูมได้ · มือถือ: ล็อกตามเดิม — ตัดสินจากเกณฑ์เดียวกับ CSS */
+      vp.setAttribute('content', l==='mobile' ? vpOrig : 'width=device-width, initial-scale=1.0');
+    }catch(e){}
+  }
+  function apply(){
+    var l = get(), w = (l==='tablet') ? (mqW.matches ? 'wide' : 'narrow') : '';
+    root.setAttribute('data-layout', l);
+    if (w) root.setAttribute('data-tabw', w); else root.removeAttribute('data-tabw');
+    syncViewport(l);
+    setNavH();
+    var key = l+'/'+w;
+    if (key!==_last){
+      _last = key;
+      try{ window.dispatchEvent(new CustomEvent('tcc_layout_changed', { detail:{ layout:l, tabw:w } })); }catch(e){}
+    }
+  }
+  [mqD, mqT, mqW].forEach(function(m){ m.addEventListener ? m.addEventListener('change', apply) : m.addListener(apply); });
+  window.addEventListener('resize', setNavH);
+  function nav(){
+    setNavH();
+    var n = document.querySelector('.bnav');
+    if (n && window.ResizeObserver && !n._lyRO){ n._lyRO = true; new ResizeObserver(setNavH).observe(n); }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', nav); else nav();
+  window.addEventListener('load', nav);
+  window.TCC_LAYOUT = {
+    BP:BP, get:get, is:function(n){ return get()===n; }, isWide:function(){ return get()!=='mobile'; },
+    tabletWide:tabletWide, obDepth:obDepth, mqDesktop:mqD, mqWide:mqWide
+  };
+  window._obN = obDepth;
+  /* ความสูงแถบเมนูล่างจริง (px) สำหรับโค้ด JS — fallback 52 */
+  window._bnavH = function(){ var v = parseFloat(getComputedStyle(root).getPropertyValue('--bnav-h')); return (isFinite(v) && v>0) ? v : 52; };
+  apply();
+})();
+</script>
 <title>TCC Member</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Roboto:wght@300;400;500;700&family=Rajdhani:wght@600;700&family=Noto+Sans+Khmer:wght@400;700&family=Noto+Sans+Myanmar:wght@400;700&family=Noto+Sans+Lao:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
@@ -11,6 +79,9 @@
    ROOT & CSS VARIABLES
 ════════════════════════════════════════ */
 :root{
+  /* [RESP] ความกว้างกรอบแอป/overlay — มือถือ 480 · แท็บเล็ต/เดสก์ท็อปปรับที่บล็อก [RESP] ท้าย CSS */
+  --app-max:480px;--ov-max:480px;--nav-w:0px;
+  --dcard:#181a20;--dgap:#0b0e11;--dline:#2b3139;
   /* member.html originals */
   --bg:#0b0e11;--bg2:#161a1e;--bg3:#1c2127;--bg4:#252930;--bgh:#2a2f38;
   --t1:#eaecef;--t2:#848e9c;--t3:#5e6673;
@@ -25,7 +96,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;min-height:100vh;overflow-x:hidden}
-body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px;max-width:480px;margin:0 auto}
+body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px;max-width:var(--app-max);margin:0 auto}
 ::-webkit-scrollbar{width:3px;height:3px}
 ::-webkit-scrollbar-thumb{background:var(--bl);border-radius:3px}
 a{color:inherit;text-decoration:none}
@@ -167,7 +238,7 @@ input,select,button{font-family:inherit}
   position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--bg3);border:1px solid var(--border);border-radius:10px;
   padding:10px 18px;font-size:13px;color:var(--t1);font-weight:600;
-  opacity:0;transition:all .25s;z-index:9999;white-space:nowrap;
+  opacity:0;transition:all .25s;z-index:9999;white-space:normal;text-align:center;max-width:calc(100vw - 32px);
   pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,.4);
 }
 #mem-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -267,7 +338,7 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
 .tc-bar-close{background:none;border:none;color:inherit;opacity:.5;cursor:pointer;padding:0 2px;font-size:.85rem;flex-shrink:0;line-height:1}
 .tc-bar-close:hover{opacity:1}
 @keyframes tc-spin{to{transform:rotate(360deg)}}
-@media(max-width:600px){
+@media(max-width:599.98px){
   .tc-dash-tabbar-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;flex-wrap:nowrap!important}
   .tc-dash-tabbar-wrap button{white-space:nowrap;flex-shrink:0}
   .ref-stat-grid-2x2{grid-template-columns:1fr 1fr!important}
@@ -277,6 +348,39 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
 
 /* bottom padding */
 .bottom-spacer{height:60px}
+/* ════════════════════════════════════════
+   [RESP] Layout 3 ระดับ — ตรงกับ index_Easy_V4_RESP (v4.40-LAYOUT)
+   มือถือ <600 (ไม่เปลี่ยน) · แท็บเล็ต 600–1199 (สูง ≥480) · เดสก์ท็อป ≥1200
+   จุดตัดต้องตรงกับ TCC_LAYOUT.BP ในสคริปต์ตัวตรวจ layout (id tcc-layout-detector)
+════════════════════════════════════════ */
+@media (min-width:600px){
+  :root{--app-max:760px;--ov-max:520px}
+  html{background:var(--dgap)}
+  body{box-shadow:0 0 0 1px var(--border)}
+  .mem-topbar{padding:16px 24px}
+  .mem-body,#dash-root,.terms-body{padding-left:24px;padding-right:24px}
+  #view-register .mem-body{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+  .success-wrap{max-width:520px;width:100%;margin:0 auto}
+  #mem-toast{white-space:normal;text-align:center;max-width:min(92vw,var(--ov-max))}
+}
+@media (min-width:840px) and (max-width:1199.98px) and (min-height:480px){
+  :root{--app-max:960px}
+  .info-wrap{column-count:2;column-gap:10px}
+  .info-card{break-inside:avoid;margin-bottom:10px}
+  .info-card:last-child{margin-bottom:10px}
+}
+@media (min-width:1200px){
+  :root{--app-max:1280px;--ov-max:560px}
+  body{box-shadow:none;background:var(--dgap)}
+  .view{background:var(--dgap)}
+  .mem-topbar{padding:16px 32px;background:var(--bg);border-bottom:1px solid var(--dline)}
+  #dash-root,.terms-body{width:100%;max-width:1280px;margin:0 auto;padding:20px 32px 56px}
+  .tc-flow-wrap{max-width:1280px;margin:0 auto}
+  .info-wrap{column-count:3;column-gap:12px}
+  .info-card{break-inside:avoid;margin-bottom:12px}
+  .info-card:last-child{margin-bottom:12px}
+  ::-webkit-scrollbar{width:6px;height:6px}
+}
 </style>
 </head>
 <body>
@@ -2824,6 +2928,79 @@ function tcJobPosChange(){
   const pos=document.getElementById('tc-job-pos')?.value||'';
   const ac=document.getElementById('tc-job-agree-content');
   if(ac) ac.innerHTML=tcGetAgreementText(pos);
+}
+
+// ── [FIX] ฟังก์ชันที่ถูกเรียกแต่ไม่เคยประกาศ (คัดจาก index_Easy_V4_RESP) ──────
+function tcFmtNum(n){
+  if(n===null||n===undefined||n==='')return '—';
+  const v=parseFloat(String(n).replace(/,/g,''));
+  if(isNaN(v))return String(n);
+  return v.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function tcParseNum(s){
+  if(!s&&s!==0)return 0;
+  const v=parseFloat(String(s).replace(/[^0-9.-]/g,''));
+  return isNaN(v)?0:v;
+}
+function tcNumInput(id){
+  const el=document.getElementById(id);if(!el)return;
+  let v=el.value.replace(/[^0-9.]/g,'');
+  const parts=v.split('.');
+  if(parts.length>2)v=parts[0]+'.'+parts.slice(1).join('');
+  el.dataset.raw=v;
+  if(v){
+    const n=parseFloat(v);
+    if(!isNaN(n))el.value=n.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:6});
+  }
+}
+
+// ── [FIX] ดาวน์โหลด/พิมพ์สัญญา (PDF ผ่านหน้าต่างพิมพ์) — ใช้เนื้อหาจาก tcGetAgreementText ──
+function tcDownloadPDF(isTrader, appData){
+  const r=(appData&&typeof appData==='object')?appData:{};
+  const m=(typeof TC!=='undefined'&&TC.member)||{};
+  const E=v=>_escHtml(String(v==null?'':v));
+  const today=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+  const name=r.MemberName||memVal(m,'name')||'';
+  const phone=r.Phone||m['Phone']||'';
+  const bnbId=r.BNB_ID||memVal(m,'id')||'';
+  const team=r.Team||memVal(m,'team')||'';
+  const ref=r.Title||'';
+  const pos=r.DesiredPosition||(isTrader?'เทรดเดอร์':'');
+  const isApproved=(r.Status||'Pending')==='Approved';
+  const approvedDate=isApproved?String(r.UpdatedAt||r.SubmittedAt||'').slice(0,10):'';
+  const protectAmt=String(r.ExtraNote||'').split('\n')[0]||'—';
+  const rows=[['ชื่อ-นามสกุล',name],['เบอร์โทรศัพท์',phone],['Binance UID',bnbId],['ทีม',team],['ตำแหน่ง',pos]];
+  if(isTrader){ rows.push(['วงเงินคุ้มครอง (USDT)',protectAmt]); }
+  else{
+    rows.push(['ระยะเวลา (เดือน)',r.TargetMonths||'—'],['สมาชิกเป้าหมาย (คน)',r.TargetMembers||'—'],
+      ['วงเงินเทรด (USDT)',r.TargetVolume?tcFmtNum(r.TargetVolume):'—'],
+      ['ค่าบริหารรายเดือน (บาท)',r.MonthlyFee?tcFmtNum(r.MonthlyFee):'—'],
+      ['ค่าบริหารทีม (บาท)',r.BonusAmount?tcFmtNum(r.BonusAmount):'—']);
+  }
+  const wm=isApproved?'✓ อนุมัติแล้ว':'รอการอนุมัติ', wc=isApproved?'#007700':'#cc0000';
+  const css=`*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#1F3864;--text:#1a1a1a;--text-dim:#555;--muted:#888}
+body{font-family:'Sarabun','IBM Plex Sans Thai',sans-serif;font-size:14px;color:#1a1a1a;background:#fff;padding:36px 40px 60px}
+.dh{text-align:center;margin-bottom:20px;padding-bottom:14px;border-bottom:3px solid #1F3864}
+h1{font-size:1.25rem;color:#1F3864;margin-bottom:4px}.dsub{font-size:.82rem;color:#555}
+.dmeta{display:flex;justify-content:space-between;background:#f5f7fb;border:1px solid #dde3ef;border-radius:6px;padding:7px 14px;margin-bottom:16px;font-size:.8rem}
+table{width:100%;border-collapse:collapse;margin-bottom:12px}td,th{border:1px solid #dde3ef;padding:6px 11px;font-size:.83rem;color:#1a1a1a!important}
+.agr *{color:#222!important}.agr h4{color:#1F3864!important}
+.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-35deg);font-size:72px;font-weight:900;white-space:nowrap;opacity:.08;color:${wc};pointer-events:none}
+.foot{position:fixed;bottom:0;left:0;right:0;background:#f5f7fb;border-top:2px solid #dde3ef;padding:6px 20px;display:flex;justify-content:space-between;font-size:.72rem;color:#555}
+@media print{body{padding:18px}@page{margin:14mm;size:A4}}`;
+  const body=`<div class="dh"><h1>${isTrader?'สัญญาบันทึกข้อตกลงการร่วมเทรด':'บันทึกข้อตกลงโครงการ'}</h1><p class="dsub">Trader Café Club — ประเทศไทย</p></div>
+<div class="dmeta"><span>เลขที่: <b>${E(ref)}</b></span><span>วันที่: <b>${E(today)}</b></span></div>
+<table>${rows.map(x=>`<tr><td style="background:#f5f7fb;font-weight:600;width:210px">${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table>
+<div class="agr">${tcGetAgreementText(pos)}</div>
+<div class="wm">${wm}</div>
+<div class="foot"><span>เอกสารอ้างอิง: ${E(ref)}</span><span>${isApproved?'✅ อนุมัติวันที่: '+E(approvedDate):'⚠️ สถานะ: รอการอนุมัติ — เอกสารนี้ยังไม่มีผลผูกพันทางกฎหมาย'}</span><span>พิมพ์วันที่: ${E(today)}</span></div>`;
+  const w=window.open('','_blank');
+  if(!w){ showMsg('⚠️ กรุณาอนุญาต Pop-up เพื่อดาวน์โหลดเอกสาร / Please allow pop-ups'); return; }
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>'+E(ref||'TCC Agreement')+'</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>'+css+'</style></head><body>'+body+'</body></html>');
+  w.document.close();
+  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} }, 700);
 }
 
 // ── NumBlur ไม่เรียก tcPct (สำหรับ job form) ──────────────────

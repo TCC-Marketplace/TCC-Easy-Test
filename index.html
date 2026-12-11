@@ -53573,6 +53573,20 @@ render();
 }
 </style>
 
+<!-- [v4.41-COMM-EMBED] กรอบ iframe member2 (Commission/Referral/Team) กว้างตาม layout เพื่อให้ member2 เลือก layout แท็บเล็ต/เดสก์ท็อปได้
+     (member2 ตรวจ layout จากความกว้าง iframe ของตัวเอง — เดิมกรอบล็อกที่ --ov-max 520px จึงเป็นมือถือเสมอ) · มือถือ <600 ไม่เปลี่ยน -->
+<style id="tcc-comm-embed">
+@media (min-width:600px) and (min-height:480px){
+  #astCommDashOverlay{max-width:min(100%,760px)!important}
+}
+@media (min-width:840px) and (min-height:480px){
+  #astCommDashOverlay{max-width:min(100%,960px)!important}
+}
+@media (min-width:1200px){
+  #astCommDashOverlay{max-width:min(100%,1280px)!important}
+}
+</style>
+
 <!-- [v4.40-LAYOUT] ย้ายการเปิด/ล็อกซูม viewport ไปที่ตัวตรวจกลาง (<script id="tcc-layout-detector"> ใน <head>) ใช้เกณฑ์เดียวกับ CSS -->
 <!-- [v4.29-BINANCE-DESKTOP] เลย์เอาต์เดสก์ท็อป ≥1200px ให้โครงสร้างใกล้เคียง Binance
      · เมนูบนแนวนอน (แทน sidebar) · Trade = Order Book | กราฟ+ฟอร์ม | รายการเหรียญ+Market Trades · Futures = กราฟ | แผงเทรดขวา

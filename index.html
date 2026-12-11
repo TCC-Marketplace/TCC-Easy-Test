@@ -8977,16 +8977,25 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 /* ══════════════════════════════════════════════════
    PROFILE PAGES
 ══════════════════════════════════════════════════ */
-#page-profile, #page-account-info, #page-verification {
+#page-profile, #page-account-info, #page-verification, #page-security {
   display: none !important;
   flex-direction: column;
   background: var(--bg);
   overflow-y: auto;
   padding-bottom: 70px;
 }
-#page-profile.active, #page-account-info.active, #page-verification.active {
+#page-profile.active, #page-account-info.active, #page-verification.active, #page-security.active {
   display: flex !important;
 }
+/* [v6-SECURITY] หน้า Security + ป้าย Coming soon */
+.sec-card{margin:12px 16px 0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.sec-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:10px}
+.sec-lbl{font-size:12px;color:var(--t2);margin:10px 0 4px}
+.sec-msg{display:none;font-size:12px;margin-top:8px}
+.sec-soon-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(43,49,57,.4);font-size:13px;color:var(--t1)}
+.sec-soon-row:last-child{border-bottom:none}
+.tcc-soon{font-size:10px;font-weight:700;color:var(--y);background:var(--ybg);border-radius:5px;padding:1px 6px}
+@media (min-width:1200px){#page-security.active{max-width:640px;margin:0 auto;width:100%}}
 .prf-topbar {
   display: flex; align-items: center; padding: 14px 16px 10px;
   background: var(--bg2); border-bottom: 1px solid var(--border);
@@ -10206,23 +10215,24 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="prf-menu-row" onclick="navTo('verification')">
       <div class="prf-menu-ico">👤</div>
       <div class="prf-menu-lbl">Verifications</div>
-      <div class="prf-menu-val" style="color:var(--g);">Verified</div>
+      <div class="prf-menu-val" id="ai-verify-val" style="color:var(--t2);">—</div>
       <div class="prf-menu-arr">›</div>
     </div>
-    <div class="prf-menu-row" onclick="showToast('Security Settings')">
+    <div class="prf-menu-row" onclick="navTo('security')">
       <div class="prf-menu-ico">🔒</div>
       <div class="prf-menu-lbl">Security</div>
       <div class="prf-menu-arr">›</div>
     </div>
-    <div class="prf-menu-row" onclick="showToast('Link Twitter/X account')">
+    <div class="prf-menu-row" onclick="_showTwitterDialog()">
       <div class="prf-menu-ico">𝕏</div>
       <div class="prf-menu-lbl">Twitter</div>
-      <div class="prf-menu-val">Unlinked</div>
+      <div class="prf-menu-val" id="ai-twitter-val">Unlinked</div>
       <div class="prf-menu-arr">›</div>
     </div>
-    <div class="prf-menu-row" onclick="showToast('Sub Account Management')">
+    <div class="prf-menu-row" onclick="showToast('Sub Account — เร็วๆ นี้ (Coming soon)')" style="opacity:.75;">
       <div class="prf-menu-ico">👥</div>
       <div class="prf-menu-lbl">Sub Account</div>
+      <div class="prf-menu-val"><span class="tcc-soon">Coming soon</span></div>
       <div class="prf-menu-arr">›</div>
     </div>
   </div>
@@ -10268,7 +10278,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     </div>
     <div class="vf-hero-name" id="vf-username">TCC Team</div>
     <div class="vf-hero-id">ID: <span id="vf-uid">—</span></div>
-    <div class="vf-hero-badge">✓ Verified</div>
+    <div class="vf-hero-badge" id="vf-badge">—</div>
   </div>
 
   <!-- Upgrade card -->
@@ -10276,7 +10286,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="vf-upgrade-title">Upgrade to increase your fiat limits to 2M USD Daily.</div>
     <div class="vf-upgrade-req">Required:</div>
     <div class="vf-upgrade-item">• Proof of address</div>
-    <button class="vf-start-btn" onclick="showToast('Starting verification upgrade...')">Start now</button>
+    <button class="vf-start-btn" onclick="_vfNeedAdmin()">Start now</button>
   </div>
 
   <!-- Account Limits -->
@@ -10304,37 +10314,84 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <div class="vf-personal-card">
     <div class="vf-pi-hdr">
       <div class="vf-pi-title">Personal information</div>
-      <span class="vf-pi-edit" onclick="showToast('Update Identity')">Update Identity</span>
+      <span class="vf-pi-edit" onclick="_vfNeedAdmin()">Update Identity</span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Country of Residence</span>
-      <span class="vf-pi-val"><a onclick="showToast('Change country')">Change</a> <span data-i18n="ui_0128">Thailand (ไทย)</span></span>
+      <span class="vf-pi-val"><a onclick="_vfNeedAdmin()">Change</a> <span id="vf-country">—</span></span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Legal Name</span>
-      <span class="vf-pi-val" id="vf-legalname">Team TCC Dev</span>
+      <span class="vf-pi-val" id="vf-legalname">—</span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Date of Birth</span>
-      <span class="vf-pi-val" id="vf-dob">1975-01-22</span>
+      <span class="vf-pi-val" id="vf-dob">—</span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Identification Documents</span>
-      <span class="vf-pi-val">ID Card, 32**********17</span>
+      <span class="vf-pi-val" id="vf-iddoc">—</span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Address</span>
-      <span class="vf-pi-val"><a onclick="showToast('Update Address')">Update</a> Bangkok thailand</span>
+      <span class="vf-pi-val"><a onclick="_vfNeedAdmin()">Update</a> <span id="vf-address">—</span></span>
     </div>
     <div class="vf-pi-row" style="border-bottom:none;">
       <span class="vf-pi-lbl">Email Address</span>
-      <span class="vf-pi-val" style="cursor:pointer;filter:blur(4px);" onclick="this.style.filter=''">sm***@gmail.com</span>
+      <span class="vf-pi-val" id="vf-email" style="cursor:pointer;filter:blur(4px);" onclick="this.style.filter=''">—</span>
     </div>
   </div>
 
   <!-- Notice -->
   <div class="vf-notice">
-    ⓘ If you need to update or correct your Legal Name or Date of Birth, you can submit a request through our <a onclick="showToast('Name Correction Appeal')">Name Correction Appeal</a> or <a onclick="showToast('Date of Birth Correction Appeal')">Date of Birth Correction Appeal</a> process.
+    ⓘ If you need to update or correct your Legal Name or Date of Birth, you can submit a request through our <a onclick="_vfNeedAdmin()">Name Correction Appeal</a> or <a onclick="_vfNeedAdmin()">Date of Birth Correction Appeal</a> process.
+  </div>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: SECURITY  [v6-SECURITY]
+════════════════════════════════ -->
+<div class="page" id="page-security">
+  <div class="prf-topbar">
+    <div class="prf-back" onclick="navTo('account-info')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="prf-title">Security</div>
+    <div class="prf-top-action"></div>
+  </div>
+  <div class="sec-card">
+    <div class="sec-title">🔑 เปลี่ยนรหัสผ่าน</div>
+    <div class="sec-lbl">รหัสผ่านเดิม</div>
+    <input type="password" class="wlt-form-input" id="sec-pw0" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">
+    <div class="sec-lbl">รหัสผ่านใหม่</div>
+    <input type="password" class="wlt-form-input" id="sec-pw1" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
+    <div class="sec-lbl">ยืนยันรหัสผ่านใหม่</div>
+    <input type="password" class="wlt-form-input" id="sec-pw2" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
+    <div class="sec-msg" id="sec-msg"></div>
+    <button class="earn-submit-btn" id="sec-pw-btn" style="margin-top:14px;" onclick="_secChangePassword()">บันทึกรหัสผ่านใหม่</button>
+  </div>
+  <div class="sec-card">
+    <div class="sec-title">🛡️ ความปลอดภัยเพิ่มเติม</div>
+    <div class="sec-soon-row"><span>Two-factor authentication (2FA)</span><span class="tcc-soon">Coming soon</span></div>
+    <div class="sec-soon-row"><span>อุปกรณ์ที่ล็อกอินอยู่</span><span class="tcc-soon">Coming soon</span></div>
+  </div>
+</div>
+
+<!-- ════ [v6-TWITTER] Modal ผูก/ยกเลิก Twitter (X) handle ════ -->
+<div class="earn-modal-overlay" id="twitterModal">
+  <div class="earn-modal">
+    <div class="earn-modal-handle"></div>
+    <div class="earn-modal-title"><span>𝕏 ผูกบัญชี Twitter</span></div>
+    <div style="padding:16px 20px 4px">
+      <input type="text" class="wlt-form-input" id="twitterInput" maxlength="16" placeholder="@username" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();_confirmTwitter();}">
+      <div id="twitterErr" style="display:none;color:var(--r);font-size:12px;margin-top:6px"></div>
+    </div>
+    <div class="earn-modal-footer">
+      <button class="earn-submit-btn" id="twitterSubmitBtn" onclick="_confirmTwitter()"><span>บันทึก</span></button>
+      <div id="twitterUnlinkBtn" style="display:none;text-align:center;padding:14px 0 0;font-size:13px;color:var(--r);cursor:pointer" onclick="_unlinkTwitter()"><span>ยกเลิกการผูกบัญชี</span></div>
+      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_closeTwitterDialog()"><span>ปิด</span></div>
+    </div>
+    <div style="height:16px"></div>
   </div>
 </div>
 
@@ -15564,11 +15621,11 @@ function confirmTpsl(tab) {
 //  NAVIGATION SYSTEM
 // ═══════════════════════════════════════════════
 let currentPage = 'trade';
-const PAGE_IDS = { home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible' };
+const PAGE_IDS = { home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', security:'security', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible' };
 // [v2.49-TAB] 'futures-direct' ถูกรวมเป็น sub-tab ของ page-futures แล้ว — ไม่ต้องอยู่ใน PAGE_IDS อีก
 
 // ── Sub-pages that don't appear in bottom nav (no ni-xxx) ──
-const PAGE_NAV_KEY = { 'account-info':'home', 'verification':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home' };
+const PAGE_NAV_KEY = { 'account-info':'home', 'verification':'home', 'security':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home' };
 // [v2.49-TAB] 'futures-direct':'assets' ถูกลบออก — futures-direct เป็น sub-tab ของ page-futures
 
 function navTo(page) {
@@ -33345,6 +33402,7 @@ const USER_PROFILE = {
   vipLevel:    0,             // 0=Regular, 1=VIP1 ...
   verified:    false,
   twitterLinked: false,
+  twitterHandle: '',
   // Verification
   country:     '',
   legalName:   '',
@@ -33398,7 +33456,7 @@ const TCC_PX_KEY = 'tcc_px_mode';
 const TCC_PX_RECHECK_MS = 6 * 3600 * 1000;
 const TCC_PX_PATHS = [   // ต้องตรงกับ PROXY_ALLOW_PATHS ใน GAS
   /^\/api\/member\/(lookup|verify-phone|login)$/,
-  /^\/api\/me\/(data|application|set-password|withdraw|chat-token)$/,
+  /^\/api\/me\/(data|application|set-password|change-password|withdraw|chat-token)$/,
   /^\/api\/claims\/(lp|10|history)$/,
   /^\/api\/share\/payment$/,
   /^\/api\/auth\/(share-token|share-verify)$/,
@@ -34019,7 +34077,7 @@ async function autoLoginFromMembers() {
       (session.memberStatus || '').toLowerCase().includes(s.toLowerCase())
     );
     if (typeof dbWrite === 'function') {
-      dbWrite('upsertUser', {
+      dbWrite('upsertUser', _dropEmptyFields({
         uid,
         username:   session.username  || USER_PROFILE.username  || '',
         email:      USER_PROFILE.regEmail || '',
@@ -34031,11 +34089,18 @@ async function autoLoginFromMembers() {
         id_type:    USER_PROFILE.idType    || '',
         id_number:  USER_PROFILE.idNumber  || '',
         address:    USER_PROFILE.address   || '',
-      });
+      }));
     }
   }, 1500);
 }
 
+// [v6-NOBLANK] upsertUser เขียนทับค่าเดิมในชีตด้วย '' ถ้าส่ง field ว่างมา (data[h] !== undefined)
+// → ตัด field ว่างออกก่อนส่ง กันข้อมูล legal_name/dob/address/email ในชีตถูกลบตอน USER_PROFILE ยังโหลดไม่ครบ
+function _dropEmptyFields(o) {
+  const out = {};
+  Object.keys(o).forEach(k => { const v = o[k]; if (k === 'uid' || (v !== undefined && v !== null && v !== '')) out[k] = v; });
+  return out;
+}
 // ── _applyMemberToProfile — map NocoDB fields → USER_PROFILE ──
 function _applyMemberToProfile(m) {
   if (!m) return;
@@ -34269,7 +34334,7 @@ function _hmToggleWhaleSplit() {
     _origNavTo(page);
     const el = document.getElementById('whaleNavSplit');
     if (el) {
-      if (page === 'home' || page === 'profile' || page === 'account-info' || page === 'verification') {
+      if (page === 'home' || page === 'profile' || page === 'account-info' || page === 'verification' || page === 'security') {
         // keep as is
       } else {
         el.classList.remove('visible');
@@ -34312,10 +34377,8 @@ function _syncAllProfilePages() {
   if (vfUname) vfUname.textContent = USER_PROFILE.username;
   const vfUid = document.getElementById('vf-uid');
   if (vfUid) vfUid.textContent = USER_PROFILE.uid;
-  const vfLegal = document.getElementById('vf-legalname');
-  if (vfLegal) vfLegal.textContent = USER_PROFILE.legalName;
-  const vfDob = document.getElementById('vf-dob');
-  if (vfDob) vfDob.textContent = USER_PROFILE.dob;
+  // [v6-VERIFY] ป้ายสถานะ + ข้อมูลส่วนตัวอ่านจาก USER_PROFILE (มาจากชีต Users/Members) — ไม่มีค่า = แสดง '—'
+  if (typeof _syncVerifyUi === 'function') _syncVerifyUi();
   // [FIX v2.49-PROFILE-SYNC] sync avatar ทุกหน้าเสมอ ไม่ใช่แค่ตอนที่ USER_PROFILE.avatar
   // มีค่าแล้วเท่านั้น (เดิม: ถ้ารันตอน avatar ยังไม่โหลดมา จะไม่มีการ retry ใดๆอีกเลย —
   // ต้องมี fallback เป็นตัวอักษรย่อไว้ด้วยเผื่อยังไม่มีรูปจริงๆ)
@@ -34332,6 +34395,104 @@ function _syncAllProfilePages() {
   });
   if (typeof _homeUpdateAvatar === 'function') _homeUpdateAvatar();
   if (typeof _profileRender === 'function') _profileRender();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  [v6-VERIFY / v6-TWITTER / v6-SECURITY] Verification · Twitter · Security
+// ══════════════════════════════════════════════════════════════
+function _vfStatus() {
+  if (USER_PROFILE.verified) return 'verified';
+  if (/pending/i.test(String(USER_PROFILE.memberStatus || ''))) return 'pending';
+  return 'unverified';
+}
+function _vfMask(v, keepHead, keepTail) {
+  v = String(v || '');
+  if (v.length <= keepHead + keepTail) return v;
+  return v.slice(0, keepHead) + '*'.repeat(v.length - keepHead - keepTail) + v.slice(-keepTail);
+}
+function _vfNeedAdmin() { showToast('ฟีเจอร์นี้ยังไม่เปิดให้แก้ไขเอง — กรุณาติดต่อแอดมินเพื่ออัปเดตข้อมูล'); }
+function _syncVerifyUi() {
+  const st = _vfStatus();
+  const map = {
+    verified:   { t: '✓ Verified',   c: 'var(--g)', bg: 'rgba(14,203,129,.12)', bd: 'rgba(14,203,129,.3)' },
+    pending:    { t: '⏳ Pending',    c: 'var(--y)', bg: 'rgba(240,185,11,.12)', bd: 'rgba(240,185,11,.3)' },
+    unverified: { t: '✕ Unverified', c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' }
+  }[st];
+  const badge = document.getElementById('vf-badge');
+  if (badge) { badge.textContent = map.t; badge.style.color = map.c; badge.style.background = map.bg; badge.style.borderColor = map.bd; }
+  const aiv = document.getElementById('ai-verify-val');
+  if (aiv) { aiv.textContent = { verified: 'Verified', pending: 'Pending', unverified: 'Unverified' }[st]; aiv.style.color = map.c; }
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
+  set('vf-legalname', USER_PROFILE.legalName);
+  set('vf-dob', USER_PROFILE.dob);
+  set('vf-country', USER_PROFILE.country);
+  set('vf-address', USER_PROFILE.address);
+  set('vf-iddoc', USER_PROFILE.idNumber ? ((USER_PROFILE.idType || 'ID') + ', ' + _vfMask(USER_PROFILE.idNumber, 2, 2)) : '');
+  set('vf-email', USER_PROFILE.regEmail);
+  const tw = document.getElementById('ai-twitter-val');
+  if (tw) { tw.textContent = USER_PROFILE.twitterHandle ? ('@' + USER_PROFILE.twitterHandle) : 'Unlinked'; tw.style.color = USER_PROFILE.twitterHandle ? 'var(--g)' : ''; }
+}
+
+function _showTwitterDialog() {
+  const m = document.getElementById('twitterModal'), i = document.getElementById('twitterInput'), e = document.getElementById('twitterErr');
+  if (!m || !i) return;
+  i.value = USER_PROFILE.twitterHandle ? '@' + USER_PROFILE.twitterHandle : '';
+  if (e) { e.style.display = 'none'; e.textContent = ''; }
+  const ub = document.getElementById('twitterUnlinkBtn');
+  if (ub) ub.style.display = USER_PROFILE.twitterHandle ? 'block' : 'none';
+  m.classList.add('open');
+  setTimeout(() => { i.focus(); }, 200);
+}
+function _closeTwitterDialog() { const m = document.getElementById('twitterModal'); if (m) m.classList.remove('open'); }
+function _saveTwitterHandle(handle) {
+  if (!USER_PROFILE.uid) { showToast(tccT('toast_login_required_short')); return; }
+  const prev = USER_PROFILE.twitterHandle || '';
+  USER_PROFILE.twitterHandle = handle;
+  USER_PROFILE.twitterLinked = !!handle;
+  _syncVerifyUi();
+  _closeTwitterDialog();
+  dbWrite('upsertUser', { uid: USER_PROFILE.uid, twitter_handle: handle }, () => {
+    const ck = 'dash_' + USER_PROFILE.uid;
+    const c = (typeof LS !== 'undefined') ? LS.get(ck) : null;
+    if (c && c.data && c.data.user) { c.data.user.twitter_handle = handle; LS.set(ck, c); }
+  });
+  showToast(handle ? ('ผูก @' + handle + ' แล้ว') : (prev ? 'ยกเลิกการผูก Twitter แล้ว' : 'บันทึกแล้ว'), 'success');
+}
+function _confirmTwitter() {
+  const i = document.getElementById('twitterInput'), e = document.getElementById('twitterErr');
+  if (!i) return;
+  const h = i.value.trim().replace(/^@/, '');
+  if (!/^[A-Za-z0-9_]{1,15}$/.test(h)) {
+    if (e) { e.textContent = 'Handle ต้องเป็น A-Z, 0-9 หรือ _ ความยาว 1-15 ตัว'; e.style.display = 'block'; }
+    return;
+  }
+  _saveTwitterHandle(h);
+}
+function _unlinkTwitter() { _saveTwitterHandle(''); }
+
+async function _secChangePassword() {
+  const p0 = document.getElementById('sec-pw0'), p1 = document.getElementById('sec-pw1'), p2 = document.getElementById('sec-pw2');
+  const msg = document.getElementById('sec-msg'), btn = document.getElementById('sec-pw-btn');
+  if (!p0 || !p1 || !p2) return;
+  const say = (t, ok) => { if (msg) { msg.textContent = t; msg.style.color = ok ? 'var(--g)' : 'var(--r)'; msg.style.display = 'block'; } };
+  if (!p0.value) { say('กรุณากรอกรหัสผ่านเดิม'); return; }
+  if (p1.value.length < 6) { say(tccT('pw_error_short')); return; }
+  if (p1.value === p0.value) { say('รหัสผ่านใหม่ต้องไม่เหมือนรหัสเดิม'); return; }
+  if (p1.value !== p2.value) { say(tccT('pw_error_mismatch')); return; }
+  if (btn) btn.disabled = true;
+  try {
+    await tcApi('/api/me/change-password', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ oldPassword: p0.value, newPassword: p1.value }),
+    });
+    p0.value = ''; p1.value = ''; p2.value = '';
+    say('เปลี่ยนรหัสผ่านสำเร็จ', true);
+    showToast('เปลี่ยนรหัสผ่านสำเร็จ', 'success');
+  } catch (e) {
+    say(e && e.status === 401 ? 'เซสชันหมดอายุ กรุณาล็อกอินใหม่แล้วลองอีกครั้ง' : ('❌ ' + (typeof tccWkErr === 'function' ? tccWkErr(e) : (e && e.message) || 'error')));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -35825,6 +35986,12 @@ async function _loadDashboardImpl(_injected) {
       legalName: u.legal_name || USER_PROFILE.legalName,
       dob:       u.dob        || USER_PROFILE.dob,
       country:   u.country    || USER_PROFILE.country,
+      // [v6-VERIFY] ข้อมูลส่วนตัว + Twitter จาก Users Sheet (getDashboard ส่งทั้งแถวมาอยู่แล้ว)
+      address:   u.address    || USER_PROFILE.address,
+      idType:    u.id_type    || USER_PROFILE.idType,
+      idNumber:  u.id_number  || USER_PROFILE.idNumber,
+      twitterHandle: (u.twitter_handle !== undefined) ? String(u.twitter_handle || '').replace(/^@/, '') : USER_PROFILE.twitterHandle,
+      twitterLinked: (u.twitter_handle !== undefined) ? !!u.twitter_handle : USER_PROFILE.twitterLinked,
       // [FIX v2.48] โหลด avatar_url จาก Users Sheet — เดิมไม่ถูก map ทำให้ภาพหายทุก refresh
       avatar:    u.avatar_url || USER_PROFILE.avatar || null,
     });
@@ -36727,7 +36894,7 @@ function saveProfile() {
     id_number:  USER_PROFILE.idNumber,
     address:    USER_PROFILE.address,
   };
-  dbWrite('upsertUser', data, () => {
+  dbWrite('upsertUser', _dropEmptyFields(data), () => {
     const cacheKey = 'dash_' + uid;
     const cached = LS.get(cacheKey);
     if (cached && cached.data && cached.data.user) {

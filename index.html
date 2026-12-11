@@ -1,5 +1,6 @@
 <!-- [v4.37-TPSL-CLEAR] ปุ่มล้าง TP/SL · ปิด Trailing · ล็อกแถบ Amount ที่ 100% (Direct) · [v4.36-OVERLAY-Z] หน้าเต็มจอฝากเหรียญอยู่เหนือเมนูบน + Esc ปิด · [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
+<!-- [v4.40-LAYOUT] (2026-12-11) แยก layout 3 ระดับ: มือถือ <600 · แท็บเล็ต 600–1199 (แนวตั้ง 600–839 = 1 คอลัมน์ · แนวนอน 840–1199 = 2 คอลัมน์) · เดสก์ท็อป ≥1200 · ตัวตรวจกลาง TCC_LAYOUT (html[data-layout]) · Order Book ผูกกับ layout · ความสูงเมนูล่างวัดจริง (--bnav-h) · แก้เฉพาะ HTML/CSS/JS ไม่แตะ GAS/logic/id -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
 <!-- [v4.27-FILTER] (2026-12-07) My Trades → ตัวกรอง (Futures-Contract + Futures-Direct): ตรวจแล้วแก้ให้ใช้งานได้ครบ — ค้นด้วยแท็ก v4.27-FILTER
      [v4.27-FILTER-1] Order Sorting (Creation / Update Time) ใช้งานได้จริง: เรียงตาม _createdTs / _updatedTs (เพิ่มใน _mapGasOrderHistory + _mapGasFutdOrder) · เวลาที่แสดงในแถวตามโหมดที่เลือก (Contract + Direct)
@@ -209,6 +210,74 @@ function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 2
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script id="tcc-layout-detector">
+/* [v4.40-LAYOUT] ตัวตรวจ layout กลางที่เดียว — ค้นด้วยแท็ก v4.40-LAYOUT
+   mobile  : กว้าง <600 หรือ สูง <480 (มือถือแนวนอน ไม่ได้ layout แท็บเล็ต)
+   tablet  : 600–1199 และสูง ≥480   (data-tabw="narrow" 600–839 แนวตั้ง · "wide" ≥840 แนวนอน)
+   desktop : ≥1200
+   จุดตัดเลขเดียวกันนี้ต้องตรงกับ @media ในบล็อก CSS แท็บเล็ต (tcc-tablet) และเดสก์ท็อป (tcc-binance-desktop) ท้ายไฟล์ (CSS ใช้ตัวแปรใน @media ไม่ได้)
+   ใช้: html[data-layout] · window.TCC_LAYOUT · event 'tcc_layout_changed' · --bnav-h (ความสูงแถบเมนูล่างจริง) */
+(function(){
+  var BP = { tablet:600, wide:840, desktop:1200, minTabH:480 };
+  var mqD = window.matchMedia('(min-width:'+BP.desktop+'px)');
+  var mqT = window.matchMedia('(min-width:'+BP.tablet+'px) and (min-height:'+BP.minTabH+'px)');
+  var mqW = window.matchMedia('(min-width:'+BP.wide+'px) and (min-height:'+BP.minTabH+'px)');
+  var mqWide = window.matchMedia('(min-width:'+BP.desktop+'px), (min-width:'+BP.tablet+'px) and (min-height:'+BP.minTabH+'px)');
+  var root = document.documentElement, vp = null, vpOrig = null, _last = '';
+  function get(){ return mqD.matches ? 'desktop' : (mqT.matches ? 'tablet' : 'mobile'); }
+  function tabletWide(){ return get()==='tablet' && mqW.matches; }
+  /* จำนวนแถว Order Book ต่อฝั่ง — ผูกกับ layout (เดิมฮาร์ดโค้ด Contract=11, Direct=12) */
+  function obDepth(kind){
+    var l = get(), w = tabletWide();
+    if (kind==='spot')   return l==='desktop' ? 20 : (w ? 14 : 11);
+    if (kind==='direct') return l==='desktop' ? 17 : (w ? 15 : 12);
+    return l==='desktop' ? 16 : (w ? 14 : 11);
+  }
+  function setNavH(){
+    var l = get(), n = document.querySelector('.bnav'), h = 52;
+    if (l==='desktop') h = 0;
+    else if (n && n.offsetHeight>0) h = n.offsetHeight;
+    root.style.setProperty('--bnav-h', h+'px');
+  }
+  function syncViewport(l){
+    try{
+      if (!vp){ vp = document.querySelector('meta[name="viewport"]'); if (vp) vpOrig = vp.getAttribute('content'); }
+      if (!vp) return;
+      /* แท็บเล็ต/เดสก์ท็อป: ซูมได้ · มือถือ: ล็อกตามเดิม — ตัดสินจากเกณฑ์เดียวกับ CSS */
+      vp.setAttribute('content', l==='mobile' ? vpOrig : 'width=device-width, initial-scale=1.0');
+    }catch(e){}
+  }
+  function apply(){
+    var l = get(), w = (l==='tablet') ? (mqW.matches ? 'wide' : 'narrow') : '';
+    root.setAttribute('data-layout', l);
+    if (w) root.setAttribute('data-tabw', w); else root.removeAttribute('data-tabw');
+    syncViewport(l);
+    setNavH();
+    var key = l+'/'+w;
+    if (key!==_last){
+      _last = key;
+      try{ window.dispatchEvent(new CustomEvent('tcc_layout_changed', { detail:{ layout:l, tabw:w } })); }catch(e){}
+    }
+  }
+  [mqD, mqT, mqW].forEach(function(m){ m.addEventListener ? m.addEventListener('change', apply) : m.addListener(apply); });
+  window.addEventListener('resize', setNavH);
+  function nav(){
+    setNavH();
+    var n = document.querySelector('.bnav');
+    if (n && window.ResizeObserver && !n._lyRO){ n._lyRO = true; new ResizeObserver(setNavH).observe(n); }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', nav); else nav();
+  window.addEventListener('load', nav);
+  window.TCC_LAYOUT = {
+    BP:BP, get:get, is:function(n){ return get()===n; }, isWide:function(){ return get()!=='mobile'; },
+    tabletWide:tabletWide, obDepth:obDepth, mqDesktop:mqD, mqWide:mqWide
+  };
+  window._obN = obDepth;
+  /* ความสูงแถบเมนูล่างจริง (px) สำหรับโค้ด JS — fallback 52 */
+  window._bnavH = function(){ var v = parseFloat(getComputedStyle(root).getPropertyValue('--bnav-h')); return (isFinite(v) && v>0) ? v : 52; };
+  apply();
+})();
+</script>
 <title>Trader Cafe Club - TCC Trader Agency</title>
 
 <!-- Favicon -->
@@ -4374,7 +4443,7 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .api-dot.err{background:var(--r)}
 .api-dot.loading{background:var(--y);animation:lp .6s infinite}
 
-.scrollable{padding-bottom:68px}
+.scrollable{padding-bottom:calc(var(--bnav-h,52px) + 16px)}
 
 /* Coin selector dropdown */
 .coin-dropdown{position:absolute;top:44px;left:0;right:0;background:var(--bg3);border:1px solid var(--bl);border-radius:var(--rmd);z-index:200;max-height:320px;overflow-y:auto;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}
@@ -5254,7 +5323,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="mkt-col-lbl" style="margin-right:10px" onclick="sortMkt('price')">Last Price <span class="sort-arr"><span class="sa u"></span><span class="sa d"></span></span></div>
     <div class="mkt-col-lbl" onclick="sortMkt('chg')">24h Chg% <span class="sort-arr"><span class="sa u"></span><span class="sa d"></span></span></div>
   </div>
-  <div style="overflow-y:auto;flex:1;padding-bottom:68px" id="mktList">
+  <div style="overflow-y:auto;flex:1;padding-bottom:calc(var(--bnav-h,52px) + 16px)" id="mktList">
     <div class="mkt-loading"><div class="spin-sm"></div><span style="font-size:11px">Loading market data...</span></div>
   </div>
 </div>
@@ -5396,7 +5465,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     </div>
   </div>
 
-  <div style="overflow-y:auto;flex:1;padding-bottom:68px" id="spTradeWrap">
+  <div style="overflow-y:auto;flex:1;padding-bottom:calc(var(--bnav-h,52px) + 16px)" id="spTradeWrap">
     <!-- SYMBOL HEADER -->
     <div class="sp-sym-hdr">
       <div class="sp-sym-name" onclick="openSpotCoinSearch()">
@@ -5633,7 +5702,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <!-- CHART AREA - fixed above bottom nav for spot page -->
     <div id="spChartArea" style="
       position:fixed;
-      bottom:52px;
+      bottom:var(--bnav-h,52px);
       left:0;right:0;
       max-width:var(--app-max);
       margin:0 auto;
@@ -5738,7 +5807,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   </div>
 </div>
 
-<div class="page" id="page-futures" style="overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:68px">
+<div class="page" id="page-futures" style="overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--bnav-h,52px) + 16px)">
 <!-- TOP BAR -->
 <div class="topbar" style="position:relative">
   <span class="tb-sym" id="topSym" onclick="toggleCoinDD()" style="cursor:pointer">BTCUSDT</span>
@@ -6319,7 +6388,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 <!-- FIXED CHART PANEL (Futures) — fixed above bottom nav, drag-resizable -->
 <div id="futuresChartPanel" style="
   position:fixed;
-  bottom:52px;
+  bottom:var(--bnav-h,52px);
   left:0;right:0;
   max-width:var(--app-max);
   margin:0 auto;
@@ -9157,7 +9226,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
 /* ── Chart panel (page-futures-direct) ── */
 #futdChartPanel{
-  position:fixed;bottom:52px;left:0;right:0;
+  position:fixed;bottom:var(--bnav-h,52px);left:0;right:0;
   max-width:var(--app-max);margin:0 auto;
   z-index:150;background:var(--bg);
   border-top:1px solid var(--border);
@@ -10298,7 +10367,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 .whale-nav-split {
   display: none;
   position: fixed;
-  bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  bottom: var(--bnav-h, calc(52px + env(safe-area-inset-bottom, 0px)));
   left: 0; right: 0;
   max-width:var(--app-max);
   margin: 0 auto;
@@ -10939,8 +11008,8 @@ async function fetchOrderBook() {
     const d = await hlPost({ type: 'l2Book', coin: _wsCoinName(coin), ..._dexParam(coin) });
     // d.levels = [[asks...],[bids...]] each item {px, sz, n}
     if (d && d.levels) {
-      S.asks = d.levels[0].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
-      S.bids = d.levels[1].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
+      S.asks = d.levels[0].slice(0,_obN('contract')).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
+      S.bids = d.levels[1].slice(0,_obN('contract')).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
       renderOrderBook();
     }
   } catch(e) {}
@@ -11278,8 +11347,8 @@ function connectWS() {
           // Ignore messages for coins other than current (stale/in-flight from previous subscription)
           if (book.coin && _normWsCoin(book.coin) !== S.coin) return;
           if (book.levels) {
-            S.asks = book.levels[0].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
-            S.bids = book.levels[1].slice(0,11).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
+            S.asks = book.levels[0].slice(0,_obN('contract')).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
+            S.bids = book.levels[1].slice(0,_obN('contract')).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
             if (S.asks.length && S.bids.length) {
               const midPrice = (S.asks[S.asks.length-1].p + S.bids[0].p) / 2;
               // EMA smoothing: α=0.3 — blends new mid-price with existing markPrice
@@ -16256,7 +16325,7 @@ function chartPanelRecalcPad(key) {
     if (sc) sc.style.paddingBottom = (ph + 68) + 'px';
   } else {
     const pg = document.getElementById('page-trade');
-    if (pg) pg.style.paddingBottom = (ph + 52) + 'px';
+    if (pg) pg.style.paddingBottom = (ph + _bnavH()) + 'px';
   }
 }
 
@@ -17078,7 +17147,7 @@ async function loadSpotData() {
 
 // [v4.29-BINANCE-DESKTOP] เดสก์ท็อปแสดง 20 ระดับ มือถือ 11 เท่าเดิม
 function _deskFmtK(v){ v=+v||0; if(v>=1e9)return (v/1e9).toFixed(2)+'B'; if(v>=1e6)return (v/1e6).toFixed(2)+'M'; if(v>=1e3)return (v/1e3).toFixed(2)+'K'; return v.toFixed(2); }
-function _spObDepth(){ try{ return window.matchMedia('(min-width:1024px)').matches ? 20 : 11; }catch(e){ return 11; } }
+function _spObDepth(){ try{ return _obN('spot'); }catch(e){ return 11; } }  /* [v4.40-LAYOUT] ผูกกับ TCC_LAYOUT */
 async function fetchSpOB() {
   try {
     const d = await hlPost({ type: 'l2Book', coin: SP.coin });
@@ -44535,8 +44604,8 @@ function futdStartOrderBook() {
           if (d.data.coin && _normWsCoin(d.data.coin) !== FUTD.symbolCoin) return;
           const levels = d.data.levels || [];
           // levels[0] = bids, levels[1] = asks  (Hyperliquid format)
-          const bids = (levels[0] || []).slice(0, 12).map(x => ({ p: parseFloat(x.px), s: parseFloat(x.sz) }));
-          const asks = (levels[1] || []).slice(0, 12).map(x => ({ p: parseFloat(x.px), s: parseFloat(x.sz) }));
+          const bids = (levels[0] || []).slice(0, _obN('direct')).map(x => ({ p: parseFloat(x.px), s: parseFloat(x.sz) }));
+          const asks = (levels[1] || []).slice(0, _obN('direct')).map(x => ({ p: parseFloat(x.px), s: parseFloat(x.sz) }));
           FUTD.bids = bids;
           FUTD.asks = asks;
           // อัปเดต mid price จาก OB (ใช้เป็น fallback เมื่อ trades ไม่มาถึง)
@@ -48802,7 +48871,7 @@ function futdInitCrosshair() {
       if (ftx + ttW > window.innerWidth - MARGIN) ftx = vx - ttW - 6;
       if (ftx < MARGIN) ftx = vx + 6;
       // clamp บน/ล่าง: อย่าให้ทับ bottom nav (52px) และอย่าให้เกินขอบบน
-      const bottomNavH = 52;
+      const bottomNavH = _bnavH();
       let fty = vy - ttH / 2;
       if (fty + ttH > window.innerHeight - bottomNavH - MARGIN) fty = window.innerHeight - bottomNavH - ttH - MARGIN;
       if (fty < MARGIN) fty = MARGIN;
@@ -53364,7 +53433,7 @@ render();
 </script>
 
 <!-- [v4.28-RESPONSIVE] Tablet / Desktop layout — ค้นด้วยแท็ก v4.28-RESPONSIVE
-     มือถือ (<600px) ไม่เปลี่ยน · แท็บเล็ต 600–1023 = คอลัมน์กว้างขึ้น + overlay แบบกลางจอ · เดสก์ท็อป ≥1024 = เมนูข้าง (sidebar) + เนื้อหากว้างขึ้น
+     มือถือ (<600px) ไม่เปลี่ยน · แท็บเล็ต 600–1199 = layout แยก (ดู v4.40-TABLET) + overlay แบบกลางจอ · เดสก์ท็อป ≥1200 = เมนูบนแบบ Binance + เนื้อหากว้างขึ้น
      ตัวแปร: --app-max (กรอบหน้า/แถบเมนู) · --ov-max (overlay/bottom-sheet/modal) · --nav-w (ความกว้าง sidebar) -->
 <style id="tcc-responsive">
 /* ── Tablet + Desktop (≥600px) ── */
@@ -53401,28 +53470,119 @@ render();
   .fab-refresh{right:max(14px,calc(50% - var(--app-max)/2 + 14px))}
 }
 
-/* [v4.29-BINANCE-DESKTOP] เดสก์ท็อป ≥1024px ย้ายไปบล็อก <style id="tcc-binance-desktop"> ด้านล่าง (เมนูบนแบบ Binance แทน sidebar เดิม) */
+/* [v4.29-BINANCE-DESKTOP] เดสก์ท็อป ≥1200px ย้ายไปบล็อก <style id="tcc-binance-desktop"> ด้านล่าง (เมนูบนแบบ Binance แทน sidebar เดิม) */
 </style>
-<script>
-/* [v4.28-RESPONSIVE] แท็บเล็ต/เดสก์ท็อป: เปิดให้ซูมได้ (มือถือยังล็อกตามเดิม) */
-(function(){
-  try {
-    if (Math.min(screen.width, screen.height) >= 600) {
-      var m = document.querySelector('meta[name="viewport"]');
-      if (m) m.setAttribute('content', 'width=device-width, initial-scale=1.0');
-    }
-  } catch(e) {}
-})();
-</script>
-<!-- [v4.29-BINANCE-DESKTOP] เลย์เอาต์เดสก์ท็อป ≥1024px ให้โครงสร้างใกล้เคียง Binance
+
+<!-- [v4.40-TABLET] เลย์เอาต์แท็บเล็ต 600–1199 (สูง ≥480) แยกจากมือถือ — ค้นด้วยแท็ก v4.40-TABLET
+     แนวตั้ง 600–839  : 1 คอลัมน์ · กราฟอยู่บนสุด (ไม่ลอย) → [ฟอร์ม │ Order Book] → แท็บล่างเต็มกว้าง
+     แนวนอน 840–1199 : 2 คอลัมน์ [กราฟ + ตาราง │ ฟอร์ม + Order Book] · เมนูหลักยังเป็นแถบล่าง
+     จุดตัดต้องตรงกับ TCC_LAYOUT.BP ใน <script id="tcc-layout-detector"> · ไม่แตะ id/logic เดิม · มือถือ (<600 หรือสูง <480) และเดสก์ท็อป (≥1200) ไม่เปลี่ยน -->
+<style id="tcc-tablet">
+@media (min-width:600px) and (max-width:1199.98px) and (min-height:480px){
+  :root{--dcard:#181a20;--dgap:#0b0e11;--dline:#2b3139}
+
+  /* ═══ Spot — กราฟไม่ลอย แทรกใต้ header ═══ */
+  #spTradeWrap{display:flex;flex-direction:column;padding-bottom:calc(var(--bnav-h,52px) + 16px)!important}
+  #spTradeWrap>*{flex:none}
+  #spTradeWrap>.sp-sym-hdr{order:0}
+  #spTradeWrap>.sp-trade-area{order:2}
+  #spTradeWrap>.sp-tabs-row{order:3}
+  #spTradeWrap>[id^="spPanel-"]{order:4}
+  #spChartArea{
+    position:static!important;bottom:auto!important;left:auto!important;right:auto!important;order:1;
+    max-width:none!important;width:auto!important;margin:0!important;box-shadow:none!important;z-index:auto;
+    border-top:0;border-bottom:1px solid var(--border);overflow:hidden;min-width:0;
+  }
+  #spChartArea #spChartInner{display:block!important}
+  #spChartArea .chart-drag-handle,#spChartArea #spChartHdrBtn,#spChartArea #spTFToggle{display:none!important}
+  #spChartArea .chart-wrap{height:clamp(220px,30vh,400px)!important}
+  #spChartArea #spVolWrap{height:56px!important}
+  #spTradeWrap .sp-trade-area{min-height:0}
+
+  /* ═══ Futures (Contract + Direct) — กราฟไม่ลอย อยู่ใต้แถบข้อมูลบน ═══ */
+  #fut-tab-contract.active,#fut-tab-direct.active{display:flex!important;flex-direction:column}
+  #fut-tab-contract.active>*,#fut-tab-direct.active>*{flex:none;min-width:0}
+  #fut-tab-contract.active>.api-status,#fut-tab-direct.active>.api-status,
+  #fut-tab-contract.active>.earn-sel-bar,#fut-tab-direct.active>.earn-sel-bar,
+  #fut-tab-contract.active>.risk-warn-bar,#fut-tab-direct.active>.risk-warn-bar,
+  #fut-tab-contract.active>.budget-warn-bar,#fut-tab-direct.active>.budget-warn-bar{order:-3}
+  #tickerStrip,#futdTickerStrip{order:-2}
+  #futuresChartPanel,#futdChartPanel{
+    position:static!important;bottom:auto!important;left:auto!important;right:auto!important;order:-1;
+    max-width:none!important;width:auto!important;margin:0!important;box-shadow:none!important;z-index:auto;
+    border-top:0;border-bottom:1px solid var(--border);overflow:hidden;
+  }
+  #futuresChartPanel .chart-drag-handle,#futdChartPanel .chart-drag-handle,#futdChartPanel .futd-chart-drag,
+  #futdChartPanel .futd-chart-collapsed-hdr,#futdChartArr,#futdChartArrOpen{display:none!important}
+  #futdChartPanel #futdChartSec{display:block!important}
+  #futuresChartPanel .chart-wrap,#futdChartPanel .chart-wrap{height:clamp(220px,30vh,400px)!important}
+  #futd-chart-spacer{display:none}
+  #futuresScrollable,#futdScrollable{padding-bottom:calc(var(--bnav-h,52px) + 16px)!important}
+}
+
+/* ── แท็บเล็ตแนวนอน 840–1199 : 2 คอลัมน์ ── */
+@media (min-width:840px) and (max-width:1199.98px) and (min-height:480px){
+  /* หน้า Trade/Futures ใช้เต็มความกว้างจอ (หน้าอื่นคงกรอบ 760px) */
+  body:has(#page-trade.active),body:has(#page-futures.active){--app-max:100%}
+
+  /* Spot: [กราฟ │ ฟอร์ม] / [แท็บ │ Order Book] / [ตาราง │ Order Book] */
+  #spTradeWrap{
+    display:grid;gap:4px;padding:4px 4px calc(var(--bnav-h,52px) + 16px)!important;background:var(--dgap);
+    grid-template-columns:minmax(0,1fr) clamp(320px,38%,420px);
+    grid-template-areas:"hdr hdr" "chart form" "tabs ob" "panel ob";
+    grid-template-rows:auto auto auto 1fr;align-content:start;
+  }
+  #spTradeWrap>*{order:0}
+  #spTradeWrap>.sp-sym-hdr,#spTradeWrap .sp-left-bn,#spTradeWrap .sp-ob-right,#spChartArea,
+  #spTradeWrap .sp-tabs-row,#spTradeWrap>[id^="spPanel-"]{background:var(--dcard);border-radius:8px;border:0}
+  #spTradeWrap .sp-trade-area{display:contents;border:0}
+  #spTradeWrap>.sp-sym-hdr{grid-area:hdr}
+  #spChartArea{grid-area:chart}
+  #spChartArea .chart-wrap{height:clamp(240px,34vh,440px)!important;background:transparent}
+  #spTradeWrap .sp-left-bn{grid-area:form;min-height:0;padding:10px 14px 14px}
+  #spTradeWrap .sp-ob-right{grid-area:ob;min-height:0;overflow:hidden;align-self:start}
+  #spTradeWrap .sp-tabs-row{grid-area:tabs;border-bottom:1px solid var(--dline);border-radius:8px 8px 0 0}
+  #spTradeWrap>[id^="spPanel-"]{grid-area:panel;border-radius:0 0 8px 8px;min-height:160px}
+
+  /* Futures: ซ้าย = กราฟ + ตารางล่าง · ขวา = ฟอร์มเทรด + Order Book (main-split เรียงลงมา) */
+  #fut-tab-contract.active,#fut-tab-direct.active{
+    display:grid!important;grid-template-columns:minmax(0,1fr) clamp(300px,36%,400px);
+    column-gap:4px;row-gap:0;
+    align-items:start;align-content:start;padding:4px 4px calc(var(--bnav-h,52px) + 16px);background:var(--dgap);
+  }
+  #fut-tab-contract.active>*,#fut-tab-direct.active>*{grid-column:1;margin-bottom:4px}
+  #tickerStrip,#futdTickerStrip{grid-column:1/-1!important;background:var(--dcard)!important;border:0!important;border-radius:8px}
+  #fut-tab-contract.active>.api-status,#fut-tab-direct.active>.api-status,
+  #fut-tab-contract.active>.earn-sel-bar,#fut-tab-direct.active>.earn-sel-bar,
+  #fut-tab-contract.active>.risk-warn-bar,#fut-tab-direct.active>.risk-warn-bar,
+  #fut-tab-contract.active>.budget-warn-bar,#fut-tab-direct.active>.budget-warn-bar{grid-column:1/-1}
+  #futuresChartPanel,#futdChartPanel{background:var(--dcard);border:0;border-radius:8px;align-self:stretch}
+  #futuresChartPanel .chart-wrap,#futdChartPanel .chart-wrap{height:clamp(300px,46vh,520px)!important}
+  #fut-tab-contract.active>.main-split,#fut-tab-direct.active>.main-split{
+    grid-column:2;grid-row:auto/span 4;display:grid;grid-template-columns:minmax(0,1fr);
+    align-self:stretch;border:0;min-height:0;margin-bottom:0;
+  }
+  #fut-tab-contract.active>.main-split>.left-panel,#fut-tab-direct.active>.main-split>.left-panel,
+  #fut-tab-contract.active>.main-split>.right-panel,#fut-tab-direct.active>.main-split>.right-panel{
+    min-width:0;border:0;background:var(--dcard);border-radius:8px;overflow:hidden;
+  }
+  #fut-tab-contract.active>.main-split>.right-panel,#fut-tab-direct.active>.main-split>.right-panel{margin-top:4px}
+  #fut-tab-contract .tabs-bar,#fut-tab-direct .tabs-bar,#fut-tab-contract .filter-row,#fut-tab-direct .filter-row,
+  #futuresScrollable,#futdScrollable{background:var(--dcard)}
+  #futuresScrollable,#futdScrollable{border-radius:0 0 8px 8px;min-height:140px}
+}
+</style>
+
+<!-- [v4.40-LAYOUT] ย้ายการเปิด/ล็อกซูม viewport ไปที่ตัวตรวจกลาง (<script id="tcc-layout-detector"> ใน <head>) ใช้เกณฑ์เดียวกับ CSS -->
+<!-- [v4.29-BINANCE-DESKTOP] เลย์เอาต์เดสก์ท็อป ≥1200px ให้โครงสร้างใกล้เคียง Binance
      · เมนูบนแนวนอน (แทน sidebar) · Trade = Order Book | กราฟ+ฟอร์ม | รายการเหรียญ+Market Trades · Futures = กราฟ | แผงเทรดขวา
-     · Markets = ตาราง · Home = 2 คอลัมน์   มือถือ (<1024px) ไม่เปลี่ยน — ค้นด้วยแท็ก v4.29-BINANCE-DESKTOP
+     · Markets = ตาราง · Home = 2 คอลัมน์   มือถือ (<1200px) ไม่เปลี่ยน — ค้นด้วยแท็ก v4.29-BINANCE-DESKTOP
      ต้องอยู่ท้ายสุดของไฟล์ เพื่อ override บล็อก <style> ก่อนหน้า -->
 <style id="tcc-binance-desktop">
 /* ซ่อนองค์ประกอบเฉพาะเดสก์ท็อปบนมือถือ/แท็บเล็ต */
 .sp-ob-t-bn,.sp-ob-th-total,.sp-desk-only{display:none}
 
-@media (min-width:1024px){
+@media (min-width:1200px){
   :root{--app-max:100%;--nav-h:60px;--nav-w:0px;--dcard:#181a20;--dgap:#0b0e11;--dline:#2b3139}
   html{background:var(--dgap)}
   body{max-width:none;margin:0;padding-top:var(--nav-h);padding-left:0;box-shadow:none;background:var(--dgap)}
@@ -53687,6 +53847,12 @@ render();
   #tccSymFrame{max-width:1100px!important}
 }
 
+/* [v4.40-LAYOUT] เดสก์ท็อปช่วงแคบ 1200–1279: ลดคอลัมน์ข้างให้กราฟกว้างพอ */
+@media (min-width:1200px) and (max-width:1279.98px){
+  #spTradeWrap{grid-template-columns:clamp(240px,20%,430px) minmax(0,1fr) clamp(260px,20%,420px)}
+  #fut-tab-contract.active,#fut-tab-direct.active{grid-template-columns:minmax(0,1fr) 240px 290px}
+}
+
 /* จอกว้างมาก: ขยายคอลัมน์กลางต่อ ไม่ยืดเกินจำเป็น */
 @media (min-width:1920px){
   #spTradeWrap{grid-template-columns:clamp(300px,22%,460px) minmax(0,1fr) clamp(330px,22%,460px)}
@@ -53697,9 +53863,10 @@ render();
 </style>
 <script>
 /* [v4.29-BINANCE-DESKTOP] ส่วนเสริมเฉพาะเดสก์ท็อป: สถิติ 24 ชม. · รายการเหรียญ · Market Trades (WebSocket Hyperliquid)
-   ไม่ทำงานเมื่อจอ <1024px — ไม่แตะ logic เดิม อ่านค่า SP / mktData เท่านั้น */
+   ไม่ทำงานเมื่อจอ <1200px — ไม่แตะ logic เดิม อ่านค่า SP / mktData เท่านั้น */
 (function(){
-  var MQ = window.matchMedia('(min-width:1024px)');
+  var MQ = (window.TCC_LAYOUT && TCC_LAYOUT.mqDesktop) || window.matchMedia('(min-width:1200px)');  /* [v4.40-LAYOUT] ใช้ตัวตรวจกลาง */
+  var WIDE = (window.TCC_LAYOUT && TCC_LAYOUT.mqWide) || window.matchMedia('(min-width:1200px), (min-width:600px) and (min-height:480px)');  /* แท็บเล็ต+เดสก์ท็อป */
   function $(id){ return document.getElementById(id); }
   var _gfmtP = window.fmtP;
   function fmtP(p){ try{ return typeof _gfmtP==='function' ? _gfmtP(p) : (+p).toFixed(2); }catch(e){ return (+p).toFixed(2); } }
@@ -53861,7 +54028,7 @@ render();
 
   function afterCoinChange(){ paintStats(); renderPairs(); fetch24h(); connectWS(); }
 
-  /* ── วงจรทำงาน: ทำเฉพาะตอนอยู่หน้า Trade บนจอ ≥1024px ── */
+  /* ── วงจรทำงาน: ทำเฉพาะตอนอยู่หน้า Trade บนจอ ≥1200px ── */
   var lastCoin='';
   setInterval(function(){
     if(!MQ.matches) return;
@@ -53876,11 +54043,11 @@ render();
   setInterval(function(){ if(currentPageIsTrade()){ fetch24h(); renderPairs(); } }, 30000);
 
   /* ย้าย #futdChartPanel (เดิมอยู่ระดับ body, position:fixed) เข้าไปใน #fut-tab-direct บนเดสก์ท็อป ให้เหมือนแท็บ Contract
-     กลับตำแหน่งเดิมเมื่อจอ <1024px  — ไม่เปลี่ยน id/logic เดิม */
+     กลับตำแหน่งเดิมเมื่อจอ <1200px  — ไม่เปลี่ยน id/logic เดิม */
   var _fdHome = null;
   function placeFutdPanel(){
     var pn=$('futdChartPanel'), tab=$('fut-tab-direct'); if(!pn||!tab) return;
-    if(MQ.matches){
+    if(WIDE.matches){
       if(pn.parentNode!==tab){ if(!_fdHome) _fdHome={p:pn.parentNode,n:pn.nextSibling}; tab.insertBefore(pn, tab.firstChild); }
     } else if(_fdHome && pn.parentNode===tab){
       _fdHome.p.insertBefore(pn, _fdHome.n && _fdHome.n.parentNode===_fdHome.p ? _fdHome.n : null);
@@ -53888,7 +54055,7 @@ render();
     setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80);
   }
   /* [v4.30-FUT3COL] ย้ายกล่อง Funding/Countdown (เดิมอยู่บนสุดของฟอร์มเทรด) ไปเป็นช่องแรกของแถบข้อมูลบน บนเดสก์ท็อป
-     ย้ายโหนดเดิม (id/onclick ครบ) · กลับตำแหน่งเดิมเมื่อจอ <1024px */
+     ย้ายโหนดเดิม (id/onclick ครบ) · กลับตำแหน่งเดิมเมื่อจอ <1200px */
   var _fundHome = {};
   function placeFundingBoxes(){
     [['fundingLbl','tickerStrip'],['futdFundingLbl','futdTickerStrip']].forEach(function(pr){
@@ -53911,7 +54078,7 @@ render();
      Contract วัด clientHeight ตอนวาดอยู่แล้ว ไม่ต้องแก้ · มือถือไม่เปลี่ยน */
   function syncFutdChartH(){
     try{
-      if(!MQ.matches || typeof FUTD==='undefined' || !FUTD.chart) return;
+      if(!WIDE.matches || typeof FUTD==='undefined' || !FUTD.chart) return;
       var w=$('futdChartWrap'); if(!w) return;
       var h=w.clientHeight; if(!(h>=80)) return;
       if(Math.abs((FUTD.chart.wrapH||0)-h)>1){
@@ -53923,7 +54090,7 @@ render();
   var _origSetH = window.futdChartSetH;
   if(typeof _origSetH==='function'){
     window.futdChartSetH = function(h){
-      if(MQ.matches){ var w=$('futdChartWrap'); if(w && w.clientHeight>=80){ syncFutdChartH(); return; } }
+      if(WIDE.matches){ var w=$('futdChartWrap'); if(w && w.clientHeight>=80){ syncFutdChartH(); return; } }
       return _origSetH.apply(this, arguments);
     };
   }
@@ -53936,7 +54103,7 @@ render();
     attach();
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', attach);
     window.addEventListener('load', attach);
-    MQ.addEventListener && MQ.addEventListener('change', function(){ setTimeout(syncFutdChartH,100); });
+    WIDE.addEventListener && WIDE.addEventListener('change', function(){ setTimeout(syncFutdChartH,100); });
   })();
 
   /* [v4.31-FUT-BOTTOM] แผงล่างแบบ Binance (เดสก์ท็อป): Positions · Open Orders · Order History · Trade History · Transaction History · Position History · Bots · Assets
@@ -54141,7 +54308,7 @@ render();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', subInit);
   window.addEventListener('load', subInit);
   MQ.addEventListener && MQ.addEventListener('change', subSync);
-  setInterval(subSync, 500);
+  setInterval(function(){ if(MQ.matches) subSync(); }, 500);  /* [v4.40-LAYOUT] ไม่วนทุก 500ms บนมือถือ/แท็บเล็ต */
 
   /* [v4.36-OVERLAY-Z] กด Esc = ปิดหน้าเต็มจอบนสุดของ Assets (เรียกฟังก์ชันปิดเดิม) · เฉพาะเดสก์ท็อป */
   document.addEventListener('keydown', function(e){
@@ -54156,10 +54323,11 @@ render();
   placeFutdPanel();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', placeFutdPanel);
   window.addEventListener('load', placeFutdPanel);
-  MQ.addEventListener && MQ.addEventListener('change', placeFutdPanel);
+  WIDE.addEventListener && WIDE.addEventListener('change', placeFutdPanel);
 
-  // กราฟ canvas วาดใหม่เมื่อ layout เปลี่ยน (เปลี่ยนขนาดหน้าต่าง/ข้ามจุดตัด 1024px)
+  // กราฟ canvas วาดใหม่เมื่อ layout เปลี่ยน (เปลี่ยนขนาดหน้าต่าง/ข้ามจุดตัด 1200px)
   MQ.addEventListener && MQ.addEventListener('change', function(){ setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80); });
+  window.addEventListener('tcc_layout_changed', function(){ setTimeout(function(){ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
 </script>

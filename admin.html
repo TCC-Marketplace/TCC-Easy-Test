@@ -520,6 +520,10 @@ tr:hover td{background:var(--bgh)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
         <span class="lbl">Request Log</span>
       </div>
+      <div class="si" onclick="go('kyc')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        <span class="lbl">ยืนยันตัวตน (KYC)</span>
+      </div>
       <div class="sb-sec">ระบบ</div>
       <div class="si" onclick="go('supportchat');schAdminInit()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -1117,6 +1121,25 @@ tr:hover td{background:var(--bgh)}
       </div>
 
       <!-- ════ ADMIN MANAGER (owner เท่านั้น) ════ -->
+      <div class="panel" id="p-kyc">
+        <div class="sg sg-4">
+          <div class="sc gold"><div class="sc-lbl">รอตรวจสอบ</div><div class="sc-val" id="kyc-c-pend">—</div><div class="sc-sub">คำขอ</div></div>
+          <div class="sc"><div class="sc-lbl">อนุมัติแล้ว</div><div class="sc-val" id="kyc-c-ok">—</div><div class="sc-sub">คำขอ</div></div>
+          <div class="sc red"><div class="sc-lbl">ปฏิเสธ</div><div class="sc-val" id="kyc-c-no">—</div><div class="sc-sub">คำขอ</div></div>
+        </div>
+        <div class="fb">
+          <input class="fi" id="kycQ" placeholder="🔍 BNB ID / ชื่อ / เลขเอกสาร..." oninput="rkycDraw()">
+          <select class="fs" id="kycSt" onchange="rkyc()">
+            <option value="pending">รอตรวจสอบ</option><option value="approved">อนุมัติแล้ว</option><option value="rejected">ปฏิเสธ</option><option value="all">ทั้งหมด</option>
+          </select>
+          <button class="ab gl" onclick="rkyc()">รีเฟรช</button>
+        </div>
+        <div class="tw">
+          <table><thead><tr><th>ส่งเมื่อ</th><th>สมาชิก</th><th>ชื่อตามเอกสาร</th><th>เอกสาร</th><th>รูป</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+          <tbody id="kycBody"><tr class="loading-row"><td colspan="7">กำลังโหลด...</td></tr></tbody></table>
+        </div>
+      </div>
+
       <div class="panel" id="p-admins">
         <div id="admBoot" style="display:none;background:var(--goldbg);border:1px solid var(--goldbr);border-radius:var(--rmd);padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--t1);line-height:1.6"></div>
         <div class="sg sg-4" style="margin-bottom:12px">
@@ -1401,7 +1424,7 @@ const _KB_MENU = 'kbmenu', _KB_PERM = 'adminKbSession';
 const _ROLE_MENUS = {
   owner:   null, // ทุกเมนู
   finance: ['dashboard','search','deposits','withdrawals','txlog','members','revenue','team','ledger','settings'],
-  ops:     ['dashboard','search','txlog','members','positions','earncontracts','futures','fundingfee','reqlog','supportchat','settings'],
+  ops:     ['dashboard','search','txlog','members','kyc','positions','earncontracts','futures','fundingfee','reqlog','supportchat','settings'],
   support: ['search','members','supportchat','settings'],
 };
 const _AUTH_NOTOKEN = ['adminSignup','adminLogin','adminVerifyOtp','adminRequestUnlock','adminUnlock','adminChangePassword','ping'];
@@ -1760,6 +1783,7 @@ const pgTitles = {
   kbmenu:'จัดการเมนูถามตอบ (FAQ)',
   ledger:'Commission Ledger (GAS)', reqlog:'Request Log (GAS · อ่านอย่างเดียว)',
   admins:'จัดการแอดมิน / อนุมัติ / สิทธิ์',
+  kyc:'ตรวจสอบ / อนุมัติยืนยันตัวตนสมาชิก (KYC)',
 };
 
 function go(id) {
@@ -1773,7 +1797,7 @@ function go(id) {
   // lazy render
   const rmap = {deposits:rdep,withdrawals:rwd,txlog:rtx,members:rmem,
     positions:()=>{rpos();updatePosHead()},earncontracts:rec,
-    revenue:rrv,fundingfee:rff,team:rteam,system:rsystem,futures:()=>rfx(true),admins:radmins,ledger:()=>rledger(true),reqlog:()=>rreqlog(true)};
+    revenue:rrv,fundingfee:rff,team:rteam,system:rsystem,futures:()=>rfx(true),admins:radmins,ledger:()=>rledger(true),reqlog:()=>rreqlog(true),kyc:()=>rkyc()};
   if (rmap[id]) rmap[id]();
 }
 
@@ -1959,6 +1983,7 @@ async function loadAll(silent) {
       _wdBlock:         m.wd_block||'',        // [WD-SUSP]
       _wdMsg:           m.wd_public_msg||'',
       _email:           m.email,
+      _legalName: m.legal_name||'', _dob: m.dob||'', _country: m.country||'', _idType: m.id_type||'', _idNumber: m.id_number||'', _address: m.address||'', _kycStatus: m.kyc_status||'none',   // [KYC v1]
       _hasUsersRow:     m._has_users_row,
     }));
     }) || ch;
@@ -3036,6 +3061,16 @@ function eMem(bid) {
         <option value="false" ${!m._verified?'selected':''}>❌ Not Verified</option>
       </select>
     </div>
+    <div style="margin:12px 0 6px;font-size:11px;color:var(--t3)">ข้อมูลยืนยันตัวตน (KYC) — ปกติสมาชิกส่งคำขอเอง แล้วอนุมัติที่เมนู "ยืนยันตัวตน (KYC)" · ช่องนี้ใช้แก้/กรอกแทนในกรณีพิเศษ (owner)</div>
+    <div class="mf"><label>Legal Name</label><input id="em-legal" value="${_esc(m._legalName||'')}"></div>
+    <div class="mf"><label>Date of Birth (YYYY-MM-DD)</label><input id="em-dob" value="${_esc(m._dob||'')}"></div>
+    <div class="mf"><label>Country</label><input id="em-country" value="${_esc(m._country||'')}"></div>
+    <div class="mf"><label>ประเภทเอกสาร</label><input id="em-idtype" value="${_esc(m._idType||'')}" placeholder="ID Card / Passport / Driver License"></div>
+    <div class="mf"><label>เลขเอกสาร</label><input id="em-idno" value="${_esc(m._idNumber||'')}"></div>
+    <div class="mf"><label>Address</label><input id="em-addr" value="${_esc(m._address||'')}"></div>
+    <div class="mf"><label>KYC Status</label>
+      <select id="em-kyc">${['none','pending','approved','rejected'].map(v=>`<option value="${v}" ${(m._kycStatus||'none')===v?'selected':''}>${v}</option>`).join('')}</select>
+    </div>
   `,[{l:'บันทึก',c:'pri',fn:`doEMem('${bid}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 
@@ -3444,19 +3479,109 @@ async function doMemberWdBlockSave(bid) {
 }
 
 async function doEMem(bid) {
-  const email    = document.getElementById('em-email')?.value||'';
+  const email    = (document.getElementById('em-email')?.value||'').trim();
   const vip      = parseInt(document.getElementById('em-vip')?.value)||0;
   const verified = document.getElementById('em-verified')?.value === 'true';
+  const mm0 = D.members.find(x=>String(x.BNB_ID)===String(bid)) || {};
+  const g = id => (document.getElementById(id)?.value||'').trim();
+  // [KYC v1] ส่งเฉพาะช่องที่ "มีค่า/เปลี่ยนจริง" — กันช่องว่างไปเขียนทับค่าเดิมในชีต (บั๊กเดิม: email ว่างทับอีเมลเดิม)
+  const payload = { uid: bid, vip_level: vip, verified };
+  if (email) payload.email = email;
+  [['legal_name','em-legal','_legalName'],['dob','em-dob','_dob'],['country','em-country','_country'],['id_type','em-idtype','_idType'],['id_number','em-idno','_idNumber'],['address','em-addr','_address']]
+    .forEach(([k,id,mk])=>{ const v=g(id); if (v && v!==String(mm0[mk]||'')) payload[k]=v; });
+  const kycSel = g('em-kyc'); if (kycSel && kycSel!==(mm0._kycStatus||'none')) payload.kyc_status = kycSel;
   cm();
-  const res = await gasWrite('adminUpdateMember', { uid: bid, email, vip_level: vip, verified });
+  const res = await gasWrite('adminUpdateMember', payload);
   if (res?.status==='ok') {
     const m=D.members.find(x=>String(x.BNB_ID)===String(bid));
-    if (m) { m._email=email; m._vipLevel=vip; m._verified=verified; m._hasUsersRow=true; }
+    if (m) { if(email) m._email=email; m._vipLevel=vip; m._verified=verified; m._hasUsersRow=true;
+      if(payload.legal_name) m._legalName=payload.legal_name; if(payload.dob) m._dob=payload.dob; if(payload.country) m._country=payload.country;
+      if(payload.id_type) m._idType=payload.id_type; if(payload.id_number) m._idNumber=payload.id_number; if(payload.address) m._address=payload.address;
+      if(payload.kyc_status) m._kycStatus=payload.kyc_status; }
     toast('✅ บันทึกข้อมูลสมาชิกสำเร็จ','ok');
   } else {
     toast('⚠️ GAS: '+(res?.message||'เกิดข้อผิดพลาด'),'er');
   }
   rmem();
+}
+
+
+// ══════════════════════════════════════════
+//  [KYC v1] ตรวจสอบ / อนุมัติคำขอยืนยันตัวตน (ops + owner)
+//  รูปหลักฐานเป็น Cloudinary type=authenticated — ดึงผ่าน GAS ทีละใบเมื่อกด "แสดงรูป" (ไม่มีลิงก์สาธารณะ · ลง AdminLog ทุกครั้ง)
+// ══════════════════════════════════════════
+const KYC_PILL = { pending:['p-pend','รอตรวจสอบ'], approved:['p-ok','อนุมัติแล้ว'], rejected:['p-no','ปฏิเสธ'] };
+let _kycRows = [], _kycCur = null;
+async function rkyc() {
+  const st = document.getElementById('kycSt')?.value || 'pending';
+  const body = document.getElementById('kycBody'); if (!body) return;
+  body.innerHTML = '<tr class="loading-row"><td colspan="7"><span class="spin"></span> กำลังโหลด...</td></tr>';
+  const r = await gasWrite('adminListKyc', { status: st });
+  if (!r || r.status !== 'ok') { body.innerHTML = '<tr><td colspan="7" style="color:var(--r)">โหลดไม่สำเร็จ: '+_esc(r?.message||'')+'</td></tr>'; return; }
+  _kycRows = r.data || [];
+  const c = r.counts || {};
+  const set = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent = v; };
+  set('kyc-c-pend', c.pending||0); set('kyc-c-ok', c.approved||0); set('kyc-c-no', c.rejected||0);
+  rkycDraw();
+}
+function rkycDraw() {
+  const body = document.getElementById('kycBody'); if (!body) return;
+  const q = (document.getElementById('kycQ')?.value||'').trim().toLowerCase();
+  const rows = _kycRows.filter(r => !q || [r.uid,r.member_name,r.legal_name,r.id_number].some(v=>String(v||'').toLowerCase().includes(q)));
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="7" style="color:var(--t3);text-align:center">ไม่มีรายการ</td></tr>'; return; }
+  body.innerHTML = rows.map(r => {
+    const p = KYC_PILL[r.status] || ['p-pend', r.status];
+    const nd = ['id','selfie','address'].filter(k=>r.docs&&r.docs[k]).length;
+    return `<tr>
+      <td class="mono">${_esc(String(r.submitted_at||'').replace('T',' ').slice(0,16))}</td>
+      <td><span class="mono">${_esc(r.uid)}</span><div style="font-size:10px;color:var(--t3)">${_esc(r.member_name||'')}</div></td>
+      <td>${_esc(r.legal_name)}</td>
+      <td>${_esc(r.id_type)}<div class="mono" style="font-size:10px;color:var(--t3)">${_esc(r.id_number)}</div></td>
+      <td>${nd}/3</td>
+      <td><span class="pill ${p[0]}">${p[1]}</span></td>
+      <td><button class="ab gl" onclick="kycOpen('${_esc(r.id)}')">ตรวจสอบ</button></td></tr>`;
+  }).join('');
+}
+function kycOpen(id) {
+  const r = _kycRows.find(x=>String(x.id)===String(id)); if (!r) return;
+  _kycCur = r;
+  const cur = r.current || {};
+  const row = (lbl, nv, ov) => { const ch = ov && String(ov)!==String(nv||'');
+    return `<div class="dr"><div class="dk">${lbl}</div><div class="dv">${_esc(nv||'—')}${ch?`<div style="font-size:10px;color:var(--t3)">เดิมในระบบ: ${_esc(ov)}</div>`:''}</div></div>`; };
+  const imgBox = (k,l) => r.docs && r.docs[k]
+    ? `<div style="flex:1;min-width:150px"><div style="font-size:11px;color:var(--t2);margin-bottom:4px">${l}</div><div id="kyc-img-${k}" style="background:var(--bg3);border:1px dashed var(--bl);border-radius:var(--rmd);min-height:90px;display:flex;align-items:center;justify-content:center"><button class="ab gl" onclick="kycImg('${k}')">แสดงรูป</button></div></div>`
+    : `<div style="flex:1;min-width:150px;font-size:11px;color:var(--t3)">${l}: ไม่มีไฟล์</div>`;
+  const pending = String(r.status) === 'pending';
+  modal('🛡️ ตรวจสอบยืนยันตัวตน — '+_esc(r.uid), `
+    ${row('ชื่อตามเอกสาร', r.legal_name, cur.legal_name)}
+    ${row('วันเกิด', r.dob, cur.dob)}
+    ${row('ประเทศ', r.country, cur.country)}
+    ${row('ประเภทเอกสาร', r.id_type, cur.id_type)}
+    ${row('เลขเอกสาร', r.id_number, cur.id_number)}
+    ${row('ที่อยู่', r.address, cur.address)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${imgBox('id','เอกสารยืนยันตัวตน')}${imgBox('selfie','รูปถือเอกสาร (selfie)')}${imgBox('address','หลักฐานที่อยู่')}</div>
+    ${pending ? `<div class="mf"><label>เหตุผล (จำเป็นเมื่อปฏิเสธ — สมาชิกจะเห็นข้อความนี้)</label><textarea id="kyc-note" class="fi" rows="2" maxlength="300" style="width:100%"></textarea></div>`
+      : `<div class="dr"><div class="dk">ผลการตรวจ</div><div class="dv">${_esc(r.status)} โดย ${_esc(r.reviewed_by||'—')} · ${_esc(String(r.reviewed_at||'').replace('T',' ').slice(0,16))}${r.review_note?'<div style="font-size:11px;color:var(--t3)">'+_esc(r.review_note)+'</div>':''}</div></div>`}
+  `, pending ? [{l:'✅ อนุมัติ',c:'ok',fn:'kycReview(\'approve\')'},{l:'❌ ปฏิเสธ',c:'no',fn:'kycReview(\'reject\')'},{l:'ปิด',c:'can',fn:'cm()'}] : [{l:'ปิด',c:'can',fn:'cm()'}]);
+}
+async function kycImg(kind) {
+  const box = document.getElementById('kyc-img-'+kind); if (!box || !_kycCur) return;
+  box.innerHTML = '<span class="spin"></span>';
+  const r = await gasWrite('adminGetKycImage', { request_id: _kycCur.id, kind });
+  if (!r || r.status !== 'ok') { box.innerHTML = '<div style="color:var(--r);font-size:11px;padding:8px">'+_esc(r?.message||'โหลดรูปไม่สำเร็จ')+'</div>'; return; }
+  const src = 'data:'+r.mime+';base64,'+r.base64;
+  box.innerHTML = '<img src="'+src+'" style="max-width:100%;max-height:260px;border-radius:6px;cursor:zoom-in" onclick="window.open().document.write(\'<body style=margin:0;background:#000><img src=&quot;'+src+'&quot; style=max-width:100%>\')">';
+}
+async function kycReview(decision) {
+  if (!_kycCur) return;
+  const note = (document.getElementById('kyc-note')?.value||'').trim();
+  if (decision === 'reject' && note.length < 3) { toast('⚠️ กรุณาระบุเหตุผลที่ปฏิเสธ','er'); return; }
+  if (!(await customConfirm(decision==='approve' ? 'อนุมัติและคัดลอกข้อมูลลงโปรไฟล์สมาชิก ' + _kycCur.uid + ' ?' : 'ปฏิเสธคำขอของ ' + _kycCur.uid + ' ? (รูปหลักฐานจะถูกลบ)', {title:'ยืนยัน', danger: decision==='reject'}))) return;
+  const id = _kycCur.id;
+  cm();
+  const r = await gasWrite('adminReviewKyc', { request_id: id, decision, note });
+  if (r?.status === 'ok') { toast('✅ '+(r.message||'สำเร็จ'),'ok'); } else { toast('⚠️ '+(r?.message||'เกิดข้อผิดพลาด'),'er'); }
+  rkyc();
 }
 
 // ⚠️ การเพิ่มสมาชิกใหม่ต้องทำผ่านระบบลงทะเบียนต้นทาง (DB1) — Admin panel นี้

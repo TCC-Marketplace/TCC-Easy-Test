@@ -8994,6 +8994,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 .sec-msg{display:none;font-size:12px;margin-top:8px}
 .sec-soon-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(43,49,57,.4);font-size:13px;color:var(--t1)}
 .sec-soon-row:last-child{border-bottom:none}
+.kyc-slot{display:flex;align-items:center;justify-content:center;min-height:64px;border:1px dashed var(--border);border-radius:10px;background:var(--bg3);color:var(--t2);font-size:12px;cursor:pointer;overflow:hidden;gap:8px}
+.kyc-slot img{max-width:100%;max-height:140px;display:block}
 .tcc-soon{font-size:10px;font-weight:700;color:var(--y);background:var(--ybg);border-radius:5px;padding:1px 6px}
 @media (min-width:1200px){#page-security.active{max-width:640px;margin:0 auto;width:100%}}
 .prf-topbar {
@@ -10280,13 +10282,14 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="vf-hero-id">ID: <span id="vf-uid">—</span></div>
     <div class="vf-hero-badge" id="vf-badge">—</div>
   </div>
+  <div id="vf-kyc-banner" style="display:none;margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);font-size:12px;line-height:1.5"></div>
 
   <!-- Upgrade card -->
   <div class="vf-upgrade-card">
     <div class="vf-upgrade-title">Upgrade to increase your fiat limits to 2M USD Daily.</div>
     <div class="vf-upgrade-req">Required:</div>
     <div class="vf-upgrade-item">• Proof of address</div>
-    <button class="vf-start-btn" onclick="_vfNeedAdmin()">Start now</button>
+    <button class="vf-start-btn" id="vf-start-btn" onclick="_kycOpen()">Start now</button>
   </div>
 
   <!-- Account Limits -->
@@ -10314,11 +10317,11 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <div class="vf-personal-card">
     <div class="vf-pi-hdr">
       <div class="vf-pi-title">Personal information</div>
-      <span class="vf-pi-edit" onclick="_vfNeedAdmin()">Update Identity</span>
+      <span class="vf-pi-edit" onclick="_kycOpen()">Update Identity</span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Country of Residence</span>
-      <span class="vf-pi-val"><a onclick="_vfNeedAdmin()">Change</a> <span id="vf-country">—</span></span>
+      <span class="vf-pi-val"><a onclick="_kycOpen()">Change</a> <span id="vf-country">—</span></span>
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Legal Name</span>
@@ -10334,7 +10337,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     </div>
     <div class="vf-pi-row">
       <span class="vf-pi-lbl">Address</span>
-      <span class="vf-pi-val"><a onclick="_vfNeedAdmin()">Update</a> <span id="vf-address">—</span></span>
+      <span class="vf-pi-val"><a onclick="_kycOpen()">Update</a> <span id="vf-address">—</span></span>
     </div>
     <div class="vf-pi-row" style="border-bottom:none;">
       <span class="vf-pi-lbl">Email Address</span>
@@ -10344,7 +10347,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
   <!-- Notice -->
   <div class="vf-notice">
-    ⓘ If you need to update or correct your Legal Name or Date of Birth, you can submit a request through our <a onclick="_vfNeedAdmin()">Name Correction Appeal</a> or <a onclick="_vfNeedAdmin()">Date of Birth Correction Appeal</a> process.
+    ⓘ If you need to update or correct your Legal Name or Date of Birth, you can submit a request through our <a onclick="_kycOpen()">Name Correction Appeal</a> or <a onclick="_kycOpen()">Date of Birth Correction Appeal</a> process.
   </div>
 </div>
 
@@ -10374,6 +10377,41 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="sec-title">🛡️ ความปลอดภัยเพิ่มเติม</div>
     <div class="sec-soon-row"><span>Two-factor authentication (2FA)</span><span class="tcc-soon">Coming soon</span></div>
     <div class="sec-soon-row"><span>อุปกรณ์ที่ล็อกอินอยู่</span><span class="tcc-soon">Coming soon</span></div>
+  </div>
+</div>
+
+<!-- ════ [KYC v1] ฟอร์มส่งคำขอยืนยันตัวตน + แนบรูปหลักฐาน (Cloudinary authenticated) ════ -->
+<div class="earn-modal-overlay" id="kycModal">
+  <div class="earn-modal">
+    <div class="earn-modal-handle"></div>
+    <div class="earn-modal-title"><span>🛡️ ยืนยันตัวตน (KYC)</span></div>
+    <div style="padding:14px 20px 4px;font-size:12px;line-height:1.5;color:var(--t2)">กรอกข้อมูลให้ตรงกับเอกสาร ทีมงานจะตรวจสอบก่อนอัปเดตโปรไฟล์ รูปถูกเก็บแบบเข้ารหัสสิทธิ์ เปิดดูได้เฉพาะทีมงานที่ได้รับอนุญาต</div>
+    <div style="padding:6px 20px 0">
+      <div class="sec-lbl">ชื่อ-นามสกุล (ตามเอกสาร)</div>
+      <input class="wlt-form-input" id="kyc-name" maxlength="80" autocomplete="off">
+      <div class="sec-lbl">วันเกิด</div>
+      <input class="wlt-form-input" id="kyc-dob" type="date">
+      <div class="sec-lbl">ประเทศ</div>
+      <input class="wlt-form-input" id="kyc-country" maxlength="60" autocomplete="off">
+      <div class="sec-lbl">ประเภทเอกสาร</div>
+      <select class="wlt-form-input" id="kyc-idtype"><option value="ID Card">บัตรประชาชน (ID Card)</option><option value="Passport">หนังสือเดินทาง (Passport)</option><option value="Driver License">ใบขับขี่ (Driver License)</option></select>
+      <div class="sec-lbl">เลขเอกสาร</div>
+      <input class="wlt-form-input" id="kyc-idno" maxlength="30" autocomplete="off">
+      <div class="sec-lbl">ที่อยู่ปัจจุบัน</div>
+      <textarea class="wlt-form-input" id="kyc-addr" rows="2" maxlength="300" style="resize:none"></textarea>
+      <div class="sec-lbl">รูปเอกสารยืนยันตัวตน (หน้าที่เห็นรูป)</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('id',this)"><span id="kyc-lbl-id">+ เลือกรูป</span><img id="kyc-pv-id" alt="" hidden></label>
+      <div class="sec-lbl">รูปถ่ายคู่กับเอกสาร (selfie ถือเอกสาร)</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('selfie',this)"><span id="kyc-lbl-selfie">+ เลือกรูป</span><img id="kyc-pv-selfie" alt="" hidden></label>
+      <div class="sec-lbl">หลักฐานที่อยู่ (ใบแจ้งหนี้/statement ไม่เกิน 3 เดือน)</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('address',this)"><span id="kyc-lbl-address">+ เลือกรูป</span><img id="kyc-pv-address" alt="" hidden></label>
+      <div id="kyc-err" style="display:none;color:var(--r);font-size:12px;margin-top:10px"></div>
+    </div>
+    <div class="earn-modal-footer">
+      <button class="earn-submit-btn" id="kyc-submit-btn" onclick="_kycSubmit()"><span>ส่งคำขอยืนยันตัวตน</span></button>
+      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_kycClose()"><span>ปิด</span></div>
+    </div>
+    <div style="height:16px"></div>
   </div>
 </div>
 
@@ -34332,6 +34370,7 @@ function _hmToggleWhaleSplit() {
   const _origNavTo = navTo;
   window.navTo = function(page) {
     _origNavTo(page);
+    if (page === 'verification' || page === 'account-info') { try { _kycLoadStatus(); } catch (e) {} }   // [KYC v1]
     const el = document.getElementById('whaleNavSplit');
     if (el) {
       if (page === 'home' || page === 'profile' || page === 'account-info' || page === 'verification' || page === 'security') {
@@ -34400,9 +34439,12 @@ function _syncAllProfilePages() {
 // ══════════════════════════════════════════════════════════════
 //  [v6-VERIFY / v6-TWITTER / v6-SECURITY] Verification · Twitter · Security
 // ══════════════════════════════════════════════════════════════
+// [KYC v1] สถานะยืนยันตัวตนมาจาก Users.kyc_status (แอดมินอนุมัติเท่านั้น) — ไม่ผูกกับ memberStatus/verified เดิม
 function _vfStatus() {
-  if (USER_PROFILE.verified) return 'verified';
-  if (/pending/i.test(String(USER_PROFILE.memberStatus || ''))) return 'pending';
+  const k = String(USER_PROFILE.kycStatus || 'none');
+  if (k === 'approved') return 'verified';
+  if (USER_PROFILE.kycPending || k === 'pending') return 'pending';
+  if (k === 'rejected') return 'rejected';
   return 'unverified';
 }
 function _vfMask(v, keepHead, keepTail) {
@@ -34410,18 +34452,19 @@ function _vfMask(v, keepHead, keepTail) {
   if (v.length <= keepHead + keepTail) return v;
   return v.slice(0, keepHead) + '*'.repeat(v.length - keepHead - keepTail) + v.slice(-keepTail);
 }
-function _vfNeedAdmin() { showToast('ฟีเจอร์นี้ยังไม่เปิดให้แก้ไขเอง — กรุณาติดต่อแอดมินเพื่ออัปเดตข้อมูล'); }
+function _vfNeedAdmin() { _kycOpen(); }
 function _syncVerifyUi() {
   const st = _vfStatus();
   const map = {
     verified:   { t: '✓ Verified',   c: 'var(--g)', bg: 'rgba(14,203,129,.12)', bd: 'rgba(14,203,129,.3)' },
     pending:    { t: '⏳ Pending',    c: 'var(--y)', bg: 'rgba(240,185,11,.12)', bd: 'rgba(240,185,11,.3)' },
-    unverified: { t: '✕ Unverified', c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' }
+    unverified: { t: '✕ Unverified', c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' },
+    rejected:   { t: '✕ Rejected',   c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' }
   }[st];
   const badge = document.getElementById('vf-badge');
   if (badge) { badge.textContent = map.t; badge.style.color = map.c; badge.style.background = map.bg; badge.style.borderColor = map.bd; }
   const aiv = document.getElementById('ai-verify-val');
-  if (aiv) { aiv.textContent = { verified: 'Verified', pending: 'Pending', unverified: 'Unverified' }[st]; aiv.style.color = map.c; }
+  if (aiv) { aiv.textContent = { verified: 'Verified', pending: 'Pending', unverified: 'Unverified', rejected: 'Rejected' }[st]; aiv.style.color = map.c; }
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
   set('vf-legalname', USER_PROFILE.legalName);
   set('vf-dob', USER_PROFILE.dob);
@@ -34429,8 +34472,134 @@ function _syncVerifyUi() {
   set('vf-address', USER_PROFILE.address);
   set('vf-iddoc', USER_PROFILE.idNumber ? ((USER_PROFILE.idType || 'ID') + ', ' + _vfMask(USER_PROFILE.idNumber, 2, 2)) : '');
   set('vf-email', USER_PROFILE.regEmail);
+  _kycRenderBanner();
   const tw = document.getElementById('ai-twitter-val');
   if (tw) { tw.textContent = USER_PROFILE.twitterHandle ? ('@' + USER_PROFILE.twitterHandle) : 'Unlinked'; tw.style.color = USER_PROFILE.twitterHandle ? 'var(--g)' : ''; }
+}
+
+
+// ══════════════════════════════════════════════════════════════
+//  [KYC v1] ฟอร์มยืนยันตัวตน · อัปโหลดรูปตรงไป Cloudinary (type=authenticated ผ่านลายเซ็นจาก GAS) · ส่ง submitKyc
+// ══════════════════════════════════════════════════════════════
+const _KYC = { files: {}, busy: false, loadedAt: 0 };
+function _kycRenderBanner() {
+  const b = document.getElementById('vf-kyc-banner'), btn = document.getElementById('vf-start-btn');
+  const k = String(USER_PROFILE.kycStatus || 'none');
+  let t = '', c = '';
+  if (USER_PROFILE.kycPending) { t = '⏳ คำขอยืนยันตัวตนของคุณอยู่ระหว่างตรวจสอบโดยทีมงาน'; c = 'var(--y)'; }
+  else if (k === 'rejected') { t = '❌ คำขอถูกปฏิเสธ' + (USER_PROFILE.kycNote ? ': ' + USER_PROFILE.kycNote : '') + ' — กรุณาแก้ไขแล้วส่งใหม่'; c = 'var(--r)'; }
+  else if (k === 'approved') { t = '✓ ข้อมูลของคุณได้รับการยืนยันแล้ว'; c = 'var(--g)'; }
+  if (b) { b.style.display = t ? 'block' : 'none'; b.textContent = t; b.style.color = c; }
+  if (btn) { btn.disabled = !!USER_PROFILE.kycPending; btn.style.opacity = USER_PROFILE.kycPending ? '.5' : ''; btn.textContent = k === 'approved' ? 'Update identity' : (USER_PROFILE.kycPending ? 'Pending review' : 'Start now'); }
+}
+async function _kycLoadStatus(force) {
+  if (!USER_PROFILE.uid) return;
+  if (!force && Date.now() - _KYC.loadedAt < 15000) return;
+  _KYC.loadedAt = Date.now();
+  try {
+    const r = await dbCallRaw('getMyKyc', { uid: USER_PROFILE.uid });
+    if (!r) return;
+    USER_PROFILE.kycStatus = String(r.status || 'none');
+    USER_PROFILE.kycPending = !!r.pending;
+    USER_PROFILE.kycNote = (r.last_status === 'rejected') ? String(r.last_note || '') : '';
+    _syncVerifyUi();
+  } catch (e) { console.warn('[KYC] getMyKyc:', e && e.message); }
+}
+function _kycOpen() {
+  if (!USER_PROFILE.uid) { showToast(tccT('toast_login_required_short')); return; }
+  if (USER_PROFILE.kycPending) { showToast('มีคำขอที่รอตรวจสอบอยู่แล้ว'); return; }
+  _KYC.files = {};
+  ['id', 'selfie', 'address'].forEach(k => {
+    const pv = document.getElementById('kyc-pv-' + k), lb = document.getElementById('kyc-lbl-' + k);
+    if (pv) { pv.hidden = true; pv.removeAttribute('src'); }
+    if (lb) { lb.hidden = false; lb.textContent = '+ เลือกรูป'; }
+  });
+  const v = (id, x) => { const e = document.getElementById(id); if (e) e.value = x || ''; };
+  v('kyc-name', USER_PROFILE.legalName); v('kyc-dob', USER_PROFILE.dob); v('kyc-country', USER_PROFILE.country);
+  v('kyc-idno', USER_PROFILE.idNumber); v('kyc-addr', USER_PROFILE.address);
+  if (USER_PROFILE.idType) v('kyc-idtype', USER_PROFILE.idType);
+  const d = new Date(); d.setFullYear(d.getFullYear() - 18);
+  const dobEl = document.getElementById('kyc-dob'); if (dobEl) dobEl.max = d.toISOString().slice(0, 10);
+  const er = document.getElementById('kyc-err'); if (er) er.style.display = 'none';
+  const m = document.getElementById('kycModal'); if (m) m.classList.add('open');
+}
+function _kycClose() { if (_KYC.busy) return; const m = document.getElementById('kycModal'); if (m) m.classList.remove('open'); }
+function _kycErr(t) { const e = document.getElementById('kyc-err'); if (e) { e.textContent = t; e.style.display = t ? 'block' : 'none'; } }
+function _kycCompress(file) {
+  return new Promise((res, rej) => {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return rej(new Error('รองรับเฉพาะไฟล์รูป JPG / PNG / WEBP'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const MAX = 1600; let w = img.naturalWidth, h = img.naturalHeight;
+      const sc = Math.min(1, MAX / Math.max(w, h)); w = Math.round(w * sc); h = Math.round(h * sc);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+      const tryQ = q => cv.toBlob(b => {
+        if (!b) return rej(new Error('แปลงรูปไม่สำเร็จ'));
+        if (b.size > 1.5 * 1024 * 1024 && q > 0.5) return tryQ(q - 0.15);
+        res(b);
+      }, 'image/jpeg', q);
+      tryQ(0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์รูปไม่ได้')); };
+    img.src = url;
+  });
+}
+async function _kycPick(kind, input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  _kycErr('');
+  try {
+    const blob = await _kycCompress(f);
+    _KYC.files[kind] = blob;
+    const pv = document.getElementById('kyc-pv-' + kind), lb = document.getElementById('kyc-lbl-' + kind);
+    if (pv) { if (pv.dataset.u) URL.revokeObjectURL(pv.dataset.u); pv.dataset.u = URL.createObjectURL(blob); pv.src = pv.dataset.u; pv.hidden = false; }
+    if (lb) lb.hidden = true;
+  } catch (e) { _kycErr(e.message || 'เลือกรูปไม่สำเร็จ'); }
+}
+async function _kycUploadOne(kind) {
+  const sg = await dbCallRaw('kycUploadSign', { kind });
+  const fd = new FormData();
+  Object.keys(sg.fields).forEach(k => fd.append(k, sg.fields[k]));
+  fd.append('file', _KYC.files[kind], 'kyc_' + kind + '.jpg');
+  const res = await fetch(sg.upload_url, { method: 'POST', body: fd });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.public_id) throw new Error('อัปโหลดรูปไม่สำเร็จ' + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
+  return { public_id: j.public_id, format: j.format };
+}
+async function _kycSubmit() {
+  if (_KYC.busy) return;
+  const g = id => (document.getElementById(id)?.value || '').trim();
+  const f = { legal_name: g('kyc-name'), dob: g('kyc-dob'), country: g('kyc-country'), id_type: g('kyc-idtype'), id_number: g('kyc-idno'), address: g('kyc-addr') };
+  if (f.legal_name.length < 2) return _kycErr('กรุณากรอกชื่อ-นามสกุลตามเอกสาร');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob)) return _kycErr('กรุณาเลือกวันเกิด');
+  if (f.country.length < 2) return _kycErr('กรุณาระบุประเทศ');
+  if (!/^[A-Za-z0-9\- ]{5,30}$/.test(f.id_number)) return _kycErr('เลขเอกสารไม่ถูกต้อง (5-30 ตัว: A-Z, 0-9, -)');
+  if (f.address.length < 10) return _kycErr('กรุณากรอกที่อยู่ให้ครบถ้วน');
+  const miss = ['id', 'selfie', 'address'].filter(k => !_KYC.files[k]);
+  if (miss.length) return _kycErr('กรุณาแนบรูปให้ครบทั้ง 3 รายการ');
+  _kycErr('');
+  _KYC.busy = true;
+  const btn = document.getElementById('kyc-submit-btn'), lbl = btn && btn.querySelector('span');
+  if (btn) btn.disabled = true;
+  try {
+    const docs = {};
+    const names = { id: 'เอกสาร', selfie: 'รูปถ่ายคู่เอกสาร', address: 'หลักฐานที่อยู่' };
+    for (const k of ['id', 'selfie', 'address']) { if (lbl) lbl.textContent = 'กำลังอัปโหลด' + names[k] + '...'; docs[k] = await _kycUploadOne(k); }
+    if (lbl) lbl.textContent = 'กำลังส่งคำขอ...';
+    await dbCallRaw('submitKyc', Object.assign({ uid: USER_PROFILE.uid, docs }, f));
+    USER_PROFILE.kycPending = true; USER_PROFILE.kycNote = '';
+    _KYC.files = {}; _KYC.busy = false;
+    _kycClose(); _syncVerifyUi();
+    showToast('ส่งคำขอแล้ว — รอทีมงานตรวจสอบ', 'success');
+    _kycLoadStatus(true);
+  } catch (e) {
+    _KYC.busy = false;
+    _kycErr(String((e && e.message) || 'ส่งคำขอไม่สำเร็จ').replace(/^\[KYC\]\s*/, ''));
+  } finally {
+    _KYC.busy = false;
+    if (btn) btn.disabled = false; if (lbl) lbl.textContent = 'ส่งคำขอยืนยันตัวตน';
+  }
 }
 
 function _showTwitterDialog() {
@@ -35992,6 +36161,7 @@ async function _loadDashboardImpl(_injected) {
       idNumber:  u.id_number  || USER_PROFILE.idNumber,
       twitterHandle: (u.twitter_handle !== undefined) ? String(u.twitter_handle || '').replace(/^@/, '') : USER_PROFILE.twitterHandle,
       twitterLinked: (u.twitter_handle !== undefined) ? !!u.twitter_handle : USER_PROFILE.twitterLinked,
+      kycStatus: String(u.kyc_status || 'none'),   // [KYC v1]
       // [FIX v2.48] โหลด avatar_url จาก Users Sheet — เดิมไม่ถูก map ทำให้ภาพหายทุก refresh
       avatar:    u.avatar_url || USER_PROFILE.avatar || null,
     });

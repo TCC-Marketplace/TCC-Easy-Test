@@ -4880,6 +4880,21 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   display:flex;align-items:center;justify-content:center;
   cursor:pointer;color:var(--t1);flex-shrink:0;
 }
+.wd-proc-close {
+  display:none;margin-left:auto;
+  width:36px;height:36px;
+  align-items:center;justify-content:center;
+  cursor:pointer;color:var(--t1);flex-shrink:0;font-size:20px;line-height:1;
+}
+.wd-proc-close.on { display:flex; }
+.wd-proc-count {
+  display:none;
+  font-size:13px;font-weight:700;
+  color:var(--r);
+  text-align:center;
+  font-family:var(--mono);
+}
+.wd-proc-count.on { display:block; }
 .wd-proc-body {
   flex:1;
   display:flex;
@@ -20809,6 +20824,7 @@ async function astExecuteWithdraw() {
   document.getElementById('wd-icon-hourglass').style.display = 'block';
   document.getElementById('wd-icon-tick').style.display = 'none';
   document.getElementById('wd-proc-btn').textContent = 'View History';
+  wdClearProcTimer(); // [WD-HOLD] เริ่มรายการใหม่ → ล้างตัวนับค้างจากรายการก่อน
   document.getElementById('wd-processing-overlay').classList.add('active');
 
   // เรียก GAS submitWithdraw (ตรวจ address + หักเงิน อัตโนมัติ)
@@ -20863,7 +20879,9 @@ async function astExecuteWithdraw() {
     }
     document.getElementById('wd-proc-btn').textContent = 'View Details';
 
-    setTimeout(() => {
+    // [WD-HOLD] เดิมสลับไปหน้า Details ทันทีหลัง 0.8 วิ (แคปหน้าจอไม่ทัน) → ค้างหน้าสำเร็จ 10 วิ
+    //   มีตัวนับถอยหลังสีแดง + ปุ่มปิด (✕) · ไม่กดปิดจะไปหน้า Details เอง · ปุ่ม View Details ข้ามได้ทันที
+    const _wdShowDetails = () => {
       // [fix] โชว์สถานะตามความจริง ไม่ใช่ "✓ Completed" เขียวค้างทุกครั้ง
       wdRenderStatus(isCompleted);
 
@@ -20889,8 +20907,41 @@ async function astExecuteWithdraw() {
       if (!isCompleted) {
         wdStartPolling(result.withdraw_id, netName);
       }
-    }, 800);
+    };
+    wdStartProcCountdown(_wdShowDetails, WD_PROC_HOLD_SEC);
   }, isOffchain ? 800 : 1500);
+}
+
+// [WD-HOLD] ค้างหน้า Transfer Completed / Withdrawal Submitted ก่อนไปหน้า Details
+const WD_PROC_HOLD_SEC = 10;
+let _wdProcTimer = null;
+let _wdProcPending = null; // ฟังก์ชันเปิดหน้า Details ที่รอเรียก (ปุ่ม View Details เรียกก่อนเวลาได้)
+function wdClearProcTimer() {
+  if (_wdProcTimer) { clearInterval(_wdProcTimer); _wdProcTimer = null; }
+  _wdProcPending = null;
+  const c = document.getElementById('wd-proc-count'); if (c) { c.classList.remove('on'); c.textContent = ''; }
+  const x = document.getElementById('wd-proc-close'); if (x) x.classList.remove('on');
+}
+function wdStartProcCountdown(openDetailsFn, sec) {
+  wdClearProcTimer();
+  _wdProcPending = openDetailsFn;
+  let left = sec;
+  const c = document.getElementById('wd-proc-count');
+  const x = document.getElementById('wd-proc-close');
+  const paint = () => { if (c) c.textContent = 'Opening details in ' + left + 's'; };
+  if (c) c.classList.add('on');
+  if (x) x.classList.add('on');
+  paint();
+  _wdProcTimer = setInterval(() => {
+    left--;
+    if (left <= 0) { wdOpenPendingDetails(); return; }
+    paint();
+  }, 1000);
+}
+function wdOpenPendingDetails() {
+  const fn = _wdProcPending;
+  wdClearProcTimer();
+  if (typeof fn === 'function') fn();
 }
 
 // [v9.6 NEW] base URL ของ block explorer แต่ละ network สำหรับลิงก์ดู Transaction Hash จริงบนเชน
@@ -20914,6 +20965,7 @@ function _explorerLinkFor(network, txid) {
 
 // ── Withdrawal overlay helpers ──
 function wdCloseProcessing() {
+  wdClearProcTimer(); // [WD-HOLD] ปิดเอง = ไม่เด้งไปหน้า Details
   document.getElementById('wd-processing-overlay').classList.remove('active');
 }
 // [fix] state ของ polling — ดึงสถานะ withdraw แบบ live ไม่ต้องรอ user กดรีเฟรชหน้าเอง
@@ -21077,6 +21129,7 @@ function tccOpenWithdrawHistory() {
 function wdViewHistory() {
   const btn = document.getElementById('wd-proc-btn');
   if (btn && btn.textContent === 'View Details') {
+    if (typeof _wdProcPending === 'function') { wdOpenPendingDetails(); return; } // [WD-HOLD] เติมข้อมูล + เปิด Details ทันที
     document.getElementById('wd-processing-overlay').classList.remove('active');
     document.getElementById('wd-details-overlay').classList.add('active');
   } else {
@@ -24139,6 +24192,7 @@ setTimeout(() => updateOverviewBalances(), 500);
     <div class="wd-proc-back" onclick="wdCloseProcessing()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </div>
+    <div class="wd-proc-close" id="wd-proc-close" onclick="wdCloseProcessing()" role="button" aria-label="Close">&#x2715;</div>
   </div>
   <div class="wd-proc-body">
     <div class="wd-proc-icon" id="wd-proc-icon-wrap">
@@ -24159,6 +24213,7 @@ setTimeout(() => updateOverviewBalances(), 500);
     <div class="wd-proc-title" id="wd-proc-title">Withdrawal Processing</div>
     <div class="wd-proc-amount" id="wd-proc-amount">— USDT</div>
     <div class="wd-proc-est" id="wd-proc-est"></div>
+    <div class="wd-proc-count" id="wd-proc-count"></div>
   </div>
   <div class="wd-proc-footer">
     <button class="wd-proc-btn" id="wd-proc-btn" onclick="wdViewHistory()">View History</button>

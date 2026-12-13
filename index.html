@@ -16054,7 +16054,7 @@ async function loadMarketData() {
         const prevDay = parseFloat(ctx.prevDayPx) || 0;
         const chg = prevDay > 0 ? ((price - prevDay) / prevDay) * 100 : 0;
         const vol = (parseFloat(ctx.dayNtlVlm) || 0); // raw USD, _hmFmtVol will format
-        return { coin, price, chg, vol, sym: coin+'/USDC', type:'spot' };
+        return { coin, price, chg, vol, sym: coin+'/USDC', type:'spot', pair: m.name };   // [v4.26-SPOT-PAIR] pair = ชื่อคู่ใน Hyperliquid ('@107' / 'PURR/USDC')
       }).filter(r => r && r.price > 0 && r.coin);
 
       // Deduplicate spot
@@ -17197,6 +17197,19 @@ function closeCoinDetail() {
 // ═══════════════════════════════════════════════
 //  SPOT TRADE PAGE
 // ═══════════════════════════════════════════════
+// [v4.26-SPOT-PAIR] ชื่อ coin ที่ใช้ยิง Hyperliquid (l2Book / candleSnapshot) ของหน้า Spot
+//   เดิมส่งชื่อโทเค็นตรง ๆ (เช่น 'MANLET') → เหรียญที่มี perp (BTC/ETH ฯลฯ) ได้ book ของ perp (พฤติกรรมเดิม คงไว้)
+//   แต่โทเค็น Spot ล้วนไม่มี perp → Hyperliquid ตอบ 500 → ไม่มี Order Book / กราฟ / ราคา → เทรดไม่ได้
+//   ตอนนี้: มี perp ชื่อเดียวกัน = ใช้ชื่อเดิม · ไม่มี = ใช้ชื่อคู่ spot ('@N') จาก spotMetaAndAssetCtxs
+function _spHlCoin(coin) {
+  try {
+    if (!coin) return coin;
+    if (typeof mktData !== 'undefined' && mktData.some(r => r.coin === coin && r.type === 'perp' && !r.isMetal)) return coin;
+    const r = (typeof mktSpotData !== 'undefined' ? mktSpotData : []).find(x => x.coin === coin);
+    if (r && r.pair) return r.pair;
+  } catch (e) {}
+  return coin;
+}
 const SP = {
   coin: 'ETH', side: 'buy', ot: 'Market', tf: '15m',
   asks: [], bids: [], candles: [], mark: 0, prevMark: 0
@@ -17251,7 +17264,7 @@ function _deskFmtK(v){ v=+v||0; if(v>=1e9)return (v/1e9).toFixed(2)+'B'; if(v>=1
 function _spObDepth(){ try{ return _obN('spot'); }catch(e){ return 11; } }  /* [v4.40-LAYOUT] ผูกกับ TCC_LAYOUT */
 async function fetchSpOB() {
   try {
-    const d = await hlPost({ type: 'l2Book', coin: SP.coin });
+    const d = await hlPost({ type: 'l2Book', coin: _spHlCoin(SP.coin) });
     if (d?.levels) {
       SP.asks = d.levels[0].slice(0,_spObDepth()).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)})).reverse();
       SP.bids = d.levels[1].slice(0,_spObDepth()).map(x=>({p:parseFloat(x.px),s:parseFloat(x.sz)}));
@@ -17308,7 +17321,7 @@ async function fetchSpCandles(tf) {
     const interval = _candleInterval(tf);
     const ms = _candleMs(interval);
     const now = Date.now();
-    const d = await hlPost({ type:'candleSnapshot', req:{ coin:SP.coin, interval, startTime:now - ms * CANDLE_BATCH, endTime:now } });
+    const d = await hlPost({ type:'candleSnapshot', req:{ coin:_spHlCoin(SP.coin), interval, startTime:now - ms * CANDLE_BATCH, endTime:now } });
     if (d?.length) {
       const raw = _parseCandles(d);
       if (raw.length) {
@@ -17339,7 +17352,7 @@ async function fetchMoreSpCandlesBefore() {
     const ms       = SP._candleMs      || _candleMs(interval);
     const endTime  = SP.candles[0].t - 1;
     const startTime = endTime - ms * CANDLE_BATCH;
-    const d = await hlPost({ type:'candleSnapshot', req:{ coin:SP.coin, interval, startTime, endTime } });
+    const d = await hlPost({ type:'candleSnapshot', req:{ coin:_spHlCoin(SP.coin), interval, startTime, endTime } });
     const older = _parseCandles(d);
     if (older.length) {
       const merged = [...older, ...SP.candles];
@@ -17773,7 +17786,8 @@ function selectSpotCoin(coin, quote) {
   SP.mark = 0; SP.asks = []; SP.bids = []; SP.candles = [];
   if (typeof CHART_PANELS !== 'undefined') { CHART_PANELS.sp.viewStart = null; CHART_PANELS.sp.visCount = 80; }
   // Use cached price if available
-  const cached = S.coinPrices?.[coin];
+  try { renderSpOB(); } catch (e) {}   // [v4.26-SPOT-PAIR] ล้าง Order Book ของเหรียญก่อนหน้า (เดิมค้างโชว์ของเหรียญเก่าเมื่อโหลดเหรียญใหม่ไม่ได้)
+  const cached = S.coinPrices?.[coin] || ((typeof mktSpotData !== 'undefined' ? mktSpotData : []).find(x => x.coin === coin) || {}).price;
   if (cached) {
     SP.mark = parseFloat(cached);
     const mktd = document.getElementById('spMktDisp'); if (mktd) mktd.textContent = fmtP(SP.mark);
@@ -23223,7 +23237,7 @@ function fetchCandlesFor(tf, cb) {
     }).catch(() => { if (cb) cb(S.candles || []); });
 }
 function fetchSpCandlesFor(tf, cb) {
-  const coin = SP ? (SP.coin || 'ETH') : 'ETH';
+  const coin = _spHlCoin(SP ? (SP.coin || 'ETH') : 'ETH');
   const interval = _candleInterval(tf);
   const ms = _candleMs(interval);
   hlPost({ type:'candleSnapshot', req:{ coin, interval, startTime: Date.now() - ms * CANDLE_BATCH, endTime: Date.now() } })
@@ -54503,7 +54517,7 @@ render();
     var coin = curCoin(); if(!coin || typeof hlPost!=='function') return;
     try{
       var now = Date.now();
-      var d = await hlPost({type:'candleSnapshot', req:{coin:coin, interval:'1h', startTime:now-24*3600*1000, endTime:now}});
+      var d = await hlPost({type:'candleSnapshot', req:{coin:_spHlCoin(coin), interval:'1h', startTime:now-24*3600*1000, endTime:now}});
       if(!d || !d.length || coin!==curCoin()) return;
       var hi=-Infinity, lo=Infinity, vol=0, q=0;
       d.forEach(function(c){ var h=+c.h, l=+c.l, v=+c.v, cl=+c.c; if(h>hi)hi=h; if(l<lo)lo=l; vol+=v; q+=v*cl; });

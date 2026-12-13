@@ -2815,7 +2815,7 @@ const TCC_I18N = {
   'sys_confirm_all_saved':['✅ ยืนยัน — บันทึกครบแล้ว','✅ Confirm — everything saved','✅ Xác nhận — đã lưu đầy đủ','✅ បញ្ជាក់ — បានរក្សាទុកគ្រប់យ៉ាង','✅ အတည်ပြုသည် — အားလုံး သိမ်းဆည်းပြီး','✅ ຢືນຢັນ — ບັນທຶກຄົບແລ້ວ','✅ Sahkan — semua telah disimpan','✅ Konfirmasi — semua sudah disimpan','✅ 确认 — 已全部保存'],
   'sys_pw_save_failed':['บันทึกรหัสผ่านไม่สำเร็จ (','Failed to save password (','Lưu mật khẩu không thành công (','រក្សាទុកពាក្យសម្ងាត់មិនបានសម្រេច (','စကားဝှက် သိမ်းဆည်းမှု မအောင်မြင်ပါ (','ບັນທຶກລະຫັດຜ່ານບໍ່ສຳເລັດ (','Gagal menyimpan kata laluan (','Gagal menyimpan kata sandi (','保存密码失败（'],
   'sys_file_too_big':['ไฟล์ใหญ่เกิน 2MB กรุณาเลือกใหม่','File exceeds 2MB, please choose another','Tệp vượt quá 2MB, vui lòng chọn tệp khác','ឯកសារធំជាង 2MB សូមជ្រើសរើសឯកសារផ្សេង','ဖိုင်သည် 2MB ထက်ကြီးသည် အခြားဖိုင်ရွေးပါ','ໄຟລ໌ໃຫຍ່ເກີນ 2MB ກະລຸນາເລືອກໃໝ່','Fail melebihi 2MB, sila pilih yang lain','File melebihi 2MB, silakan pilih yang lain','文件超过 2MB，请重新选择'],
-  'sys_imgbb_no_link':['ไม่ได้รับลิงก์รูปจาก ImgBB','Image link not received from ImgBB','Không nhận được liên kết ảnh từ ImgBB','មិនបានទទួលតំណរូបភាពពី ImgBB','ImgBB မှ ဓာတ်ပုံလင့်ခ် မရရှိပါ','ບໍ່ໄດ້ຮັບລິ້ງຮູບຈາກ ImgBB','Pautan imej tidak diterima daripada ImgBB','Tautan gambar tidak diterima dari ImgBB','未从 ImgBB 获取到图片链接'],
+  'sys_imgbb_no_link':['ไม่ได้รับลิงก์รูปจาก Cloudinary','Image link not received from Cloudinary','Không nhận được liên kết ảnh từ Cloudinary','មិនបានទទួលតំណរូបភាពពី Cloudinary','Cloudinary မှ ဓာတ်ပုံလင့်ခ် မရရှိပါ','ບໍ່ໄດ້ຮັບລິ້ງຮູບຈາກ Cloudinary','Pautan imej tidak diterima daripada Cloudinary','Tautan gambar tidak diterima dari Cloudinary','未从 Cloudinary 获取到图片链接'],
   'sys_name_saved':['บันทึกชื่อสำเร็จ ✓','Name saved ✓','Đã lưu tên ✓','បានរក្សាទុកឈ្មោះ ✓','အမည် သိမ်းဆည်းပြီး ✓','ບັນທຶກຊື່ສຳເລັດ ✓','Nama disimpan ✓','Nama disimpan ✓','姓名保存成功 ✓'],
   'sys_generating_file':['กำลังสร้างไฟล์...','Generating file...','Đang tạo tệp...','កំពុងបង្កើតឯកសារ...','ဖိုင်ဖန်တီးနေသည်...','ກຳລັງສ້າງໄຟລ໌...','Menjana fail...','Membuat file...','正在生成文件...'],
   'sys_uid_missing':['ไม่พบ uid','uid not found','Không tìm thấy uid','រកមិនឃើញ uid','uid ရှာမတွေ့ပါ','ບໍ່ພົບ uid','uid tidak ditemui','uid tidak ditemukan','未找到 uid'],
@@ -34390,6 +34390,67 @@ function _profileRender() {
   if (badge) badge.textContent = USER_PROFILE.vipLevel > 0 ? 'VIP' + USER_PROFILE.vipLevel : 'Regular';
 }
 
+// ══════════════════════════════════════════════════════════════
+//  [v4.27-AVATAR-CLD] รูปโปรไฟล์ → Cloudinary (แทน ImgBB)
+//  ใช้โครงสร้างเดิมของ Worker line-chat-worker (/api/me-avatar/{sign,done}) ที่แชทซัพพอร์ตใช้อยู่:
+//    1) แลก GAS token เป็น chat token (/api/session)   2) ขอลายเซ็น (/api/me-avatar/sign · public_id = avatar/member_xxxx)
+//    3) อัปโหลดตรงไป Cloudinary   4) /api/me-avatar/done → Worker ตรวจไฟล์ (≤600KB, ชนิดรูป) แล้วคืน URL + ลบรูปเก่าให้เอง
+//  คีย์ Cloudinary อยู่ใน Worker (Secret) ไม่อยู่ใน HTML/GAS · URL ที่ได้ใช้เป็นรูปเดียวกับในแชทซัพพอร์ตด้วย
+// ══════════════════════════════════════════════════════════════
+const _AV_API = 'https://line-chat-worker.tcc-team-developer.workers.dev';   // ต้องตรงกับ SCH_API_URL
+let _avChat = null;
+async function _avChatToken() {
+  if (_avChat && _avChat.exp_ms - 60000 > Date.now()) return _avChat.token;
+  let t = '';
+  try { t = _tccGetToken(); } catch (e) {}
+  if (!t) { try { await _tccEnsureSession(false); t = _tccGetToken() || ''; } catch (e) {} }
+  if (!t) throw new Error('no-token');
+  const r = await fetch(_AV_API + '/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.token) throw new Error(d.error || ('chat session HTTP ' + r.status));
+  _avChat = d;
+  return d.token;
+}
+async function _avPost(path, body, tok) {
+  const r = await fetch(_AV_API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+  return d;
+}
+// ย่อรูปเป็นสี่เหลี่ยมจัตุรัสกลางภาพ ≤512px · JPEG · ≤ ~450KB (Worker รับไม่เกิน 600KB)
+function _avResize(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight), OUT = Math.min(512, side);
+      const cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+      cv.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, OUT, OUT);
+      const tryQ = q => cv.toBlob(b => {
+        if (!b) return rej(new Error('แปลงรูปไม่สำเร็จ'));
+        if (b.size > 450 * 1024 && q > 0.45) return tryQ(q - 0.15);
+        res(b);
+      }, 'image/jpeg', q);
+      tryQ(0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์รูปไม่ได้')); };
+    img.src = url;
+  });
+}
+async function _cldUploadAvatar(file) {
+  const tok  = await _avChatToken();
+  const blob = await _avResize(file);
+  const sg   = await _avPost('/api/me-avatar/sign', {}, tok);
+  const fd = new FormData();
+  Object.keys(sg.fields).forEach(k => fd.append(k, sg.fields[k]));
+  fd.append('file', blob, 'avatar.jpg');
+  const up = await fetch(sg.upload_url, { method: 'POST', body: fd });
+  const j = await up.json().catch(() => ({}));
+  if (!up.ok || !j.public_id) throw new Error('อัปโหลดรูปไม่สำเร็จ' + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
+  const done = await _avPost('/api/me-avatar/done', { public_id: j.public_id, version: String(j.version), format: j.format }, tok);
+  return done.avatar || '';
+}
+
 // ── Avatar upload handler ──
 // [FIX v2.49-AVATAR-IMGBB] เดิม: เก็บ base64 dataURL ตรงๆลง USER_PROFILE.avatar แล้วส่งไปบันทึก
 // เป็น avatar_url ใน Users sheet — base64 ของรูปยาวเกิน limit ของ cell ใน Google Sheets (~50,000
@@ -34415,9 +34476,8 @@ async function _profileAvatarUpload(e) {
     showToast(tccT('toast_uploading'), 'info');
 
     try {
-      // [FIX v2.49-AVATAR-IMGBB] อัปโหลดรูปขึ้น ImgBB ผ่าน GAS แล้วรับ URL ถาวรกลับมา
-      const uploadResult = await dbCallRaw('uploadImage', { image: base64Data });
-      const imgUrl = uploadResult && uploadResult.url;
+      // [v4.27-AVATAR-CLD] อัปโหลดรูปขึ้น Cloudinary ผ่าน Worker line-chat-worker (sign → อัปโหลดตรง → done) แล้วรับ URL ถาวรกลับมา
+      const imgUrl = await _cldUploadAvatar(file);
       if (!imgUrl) throw new Error(tccT('sys_imgbb_no_link'));
 
       USER_PROFILE.avatar = imgUrl; // เก็บเป็น URL เท่านั้น — ไม่ใช่ base64 อีกต่อไป
@@ -34428,7 +34488,7 @@ async function _profileAvatarUpload(e) {
       if (typeof _syncAllProfilePages === 'function') _syncAllProfilePages();
       else { _profileRender(); _homeUpdateAvatar(); }
 
-      // บันทึก avatar_url (URL จาก ImgBB) ไป GAS — เบากว่า base64 มาก ไม่มีปัญหาเกิน cell limit
+      // บันทึก avatar_url (URL จาก Cloudinary) ไป GAS — เบากว่า base64 มาก ไม่มีปัญหาเกิน cell limit
       if (USER_PROFILE.uid) {
         dbWrite('upsertUser', {
           uid:        USER_PROFILE.uid,
@@ -34445,7 +34505,7 @@ async function _profileAvatarUpload(e) {
       }
       showToast(tccT('toast_profile_updated'), 'success');
     } catch (err) {
-      console.error('[_profileAvatarUpload] ImgBB upload failed:', err.message);
+      console.error('[_profileAvatarUpload] Cloudinary upload failed:', err.message);
       // rollback UI กลับเป็นรูปเดิมก่อนอัปโหลด (ไม่ค้างเป็น base64 preview หรือรูปเสีย)
       USER_PROFILE.avatar = prevAvatar;
       if (typeof _syncAllProfilePages === 'function') _syncAllProfilePages();

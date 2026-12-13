@@ -54316,6 +54316,8 @@ render();
   .bnav .dsk-sub:hover{color:var(--y)}
   .bnav .dsk-sub.active{color:var(--t1);font-weight:600}
   .bnav .dsk-sub.active::after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--y)}
+  /* [v4.41-SUBNAV-GRP] ป้ายหัวกลุ่ม (HOME / ASSETS) + เส้นคั่นก่อนแต่ละกลุ่ม — อยู่ใน .dsk-subnav จึงแสดงเฉพาะเดสก์ท็อป */
+  .bnav .dsk-grp{flex:none;display:flex;align-items:center;height:var(--nav-h);margin-left:10px;padding:0 2px 0 16px;border-left:1px solid var(--border);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--y);opacity:.75;white-space:nowrap;pointer-events:none;user-select:none}
   #futuresChartPanel,#futdChartPanel{
     grid-column:1!important;grid-row:2;
     position:static!important;bottom:auto!important;left:auto!important;right:auto!important;
@@ -54756,16 +54758,19 @@ render();
      คลิกแล้วสั่ง .click() ที่แท็บเดิมในหน้า (ฟังก์ชัน _hmSetTab / astSwitchTab เดิมทำงานเหมือนเดิม) · สถานะ active อ่านจากแท็บเดิม · เฉพาะเดสก์ท็อป */
   var SUB_DEF = {
     home:  [['Exchange', function(){ return $('hm-tab-ex'); }], ['Wallet', function(){ return $('hm-tab-wl'); }]],
-    assets:['Overview','Futures','Earn','Spot','Commission'].map(function(n){
-      return [n, function(){ var a=document.querySelectorAll('#astTopTabs .ast-tab-item'); for(var i=0;i<a.length;i++){ if(a[i].textContent.trim()===n) return a[i]; } return null; }];
+    assets:[['Overview','Overview'],['Futures','Futures Account'],['Earn','Earn'],['Spot','Spot Account'],['Commission','Commission']].map(function(p){
+      var n=p[0];
+      return [p[1], function(){ var a=document.querySelectorAll('#astTopTabs .ast-tab-item'); for(var i=0;i<a.length;i++){ if(a[i].textContent.trim()===n) return a[i]; } return null; }];
     })
   };
   var SUB_PAGE = {home:'home', assets:'assets'};
+  var SUB_GRP_LBL = {home:'HOME', assets:'ASSETS'};  /* [v4.41-SUBNAV-GRP] ป้ายหัวกลุ่ม + เส้นคั่น (เดสก์ท็อปเท่านั้น) */
   var _subBox=null, _subItems=[];
   function subBuild(){
     var nav=document.querySelector('.bnav'); if(!nav || nav._dskSub) return; nav._dskSub=true;
     _subBox=document.createElement('div'); _subBox.className='dsk-subnav dsk-only'; _subBox.id='dskSubNav';
     Object.keys(SUB_DEF).forEach(function(grp){
+      var gl=document.createElement('div'); gl.className='dsk-grp'; gl.textContent=SUB_GRP_LBL[grp]||''; _subBox.appendChild(gl);
       SUB_DEF[grp].forEach(function(d){
         var it=document.createElement('div'); it.className='dsk-sub'; it.textContent=d[0]; it.style.display='none';
         it._grp=grp; it._orig=d[1];

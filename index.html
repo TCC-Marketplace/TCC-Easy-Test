@@ -2282,6 +2282,70 @@ window.obFetchData   = function( ){ window._earlyDispatch('obFetchData',   []); 
 <script>
 (function(){
 const TCC_I18N = {
+  'vc_center':["ศูนย์ยืนยันตัวตน", "Verification Center", "Trung tâm xác minh", "មជ្ឈមណ្ឌលផ្ទៀងផ្ទាត់", "စိစစ်ရေးစင်တာ", "ສູນຢືນຢັນຕົວຕົນ", "Pusat Pengesahan", "Pusat Verifikasi", "认证中心"],
+  'vc_upfiat':["อัปเกรดเพื่อเพิ่มวงเงินเงินตราเป็น 2M USD ต่อวัน", "Upgrade to raise your fiat limit to 2M USD daily.", "Nâng cấp để tăng hạn mức fiat lên 2M USD/ngày.", "ដំឡើងដើម្បីបង្កើនដែនកំណត់ដល់ 2M USD/ថ្ងៃ", "fiat ကန့်သတ်ချက် တစ်ရက် 2M USD သို့မြှင့်ပါ", "ອັບເກຣດເພື່ອເພີ່ມວົງເງິນເປັນ 2M USD/ມື້", "Naik taraf untuk had fiat 2M USD sehari.", "Tingkatkan limit fiat menjadi 2M USD per hari.", "升级后法币限额提高至每日 2M USD"],
+  'vc_required':["สิ่งที่ต้องใช้:", "Required:", "Yêu cầu:", "តម្រូវការ៖", "လိုအပ်ချက်-", "ສິ່ງທີ່ຕ້ອງໃຊ້:", "Diperlukan:", "Diperlukan:", "所需材料："],
+  'vc_proof':["• หลักฐานที่อยู่", "• Proof of address", "• Chứng minh địa chỉ", "• ភស្តុតាងអាសយដ្ឋាន", "• လိပ်စာအထောက်အထား", "• ຫຼັກຖານທີ່ຢູ່", "• Bukti alamat", "• Bukti alamat", "• 地址证明"],
+  'vc_start':["เริ่มเลย", "Start now", "Bắt đầu", "ចាប់ផ្ដើម", "စတင်ရန်", "ເລີ່ມເລີຍ", "Mula", "Mulai", "立即开始"],
+  'vc_update':["อัปเดตข้อมูลตัวตน", "Update identity", "Cập nhật danh tính", "ធ្វើបច្ចុប្បន្នភាពអត្តសញ្ញាណ", "အထောက်အထား ပြင်ရန်", "ອັບເດດຕົວຕົນ", "Kemas kini identiti", "Perbarui identitas", "更新身份信息"],
+  'vc_review':["รอตรวจสอบ", "Pending review", "Đang xét duyệt", "កំពុងរង់ចាំពិនិត្យ", "စစ်ဆေးဆဲ", "ລໍກວດສອບ", "Menunggu semakan", "Menunggu ditinjau", "等待审核"],
+  'vc_limits':["วงเงินบัญชี", "Account limits", "Hạn mức tài khoản", "ដែនកំណត់គណនី", "အကောင့်ကန့်သတ်ချက်", "ວົງເງິນບັນຊີ", "Had akaun", "Limit akun", "账户限额"],
+  'vc_fiat':["วงเงินฝากถอนเงินตรา", "Fiat deposit & withdrawal", "Nạp rút fiat", "ដាក់ដក Fiat", "Fiat သွင်း/ထုတ်", "ຝາກຖອນ Fiat", "Deposit & pengeluaran fiat", "Deposit & penarikan fiat", "法币充提限额"],
+  'vc_daily':["50K USD ต่อวัน", "50K USD daily", "50K USD/ngày", "50K USD/ថ្ងៃ", "တစ်ရက် 50K USD", "50K USD/ມື້", "50K USD sehari", "50K USD per hari", "每日 50K USD"],
+  'vc_cdep':["วงเงินฝากคริปโต", "Crypto deposit limit", "Hạn mức nạp crypto", "ដែនកំណត់ដាក់គ្រីបតូ", "Crypto သွင်းကန့်သတ်ချက်", "ວົງເງິນຝາກຄຣິບໂຕ", "Had deposit kripto", "Limit deposit kripto", "加密货币充值限额"],
+  'vc_unl':["ไม่จำกัด", "Unlimited", "Không giới hạn", "គ្មានដែនកំណត់", "အကန့်အသတ်မရှိ", "ບໍ່ຈຳກັດ", "Tanpa had", "Tanpa batas", "无限制"],
+  'vc_cwd':["วงเงินถอนคริปโต", "Crypto withdrawal limit", "Hạn mức rút crypto", "ដែនកំណត់ដកគ្រីបតូ", "Crypto ထုတ်ကန့်သတ်ချက်", "ວົງເງິນຖອນຄຣິບໂຕ", "Had pengeluaran kripto", "Limit penarikan kripto", "加密货币提现限额"],
+  'vc_wdaily':["8M USDT ต่อวัน", "8M USDT daily", "8M USDT/ngày", "8M USDT/ថ្ងៃ", "တစ်ရက် 8M USDT", "8M USDT/ມື້", "8M USDT sehari", "8M USDT per hari", "每日 8M USDT"],
+  'vc_p2p':["วงเงินธุรกรรม P2P", "P2P transaction limits", "Hạn mức P2P", "ដែនកំណត់ P2P", "P2P ကန့်သတ်ချက်", "ວົງເງິນ P2P", "Had transaksi P2P", "Limit transaksi P2P", "P2P 交易限额"],
+  'vc_pinfo':["ข้อมูลส่วนบุคคล", "Personal information", "Thông tin cá nhân", "ព័ត៌មានផ្ទាល់ខ្លួន", "ကိုယ်ရေးအချက်အလက်", "ຂໍ້ມູນສ່ວນຕົວ", "Maklumat peribadi", "Informasi pribadi", "个人信息"],
+  'vc_change':["เปลี่ยน", "Change", "Thay đổi", "ប្ដូរ", "ပြောင်းရန်", "ປ່ຽນ", "Tukar", "Ubah", "更改"],
+  'vc_legal':["ชื่อตามกฎหมาย", "Legal name", "Tên pháp lý", "ឈ្មោះស្របច្បាប់", "တရားဝင်အမည်", "ຊື່ຕາມກົດໝາຍ", "Nama sah", "Nama resmi", "法定姓名"],
+  'vc_iddoc':["เอกสารยืนยันตัวตน", "Identification documents", "Giấy tờ tùy thân", "ឯកសារអត្តសញ្ញាណ", "သက်သေခံစာရွက်", "ເອກະສານຢືນຢັນຕົວ", "Dokumen pengenalan", "Dokumen identitas", "身份证件"],
+  'vc_addr':["ที่อยู่", "Address", "Địa chỉ", "អាសយដ្ឋាន", "လိပ်စာ", "ທີ່ຢູ່", "Alamat", "Alamat", "地址"],
+  'vc_upd':["อัปเดต", "Update", "Cập nhật", "ធ្វើបច្ចុប្បន្នភាព", "ပြင်ရန်", "ອັບເດດ", "Kemas kini", "Perbarui", "更新"],
+  'vc_appeal':["ⓘ หากต้องการแก้ไขชื่อตามกฎหมายหรือวันเกิด ส่งคำขอได้ที่", "ⓘ To correct your legal name or date of birth, submit a request via", "ⓘ Để sửa tên hoặc ngày sinh, hãy gửi yêu cầu qua", "ⓘ ដើម្បីកែឈ្មោះ ឬថ្ងៃកំណើត សូមផ្ញើសំណើតាម", "ⓘ အမည် သို့ မွေးသက္ကရာဇ်ပြင်ရန် တင်ပြပါ-", "ⓘ ຕ້ອງການແກ້ຊື່ ຫຼື ວັນເກີດ ສົ່ງຄຳຂໍທີ່", "ⓘ Untuk betulkan nama atau tarikh lahir, hantar permohonan melalui", "ⓘ Untuk memperbaiki nama atau tanggal lahir, ajukan melalui", "ⓘ 如需更正法定姓名或出生日期，请通过以下方式提交"],
+  'vc_fixname':["แก้ไขชื่อ", "Name correction", "Sửa tên", "កែឈ្មោះ", "အမည်ပြင်ရန်", "ແກ້ຊື່", "Pembetulan nama", "Koreksi nama", "姓名更正"],
+  'vc_fixdob':["แก้ไขวันเกิด", "Date of birth correction", "Sửa ngày sinh", "កែថ្ងៃកំណើត", "မွေးနေ့ပြင်ရန်", "ແກ້ວັນເກີດ", "Pembetulan tarikh lahir", "Koreksi tanggal lahir", "出生日期更正"],
+  'ac_tpnote':["TP/SL ปิดตาม % ที่เลือกของแต่ละฝั่งเมื่อราคาถึง (100% = ทั้ง Position) ส่วนที่เหลือคงอยู่", "Each TP/SL side closes its selected % when hit (100% = whole position). The rest stays open", "Mỗi TP/SL đóng theo % đã chọn khi chạm giá (100% = toàn bộ). Phần còn lại giữ nguyên", "TP/SL បិទតាម % ដែលជ្រើស ពេលដល់តម្លៃ (100% = ទាំងអស់) ចំណែកនៅសល់រក្សាទុក", "ဈေးရောက်လျှင် TP/SL က ရွေးထားသော % ကိုပိတ်မည် (100% = အားလုံး) ကျန်တာဆက်ရှိမည်", "TP/SL ປິດຕາມ % ທີ່ເລືອກ ເມື່ອລາຄາເຖິງ (100% = ທັງໝົດ) ສ່ວນທີ່ເຫຼືອຍັງຢູ່", "TP/SL menutup % dipilih apabila harga dicapai (100% = semua). Baki kekal", "TP/SL menutup % terpilih saat harga tercapai (100% = semua). Sisanya tetap", "价格触发时按所选百分比平仓（100% = 全部仓位），其余保留"],
+  'ac_tpclear':["ล้าง TP/SL", "Clear TP/SL", "Xóa TP/SL", "លុប TP/SL", "TP/SL ဖျက်ရန်", "ລຶບ TP/SL", "Kosongkan TP/SL", "Hapus TP/SL", "清除 TP/SL"],
+  'ac_trnote':["Trailing Stop ปิดทั้ง Position (100%)", "Trailing Stop closes the whole position (100%)", "Trailing Stop đóng toàn bộ vị thế (100%)", "Trailing Stop បិទទាំងអស់ (100%)", "Trailing Stop က အားလုံးပိတ်သည် (100%)", "Trailing Stop ປິດທັງໝົດ (100%)", "Trailing Stop menutup seluruh posisi (100%)", "Trailing Stop menutup seluruh posisi (100%)", "追踪止损将平掉全部仓位（100%）"],
+  'ac_troff':["ปิด Trailing Stop", "Turn off Trailing Stop", "Tắt Trailing Stop", "បិទ Trailing Stop", "Trailing Stop ပိတ်ရန်", "ປິດ Trailing Stop", "Matikan Trailing Stop", "Matikan Trailing Stop", "关闭追踪止损"],
+  'ac_logout':["ออกจากระบบ", "Log out", "Đăng xuất", "ចាកចេញ", "ထွက်ရန်", "ອອກຈາກລະບົບ", "Log keluar", "Keluar", "退出登录"],
+  'ac_acct':["ข้อมูลบัญชี", "Account info", "Thông tin tài khoản", "ព័ត៌មានគណនី", "အကောင့်အချက်အလက်", "ຂໍ້ມູນບັນຊີ", "Maklumat akaun", "Info akun", "账户信息"],
+  'ac_verif':["การยืนยันตัวตน", "Verifications", "Xác minh", "ការផ្ទៀងផ្ទាត់", "အထောက်အထားစိစစ်မှု", "ການຢືນຢັນ", "Pengesahan", "Verifikasi", "身份认证"],
+  'ac_security':["ความปลอดภัย", "Security", "Bảo mật", "សុវត្ថិភាព", "လုံခြုံရေး", "ຄວາມປອດໄພ", "Keselamatan", "Keamanan", "安全"],
+  'ac_subacct':["บัญชีย่อย", "Sub account", "Tài khoản phụ", "គណនីរង", "အကောင့်ခွဲ", "ບັນຊີຍ່ອຍ", "Sub akaun", "Sub akun", "子账户"],
+  'ac_unlinked':["ยังไม่ผูก", "Unlinked", "Chưa liên kết", "មិនទាន់ភ្ជាប់", "မချိတ်ရသေး", "ຍັງບໍ່ເຊື່ອມ", "Belum dipaut", "Belum tertaut", "未绑定"],
+  'ac_verified':["ยืนยันแล้ว", "Verified", "Đã xác minh", "បានផ្ទៀងផ្ទាត់", "အတည်ပြုပြီး", "ຢືນຢັນແລ້ວ", "Disahkan", "Terverifikasi", "已认证"],
+  'ac_pending':["รอตรวจสอบ", "Pending", "Đang chờ", "កំពុងរង់ចាំ", "စောင့်ဆိုင်းဆဲ", "ລໍກວດສອບ", "Menunggu", "Menunggu", "审核中"],
+  'ac_unverified':["ยังไม่ยืนยัน", "Unverified", "Chưa xác minh", "មិនទាន់ផ្ទៀងផ្ទាត់", "အတည်မပြုရသေး", "ຍັງບໍ່ຢືນຢັນ", "Belum disahkan", "Belum diverifikasi", "未认证"],
+  'ac_rejected':["ถูกปฏิเสธ", "Rejected", "Bị từ chối", "បានបដិសេធ", "ငြင်းပယ်ခံရ", "ຖືກປະຕິເສດ", "Ditolak", "Ditolak", "已拒绝"],
+  'ac_upg':["อัปเกรดเป็น VIP1", "Upgrade to VIP1", "Nâng cấp VIP1", "ដំឡើងទៅ VIP1", "VIP1 သို့မြှင့်ရန်", "ອັບເກຣດເປັນ VIP1", "Naik taraf ke VIP1", "Tingkatkan ke VIP1", "升级至 VIP1"],
+  'ac_benefits':["สิทธิประโยชน์", "Benefits", "Quyền lợi", "អត្ថប្រយោជន៍", "အကျိုးခံစားခွင့်", "ສິດທິປະໂຫຍດ", "Faedah", "Keuntungan", "权益"],
+  'ac_upgsub':["เทรดเพิ่มเพื่อขึ้นระดับถัดไป", "Trade more to reach the next level", "Giao dịch thêm để lên cấp", "ជួញដូរបន្ថែមដើម្បីឡើងកម្រិត", "နောက်အဆင့်ရောက်ရန် ပိုမိုကုန်သွယ်ပါ", "ເທຣດເພີ່ມເພື່ອຂຶ້ນລະດັບ", "Berdagang lagi untuk naik tahap", "Trading lebih banyak untuk naik level", "多交易以升级"],
+  'thx_chpw':["เปลี่ยนรหัสผ่าน", "Change password", "Đổi mật khẩu", "ប្ដូរពាក្យសម្ងាត់", "စကားဝှက်ပြောင်းရန်", "ປ່ຽນລະຫັດຜ່ານ", "Tukar kata laluan", "Ubah kata sandi", "修改密码"],
+  'thx_oldpw':["รหัสผ่านเดิม", "Current password", "Mật khẩu hiện tại", "ពាក្យសម្ងាត់ចាស់", "လက်ရှိစကားဝှက်", "ລະຫັດຜ່ານເກົ່າ", "Kata laluan semasa", "Kata sandi saat ini", "当前密码"],
+  'thx_newpw':["รหัสผ่านใหม่", "New password", "Mật khẩu mới", "ពាក្យសម្ងាត់ថ្មី", "စကားဝှက်အသစ်", "ລະຫັດຜ່ານໃໝ່", "Kata laluan baharu", "Kata sandi baru", "新密码"],
+  'thx_min6':["อย่างน้อย 6 ตัวอักษร", "At least 6 characters", "Ít nhất 6 ký tự", "យ៉ាងតិច ៦ តួ", "အနည်းဆုံး ၆ လုံး", "ຢ່າງໜ້ອຍ 6 ຕົວ", "Sekurang-kurangnya 6 aksara", "Minimal 6 karakter", "至少6个字符"],
+  'thx_confpw':["ยืนยันรหัสผ่านใหม่", "Confirm new password", "Xác nhận mật khẩu mới", "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី", "စကားဝှက်အသစ် အတည်ပြုပါ", "ຢືນຢັນລະຫັດຜ່ານໃໝ່", "Sahkan kata laluan baharu", "Konfirmasi kata sandi baru", "确认新密码"],
+  'thx_confph':["พิมพ์รหัสผ่านใหม่อีกครั้ง", "Re-enter new password", "Nhập lại mật khẩu mới", "វាយម្តងទៀត", "ထပ်မံရိုက်ထည့်ပါ", "ພິມອີກຄັ້ງ", "Taip semula", "Ketik ulang", "请再次输入新密码"],
+  'thx_savepw':["บันทึกรหัสผ่านใหม่", "Save new password", "Lưu mật khẩu mới", "រក្សាទុកពាក្យសម្ងាត់", "စကားဝှက်သိမ်းရန်", "ບັນທຶກລະຫັດໃໝ່", "Simpan kata laluan", "Simpan kata sandi", "保存新密码"],
+  'thx_moresec':["ความปลอดภัยเพิ่มเติม", "More security", "Bảo mật bổ sung", "សុវត្ថិភាពបន្ថែម", "အပိုလုံခြုံရေး", "ຄວາມປອດໄພເພີ່ມເຕີມ", "Keselamatan tambahan", "Keamanan tambahan", "更多安全设置"],
+  'thx_devices':["อุปกรณ์ที่ล็อกอินอยู่", "Logged-in devices", "Thiết bị đang đăng nhập", "ឧបករណ៍ដែលបានចូល", "ဝင်ထားသောစက်များ", "ອຸປະກອນທີ່ເຂົ້າລະບົບ", "Peranti log masuk", "Perangkat yang masuk", "已登录设备"],
+  'thx_soon':["เร็วๆ นี้", "Coming soon", "Sắp ra mắt", "ឆាប់ៗនេះ", "မကြာမီ", "ໄວໆນີ້", "Akan datang", "Segera hadir", "即将推出"],
+  'thx_linktw':["ผูกบัญชี Twitter", "Link Twitter account", "Liên kết Twitter", "ភ្ជាប់គណនី Twitter", "Twitter ချိတ်ရန်", "ເຊື່ອມ Twitter", "Pautkan Twitter", "Tautkan Twitter", "绑定 Twitter 账户"],
+  'thx_save':["บันทึก", "Save", "Lưu", "រក្សាទុក", "သိမ်းရန်", "ບັນທຶກ", "Simpan", "Simpan", "保存"],
+  'thx_unlink':["ยกเลิกการผูกบัญชี", "Unlink account", "Hủy liên kết", "ផ្ដាច់គណនី", "ချိတ်ဆက်မှုဖြုတ်ရန်", "ຍົກເລີກການເຊື່ອມ", "Nyahpaut akaun", "Putuskan tautan", "解除绑定"],
+  'thx_twerr':["ใช้ได้เฉพาะ A-Z, 0-9, _ (1-15 ตัว)", "Use A-Z, 0-9, _ only (1-15)", "Chỉ dùng A-Z, 0-9, _ (1-15)", "ប្រើតែ A-Z, 0-9, _ (1-15)", "A-Z, 0-9, _ သာ (1-15)", "ໃຊ້ A-Z, 0-9, _ (1-15)", "Hanya A-Z, 0-9, _ (1-15)", "Hanya A-Z, 0-9, _ (1-15)", "仅限 A-Z、0-9、_（1-15位）"],
+  'thx_linked':["ผูก @{h} แล้ว", "Linked @{h}", "Đã liên kết @{h}", "បានភ្ជាប់ @{h}", "@{h} ချိတ်ပြီး", "ເຊື່ອມ @{h} ແລ້ວ", "@{h} dipautkan", "@{h} ditautkan", "已绑定 @{h}"],
+  'thx_unlinked':["ยกเลิกการผูก Twitter แล้ว", "Twitter unlinked", "Đã hủy liên kết Twitter", "បានផ្ដាច់ Twitter", "Twitter ဖြုတ်ပြီး", "ຍົກເລີກ Twitter ແລ້ວ", "Twitter dinyahpaut", "Twitter diputuskan", "已解除 Twitter 绑定"],
+  'thx_saved':["บันทึกแล้ว", "Saved", "Đã lưu", "បានរក្សាទុក", "သိမ်းပြီး", "ບັນທຶກແລ້ວ", "Disimpan", "Tersimpan", "已保存"],
+  'thx_needold':["กรุณากรอกรหัสผ่านเดิม", "Enter your current password", "Nhập mật khẩu hiện tại", "សូមបញ្ចូលពាក្យសម្ងាត់ចាស់", "လက်ရှိစကားဝှက်ထည့်ပါ", "ກະລຸນາໃສ່ລະຫັດເກົ່າ", "Masukkan kata laluan semasa", "Masukkan kata sandi saat ini", "请输入当前密码"],
+  'thx_samepw':["รหัสใหม่ต้องไม่เหมือนรหัสเดิม", "New password must be different", "Mật khẩu mới phải khác", "ពាក្យសម្ងាត់ថ្មីត្រូវខុសពីចាស់", "စကားဝှက်အသစ် မတူရပါ", "ລະຫັດໃໝ່ຕ້ອງບໍ່ຄືເກົ່າ", "Mesti berbeza daripada yang lama", "Harus berbeda dari yang lama", "新密码不能与旧密码相同"],
+  'thx_pwok':["เปลี่ยนรหัสผ่านสำเร็จ", "Password changed", "Đã đổi mật khẩu", "បានប្ដូរពាក្យសម្ងាត់", "စကားဝှက်ပြောင်းပြီး", "ປ່ຽນລະຫັດສຳເລັດ", "Kata laluan ditukar", "Kata sandi diubah", "密码修改成功"],
+  'thx_expired':["เซสชันหมดอายุ กรุณาล็อกอินใหม่", "Session expired, please log in again", "Phiên hết hạn, hãy đăng nhập lại", "វគ្គផុតកំណត់ សូមចូលម្តងទៀត", "Session ကုန်ပြီ၊ ပြန်ဝင်ပါ", "ເຊສຊັນໝົດອາຍຸ ເຂົ້າໃໝ່", "Sesi tamat, log masuk semula", "Sesi berakhir, masuk lagi", "会话已过期，请重新登录"],
+  'thx_tpsl':["ล้าง TP/SL แล้ว", "TP/SL cleared", "Đã xóa TP/SL", "បានលុប TP/SL", "TP/SL ဖျက်ပြီး", "ລຶບ TP/SL ແລ້ວ", "TP/SL dikosongkan", "TP/SL dihapus", "已清除 TP/SL"],
+  'thx_trail':["ปิด Trailing Stop แล้ว", "Trailing Stop off", "Đã tắt Trailing Stop", "បានបិទ Trailing Stop", "Trailing Stop ပိတ်ပြီး", "ປິດ Trailing Stop ແລ້ວ", "Trailing Stop dimatikan", "Trailing Stop dimatikan", "已关闭追踪止损"],
   'kyce_check':["กรุณาตรวจสอบช่อง: {f}", "Please check: {f}", "Vui lòng kiểm tra: {f}", "សូមពិនិត្យ៖ {f}", "စစ်ဆေးပါ- {f}", "ກະລຸນາກວດ: {f}", "Sila semak: {f}", "Mohon periksa: {f}", "请检查：{f}"],
   'kyce_age':["ต้องมีอายุ 18 ปีขึ้นไป", "You must be 18 or older", "Bạn phải từ 18 tuổi", "ត្រូវមានអាយុ ១៨ ឆ្នាំឡើងទៅ", "အသက် ၁၈ နှစ်ပြည့်ရမည်", "ຕ້ອງມີອາຍຸ 18 ປີຂຶ້ນໄປ", "Mesti berumur 18 ke atas", "Harus berusia 18 tahun ke atas", "须年满18岁"],
   'kyce_photos':["กรุณาแนบรูปให้ครบทั้ง 3 รายการ", "Please attach all 3 photos", "Vui lòng đính kèm đủ 3 ảnh", "សូមភ្ជាប់រូបទាំង ៣", "ဓာတ်ပုံ ၃ ပုံလုံး တွဲပါ", "ກະລຸນາແນບຮູບທັງ 3", "Sila lampirkan ketiga-tiga foto", "Lampirkan ketiga foto", "请上传全部3张照片"],
@@ -9632,13 +9696,13 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <!-- [TPSL-SPLIT-PCT] Position Amount (อ้างอิง) — แถบ % แยกอยู่ใต้ TP และ SL -->
       <div class="futd-tssh-amt-row">
         <div style="font-size:11px;color:var(--t3)">Position Amount <span id="futdTsshPosAmt">—</span></div>
-        <div class="futd-tssh-fullnote">TP/SL ปิดตาม % ที่เลือกของแต่ละฝั่งเมื่อราคาถึง (100% = ทั้ง Position) · ส่วนที่เหลือคงอยู่ · each side closes its own selected % when hit</div>
+        <div class="futd-tssh-fullnote" data-i18n="ac_tpnote">Each side closes its own selected % when hit</div>
       </div>
       <div class="futd-tssh-liq-note">
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNote">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
       </div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTpsl()">Confirm</button>
-      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn1" onclick="futdClearTpsl()">ล้าง TP/SL / Clear TP/SL</button>
+      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn1" onclick="futdClearTpsl()" data-i18n="ac_tpclear">ล้าง TP/SL</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -9714,7 +9778,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         Liq. Price: <span style="font-family:var(--mono);font-weight:700" id="futdTsshLiqNotePosTab">—</span> <span data-i18n="ui_0111">— SL ควรอยู่ห่างจาก Liq. Price เสมอ</span>
       </div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTpslFromPositionTab()">Confirm</button>
-      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn2" onclick="futdClearTpsl()">ล้าง TP/SL / Clear TP/SL</button>
+      <button class="futd-tssh-clear-btn" id="futdTpslClearBtn2" onclick="futdClearTpsl()" data-i18n="ac_tpclear">ล้าง TP/SL</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -9747,11 +9811,11 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <div class="tssh-mark" onclick="futdTsshSetTrailSlider(100)"></div>
         </div>
         <div style="font-size:11px;color:var(--t3);margin-top:6px">Position Amount <span id="futdTsshTrailPosAmt">—</span></div>
-        <div class="futd-tssh-fullnote">Trailing Stop ปิดทั้ง Position (100%) · closes the whole position</div>
+        <div class="futd-tssh-fullnote" data-i18n="ac_trnote">Trailing Stop ปิดทั้ง Position (100%)</div>
       </div>
       <div class="futd-tssh-divider"></div>
       <button class="futd-tssh-confirm-btn" onclick="futdConfirmTrailingStop()">Confirm</button>
-      <button class="futd-tssh-clear-btn" id="futdTrailClearBtn" onclick="futdClearTrailing()">ปิด Trailing Stop / Turn off Trailing Stop</button>
+      <button class="futd-tssh-clear-btn" id="futdTrailClearBtn" onclick="futdClearTrailing()" data-i18n="ac_troff">ปิด Trailing Stop</button>
       <div onclick="futdCloseTpslSheet()" style="text-align:center;padding:10px 0 6px;font-size:13px;color:var(--t2);cursor:pointer"><span data-i18n="cancel">ยกเลิก</span></div>
     </div>
 
@@ -10240,7 +10304,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   </div>
 
   <!-- Log Out -->
-  <button class="prf-logout-btn" onclick="lgLogout()">Log Out</button>
+  <button class="prf-logout-btn" onclick="lgLogout()" data-i18n="ac_logout">Log Out</button>
 </div>
 
 <!-- ════════════════════════════════
@@ -10251,7 +10315,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="prf-back" onclick="navTo('profile')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
     </div>
-    <div class="prf-title">Account Info</div>
+    <div class="prf-title" data-i18n="ac_acct">Account Info</div>
     <div class="prf-top-action" onclick="showToast('Transfer Account')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M16 3l4 4-4 4"/><path d="M20 7H4"/><path d="M8 21l-4-4 4-4"/><path d="M4 17h16"/></svg>
     </div>
@@ -10274,8 +10338,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="ai-row"><span>Binance ID (UID)</span><span class="ai-row-val" id="ai-uid" style="cursor:pointer;" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.uid||'').then(()=>showToast('Copied UID'))">— <span style="color:var(--t2);font-size:12px;">⎘</span></span></div>
     <div class="ai-row"><span>Reg.Info</span><span class="ai-row-val" id="ai-email" style="filter:blur(4px);cursor:pointer" onclick="this.style.filter=''">—</span></div>
     <div class="ai-vip-progress">
-      <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;">Upgrade to VIP1 <span style="color:var(--y);font-weight:600;font-size:12px;cursor:pointer;" onclick="showToast('VIP Benefits')">Benefits ›</span></div>
-      <div style="font-size:11px;color:var(--t2);margin-bottom:6px;">Trade more to reach the next level!</div>
+      <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:2px;"><span data-i18n="ac_upg">Upgrade to VIP1</span> <span style="color:var(--y);font-weight:600;font-size:12px;cursor:pointer;" onclick="showToast('VIP Benefits')"><span data-i18n="ac_benefits">Benefits</span> ›</span></div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:6px;" data-i18n="ac_upgsub">Trade more to reach the next level!</div>
       <div class="ai-vip-bar"><div class="ai-vip-fill"></div></div>
     </div>
   </div>
@@ -10284,13 +10348,13 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <div class="prf-menu-list">
     <div class="prf-menu-row" onclick="navTo('verification')">
       <div class="prf-menu-ico">👤</div>
-      <div class="prf-menu-lbl">Verifications</div>
+      <div class="prf-menu-lbl" data-i18n="ac_verif">Verifications</div>
       <div class="prf-menu-val" id="ai-verify-val" style="color:var(--t2);">—</div>
       <div class="prf-menu-arr">›</div>
     </div>
     <div class="prf-menu-row" onclick="navTo('security')">
       <div class="prf-menu-ico">🔒</div>
-      <div class="prf-menu-lbl">Security</div>
+      <div class="prf-menu-lbl" data-i18n="ac_security">Security</div>
       <div class="prf-menu-arr">›</div>
     </div>
     <div class="prf-menu-row" onclick="_showTwitterDialog()">
@@ -10299,10 +10363,10 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <div class="prf-menu-val" id="ai-twitter-val">Unlinked</div>
       <div class="prf-menu-arr">›</div>
     </div>
-    <div class="prf-menu-row" onclick="showToast('Sub Account — เร็วๆ นี้ (Coming soon)')" style="opacity:.75;">
+    <div class="prf-menu-row" onclick="showToast(tccT('ac_subacct') + ' — ' + tccT('thx_soon'))" style="opacity:.75;">
       <div class="prf-menu-ico">👥</div>
-      <div class="prf-menu-lbl">Sub Account</div>
-      <div class="prf-menu-val"><span class="tcc-soon">Coming soon</span></div>
+      <div class="prf-menu-lbl" data-i18n="ac_subacct">Sub Account</div>
+      <div class="prf-menu-val"><span class="tcc-soon" data-i18n="thx_soon">Coming soon</span></div>
       <div class="prf-menu-arr">›</div>
     </div>
   </div>
@@ -10337,7 +10401,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="prf-back" onclick="navTo('account-info')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
     </div>
-    <div class="prf-title">Verification Center</div>
+    <div class="prf-title"><span data-i18n="vc_center">Verification Center</span></div>
     <div class="prf-top-action" onclick="showToast('Close')">✕</div>
   </div>
 
@@ -10354,68 +10418,68 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
   <!-- Upgrade card -->
   <div class="vf-upgrade-card">
-    <div class="vf-upgrade-title">Upgrade to increase your fiat limits to 2M USD Daily.</div>
-    <div class="vf-upgrade-req">Required:</div>
-    <div class="vf-upgrade-item">• Proof of address</div>
-    <button class="vf-start-btn" id="vf-start-btn" onclick="_kycOpen()">Start now</button>
+    <div class="vf-upgrade-title"><span data-i18n="vc_upfiat">Upgrade to increase your fiat limits to 2M USD Daily.</span></div>
+    <div class="vf-upgrade-req"><span data-i18n="vc_required">Required:</span></div>
+    <div class="vf-upgrade-item"><span data-i18n="vc_proof">• Proof of address</span></div>
+    <button class="vf-start-btn" id="vf-start-btn" onclick="_kycOpen()"><span data-i18n="vc_start">Start now</span></button>
   </div>
 
   <!-- Account Limits -->
   <div class="vf-limits-card">
-    <div class="vf-section-title">Account Limits</div>
+    <div class="vf-section-title"><span data-i18n="vc_limits">Account Limits</span></div>
     <div class="vf-limit-row">
-      <span class="vf-limit-lbl">Fiat Deposit &amp; Withdrawal Limits</span>
-      <span class="vf-limit-val">50K USD Daily</span>
+      <span class="vf-limit-lbl"><span data-i18n="vc_fiat">Fiat Deposit &amp; Withdrawal Limits</span></span>
+      <span class="vf-limit-val"><span data-i18n="vc_daily">50K USD Daily</span></span>
     </div>
     <div class="vf-limit-row">
-      <span class="vf-limit-lbl">Crypto Deposit Limit</span>
-      <span class="vf-limit-val" style="color:var(--g);">Unlimited</span>
+      <span class="vf-limit-lbl"><span data-i18n="vc_cdep">Crypto Deposit Limit</span></span>
+      <span class="vf-limit-val" style="color:var(--g);"><span data-i18n="vc_unl">Unlimited</span></span>
     </div>
     <div class="vf-limit-row">
-      <span class="vf-limit-lbl">Crypto Withdrawal Limit</span>
-      <span class="vf-limit-val">8M USDT Daily</span>
+      <span class="vf-limit-lbl"><span data-i18n="vc_cwd">Crypto Withdrawal Limit</span></span>
+      <span class="vf-limit-val"><span data-i18n="vc_wdaily">8M USDT Daily</span></span>
     </div>
     <div class="vf-limit-row" style="border-bottom:none;">
-      <span class="vf-limit-lbl">P2P Transaction Limits</span>
-      <span class="vf-limit-val" style="color:var(--g);">Unlimited</span>
+      <span class="vf-limit-lbl"><span data-i18n="vc_p2p">P2P Transaction Limits</span></span>
+      <span class="vf-limit-val" style="color:var(--g);"><span data-i18n="vc_unl">Unlimited</span></span>
     </div>
   </div>
 
   <!-- Personal Information -->
   <div class="vf-personal-card">
     <div class="vf-pi-hdr">
-      <div class="vf-pi-title">Personal information</div>
-      <span class="vf-pi-edit" onclick="_kycOpen()">Update Identity</span>
+      <div class="vf-pi-title"><span data-i18n="vc_pinfo">Personal information</span></div>
+      <span class="vf-pi-edit" onclick="_kycOpen()"><span data-i18n="vc_update">Update Identity</span></span>
     </div>
     <div class="vf-pi-row">
-      <span class="vf-pi-lbl">Country of Residence</span>
-      <span class="vf-pi-val"><a onclick="_kycOpen()">Change</a> <span id="vf-country">—</span></span>
+      <span class="vf-pi-lbl"><span data-i18n="kycf_country">Country of Residence</span></span>
+      <span class="vf-pi-val"><a onclick="_kycOpen()"><span data-i18n="vc_change">Change</span></a> <span id="vf-country">—</span></span>
     </div>
     <div class="vf-pi-row">
-      <span class="vf-pi-lbl">Legal Name</span>
+      <span class="vf-pi-lbl"><span data-i18n="vc_legal">Legal Name</span></span>
       <span class="vf-pi-val" id="vf-legalname">—</span>
     </div>
     <div class="vf-pi-row">
-      <span class="vf-pi-lbl">Date of Birth</span>
+      <span class="vf-pi-lbl"><span data-i18n="kycf_dob">Date of Birth</span></span>
       <span class="vf-pi-val" id="vf-dob">—</span>
     </div>
     <div class="vf-pi-row">
-      <span class="vf-pi-lbl">Identification Documents</span>
+      <span class="vf-pi-lbl"><span data-i18n="vc_iddoc">Identification Documents</span></span>
       <span class="vf-pi-val" id="vf-iddoc">—</span>
     </div>
     <div class="vf-pi-row">
-      <span class="vf-pi-lbl">Address</span>
-      <span class="vf-pi-val"><a onclick="_kycOpen()">Update</a> <span id="vf-address">—</span></span>
+      <span class="vf-pi-lbl"><span data-i18n="vc_addr">Address</span></span>
+      <span class="vf-pi-val"><a onclick="_kycOpen()"><span data-i18n="vc_upd">Update</span></a> <span id="vf-address">—</span></span>
     </div>
     <div class="vf-pi-row" style="border-bottom:none;">
-      <span class="vf-pi-lbl">Email Address</span>
+      <span class="vf-pi-lbl"><span data-i18n="kycf_email">Email Address</span></span>
       <span class="vf-pi-val" id="vf-email" style="cursor:pointer;filter:blur(4px);" onclick="this.style.filter=''">—</span>
     </div>
   </div>
 
   <!-- Notice -->
   <div class="vf-notice">
-    ⓘ If you need to update or correct your Legal Name or Date of Birth, you can submit a request through our <a onclick="_kycOpen()">Name Correction Appeal</a> or <a onclick="_kycOpen()">Date of Birth Correction Appeal</a> process.
+    <span data-i18n="vc_appeal">ⓘ To correct your legal name or date of birth, submit a request via</span> <a onclick="_kycOpen()" data-i18n="vc_fixname">Name Correction Appeal</a> · <a onclick="_kycOpen()" data-i18n="vc_fixdob">Date of Birth Correction Appeal</a>
   </div>
 </div>
 
@@ -10427,24 +10491,24 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="prf-back" onclick="navTo('account-info')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
     </div>
-    <div class="prf-title">Security</div>
+    <div class="prf-title" data-i18n="ac_security">Security</div>
     <div class="prf-top-action"></div>
   </div>
   <div class="sec-card">
-    <div class="sec-title">🔑 เปลี่ยนรหัสผ่าน</div>
-    <div class="sec-lbl">รหัสผ่านเดิม</div>
-    <input type="password" class="wlt-form-input" id="sec-pw0" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">
-    <div class="sec-lbl">รหัสผ่านใหม่</div>
-    <input type="password" class="wlt-form-input" id="sec-pw1" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
-    <div class="sec-lbl">ยืนยันรหัสผ่านใหม่</div>
-    <input type="password" class="wlt-form-input" id="sec-pw2" autocomplete="new-password" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
+    <div class="sec-title">🔑 <span data-i18n="thx_chpw">เปลี่ยนรหัสผ่าน</span></div>
+    <div class="sec-lbl"><span data-i18n="thx_oldpw">รหัสผ่านเดิม</span></div>
+    <input type="password" class="wlt-form-input" id="sec-pw0" autocomplete="current-password" data-i18n-placeholder="thx_oldpw" placeholder="รหัสผ่านปัจจุบัน">
+    <div class="sec-lbl"><span data-i18n="thx_newpw">รหัสผ่านใหม่</span></div>
+    <input type="password" class="wlt-form-input" id="sec-pw1" autocomplete="new-password" data-i18n-placeholder="thx_min6" placeholder="อย่างน้อย 6 ตัวอักษร" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
+    <div class="sec-lbl"><span data-i18n="thx_confpw">ยืนยันรหัสผ่านใหม่</span></div>
+    <input type="password" class="wlt-form-input" id="sec-pw2" autocomplete="new-password" data-i18n-placeholder="thx_confph" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง" onkeydown="if(event.key==='Enter'){event.preventDefault();_secChangePassword();}">
     <div class="sec-msg" id="sec-msg"></div>
-    <button class="earn-submit-btn" id="sec-pw-btn" style="margin-top:14px;" onclick="_secChangePassword()">บันทึกรหัสผ่านใหม่</button>
+    <button class="earn-submit-btn" id="sec-pw-btn" style="margin-top:14px;" onclick="_secChangePassword()" data-i18n="thx_savepw">บันทึกรหัสผ่านใหม่</button>
   </div>
   <div class="sec-card">
-    <div class="sec-title">🛡️ ความปลอดภัยเพิ่มเติม</div>
-    <div class="sec-soon-row"><span>Two-factor authentication (2FA)</span><span class="tcc-soon">Coming soon</span></div>
-    <div class="sec-soon-row"><span>อุปกรณ์ที่ล็อกอินอยู่</span><span class="tcc-soon">Coming soon</span></div>
+    <div class="sec-title">🛡️ <span data-i18n="thx_moresec">ความปลอดภัยเพิ่มเติม</span></div>
+    <div class="sec-soon-row"><span>Two-factor authentication (2FA)</span><span class="tcc-soon" data-i18n="thx_soon">Coming soon</span></div>
+    <div class="sec-soon-row"><span><span data-i18n="thx_devices">อุปกรณ์ที่ล็อกอินอยู่</span></span><span class="tcc-soon" data-i18n="thx_soon">Coming soon</span></div>
   </div>
 </div>
 
@@ -10516,15 +10580,15 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 <div class="earn-modal-overlay" id="twitterModal">
   <div class="earn-modal">
     <div class="earn-modal-handle"></div>
-    <div class="earn-modal-title"><span>𝕏 ผูกบัญชี Twitter</span></div>
+    <div class="earn-modal-title"><span>𝕏 <span data-i18n="thx_linktw">ผูกบัญชี Twitter</span></span></div>
     <div style="padding:16px 20px 4px">
       <input type="text" class="wlt-form-input" id="twitterInput" maxlength="16" placeholder="@username" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();_confirmTwitter();}">
       <div id="twitterErr" style="display:none;color:var(--r);font-size:12px;margin-top:6px"></div>
     </div>
     <div class="earn-modal-footer">
-      <button class="earn-submit-btn" id="twitterSubmitBtn" onclick="_confirmTwitter()"><span>บันทึก</span></button>
-      <div id="twitterUnlinkBtn" style="display:none;text-align:center;padding:14px 0 0;font-size:13px;color:var(--r);cursor:pointer" onclick="_unlinkTwitter()"><span>ยกเลิกการผูกบัญชี</span></div>
-      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_closeTwitterDialog()"><span>ปิด</span></div>
+      <button class="earn-submit-btn" id="twitterSubmitBtn" onclick="_confirmTwitter()"><span data-i18n="thx_save">บันทึก</span></button>
+      <div id="twitterUnlinkBtn" style="display:none;text-align:center;padding:14px 0 0;font-size:13px;color:var(--r);cursor:pointer" onclick="_unlinkTwitter()"><span data-i18n="thx_unlink">ยกเลิกการผูกบัญชี</span></div>
+      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_closeTwitterDialog()"><span data-i18n="kycf_close">ปิด</span></div>
     </div>
     <div style="height:16px"></div>
   </div>
@@ -34520,13 +34584,13 @@ function _avResize(file) {
       const cv = document.createElement('canvas'); cv.width = cv.height = OUT;
       cv.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, OUT, OUT);
       const tryQ = q => cv.toBlob(b => {
-        if (!b) return rej(new Error('แปลงรูปไม่สำเร็จ'));
+        if (!b) return rej(new Error(tccT('kyce_imgbad')));
         if (b.size > 450 * 1024 && q > 0.45) return tryQ(q - 0.15);
         res(b);
       }, 'image/jpeg', q);
       tryQ(0.88);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์รูปไม่ได้')); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(tccT('kyce_imgbad'))); };
     img.src = url;
   });
 }
@@ -34539,7 +34603,7 @@ async function _cldUploadAvatar(file) {
   fd.append('file', blob, 'avatar.jpg');
   const up = await fetch(sg.upload_url, { method: 'POST', body: fd });
   const j = await up.json().catch(() => ({}));
-  if (!up.ok || !j.public_id) throw new Error('อัปโหลดรูปไม่สำเร็จ' + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
+  if (!up.ok || !j.public_id) throw new Error(tccT('kyce_upload') + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
   const done = await _avPost('/api/me-avatar/done', { public_id: j.public_id, version: String(j.version), format: j.format }, tok);
   return done.avatar || '';
 }
@@ -34757,18 +34821,19 @@ function _vfMask(v, keepHead, keepTail) {
   return v.slice(0, keepHead) + '*'.repeat(v.length - keepHead - keepTail) + v.slice(-keepTail);
 }
 function _vfNeedAdmin() { _kycOpen(); }
+window.addEventListener('tcc_lang_changed', function () { try { if (typeof USER_PROFILE !== 'undefined' && USER_PROFILE) _syncVerifyUi(); } catch (e) {} });
 function _syncVerifyUi() {
   const st = _vfStatus();
   const map = {
-    verified:   { t: '✓ Verified',   c: 'var(--g)', bg: 'rgba(14,203,129,.12)', bd: 'rgba(14,203,129,.3)' },
-    pending:    { t: '⏳ Pending',    c: 'var(--y)', bg: 'rgba(240,185,11,.12)', bd: 'rgba(240,185,11,.3)' },
-    unverified: { t: '✕ Unverified', c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' },
-    rejected:   { t: '✕ Rejected',   c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' }
+    verified:   { t: '✓ ' + tccT('ac_verified'),   c: 'var(--g)', bg: 'rgba(14,203,129,.12)', bd: 'rgba(14,203,129,.3)' },
+    pending:    { t: '⏳ ' + tccT('ac_pending'),    c: 'var(--y)', bg: 'rgba(240,185,11,.12)', bd: 'rgba(240,185,11,.3)' },
+    unverified: { t: '✕ ' + tccT('ac_unverified'), c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' },
+    rejected:   { t: '✕ ' + tccT('ac_rejected'),   c: 'var(--r)', bg: 'rgba(246,70,93,.12)',  bd: 'rgba(246,70,93,.3)' }
   }[st];
   const badge = document.getElementById('vf-badge');
   if (badge) { badge.textContent = map.t; badge.style.color = map.c; badge.style.background = map.bg; badge.style.borderColor = map.bd; }
   const aiv = document.getElementById('ai-verify-val');
-  if (aiv) { aiv.textContent = { verified: 'Verified', pending: 'Pending', unverified: 'Unverified', rejected: 'Rejected' }[st]; aiv.style.color = map.c; }
+  if (aiv) { aiv.textContent = tccT('ac_' + st); aiv.style.color = map.c; }
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v || '—'; };
   set('vf-legalname', USER_PROFILE.legalName);
   set('vf-dob', USER_PROFILE.dob);
@@ -34778,7 +34843,7 @@ function _syncVerifyUi() {
   set('vf-email', USER_PROFILE.regEmail);
   _kycRenderBanner();
   const tw = document.getElementById('ai-twitter-val');
-  if (tw) { tw.textContent = USER_PROFILE.twitterHandle ? ('@' + USER_PROFILE.twitterHandle) : 'Unlinked'; tw.style.color = USER_PROFILE.twitterHandle ? 'var(--g)' : ''; }
+  if (tw) { tw.textContent = USER_PROFILE.twitterHandle ? ('@' + USER_PROFILE.twitterHandle) : tccT('ac_unlinked'); tw.style.color = USER_PROFILE.twitterHandle ? 'var(--g)' : ''; }
 }
 
 
@@ -34794,7 +34859,7 @@ function _kycRenderBanner() {
   else if (k === 'rejected') { t = '❌ ' + tccT('kycf_rejected') + (USER_PROFILE.kycNote ? ': ' + tccPickI18n(USER_PROFILE.kycNote) : ''); c = 'var(--r)'; }
   else if (k === 'approved') { t = '✓ ' + tccT('kycf_approved'); c = 'var(--g)'; }
   if (b) { b.style.display = t ? 'block' : 'none'; b.textContent = t; b.style.color = c; }
-  if (btn) { btn.disabled = !!USER_PROFILE.kycPending; btn.style.opacity = USER_PROFILE.kycPending ? '.5' : ''; btn.textContent = k === 'approved' ? 'Update identity' : (USER_PROFILE.kycPending ? 'Pending review' : 'Start now'); }
+  if (btn) { btn.disabled = !!USER_PROFILE.kycPending; btn.style.opacity = USER_PROFILE.kycPending ? '.5' : ''; btn.textContent = tccT(k === 'approved' ? 'vc_update' : (USER_PROFILE.kycPending ? 'vc_review' : 'vc_start')); }
 }
 async function _kycLoadStatus(force) {
   if (!USER_PROFILE.uid) return;
@@ -35212,14 +35277,14 @@ function _saveTwitterHandle(handle) {
     const c = (typeof LS !== 'undefined') ? LS.get(ck) : null;
     if (c && c.data && c.data.user) { c.data.user.twitter_handle = handle; LS.set(ck, c); }
   });
-  showToast(handle ? ('ผูก @' + handle + ' แล้ว') : (prev ? 'ยกเลิกการผูก Twitter แล้ว' : 'บันทึกแล้ว'), 'success');
+  showToast(handle ? tccTF('thx_linked', { h: handle }) : tccT(prev ? 'thx_unlinked' : 'thx_saved'), 'success');
 }
 function _confirmTwitter() {
   const i = document.getElementById('twitterInput'), e = document.getElementById('twitterErr');
   if (!i) return;
   const h = i.value.trim().replace(/^@/, '');
   if (!/^[A-Za-z0-9_]{1,15}$/.test(h)) {
-    if (e) { e.textContent = 'Handle ต้องเป็น A-Z, 0-9 หรือ _ ความยาว 1-15 ตัว'; e.style.display = 'block'; }
+    if (e) { e.textContent = tccT('thx_twerr'); e.style.display = 'block'; }
     return;
   }
   _saveTwitterHandle(h);
@@ -35231,9 +35296,9 @@ async function _secChangePassword() {
   const msg = document.getElementById('sec-msg'), btn = document.getElementById('sec-pw-btn');
   if (!p0 || !p1 || !p2) return;
   const say = (t, ok) => { if (msg) { msg.textContent = t; msg.style.color = ok ? 'var(--g)' : 'var(--r)'; msg.style.display = 'block'; } };
-  if (!p0.value) { say('กรุณากรอกรหัสผ่านเดิม'); return; }
+  if (!p0.value) { say(tccT('thx_needold')); return; }
   if (p1.value.length < 6) { say(tccT('pw_error_short')); return; }
-  if (p1.value === p0.value) { say('รหัสผ่านใหม่ต้องไม่เหมือนรหัสเดิม'); return; }
+  if (p1.value === p0.value) { say(tccT('thx_samepw')); return; }
   if (p1.value !== p2.value) { say(tccT('pw_error_mismatch')); return; }
   if (btn) btn.disabled = true;
   try {
@@ -35242,10 +35307,10 @@ async function _secChangePassword() {
       body: JSON.stringify({ oldPassword: p0.value, newPassword: p1.value }),
     });
     p0.value = ''; p1.value = ''; p2.value = '';
-    say('เปลี่ยนรหัสผ่านสำเร็จ', true);
-    showToast('เปลี่ยนรหัสผ่านสำเร็จ', 'success');
+    say(tccT('thx_pwok'), true);
+    showToast(tccT('thx_pwok'), 'success');
   } catch (e) {
-    say(e && e.status === 401 ? 'เซสชันหมดอายุ กรุณาล็อกอินใหม่แล้วลองอีกครั้ง' : ('❌ ' + (typeof tccWkErr === 'function' ? tccWkErr(e) : (e && e.message) || 'error')));
+    say(e && e.status === 401 ? tccT('thx_expired') : ('❌ ' + (typeof tccWkErr === 'function' ? tccWkErr(e) : (e && e.message) || 'error')));
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -48801,7 +48866,7 @@ async function futdClearTpsl() {
   futdCloseTpslSheet();
   try {
     await dbCallRaw('updateFuturesTpSl', { id: posId, uid, tp: null, sl: null });
-    showToast('✅ ล้าง TP/SL แล้ว · TP/SL cleared');
+    showToast('✅ ' + tccT('thx_tpsl'));
   } catch (e) {
     const _lp = (FUTD.status.positions || []).find(p => p.id === posId);
     if (_lp) { _lp.tp = prevTp; _lp.sl = prevSl; _lp.tp_pct = prevTpPct; _lp.sl_pct = prevSlPct; futdRenderPositions(FUTD.status.positions || []); }
@@ -48823,7 +48888,7 @@ async function futdClearTrailing() {
   futdCloseTpslSheet();
   try {
     await dbCallRaw('updateFuturesTpSl', { uid, id: posId, trailing_cb: 0, trailing_peak: 0, trailing_active: false });
-    showToast('✅ ปิด Trailing Stop แล้ว · Trailing Stop off');
+    showToast('✅ ' + tccT('thx_trail'));
   } catch (e) {
     const _lp = (FUTD.status.positions || []).find(p => p.id === posId);
     if (_lp) { _lp.trailingCb = prev.cb; _lp.trailingActive = prev.active; _lp.trailingPeak = prev.peak; _lp.trailing_cb = prev.scb; _lp.trailing_active = prev.sact; futdRenderPositions(FUTD.status.positions || []); }

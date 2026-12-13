@@ -3589,7 +3589,7 @@ function kycOpen(id) {
     ${row('เลขเอกสาร', r.id_number, cur.id_number)}
     ${addrBlock(r, cur)}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${imgBox('id','เอกสารยืนยันตัวตน')}${imgBox('selfie','รูปถือเอกสาร (selfie)')}${imgBox('address','หลักฐานที่อยู่')}</div>
-    ${pending ? `<div class="mf"><label>เหตุผล (จำเป็นเมื่อปฏิเสธ — สมาชิกจะเห็นข้อความนี้)</label><textarea id="kyc-note" class="fi" rows="2" maxlength="300" style="width:100%"></textarea></div>`
+    ${pending ? `<div class="mf"><label>เหตุผล (จำเป็นเมื่อปฏิเสธ — สมาชิกจะเห็นข้อความนี้ · แปลเป็น 9 ภาษาอัตโนมัติ)</label><textarea id="kyc-note" class="fi" rows="2" maxlength="300" style="width:100%"></textarea></div>`
       : `<div class="dr"><div class="dk">ผลการตรวจ</div><div class="dv">${_esc(r.status)} โดย ${_esc(r.reviewed_by||'—')} · ${_esc(String(r.reviewed_at||'').replace('T',' ').slice(0,16))}${r.review_note?'<div style="font-size:11px;color:var(--t3)">'+_esc(r.review_note)+'</div>':''}</div></div>`}
   `, pending ? [{l:'✅ อนุมัติ',c:'ok',fn:'kycReview(\'approve\')'},{l:'❌ ปฏิเสธ',c:'no',fn:'kycReview(\'reject\')'},{l:'ปิด',c:'can',fn:'cm()'}] : [{l:'ปิด',c:'can',fn:'cm()'}]);
 }

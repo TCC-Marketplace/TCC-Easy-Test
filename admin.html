@@ -3072,6 +3072,18 @@ function eMem(bid) {
       <select id="em-kyc">${['none','pending','approved','rejected'].map(v=>`<option value="${v}" ${(m._kycStatus||'none')===v?'selected':''}>${v}</option>`).join('')}</select>
     </div>
   `,[{l:'บันทึก',c:'pri',fn:`doEMem('${bid}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  kycPrefillEMem(bid);   // [KYC v2] เติมข้อมูลตัวตนจริงจากชีต Users (ops/owner)
+}
+async function kycPrefillEMem(bid) {
+  if (!can('adminGetMemberKycProfile')) return;
+  const r = await gasWrite('adminGetMemberKycProfile', { uid: bid });
+  if (!r || r.status !== 'ok' || !r.data) return;
+  const d = r.data, m = D.members.find(x=>String(x.BNB_ID)===String(bid)); if (!m) return;
+  const set = (id, v) => { const e = document.getElementById(id); if (e && !e.value) e.value = v || ''; };
+  set('em-legal', d.legal_name); set('em-dob', d.dob); set('em-country', d.country); set('em-idtype', d.id_type);
+  set('em-idno', d.id_number); set('em-addr', d.address); set('em-email', d.email);
+  const k = document.getElementById('em-kyc'); if (k) k.value = d.kyc_status || 'none';
+  Object.assign(m, { _legalName: d.legal_name, _dob: d.dob, _country: d.country, _idType: d.id_type, _idNumber: d.id_number, _address: d.address, _kycStatus: d.kyc_status || 'none' });   // ให้ doEMem เทียบเฉพาะช่องที่ถูกแก้จริง
 }
 
 // ══════════════════════════════════════════
@@ -3542,6 +3554,22 @@ function rkycDraw() {
       <td><button class="ab gl" onclick="kycOpen('${_esc(r.id)}')">ตรวจสอบ</button></td></tr>`;
   }).join('');
 }
+function kycAddrRows(r) {   // ที่อยู่แยกส่วน (คำขอเก่า v1 ไม่มีส่วนนี้ → ใช้ข้อความรวม)
+  const parts = [['ที่อยู่ (บรรทัดหลัก)', r.address_line], ['ที่อยู่เพิ่มเติม', r.address_line2], ['ตำบล/แขวง', r.subdistrict], ['อำเภอ/เขต/เมือง', r.district], ['จังหวัด/รัฐ', r.province], ['รหัสไปรษณีย์', r.postal_code]].filter(x => x[1]);
+  return parts;
+}
+function kycMapLink(r) {
+  const la = Number(r.lat), lo = Number(r.lng);
+  if (!r.lat || !r.lng || !isFinite(la) || !isFinite(lo)) return '<span style="color:var(--t3)">ไม่ได้ปักหมุด</span>';
+  return `<a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=17/${la}/${lo}" target="_blank" rel="noopener" style="color:var(--gold)">🗺️ ดูหมุดบน OpenStreetMap</a> <span class="mono" style="font-size:10px;color:var(--t3)">${la.toFixed(5)}, ${lo.toFixed(5)}</span>`;
+}
+function addrBlock(r, cur) {
+  const parts = kycAddrRows(r);
+  const dr = (l, v) => `<div class="dr"><div class="dk">${l}</div><div class="dv">${_esc(v||'—')}</div></div>`;
+  const main = parts.length ? parts.map(x => dr(x[0], x[1])).join('') : dr('ที่อยู่', r.address);
+  const old = cur && cur.address && String(cur.address) !== String(r.address||'') ? `<div style="font-size:10px;color:var(--t3);margin:-2px 0 6px">ที่อยู่เดิมในระบบ: ${_esc(cur.address)}</div>` : '';
+  return main + old + `<div class="dr"><div class="dk">พิกัดหมุด</div><div class="dv">${kycMapLink(r)}</div></div>`;
+}
 function kycOpen(id) {
   const r = _kycRows.find(x=>String(x.id)===String(id)); if (!r) return;
   _kycCur = r;
@@ -3555,10 +3583,11 @@ function kycOpen(id) {
   modal('🛡️ ตรวจสอบยืนยันตัวตน — '+_esc(r.uid), `
     ${row('ชื่อตามเอกสาร', r.legal_name, cur.legal_name)}
     ${row('วันเกิด', r.dob, cur.dob)}
-    ${row('ประเทศ', r.country, cur.country)}
+    ${row('อีเมล', r.email, cur.email)}
+    ${row('ประเทศ', (r.country||'') + (r.country_code && r.country_code!=='XX' ? ' ('+r.country_code+')' : ''), cur.country)}
     ${row('ประเภทเอกสาร', r.id_type, cur.id_type)}
     ${row('เลขเอกสาร', r.id_number, cur.id_number)}
-    ${row('ที่อยู่', r.address, cur.address)}
+    ${addrBlock(r, cur)}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${imgBox('id','เอกสารยืนยันตัวตน')}${imgBox('selfie','รูปถือเอกสาร (selfie)')}${imgBox('address','หลักฐานที่อยู่')}</div>
     ${pending ? `<div class="mf"><label>เหตุผล (จำเป็นเมื่อปฏิเสธ — สมาชิกจะเห็นข้อความนี้)</label><textarea id="kyc-note" class="fi" rows="2" maxlength="300" style="width:100%"></textarea></div>`
       : `<div class="dr"><div class="dk">ผลการตรวจ</div><div class="dv">${_esc(r.status)} โดย ${_esc(r.reviewed_by||'—')} · ${_esc(String(r.reviewed_at||'').replace('T',' ').slice(0,16))}${r.review_note?'<div style="font-size:11px;color:var(--t3)">'+_esc(r.review_note)+'</div>':''}</div></div>`}

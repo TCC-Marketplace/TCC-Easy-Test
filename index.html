@@ -2282,6 +2282,64 @@ window.obFetchData   = function( ){ window._earlyDispatch('obFetchData',   []); 
 <script>
 (function(){
 const TCC_I18N = {
+  'kyce_check':["กรุณาตรวจสอบช่อง: {f}", "Please check: {f}", "Vui lòng kiểm tra: {f}", "សូមពិនិត្យ៖ {f}", "စစ်ဆေးပါ- {f}", "ກະລຸນາກວດ: {f}", "Sila semak: {f}", "Mohon periksa: {f}", "请检查：{f}"],
+  'kyce_age':["ต้องมีอายุ 18 ปีขึ้นไป", "You must be 18 or older", "Bạn phải từ 18 tuổi", "ត្រូវមានអាយុ ១៨ ឆ្នាំឡើងទៅ", "အသက် ၁၈ နှစ်ပြည့်ရမည်", "ຕ້ອງມີອາຍຸ 18 ປີຂຶ້ນໄປ", "Mesti berumur 18 ke atas", "Harus berusia 18 tahun ke atas", "须年满18岁"],
+  'kyce_photos':["กรุณาแนบรูปให้ครบทั้ง 3 รายการ", "Please attach all 3 photos", "Vui lòng đính kèm đủ 3 ảnh", "សូមភ្ជាប់រូបទាំង ៣", "ဓာတ်ပုံ ၃ ပုံလုံး တွဲပါ", "ກະລຸນາແນບຮູບທັງ 3", "Sila lampirkan ketiga-tiga foto", "Lampirkan ketiga foto", "请上传全部3张照片"],
+  'kyce_imgbad':["ใช้รูปนี้ไม่ได้ (รองรับ JPG / PNG / WEBP)", "Cannot use this image (JPG / PNG / WEBP)", "Không dùng được ảnh (JPG / PNG / WEBP)", "មិនអាចប្រើរូបនេះ (JPG / PNG / WEBP)", "ဤပုံ သုံးမရပါ (JPG / PNG / WEBP)", "ໃຊ້ຮູບນີ້ບໍ່ໄດ້ (JPG / PNG / WEBP)", "Imej tidak boleh digunakan (JPG / PNG / WEBP)", "Gambar tidak bisa dipakai (JPG / PNG / WEBP)", "无法使用该图片（JPG / PNG / WEBP）"],
+  'kyce_upload':["อัปโหลดรูปไม่สำเร็จ", "Photo upload failed", "Tải ảnh thất bại", "ផ្ទុករូបមិនបាន", "ဓာတ်ပုံတင်မရပါ", "ອັບໂຫລດຮູບບໍ່ສຳເລັດ", "Muat naik gagal", "Unggah foto gagal", "照片上传失败"],
+  'kyce_reupload':["ไฟล์เอกสารไม่ถูกต้อง กรุณาอัปโหลดใหม่", "Invalid document file, please upload again", "Tệp không hợp lệ, vui lòng tải lại", "ឯកសារមិនត្រឹមត្រូវ សូមផ្ទុកម្តងទៀត", "ဖိုင်မမှန်ပါ၊ ပြန်တင်ပါ", "ໄຟລ໌ບໍ່ຖືກຕ້ອງ ກະລຸນາອັບໂຫລດໃໝ່", "Fail tidak sah, muat naik semula", "Berkas tidak valid, unggah ulang", "证件文件无效，请重新上传"],
+  'kyce_busy':["ทำรายการบ่อยเกินไป กรุณารอ 1 ชั่วโมง", "Too many attempts, wait 1 hour", "Thử quá nhiều, chờ 1 giờ", "សាកញឹកពេក សូមរង់ចាំ ១ ម៉ោង", "ကြိမ်ဖန်များနေသည်၊ ၁ နာရီစောင့်ပါ", "ລອງເລື້ອຍເກີນໄປ ລໍ 1 ຊົ່ວໂມງ", "Terlalu kerap, tunggu 1 jam", "Terlalu sering, tunggu 1 jam", "操作过于频繁，请1小时后再试"],
+  'kyce_unready':["ระบบอัปโหลดเอกสารยังไม่พร้อม", "Document upload is not available yet", "Hệ thống tải lên chưa sẵn sàng", "ប្រព័ន្ធផ្ទុកមិនទាន់រួចរាល់", "တင်ခြင်းစနစ် မရသေးပါ", "ລະບົບອັບໂຫລດຍັງບໍ່ພ້ອມ", "Muat naik belum tersedia", "Unggah dokumen belum tersedia", "文件上传暂不可用"],
+  'kyce_fail':["ส่งคำขอไม่สำเร็จ", "Submission failed", "Gửi không thành công", "ផ្ញើមិនបាន", "တင်သွင်းမရပါ", "ສົ່ງບໍ່ສຳເລັດ", "Penghantaran gagal", "Pengiriman gagal", "提交失败"],
+  'kyce_sent':["ส่งคำขอแล้ว รอทีมงานตรวจสอบ", "Submitted. Awaiting review", "Đã gửi, chờ xét duyệt", "បានផ្ញើ រង់ចាំពិនិត្យ", "တင်ပြီး၊ စစ်ဆေးမှုစောင့်ပါ", "ສົ່ງແລ້ວ ລໍກວດສອບ", "Dihantar, menunggu semakan", "Terkirim, menunggu ditinjau", "已提交，等待审核"],
+  'kyce_uploading':["กำลังอัปโหลด: {f}", "Uploading: {f}", "Đang tải: {f}", "កំពុងផ្ទុក៖ {f}", "တင်နေသည်- {f}", "ກຳລັງອັບໂຫລດ: {f}", "Memuat naik: {f}", "Mengunggah: {f}", "正在上传：{f}"],
+  'kyce_sending':["กำลังส่งคำขอ...", "Submitting...", "Đang gửi...", "កំពុងផ្ញើ...", "ပို့နေသည်...", "ກຳລັງສົ່ງ...", "Menghantar...", "Mengirim...", "提交中…"],
+  'kyce_maperr':["โหลดแผนที่ไม่สำเร็จ กรอกที่อยู่เองได้", "Map failed to load. Type the address instead", "Không tải được bản đồ, hãy tự nhập", "ផែនទីផ្ទុកមិនបាន សូមបំពេញដោយដៃ", "မြေပုံမရ၊ လိပ်စာရိုက်ထည့်ပါ", "ໂຫລດແຜນທີ່ບໍ່ໄດ້ ກະລຸນາພິມເອງ", "Peta gagal dimuat, taip alamat", "Peta gagal dimuat, ketik alamat", "地图加载失败，请手动填写地址"],
+  'kyce_geoerr':["ระบุตำแหน่งไม่ได้ กรุณาปักหมุดเอง", "Location unavailable. Pin it on the map", "Không lấy được vị trí, hãy tự ghim", "រកទីតាំងមិនបាន សូមដាក់ម្ជុល", "တည်နေရာမရ၊ မြေပုံတွင်မှတ်ပါ", "ຫາຕຳແໜ່ງບໍ່ໄດ້ ກະລຸນາປັກໝຸດ", "Lokasi tiada, pin pada peta", "Lokasi tidak tersedia, pin di peta", "无法定位，请在地图上标记"],
+  'kyce_outside':["⚠️ อยู่นอกประเทศที่เลือก", "⚠️ Outside the selected country", "⚠️ Ngoài quốc gia đã chọn", "⚠️ នៅក្រៅប្រទេសដែលបានជ្រើស", "⚠️ ရွေးထားသောနိုင်ငံပြင်ပ", "⚠️ ຢູ່ນອກປະເທດທີ່ເລືອກ", "⚠️ Di luar negara dipilih", "⚠️ Di luar negara terpilih", "⚠️ 不在所选国家内"],
+  'kyce_noresult':["ไม่พบผลลัพธ์ ลองคำอื่นหรือปักหมุดเอง", "No results. Try another term or pin it", "Không có kết quả, thử từ khác", "រកមិនឃើញ សាកពាក្យផ្សេង", "ရလဒ်မရှိ၊ အခြားစာလုံးစမ်းပါ", "ບໍ່ພົບ ລອງຄຳອື່ນ", "Tiada hasil, cuba kata lain", "Tidak ada hasil, coba kata lain", "无结果，请换关键词或标记地图"],
+  'kyce_pinned':["📍 ปักหมุดแล้ว", "📍 Pinned", "📍 Đã ghim", "📍 បានដាក់ម្ជុល", "📍 မှတ်ပြီး", "📍 ປັກໝຸດແລ້ວ", "📍 Telah dipin", "📍 Sudah dipin", "📍 已标记"],
+  'kyce_searching':["กำลังค้นหาที่อยู่...", "Finding address...", "Đang tìm địa chỉ...", "កំពុងស្វែងរក...", "ရှာနေသည်...", "ກຳລັງຄົ້ນຫາ...", "Mencari alamat...", "Mencari alamat...", "正在查找地址…"],
+  'kyce_addrfail':["หาที่อยู่ไม่ได้ กรุณากรอกเอง", "No address found, please type it", "Không tìm thấy, hãy tự nhập", "រកអាសយដ្ឋានមិនឃើញ សូមបំពេញ", "လိပ်စာမတွေ့၊ ကိုယ်တိုင်ဖြည့်ပါ", "ຫາທີ່ຢູ່ບໍ່ໄດ້ ກະລຸນາພິມເອງ", "Alamat tiada, sila taip", "Alamat tidak ditemukan, ketik manual", "未找到地址，请手动填写"],
+  'kyce_useq':["ใช้ที่อยู่ตามหมุดเติมช่องไหม?", "Fill the form with this address?", "Điền địa chỉ này?", "ប្រើអាសយដ្ឋាននេះ?", "ဤလိပ်စာ ဖြည့်မလား", "ໃຊ້ທີ່ຢູ່ນີ້ບໍ?", "Isi dengan alamat ini?", "Isi dengan alamat ini?", "用此地址填写吗？"],
+  'kyce_yes':["ใช้ที่อยู่นี้", "Use this address", "Dùng địa chỉ này", "ប្រើ", "သုံးမည်", "ໃຊ້", "Guna", "Gunakan", "使用"],
+  'kyce_no':["ไม่ใช้", "No", "Không", "ទេ", "မသုံးပါ", "ບໍ່ໃຊ້", "Tidak", "Tidak", "不用"],
+  'kycf_title':["ยืนยันตัวตน (KYC)", "Identity verification (KYC)", "Xác minh danh tính (KYC)", "ផ្ទៀងផ្ទាត់អត្តសញ្ញាណ (KYC)", "အထောက်အထားစိစစ်ခြင်း (KYC)", "ຢືນຢັນຕົວຕົນ (KYC)", "Pengesahan identiti (KYC)", "Verifikasi identitas (KYC)", "身份认证 (KYC)"],
+  'kycf_intro':["กรอกข้อมูลให้ตรงกับเอกสาร ทีมงานจะตรวจสอบก่อนอัปเดตโปรไฟล์ รูปเปิดดูได้เฉพาะทีมงานที่ได้รับอนุญาต", "Enter details exactly as on your document. Our team reviews them before updating your profile. Only authorized staff can view photos.", "Nhập đúng như trên giấy tờ. Đội ngũ sẽ kiểm tra trước khi cập nhật hồ sơ. Chỉ nhân viên được phép mới xem được ảnh.", "បំពេញឱ្យត្រូវនឹងឯកសារ។ ក្រុមការងារនឹងពិនិត្យមុនពេលធ្វើបច្ចុប្បន្នភាព។ មានតែបុគ្គលិកដែលមានសិទ្ធិអាចមើលរូប។", "စာရွက်စာတမ်းအတိုင်း ဖြည့်ပါ။ ပရိုဖိုင်မပြင်မီ စစ်ဆေးပါမည်။ ခွင့်ပြုထားသူသာ ဓာတ်ပုံကြည့်နိုင်သည်။", "ປ້ອນຂໍ້ມູນໃຫ້ຕົງກັບເອກະສານ. ທີມງານຈະກວດສອບກ່ອນອັບເດດ. ສະເພາະຜູ້ໄດ້ຮັບອະນຸຍາດເບິ່ງຮູບໄດ້.", "Isi tepat seperti dalam dokumen. Pasukan kami akan menyemak sebelum profil dikemas kini. Hanya staf dibenarkan boleh melihat foto.", "Isi sesuai dokumen. Tim akan memeriksa sebelum profil diperbarui. Hanya staf berwenang yang dapat melihat foto.", "请按证件填写。团队审核后才会更新资料。仅授权人员可查看照片。"],
+  'kycf_name':["ชื่อ-นามสกุล (ตามเอกสาร)", "Full name (as on document)", "Họ tên (theo giấy tờ)", "ឈ្មោះពេញ (តាមឯកសារ)", "အမည်အပြည့်အစုံ", "ຊື່ ແລະ ນາມສະກຸນ", "Nama penuh (seperti dokumen)", "Nama lengkap (sesuai dokumen)", "姓名（与证件一致）"],
+  'kycf_dob':["วันเกิด", "Date of birth", "Ngày sinh", "ថ្ងៃខែឆ្នាំកំណើត", "မွေးသက္ကရာဇ်", "ວັນເກີດ", "Tarikh lahir", "Tanggal lahir", "出生日期"],
+  'kycf_dobhint':["(แตะเพื่อเลือกจากปฏิทิน)", "(tap to pick a date)", "(chạm để chọn)", "(ចុចដើម្បីជ្រើស)", "(ရွေးရန်နှိပ်ပါ)", "(ແຕະເພື່ອເລືອກ)", "(ketik untuk pilih)", "(ketuk untuk memilih)", "（点击选择）"],
+  'kycf_email':["อีเมล", "Email", "Email", "អ៊ីមែល", "အီးမေးလ်", "ອີເມວ", "E-mel", "Email", "电子邮箱"],
+  'kycf_idtype':["ประเภทเอกสาร", "Document type", "Loại giấy tờ", "ប្រភេទឯកសារ", "စာရွက်စာတမ်းအမျိုးအစား", "ປະເພດເອກະສານ", "Jenis dokumen", "Jenis dokumen", "证件类型"],
+  'kycf_idcard':["บัตรประชาชน", "ID card", "Căn cước công dân", "អត្តសញ្ញាណប័ណ្ណ", "မှတ်ပုံတင်", "ບັດປະຈຳຕົວ", "Kad pengenalan", "KTP", "身份证"],
+  'kycf_passport':["หนังสือเดินทาง", "Passport", "Hộ chiếu", "លិខិតឆ្លងដែន", "နိုင်ငံကူးလက်မှတ်", "ໜັງສືຜ່ານແດນ", "Pasport", "Paspor", "护照"],
+  'kycf_license':["ใบขับขี่", "Driver license", "Bằng lái xe", "ប័ណ្ណបើកបរ", "ယာဉ်မောင်းလိုင်စင်", "ໃບຂັບຂີ່", "Lesen memandu", "SIM", "驾驶证"],
+  'kycf_idno':["เลขเอกสาร", "Document number", "Số giấy tờ", "លេខឯកសារ", "စာရွက်စာတမ်းနံပါတ်", "ເລກເອກະສານ", "Nombor dokumen", "Nomor dokumen", "证件号码"],
+  'kycf_addrsec':["ที่อยู่ปัจจุบัน", "Current address", "Địa chỉ hiện tại", "អាសយដ្ឋានបច្ចុប្បន្ន", "လက်ရှိလိပ်စာ", "ທີ່ຢູ່ປັດຈຸບັນ", "Alamat semasa", "Alamat saat ini", "现居地址"],
+  'kycf_country':["ประเทศที่พักอาศัย", "Country of residence", "Quốc gia cư trú", "ប្រទេសស្នាក់នៅ", "နေထိုင်သည့်နိုင်ငံ", "ປະເທດທີ່ອາໄສ", "Negara bermastautin", "Negara tempat tinggal", "居住国家"],
+  'kycf_other':["อื่นๆ", "Other country", "Quốc gia khác", "ប្រទេសផ្សេង", "အခြားနိုင်ငံ", "ປະເທດອື່ນ", "Negara lain", "Negara lain", "其他国家"],
+  'kycf_otherph':["ชื่อประเทศ (ภาษาอังกฤษ)", "Country name (in English)", "Tên quốc gia (tiếng Anh)", "ឈ្មោះប្រទេស (ជាអង់គ្លេស)", "နိုင်ငံအမည် (အင်္ဂလိပ်)", "ຊື່ປະເທດ (ພາສາອັງກິດ)", "Nama negara (Inggeris)", "Nama negara (Inggris)", "国家名称（英文）"],
+  'kycf_search':["ค้นหาที่อยู่ (ไม่บังคับ)", "Search address (optional)", "Tìm địa chỉ (không bắt buộc)", "ស្វែងរកអាសយដ្ឋាន (ស្រេចចិត្ត)", "လိပ်စာရှာရန် (မဖြစ်မနေမဟုတ်)", "ຄົ້ນຫາທີ່ຢູ່ (ບໍ່ບັງຄັບ)", "Cari alamat (pilihan)", "Cari alamat (opsional)", "搜索地址（选填）"],
+  'kycf_searchph':["ชื่อถนน อาคาร หรือสถานที่...", "Street, building or place...", "Đường, tòa nhà, địa điểm...", "ផ្លូវ អគារ ឬទីកន្លែង...", "လမ်း၊ အဆောက်အအုံ...", "ຖະໜົນ ອາຄານ ຫຼື ສະຖານທີ່...", "Jalan, bangunan, tempat...", "Jalan, gedung, tempat...", "街道、楼宇或地点…"],
+  'kycf_myloc':["ตำแหน่งฉัน", "My location", "Vị trí của tôi", "ទីតាំងខ្ញុំ", "ကျွန်ုပ်တည်နေရာ", "ຕຳແໜ່ງຂ້ອຍ", "Lokasi saya", "Lokasi saya", "我的位置"],
+  'kycf_pin':["ปักหมุดบนแผนที่", "Pin on map", "Ghim trên bản đồ", "ដាក់ម្ជុលលើផែនទី", "မြေပုံပေါ်မှတ်ရန်", "ປັກໝຸດໃນແຜນທີ່", "Pin pada peta", "Pin di peta", "在地图上标记"],
+  'kycf_unpin':["ลบหมุด", "Remove pin", "Xóa ghim", "លុបម្ជុល", "အမှတ်ဖယ်ရန်", "ລຶບໝຸດ", "Buang pin", "Hapus pin", "删除标记"],
+  'kycf_a1':["ที่อยู่ (บ้านเลขที่ / ถนน / อาคาร)", "Address (no. / street / building)", "Địa chỉ (số nhà / đường)", "អាសយដ្ឋាន (ផ្ទះ / ផ្លូវ)", "လိပ်စာ (အိမ်အမှတ် / လမ်း)", "ທີ່ຢູ່ (ເລກເຮືອນ / ຖະໜົນ)", "Alamat (no. / jalan)", "Alamat (no. / jalan)", "地址（门牌/街道/楼宇）"],
+  'kycf_a2':["ที่อยู่เพิ่มเติม (ไม่บังคับ)", "Address line 2 (optional)", "Địa chỉ bổ sung (tùy chọn)", "អាសយដ្ឋានបន្ថែម (ស្រេចចិត្ត)", "လိပ်စာအပို (ရွေးချယ်)", "ທີ່ຢູ່ເພີ່ມເຕີມ (ບໍ່ບັງຄັບ)", "Alamat tambahan (pilihan)", "Alamat tambahan (opsional)", "补充地址（选填）"],
+  'kycf_sub':["ตำบล/ย่าน", "Sub-district / Area", "Phường / Xã", "ឃុំ/សង្កាត់", "ရပ်ကွက်", "ບ້ານ/ເຂດ", "Mukim / Kawasan", "Kelurahan / Desa", "街道/社区"],
+  'kycf_dist':["อำเภอ/เมือง", "District / City", "Quận / Huyện", "ស្រុក/ខណ្ឌ", "မြို့နယ်", "ເມືອງ", "Daerah / Bandar", "Kecamatan / Kota", "区/市"],
+  'kycf_prov':["จังหวัด/รัฐ/ภูมิภาค", "Province / State", "Tỉnh / Thành phố", "ខេត្ត/រាជធានី", "တိုင်း/ပြည်နယ်", "ແຂວງ", "Negeri", "Provinsi", "省/州"],
+  'kycf_postal':["รหัสไปรษณีย์", "Postal code", "Mã bưu điện", "លេខកូដប្រៃសណីយ៍", "စာတိုက်သင်္ကေတ", "ລະຫັດໄປສະນີ", "Poskod", "Kode pos", "邮政编码"],
+  'kycf_photos':["รูปหลักฐาน", "Supporting photos", "Ảnh chứng minh", "រូបថតភស្តុតាង", "အထောက်အထားဓာတ်ပုံ", "ຮູບຫຼັກຖານ", "Foto bukti", "Foto bukti", "证明照片"],
+  'kycf_doc':["รูปเอกสาร (หน้าที่เห็นรูป)", "Document photo (photo side)", "Ảnh giấy tờ (mặt có ảnh)", "រូបឯកសារ (ផ្នែកមានរូប)", "စာရွက်စာတမ်းဓာတ်ပုံ", "ຮູບເອກະສານ", "Foto dokumen (bahagian bergambar)", "Foto dokumen (sisi berfoto)", "证件照片（带头像面）"],
+  'kycf_selfie':["รูปถ่ายคู่กับเอกสาร", "Selfie holding document", "Ảnh selfie cầm giấy tờ", "សែលហ្វីកាន់ឯកសារ", "စာရွက်ကိုင် selfie", "ຮູບຖ່າຍຄູ່ເອກະສານ", "Swafoto memegang dokumen", "Swafoto memegang dokumen", "手持证件自拍"],
+  'kycf_proof':["หลักฐานที่อยู่ (ไม่เกิน 3 เดือน)", "Proof of address (within 3 months)", "Chứng minh địa chỉ (trong 3 tháng)", "ភស្តុតាងអាសយដ្ឋាន (ក្នុង ៣ ខែ)", "လိပ်စာအထောက်အထား (၃ လအတွင်း)", "ຫຼັກຖານທີ່ຢູ່ (ພາຍໃນ 3 ເດືອນ)", "Bukti alamat (dalam 3 bulan)", "Bukti alamat (maks. 3 bulan)", "地址证明（3个月内）"],
+  'kycf_choose':["+ เลือกรูป", "+ Choose photo", "+ Chọn ảnh", "+ ជ្រើសរូប", "+ ဓာတ်ပုံရွေး", "+ ເລືອກຮູບ", "+ Pilih foto", "+ Pilih foto", "+ 选择照片"],
+  'kycf_submit':["ส่งคำขอยืนยันตัวตน", "Submit verification", "Gửi yêu cầu xác minh", "ដាក់ស្នើការផ្ទៀងផ្ទាត់", "စိစစ်ရန်တင်သွင်း", "ສົ່ງຄຳຂໍຢືນຢັນ", "Hantar pengesahan", "Kirim verifikasi", "提交认证"],
+  'kycf_close':["ปิด", "Close", "Đóng", "បិទ", "ပိတ်ရန်", "ປິດ", "Tutup", "Tutup", "关闭"],
+  'kycf_pending':["คำขอยืนยันตัวตนอยู่ระหว่างตรวจสอบ", "Your verification is under review", "Yêu cầu đang được xét duyệt", "សំណើកំពុងត្រួតពិនិត្យ", "စိစစ်နေဆဲဖြစ်သည်", "ຄຳຂໍກຳລັງກວດສອບ", "Pengesahan sedang disemak", "Verifikasi sedang ditinjau", "认证审核中"],
+  'kycf_approved':["ข้อมูลของคุณได้รับการยืนยันแล้ว", "Your information is verified", "Thông tin đã được xác minh", "ព័ត៌មានត្រូវបានផ្ទៀងផ្ទាត់", "အချက်အလက် အတည်ပြုပြီး", "ຂໍ້ມູນຢືນຢັນແລ້ວ", "Maklumat anda disahkan", "Data Anda terverifikasi", "您的信息已通过认证"],
+  'kycf_rejected':["คำขอถูกปฏิเสธ กรุณาแก้ไขแล้วส่งใหม่", "Rejected. Please correct and resubmit", "Bị từ chối. Vui lòng sửa và gửi lại", "ត្រូវបានបដិសេធ សូមកែ ហើយផ្ញើម្តងទៀត", "ငြင်းပယ်ခံရသည်။ ပြင်ပြီး ပြန်တင်ပါ", "ຖືກປະຕິເສດ ກະລຸນາແກ້ໄຂແລ້ວສົ່ງໃໝ່", "Ditolak. Betulkan dan hantar semula", "Ditolak. Perbaiki lalu kirim ulang", "认证被拒，请修改后重新提交"],
   'loading':['กำลังโหลด...','Loading...','Đang tải...','កំពុងផ្ទុក...','တင်နေသည်...','ກຳລັງໂຫລດ...','Memuatkan...','Memuat...','加载中...'],
   // ── [PROXY v1] ข้อความ error ของ Worker/โปรxี (แปลจากข้อความไทยของ Worker ฝั่ง client — ดู tccWkErr) ──
   'wk_net':['เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่','Cannot connect to the server. Please try again.','Không thể kết nối máy chủ. Vui lòng thử lại.','មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ សូមព្យាយាមម្តងទៀត','ဆာဗာနှင့် ချိတ်ဆက်၍မရပါ။ ထပ်ကြိုးစားပါ။','ບໍ່ສາມາດເຊື່ອມຕໍ່ເຊີບເວີໄດ້ ກະລຸນາລອງໃໝ່','Tidak dapat menyambung ke pelayan. Sila cuba lagi.','Tidak dapat terhubung ke server. Silakan coba lagi.','无法连接服务器，请重试'],
@@ -10394,41 +10452,41 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 <div class="earn-modal-overlay" id="kycModal">
   <div class="earn-modal">
     <div class="earn-modal-handle"></div>
-    <div class="earn-modal-title"><span>🛡️ ยืนยันตัวตน (KYC)</span></div>
-    <div style="padding:14px 20px 4px;font-size:12px;line-height:1.5;color:var(--t2)">กรอกข้อมูลให้ตรงกับเอกสาร ทีมงานจะตรวจสอบก่อนอัปเดตโปรไฟล์ รูปถูกเก็บแบบเข้ารหัสสิทธิ์ เปิดดูได้เฉพาะทีมงานที่ได้รับอนุญาต</div>
+    <div class="earn-modal-title"><span>🛡️ <span data-i18n="kycf_title">ยืนยันตัวตน (KYC)</span></span></div>
+    <div style="padding:14px 20px 4px;font-size:12px;line-height:1.5;color:var(--t2)" data-i18n="kycf_intro">กรอกข้อมูลให้ตรงกับเอกสาร ทีมงานจะตรวจสอบก่อนอัปเดตโปรไฟล์ รูปถูกเก็บแบบเข้ารหัสสิทธิ์ เปิดดูได้เฉพาะทีมงานที่ได้รับอนุญาต</div>
     <div style="padding:6px 20px 0">
-      <div class="sec-lbl">ชื่อ-นามสกุล (ตามเอกสาร) *</div>
+      <div class="sec-lbl"><span data-i18n="kycf_name">ชื่อ-นามสกุล (ตามเอกสาร)</span> *</div>
       <input class="wlt-form-input" id="kyc-name" maxlength="80" autocomplete="off">
-      <div class="sec-lbl">วันเกิด * <span style="color:var(--t3)">(แตะที่ช่องเพื่อเลือกจากปฏิทิน)</span></div>
+      <div class="sec-lbl"><span data-i18n="kycf_dob">วันเกิด</span> * <span style="color:var(--t3)"><span data-i18n="kycf_dobhint">(แตะที่ช่องเพื่อเลือกจากปฏิทิน)</span></span></div>
       <input class="wlt-form-input" id="kyc-dob" type="date" onclick="try{this.showPicker()}catch(e){}">
-      <div class="sec-lbl">อีเมล *</div>
+      <div class="sec-lbl"><span data-i18n="kycf_email">อีเมล</span> *</div>
       <input class="wlt-form-input" id="kyc-email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="name@example.com">
-      <div class="sec-lbl">ประเภทเอกสาร *</div>
-      <select class="wlt-form-input" id="kyc-idtype"><option value="ID Card">บัตรประชาชน (ID Card)</option><option value="Passport">หนังสือเดินทาง (Passport)</option><option value="Driver License">ใบขับขี่ (Driver License)</option></select>
-      <div class="sec-lbl">เลขเอกสาร *</div>
+      <div class="sec-lbl"><span data-i18n="kycf_idtype">ประเภทเอกสาร</span> *</div>
+      <select class="wlt-form-input" id="kyc-idtype"><option value="ID Card" data-i18n="kycf_idcard">บัตรประชาชน</option><option value="Passport" data-i18n="kycf_passport">หนังสือเดินทาง</option><option value="Driver License" data-i18n="kycf_license">ใบขับขี่</option></select>
+      <div class="sec-lbl"><span data-i18n="kycf_idno">เลขเอกสาร</span> *</div>
       <input class="wlt-form-input" id="kyc-idno" maxlength="30" autocomplete="off">
 
-      <div class="sec-title" style="margin:18px 0 0">📍 ที่อยู่ปัจจุบัน</div>
-      <div class="sec-lbl">ประเทศที่พักอาศัย *</div>
+      <div class="sec-title" style="margin:18px 0 0">📍 <span data-i18n="kycf_addrsec">ที่อยู่ปัจจุบัน</span></div>
+      <div class="sec-lbl"><span data-i18n="kycf_country">ประเทศที่พักอาศัย</span> *</div>
       <select class="wlt-form-input" id="kyc-cc" onchange="_kycApplyCountry(true)"></select>
-      <input class="wlt-form-input" id="kyc-cc-other" maxlength="60" placeholder="ชื่อประเทศ (English) เช่น Germany" hidden style="margin-top:8px">
-      <div class="sec-lbl">ค้นหาที่อยู่ / สถานที่ (ไม่บังคับ — ใช้เติมช่องให้อัตโนมัติ)</div>
+      <input class="wlt-form-input" id="kyc-cc-other" data-i18n-placeholder="kycf_otherph" maxlength="60" placeholder="ชื่อประเทศ (English) เช่น Germany" hidden style="margin-top:8px">
+      <div class="sec-lbl"><span data-i18n="kycf_search">ค้นหาที่อยู่ / สถานที่ (ไม่บังคับ — ใช้เติมช่องให้อัตโนมัติ)</span></div>
       <div style="display:flex;gap:8px;position:relative">
-        <input class="wlt-form-input" id="kyc-search" autocomplete="off" placeholder="พิมพ์ชื่อถนน อาคาร หรือสถานที่..." style="flex:1">
-        <button type="button" class="kyc-mini" onclick="_kycUseMyLocation()" title="ใช้ตำแหน่งปัจจุบัน">📍 ตำแหน่งฉัน</button>
+        <input class="wlt-form-input" id="kyc-search" data-i18n-placeholder="kycf_searchph" autocomplete="off" placeholder="พิมพ์ชื่อถนน อาคาร หรือสถานที่..." style="flex:1">
+        <button type="button" class="kyc-mini" onclick="_kycUseMyLocation()" title="ใช้ตำแหน่งปัจจุบัน">📍 <span data-i18n="kycf_myloc">ตำแหน่งฉัน</span></button>
       </div>
       <div id="kyc-ac" class="kyc-ac" style="display:none"></div>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-        <button type="button" class="kyc-mini" onclick="_kycOpenMap()">🗺️ ปักหมุดบนแผนที่</button>
-        <button type="button" class="kyc-mini" id="kyc-pin-clear" onclick="_kycClearPin()" hidden>ลบหมุด</button>
+        <button type="button" class="kyc-mini" onclick="_kycOpenMap()">🗺️ <span data-i18n="kycf_pin">ปักหมุดบนแผนที่</span></button>
+        <button type="button" class="kyc-mini" id="kyc-pin-clear" onclick="_kycClearPin()" hidden><span data-i18n="kycf_unpin">ลบหมุด</span></button>
       </div>
       <div id="kyc-map" style="display:none;height:230px;border-radius:10px;margin-top:8px;overflow:hidden;background:var(--bg3)"></div>
       <div id="kyc-pin-note" style="font-size:11px;color:var(--t3);margin-top:6px"></div>
       <div id="kyc-geo-confirm" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);font-size:12px;line-height:1.5"></div>
       <input type="hidden" id="kyc-lat"><input type="hidden" id="kyc-lng">
-      <div class="sec-lbl">ที่อยู่ (บ้านเลขที่ / ถนน / อาคาร) *</div>
+      <div class="sec-lbl"><span data-i18n="kycf_a1">ที่อยู่ (บ้านเลขที่ / ถนน / อาคาร)</span> *</div>
       <input class="wlt-form-input" id="kyc-a1" maxlength="200" autocomplete="address-line1">
-      <div class="sec-lbl">ที่อยู่เพิ่มเติม (ห้อง / ชั้น / หมู่บ้าน) — ไม่บังคับ</div>
+      <div class="sec-lbl"><span data-i18n="kycf_a2">ที่อยู่เพิ่มเติม (ห้อง / ชั้น / หมู่บ้าน) — ไม่บังคับ</span></div>
       <input class="wlt-form-input" id="kyc-a2" maxlength="200" autocomplete="address-line2">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div><div class="sec-lbl" id="kyc-l-sub">แขวง/ตำบล</div><input class="wlt-form-input" id="kyc-sub" maxlength="80"></div>
@@ -10437,18 +10495,18 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <div><div class="sec-lbl" id="kyc-l-postal">รหัสไปรษณีย์ *</div><input class="wlt-form-input" id="kyc-postal" maxlength="10" autocomplete="postal-code"></div>
       </div>
 
-      <div class="sec-title" style="margin:18px 0 0">🖼️ รูปหลักฐาน</div>
-      <div class="sec-lbl">รูปเอกสารยืนยันตัวตน (หน้าที่เห็นรูป) *</div>
-      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('id',this)"><span id="kyc-lbl-id">+ เลือกรูป</span><img id="kyc-pv-id" alt="" hidden></label>
-      <div class="sec-lbl">รูปถ่ายคู่กับเอกสาร (selfie ถือเอกสาร) *</div>
-      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('selfie',this)"><span id="kyc-lbl-selfie">+ เลือกรูป</span><img id="kyc-pv-selfie" alt="" hidden></label>
-      <div class="sec-lbl">หลักฐานที่อยู่ (ใบแจ้งหนี้/statement ไม่เกิน 3 เดือน) *</div>
-      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('address',this)"><span id="kyc-lbl-address">+ เลือกรูป</span><img id="kyc-pv-address" alt="" hidden></label>
+      <div class="sec-title" style="margin:18px 0 0">🖼️ <span data-i18n="kycf_photos">รูปหลักฐาน</span></div>
+      <div class="sec-lbl"><span data-i18n="kycf_doc">รูปเอกสารยืนยันตัวตน (หน้าที่เห็นรูป)</span> *</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('id',this)"><span id="kyc-lbl-id" data-i18n="kycf_choose">+ เลือกรูป</span><img id="kyc-pv-id" alt="" hidden></label>
+      <div class="sec-lbl"><span data-i18n="kycf_selfie">รูปถ่ายคู่กับเอกสาร (selfie ถือเอกสาร)</span> *</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('selfie',this)"><span id="kyc-lbl-selfie" data-i18n="kycf_choose">+ เลือกรูป</span><img id="kyc-pv-selfie" alt="" hidden></label>
+      <div class="sec-lbl"><span data-i18n="kycf_proof">หลักฐานที่อยู่ (ใบแจ้งหนี้/statement ไม่เกิน 3 เดือน)</span> *</div>
+      <label class="kyc-slot"><input type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="_kycPick('address',this)"><span id="kyc-lbl-address" data-i18n="kycf_choose">+ เลือกรูป</span><img id="kyc-pv-address" alt="" hidden></label>
       <div id="kyc-err" style="display:none;color:var(--r);font-size:12px;margin-top:10px"></div>
     </div>
     <div class="earn-modal-footer">
-      <button class="earn-submit-btn" id="kyc-submit-btn" onclick="_kycSubmit()"><span>ส่งคำขอยืนยันตัวตน</span></button>
-      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_kycClose()"><span>ปิด</span></div>
+      <button class="earn-submit-btn" id="kyc-submit-btn" onclick="_kycSubmit()"><span data-i18n="kycf_submit">ส่งคำขอยืนยันตัวตน</span></button>
+      <div style="text-align:center;padding:14px 0 0;font-size:13px;color:var(--t2);cursor:pointer" onclick="_kycClose()"><span><span data-i18n="kycf_close">ปิด</span></span></div>
     </div>
     <div style="height:16px"></div>
   </div>
@@ -34732,9 +34790,9 @@ function _kycRenderBanner() {
   const b = document.getElementById('vf-kyc-banner'), btn = document.getElementById('vf-start-btn');
   const k = String(USER_PROFILE.kycStatus || 'none');
   let t = '', c = '';
-  if (USER_PROFILE.kycPending) { t = '⏳ คำขอยืนยันตัวตนของคุณอยู่ระหว่างตรวจสอบโดยทีมงาน'; c = 'var(--y)'; }
-  else if (k === 'rejected') { t = '❌ คำขอถูกปฏิเสธ' + (USER_PROFILE.kycNote ? ': ' + USER_PROFILE.kycNote : '') + ' — กรุณาแก้ไขแล้วส่งใหม่'; c = 'var(--r)'; }
-  else if (k === 'approved') { t = '✓ ข้อมูลของคุณได้รับการยืนยันแล้ว'; c = 'var(--g)'; }
+  if (USER_PROFILE.kycPending) { t = '⏳ ' + tccT('kycf_pending'); c = 'var(--y)'; }
+  else if (k === 'rejected') { t = '❌ ' + tccT('kycf_rejected') + (USER_PROFILE.kycNote ? ': ' + tccPickI18n(USER_PROFILE.kycNote) : ''); c = 'var(--r)'; }
+  else if (k === 'approved') { t = '✓ ' + tccT('kycf_approved'); c = 'var(--g)'; }
   if (b) { b.style.display = t ? 'block' : 'none'; b.textContent = t; b.style.color = c; }
   if (btn) { btn.disabled = !!USER_PROFILE.kycPending; btn.style.opacity = USER_PROFILE.kycPending ? '.5' : ''; btn.textContent = k === 'approved' ? 'Update identity' : (USER_PROFILE.kycPending ? 'Pending review' : 'Start now'); }
 }
@@ -34803,18 +34861,28 @@ function _kycCcFromName(name) {
   for (const c of Object.keys(KYC_CC)) { const i = KYC_CC[c]; if (c.toLowerCase() === k || i.n.toLowerCase() === k || (i.t && i.t === name) || (c === 'TH' && k === 'thai')) return c; }
   return null;
 }
-function _kycCcInit() {
-  const sel = document.getElementById('kyc-cc'); if (!sel || _kycCcInited) return; _kycCcInited = true;
-  sel.innerHTML = KYC_CC_ORDER.map(c => '<option value="' + c + '">' + (KYC_CC[c].t ? KYC_CC[c].t + ' · ' : '') + KYC_CC[c].n + '</option>').join('') + '<option value="XX">อื่นๆ / Other country…</option>';
+function _kycCountryOptions() {
+  const sel = document.getElementById('kyc-cc'); if (!sel) return;
+  const keep = sel.value, lang = (window.tccGetLang && tccGetLang()) || 'th';
+  let dn = null; try { dn = new Intl.DisplayNames([{ kh: 'km', mm: 'my', la: 'lo', zh: 'zh-CN' }[lang] || lang], { type: 'region' }); } catch (e) {}
+  sel.innerHTML = KYC_CC_ORDER.filter(c => c !== 'XX').map(c => { let n = KYC_CC[c].n; try { n = (dn && dn.of(c)) || n; } catch (e) {} return '<option value="' + c + '">' + n + '</option>'; }).join('') + '<option value="XX">' + tccT('kycf_other') + '</option>';
+  if (keep) sel.value = keep;
 }
+function _kycCcInit() {
+  if (_kycCcInited || !document.getElementById('kyc-cc')) return; _kycCcInited = true; _kycCountryOptions();
+}
+window.addEventListener('tcc_lang_changed', function () {
+  if (_kycCcInited) { _kycCountryOptions(); _kycApplyCountry(false); }
+  if (typeof USER_PROFILE !== 'undefined' && USER_PROFILE) _kycRenderBanner();
+});
 function _kycApplyCountry(clearFields) {
   const code = _kycCode(), info = _kycInfo(code);
   const other = document.getElementById('kyc-cc-other'); if (other) other.hidden = code !== 'XX';
   const th = code === 'TH';
   const L = info.lab, req = info.req || [];
   const setL = (id, txt, r) => { const e = document.getElementById(id); if (e) e.textContent = txt + (r ? ' *' : ''); };
-  setL('kyc-l-sub', L[0], false); setL('kyc-l-dist', L[1], req.indexOf('dist') > -1); setL('kyc-l-prov', L[2], req.indexOf('prov') > -1);
-  setL('kyc-l-postal', th ? 'รหัสไปรษณีย์' : 'Postal code', !!info.pcReq);
+  setL('kyc-l-sub', tccT('kycf_sub'), false); setL('kyc-l-dist', tccT('kycf_dist'), req.indexOf('dist') > -1); setL('kyc-l-prov', tccT('kycf_prov'), req.indexOf('prov') > -1);
+  setL('kyc-l-postal', tccT('kycf_postal'), !!info.pcReq);
   const pc = document.getElementById('kyc-postal');
   if (pc) { pc.placeholder = info.ph || ''; pc.maxLength = code === 'JP' || code === 'GB' || code === 'CA' ? 9 : 10; pc.inputMode = (info.pc && /^\^\\d/.test(info.pc.source)) ? 'numeric' : 'text'; }
   if (clearFields) {
@@ -34839,7 +34907,7 @@ async function _kycOpenMap(lat, lng, zoom) {
   const box = document.getElementById('kyc-map'); if (!box) return false;
   box.style.display = 'block';
   const ok = await _kycLoadLeaflet();
-  if (!ok) { box.style.display = 'none'; _kycErr('โหลดแผนที่ไม่สำเร็จ — กรอกที่อยู่เป็นข้อความได้ตามปกติ (ปักหมุดไม่บังคับ)'); return false; }
+  if (!ok) { box.style.display = 'none'; _kycErr(tccT('kyce_maperr')); return false; }
   const c = _kycInfo(_kycCode()).c || [20, 0, 2];
   const hasPin = (document.getElementById('kyc-lat')?.value || '') !== '';
   const la = lat != null ? lat : (hasPin ? Number(document.getElementById('kyc-lat').value) : c[0]);
@@ -34868,7 +34936,7 @@ function _kycSetPin(lat, lng, reverse) {
   document.getElementById('kyc-lat').value = lat.toFixed(6); document.getElementById('kyc-lng').value = lng.toFixed(6);
   _kycPlaceMarker(lat, lng);
   const clr = document.getElementById('kyc-pin-clear'); if (clr) clr.hidden = false;
-  const n = document.getElementById('kyc-pin-note'); if (n) n.textContent = '📍 ปักหมุดแล้ว: ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
+  const n = document.getElementById('kyc-pin-note'); if (n) n.textContent = tccT('kyce_pinned') + ': ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
   if (reverse) _kycPinMoved(lat, lng);
 }
 function _kycClearPin() {
@@ -34931,7 +34999,7 @@ function _kycConfirmHide() {
 }
 async function _kycPinMoved(lat, lng) {
   const box = document.getElementById('kyc-geo-confirm'); if (!box) return;
-  _kycPending = null; box.style.display = ''; box.textContent = 'กำลังค้นหาที่อยู่จากหมุด...';
+  _kycPending = null; box.style.display = ''; box.textContent = tccT('kyce_searching');
   if (_kycRevAbort) { try { _kycRevAbort.abort(); } catch (e) {} }
   _kycRevAbort = new AbortController();
   let p = null;
@@ -34941,24 +35009,24 @@ async function _kycPinMoved(lat, lng) {
   } catch (e) { if (e && e.name === 'AbortError') return; }
   if (Number(document.getElementById('kyc-lat').value).toFixed(5) !== lat.toFixed(5)) return;   // มีการเลื่อนหมุดครั้งใหม่แล้ว
   box.textContent = '';
-  if (!p) { box.textContent = 'หาที่อยู่จากหมุดนี้ไม่ได้ — กรอกช่องที่อยู่เองได้ (พิกัดหมุดยังถูกบันทึก)'; return; }
+  if (!p) { box.textContent = tccT('kyce_addrfail'); return; }
   _kycPending = p;
-  const t = document.createElement('div'); t.style.fontWeight = '600'; t.textContent = 'ที่อยู่ตามหมุด — ใช้เติมช่องที่อยู่ไหม?';
+  const t = document.createElement('div'); t.style.fontWeight = '600'; t.textContent = tccT('kyce_useq');
   const d = document.createElement('div'); d.style.margin = '4px 0'; d.textContent = p.display_name;   // ข้อความจาก OSM → textContent เท่านั้น
   box.appendChild(t); box.appendChild(d);
-  if (_kycOutside(p)) { const w = document.createElement('div'); w.style.cssText = 'color:var(--y);margin-bottom:6px'; w.textContent = '⚠️ หมุดอยู่นอกประเทศที่เลือก (' + _kycCode() + ')'; box.appendChild(w); }
+  if (_kycOutside(p)) { const w = document.createElement('div'); w.style.cssText = 'color:var(--y);margin-bottom:6px'; w.textContent = tccT('kyce_outside') + ' (' + _kycCode() + ')'; box.appendChild(w); }
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
-  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'kyc-mini gold'; ok.textContent = 'ใช้ที่อยู่นี้';
+  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'kyc-mini gold'; ok.textContent = tccT('kyce_yes');
   ok.addEventListener('click', () => { const q = _kycPending; if (!q) return; _kycFill(q); const s = document.getElementById('kyc-search'); if (s) s.value = q.display_name; _kycConfirmHide(); });
-  const no = document.createElement('button'); no.type = 'button'; no.className = 'kyc-mini'; no.textContent = 'ไม่ใช้';
+  const no = document.createElement('button'); no.type = 'button'; no.className = 'kyc-mini'; no.textContent = tccT('kyce_no');
   no.addEventListener('click', _kycConfirmHide);
   row.appendChild(ok); row.appendChild(no); box.appendChild(row);
 }
 function _kycUseMyLocation() {
-  if (!navigator.geolocation) { _kycErr('อุปกรณ์นี้ไม่รองรับการระบุตำแหน่ง'); return; }
+  if (!navigator.geolocation) { _kycErr(tccT('kyce_geoerr')); return; }
   navigator.geolocation.getCurrentPosition(async pos => {
     if (await _kycOpenMap(pos.coords.latitude, pos.coords.longitude, 17)) _kycSetPin(pos.coords.latitude, pos.coords.longitude, true);
-  }, () => _kycErr('ขอตำแหน่งไม่สำเร็จ — อนุญาตการเข้าถึงตำแหน่งในเบราว์เซอร์ หรือกดบนแผนที่เพื่อปักหมุดเอง'), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }, () => _kycErr(tccT('kyce_geoerr')), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 function _kycAcHide() { const el = document.getElementById('kyc-ac'); if (el) el.style.display = 'none'; }
 function _kycSearchInit() {
@@ -34976,7 +35044,7 @@ function _kycSearchInit() {
         _kycAcRes = (Array.isArray(data) ? data : []).map(p => ({ display_name: String(p.display_name || ''), lat: Number(p.lat), lon: Number(p.lon), address: (p.address && typeof p.address === 'object') ? p.address : {} })).filter(p => p.display_name && isFinite(p.lat) && isFinite(p.lon));
         const el = document.getElementById('kyc-ac'); if (!el) return;
         el.textContent = '';
-        if (!_kycAcRes.length) { el.style.display = 'block'; const n = document.createElement('div'); n.className = 'kyc-ac-row'; n.textContent = 'ไม่พบผลลัพธ์ — ลองคำค้นอื่น หรือปักหมุดเองบนแผนที่'; el.appendChild(n); return; }
+        if (!_kycAcRes.length) { el.style.display = 'block'; const n = document.createElement('div'); n.className = 'kyc-ac-row'; n.textContent = tccT('kyce_noresult'); el.appendChild(n); return; }
         _kycAcRes.forEach((p, i) => {
           const row = document.createElement('div'); row.className = 'kyc-ac-row'; row.textContent = '📍 ' + p.display_name;
           row.addEventListener('mousedown', ev => { ev.preventDefault(); _kycPickPlace(i); });
@@ -34995,18 +35063,18 @@ async function _kycPickPlace(i) {
   _kycAcHide(); _kycConfirmHide();
   const s = document.getElementById('kyc-search'); if (s) s.value = p.display_name;
   _kycFill(p);
-  if (_kycOutside(p)) _kycErr('⚠️ สถานที่นี้อยู่นอกประเทศที่เลือก — ตรวจสอบประเทศอีกครั้ง'); else _kycErr('');
+  if (_kycOutside(p)) _kycErr(tccT('kyce_outside')); else _kycErr('');
   if (await _kycOpenMap(p.lat, p.lon, 16)) _kycSetPin(p.lat, p.lon, false);
 }
 function _kycOpen() {
   if (!USER_PROFILE.uid) { showToast(tccT('toast_login_required_short')); return; }
-  if (USER_PROFILE.kycPending) { showToast('มีคำขอที่รอตรวจสอบอยู่แล้ว'); return; }
+  if (USER_PROFILE.kycPending) { showToast(tccT('kycf_pending')); return; }
   _kycCcInit(); _kycSearchInit();
   _KYC.files = {};
   ['id', 'selfie', 'address'].forEach(k => {
     const pv = document.getElementById('kyc-pv-' + k), lb = document.getElementById('kyc-lbl-' + k);
     if (pv) { pv.hidden = true; pv.removeAttribute('src'); }
-    if (lb) { lb.hidden = false; lb.textContent = '+ เลือกรูป'; }
+    if (lb) { lb.hidden = false; lb.textContent = tccT('kycf_choose'); }
   });
   const v = (id, x) => { const e = document.getElementById(id); if (e) e.value = x || ''; };
   v('kyc-name', USER_PROFILE.legalName); v('kyc-dob', _kycNormDobFE(USER_PROFILE.dob)); v('kyc-email', USER_PROFILE.regEmail);
@@ -35023,10 +35091,17 @@ function _kycOpen() {
 }
 
 function _kycClose() { if (_KYC.busy) return; const m = document.getElementById('kycModal'); if (m) m.classList.remove('open'); }
+function _kycChk(f) { return tccTF('kyce_check', { f: tccT('kycf_' + f) }); }
+function _kycGasMsg(msg) {   // GAS ส่ง [KYC:code] หรือ [KYC:check:field]
+  const m = String(msg).match(/\[KYC:(\w+)(?::(\w+))?\]/);
+  if (m) return m[1] === 'check' ? _kycChk(m[2]) : tccT((m[1] === 'pending' ? 'kycf_' : 'kyce_') + m[1]);
+  return String(msg).replace(/\[KYC\]\s*/, '');
+}
+window.addEventListener('tcc_lang_changed', function () { if (document.getElementById('kyc-err')) { _kycErr(''); _kycConfirmHide(); } });
 function _kycErr(t) { const e = document.getElementById('kyc-err'); if (e) { e.textContent = t; e.style.display = t ? 'block' : 'none'; } }
 function _kycCompress(file) {
   return new Promise((res, rej) => {
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return rej(new Error('รองรับเฉพาะไฟล์รูป JPG / PNG / WEBP'));
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return rej(new Error(tccT('kyce_imgbad')));
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       const MAX = 1600; let w = img.naturalWidth, h = img.naturalHeight;
@@ -35034,13 +35109,13 @@ function _kycCompress(file) {
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
       const tryQ = q => cv.toBlob(b => {
-        if (!b) return rej(new Error('แปลงรูปไม่สำเร็จ'));
+        if (!b) return rej(new Error(tccT('kyce_imgbad')));
         if (b.size > 1.5 * 1024 * 1024 && q > 0.5) return tryQ(q - 0.15);
         res(b);
       }, 'image/jpeg', q);
       tryQ(0.85);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('อ่านไฟล์รูปไม่ได้')); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error(tccT('kyce_imgbad'))); };
     img.src = url;
   });
 }
@@ -35054,7 +35129,7 @@ async function _kycPick(kind, input) {
     const pv = document.getElementById('kyc-pv-' + kind), lb = document.getElementById('kyc-lbl-' + kind);
     if (pv) { if (pv.dataset.u) URL.revokeObjectURL(pv.dataset.u); pv.dataset.u = URL.createObjectURL(blob); pv.src = pv.dataset.u; pv.hidden = false; }
     if (lb) lb.hidden = true;
-  } catch (e) { _kycErr(e.message || 'เลือกรูปไม่สำเร็จ'); }
+  } catch (e) { _kycErr(e.message || tccT('kyce_imgbad')); }
 }
 async function _kycUploadOne(kind) {
   const sg = await dbCallRaw('kycUploadSign', { kind });
@@ -35063,7 +35138,7 @@ async function _kycUploadOne(kind) {
   fd.append('file', _KYC.files[kind], 'kyc_' + kind + '.jpg');
   const res = await fetch(sg.upload_url, { method: 'POST', body: fd });
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || !j.public_id) throw new Error('อัปโหลดรูปไม่สำเร็จ' + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
+  if (!res.ok || !j.public_id) throw new Error(tccT('kyce_upload') + (j && j.error && j.error.message ? ': ' + j.error.message : ''));
   return { public_id: j.public_id, format: j.format };
 }
 async function _kycSubmit() {
@@ -35076,41 +35151,41 @@ async function _kycSubmit() {
     address_line: g('kyc-a1'), address_line2: g('kyc-a2'), subdistrict: g('kyc-sub'), district: g('kyc-dist'), province: g('kyc-prov'),
     postal_code: g('kyc-postal'), lat: g('kyc-lat'), lng: g('kyc-lng'),
   };
-  if (f.legal_name.length < 2) return _kycErr('กรุณากรอกชื่อ-นามสกุลตามเอกสาร');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob)) return _kycErr('กรุณาเลือกวันเกิดจากปฏิทิน');
-  if (!/^[^\s@,;]{1,64}@[^\s@,;]+\.[^\s@,;]{2,}$/.test(f.email)) return _kycErr('กรุณากรอกอีเมลให้ถูกต้อง');
-  if (!/^[A-Za-z0-9\- ]{5,30}$/.test(f.id_number)) return _kycErr('เลขเอกสารไม่ถูกต้อง (5-30 ตัว: A-Z, 0-9, -)');
-  if (f.country.length < 2) return _kycErr('กรุณาระบุประเทศ');
-  if (f.address_line.length < 5 || !/\p{L}/u.test(f.address_line)) return _kycErr('กรุณากรอกที่อยู่ (บ้านเลขที่ / ถนน / อาคาร) ให้ครบถ้วน');
-  if (req.indexOf('dist') > -1 && !f.district) return _kycErr('กรุณากรอก ' + info.lab[1]);
-  if (req.indexOf('prov') > -1 && !f.province) return _kycErr('กรุณากรอก ' + info.lab[2]);
-  if (!info.cityState && !f.province && !f.district) return _kycErr('กรุณากรอกจังหวัด/รัฐ หรือเมือง/อำเภอ');
+  if (f.legal_name.length < 2) return _kycErr(_kycChk('name'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob)) return _kycErr(_kycChk('dob'));
+  if (!/^[^\s@,;]{1,64}@[^\s@,;]+\.[^\s@,;]{2,}$/.test(f.email)) return _kycErr(_kycChk('email'));
+  if (!/^[A-Za-z0-9\- ]{5,30}$/.test(f.id_number)) return _kycErr(_kycChk('idno') + ' (5-30: A-Z, 0-9, -)');
+  if (f.country.length < 2) return _kycErr(_kycChk('country'));
+  if (f.address_line.length < 5 || !/\p{L}/u.test(f.address_line)) return _kycErr(_kycChk('a1'));
+  if (req.indexOf('dist') > -1 && !f.district) return _kycErr(_kycChk('dist'));
+  if (req.indexOf('prov') > -1 && !f.province) return _kycErr(_kycChk('prov'));
+  if (!info.cityState && !f.province && !f.district) return _kycErr(_kycChk('prov'));
   const pcRe = info.pc || /^[A-Za-z0-9\- ]{3,10}$/;
-  if (f.postal_code) { if (!pcRe.test(f.postal_code)) return _kycErr('รหัสไปรษณีย์ไม่ถูกต้องสำหรับประเทศนี้' + (info.ph ? ' (ตัวอย่าง ' + info.ph + ')' : '')); }
-  else if (info.pcReq) return _kycErr('กรุณากรอกรหัสไปรษณีย์');
+  if (f.postal_code) { if (!pcRe.test(f.postal_code)) return _kycErr(_kycChk('postal') + (info.ph ? ' (' + info.ph + ')' : '')); }
+  else if (info.pcReq) return _kycErr(_kycChk('postal'));
   const miss = ['id', 'selfie', 'address'].filter(k => !_KYC.files[k]);
-  if (miss.length) return _kycErr('กรุณาแนบรูปให้ครบทั้ง 3 รายการ');
+  if (miss.length) return _kycErr(tccT('kyce_photos'));
   _kycErr('');
   _KYC.busy = true;
   const btn = document.getElementById('kyc-submit-btn'), lbl = btn && btn.querySelector('span');
   if (btn) btn.disabled = true;
   try {
     const docs = {};
-    const names = { id: 'เอกสาร', selfie: 'รูปถ่ายคู่เอกสาร', address: 'หลักฐานที่อยู่' };
-    for (const k of ['id', 'selfie', 'address']) { if (lbl) lbl.textContent = 'กำลังอัปโหลด' + names[k] + '...'; docs[k] = await _kycUploadOne(k); }
-    if (lbl) lbl.textContent = 'กำลังส่งคำขอ...';
+    const names = { id: 'doc', selfie: 'selfie', address: 'proof' };
+    for (const k of ['id', 'selfie', 'address']) { if (lbl) lbl.textContent = tccTF('kyce_uploading', { f: tccT('kycf_' + names[k]) }); docs[k] = await _kycUploadOne(k); }
+    if (lbl) lbl.textContent = tccT('kyce_sending');
     await dbCallRaw('submitKyc', Object.assign({ uid: USER_PROFILE.uid, docs }, f));
     USER_PROFILE.kycPending = true; USER_PROFILE.kycNote = '';
     _KYC.files = {}; _KYC.busy = false;
     _kycClose(); _syncVerifyUi();
-    showToast('ส่งคำขอแล้ว — รอทีมงานตรวจสอบ', 'success');
+    showToast(tccT('kyce_sent'), 'success');
     _kycLoadStatus(true);
   } catch (e) {
     _KYC.busy = false;
-    _kycErr(String((e && e.message) || 'ส่งคำขอไม่สำเร็จ').replace(/^\[KYC\]\s*/, ''));
+    _kycErr(_kycGasMsg((e && e.message) || tccT('kyce_fail')));
   } finally {
     _KYC.busy = false;
-    if (btn) btn.disabled = false; if (lbl) lbl.textContent = 'ส่งคำขอยืนยันตัวตน';
+    if (btn) btn.disabled = false; if (lbl) lbl.textContent = tccT('kycf_submit');
   }
 }
 

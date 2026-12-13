@@ -5316,6 +5316,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
     <div class="mst" onclick="setMktSub(this,'all')">All</div>
     <div class="mst" onclick="setMktSub(this,'spot')">Spot</div>
     <div class="mst active" onclick="setMktSub(this,'futures')">Futures</div>
+    <div class="mst" onclick="setMktSub(this,'stocks')">Stocks</div>
     <div class="mkt-icons">
       <span class="ico" onclick="showToast('Grid View')"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>
       <span class="ico" onclick="showToast('Edit')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
@@ -16081,16 +16082,17 @@ async function loadMarketData() {
 function getCurrentMktData() {
   const cat = document.querySelector('.mct.active')?.textContent || '';
   if (cat === 'Favorites') {
-    const allData = mktSub === 'spot' ? mktSpotData : mktSub === 'all' ? [...mktData, ...mktSpotData] : mktData;
+    const allData = mktSub === 'spot' ? mktSpotData : mktSub === 'all' ? [...mktData, ...mktSpotData] : mktSub === 'stocks' ? mktData.filter(_hmIsStockRow) : mktData;   // [v4.24-HOME-STOCKS]
     return allData.filter(r => mktStars.has(r.coin));
   }
+  if (mktSub === 'stocks') return mktData.filter(_hmIsStockRow);   // [v4.24-HOME-STOCKS] หุ้น/ETF จาก dex xyz
   if (mktSub === 'spot') return mktSpotData;
   if (mktSub === 'all') return [...mktData, ...mktSpotData];
   return mktData; // futures (default)
 }
 
 // [MKT-BN] Binance-style formatters + coin names
-const _MKT_NAMES = {BTC:'Bitcoin',ETH:'Ethereum',BNB:'BNB',SOL:'Solana',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',AVAX:'Avalanche',DOT:'Polkadot',LINK:'Chainlink',MATIC:'Polygon',POL:'Polygon',LTC:'Litecoin',UNI:'Uniswap',ATOM:'Cosmos',TRX:'TRON',TON:'Toncoin',SUI:'Sui',APT:'Aptos',ARB:'Arbitrum',OP:'Optimism',INJ:'Injective',NEAR:'NEAR Protocol',FIL:'Filecoin',AAVE:'Aave',MKR:'Maker',SHIB:'Shiba Inu',kSHIB:'Shiba Inu',PEPE:'Pepe',kPEPE:'Pepe',BONK:'Bonk',kBONK:'Bonk',WIF:'dogwifhat',TRUMP:'Official Trump',HYPE:'Hyperliquid',PURR:'Purr',BOME:'BOOK OF MEME',MYX:'MYX Finance',ENA:'Ethena',TAO:'Bittensor',ONDO:'Ondo',SEI:'Sei',TIA:'Celestia',JUP:'Jupiter',PENDLE:'Pendle',RENDER:'Render',FET:'Fetch.ai',WLD:'Worldcoin',ICP:'Internet Computer',ETC:'Ethereum Classic',BCH:'Bitcoin Cash',XLM:'Stellar',ALGO:'Algorand',HBAR:'Hedera',CRV:'Curve DAO',LDO:'Lido DAO',DYDX:'dYdX',GMX:'GMX',PENGU:'Pudgy Penguins',FARTCOIN:'Fartcoin',VIRTUAL:'Virtuals Protocol',AI16Z:'ai16z',kFLOKI:'FLOKI',FLOKI:'FLOKI',kLUNC:'Terra Classic',XAU:'Gold',GOLD:'Gold',SILVER:'Silver',PLATINUM:'Platinum',PALLADIUM:'Palladium',COPPER:'Copper',TSLA:'Tesla',NVDA:'NVIDIA',AAPL:'Apple',MSFT:'Microsoft',GOOGL:'Alphabet',AMZN:'Amazon',META:'Meta',HOOD:'Robinhood',COIN:'Coinbase',MSTR:'Strategy',NFLX:'Netflix',AMD:'AMD',INTC:'Intel',PLTR:'Palantir',ORCL:'Oracle'};
+const _MKT_NAMES = {BTC:'Bitcoin',ETH:'Ethereum',BNB:'BNB',SOL:'Solana',XRP:'XRP',ADA:'Cardano',DOGE:'Dogecoin',AVAX:'Avalanche',DOT:'Polkadot',LINK:'Chainlink',MATIC:'Polygon',POL:'Polygon',LTC:'Litecoin',UNI:'Uniswap',ATOM:'Cosmos',TRX:'TRON',TON:'Toncoin',SUI:'Sui',APT:'Aptos',ARB:'Arbitrum',OP:'Optimism',INJ:'Injective',NEAR:'NEAR Protocol',FIL:'Filecoin',AAVE:'Aave',MKR:'Maker',SHIB:'Shiba Inu',kSHIB:'Shiba Inu',PEPE:'Pepe',kPEPE:'Pepe',BONK:'Bonk',kBONK:'Bonk',WIF:'dogwifhat',TRUMP:'Official Trump',HYPE:'Hyperliquid',PURR:'Purr',BOME:'BOOK OF MEME',MYX:'MYX Finance',ENA:'Ethena',TAO:'Bittensor',ONDO:'Ondo',SEI:'Sei',TIA:'Celestia',JUP:'Jupiter',PENDLE:'Pendle',RENDER:'Render',FET:'Fetch.ai',WLD:'Worldcoin',ICP:'Internet Computer',ETC:'Ethereum Classic',BCH:'Bitcoin Cash',XLM:'Stellar',ALGO:'Algorand',HBAR:'Hedera',CRV:'Curve DAO',LDO:'Lido DAO',DYDX:'dYdX',GMX:'GMX',PENGU:'Pudgy Penguins',FARTCOIN:'Fartcoin',VIRTUAL:'Virtuals Protocol',AI16Z:'ai16z',kFLOKI:'FLOKI',FLOKI:'FLOKI',kLUNC:'Terra Classic',XAU:'Gold',GOLD:'Gold',SILVER:'Silver',PLATINUM:'Platinum',PALLADIUM:'Palladium',COPPER:'Copper',TSLA:'Tesla',EWY:'iShares MSCI South Korea ETF',NBIS:'Nebius Group',MRVL:'Marvell Technology',BABA:'Alibaba',TSM:'TSMC',MU:'Micron',CRCL:'Circle',SMCI:'Super Micro Computer',AVGO:'Broadcom',QCOM:'Qualcomm',UBER:'Uber',DIS:'Disney',NVDA:'NVIDIA',AAPL:'Apple',MSFT:'Microsoft',GOOGL:'Alphabet',AMZN:'Amazon',META:'Meta',HOOD:'Robinhood',COIN:'Coinbase',MSTR:'Strategy',NFLX:'Netflix',AMD:'AMD',INTC:'Intel',PLTR:'Palantir',ORCL:'Oracle'};
 function _mktFmtPx(p) {
   if (!(p > 0)) return '—';
   let d;
@@ -16145,13 +16147,14 @@ function renderMarket() {
     const isMetal = isXyz && _isPreciousMetal(r.coin);
     const isXyzOther = isXyz && !isMetal;
     const metalIcon = isMetal ? (METAL_ICONS[r.coin] || r.coin.slice(0,2)) : null;
-    const typeTag = isSpot ? `<span class="mkt-tag spot">Spot</span>` : isMetal ? `<span class="mkt-tag metal">Metal</span>` : isXyzOther ? `<span class="mkt-tag xyz">xyz</span>` : `<span class="mkt-tag">Perp</span>`;
+    const isStockR = isXyzOther && _hmIsStockRow(r);   // [v4.24-HOME-STOCKS] หุ้น/ETF → tag "Stock" + โลโก้บริษัท
+    const typeTag = isSpot ? `<span class="mkt-tag spot">Spot</span>` : isMetal ? `<span class="mkt-tag metal">Metal</span>` : isStockR ? `<span class="mkt-tag xyz">Stock</span>` : isXyzOther ? `<span class="mkt-tag xyz">xyz</span>` : `<span class="mkt-tag">Perp</span>`;
     const nameHtml = isSpot
       ? `<span class="mkt-name">${r.coin}</span><span style="font-size:11px;color:var(--t2)">/USDC</span>${typeTag}`
       : `<span class="mkt-name">${r.coin}USDT</span>${typeTag}`;
     const color = isMetal ? '#f0b90b' : cColor(r.coin);
     const letters = isMetal ? (metalIcon||r.coin.slice(0,2)) : r.coin.slice(0,3);
-    const logo = (isMetal || isXyzOther) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
+    const logo = isStockR ? _stkLogoImg(r.coin) : (isMetal || isXyzOther) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
     const full = _MKT_NAMES[r.coin] || r.coin;
     return `<div class="mkt-row" onclick="openFromMkt('${r.coin}','${isSpot?'spot':'futures'}')">
       <div class="mkt-row-inner">
@@ -32808,6 +32811,28 @@ function _hmIsStockRow(r) {
   if (/^XYZ\d+$/.test(r.coin)) return false;      // ดัชนีของ xyz เช่น XYZ100
   return true;
 }
+// ── โลโก้หุ้น: ลองตามลำดับ → ไม่ได้ก็ใช้ตัวอักษรย่อเดิม (span ถัดจาก img) ─────────────
+//   1) Hyperliquid  app.hyperliquid.xyz/coins/xyz:TICKER.svg   (รูปแบบ HIP-3)
+//   2) FMP          financialmodelingprep.com/image-stock/TICKER.png  (โลโก้บริษัท/ETF ฟรี ไม่ต้องใช้ key)
+//   เพิ่มแหล่งใหม่ได้ใน _stkLogoSrcs ที่เดียว
+function _stkLogoSrcs(coin) {
+  const c = encodeURIComponent(coin);
+  return [
+    'https://app.hyperliquid.xyz/coins/xyz:' + c + '.svg',
+    'https://financialmodelingprep.com/image-stock/' + c + '.png'
+  ];
+}
+function _stkLogoImg(coin) {
+  if (!coin) return '';
+  const s = _stkLogoSrcs(coin);
+  return `<img src="${s[0]}" data-c="${coin}" data-i="0" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="_stkLogoErr(this)">`;
+}
+function _stkLogoErr(img) {
+  const s = _stkLogoSrcs(img.dataset.c || ''), i = (+img.dataset.i || 0) + 1;
+  if (i < s.length) { img.dataset.i = i; img.src = s[i]; return; }
+  img.style.display = 'none';
+  if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+}
 // ปุ่ม Stocks (quick action) → สลับไปแท็บ Stocks ในการ์ดตลาด แล้วเลื่อนลงไปดู
 function _hmGoStocks() {
   _hmSubTab('stocks');
@@ -32887,7 +32912,7 @@ function _hmRenderMkt() {
     const _isXyzOthR = _isXyzR && !_isMetalR;
     const color = _isMetalR ? '#f0b90b' : (_HM_COLORS[r.coin] || cColor(r.coin) || '#7b8fa6');
     const abbr  = _isMetalR ? (METAL_ICONS[r.coin] || (r.coin||'?').slice(0,2)) : (r.coin || '?').substring(0, 3);
-    const hmLogo = (_isMetalR || _isXyzOthR || !r.coin) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
+    const hmLogo = (_isXyzOthR && _hmIsStockRow(r)) ? _stkLogoImg(r.coin) : (_isMetalR || _isXyzOthR || !r.coin) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
     const chgPos = chg >= 0;
     const chgTxt = (chgPos ? '+' : '') + chg.toFixed(2) + '%';
     const chgBg  = chgPos ? 'var(--gbg)' : 'var(--rbg)';

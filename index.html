@@ -16154,7 +16154,7 @@ function renderMarket() {
       : `<span class="mkt-name">${r.coin}USDT</span>${typeTag}`;
     const color = isMetal ? '#f0b90b' : cColor(r.coin);
     const letters = isMetal ? (metalIcon||r.coin.slice(0,2)) : r.coin.slice(0,3);
-    const logo = isStockR ? _stkLogoImg(r.coin) : (isMetal || isXyzOther) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
+    const logo = isStockR ? _logoImg(r.coin, 'stock') : (isMetal || isXyzOther) ? '' : _logoImg(r.coin, isSpot ? 'spot' : 'perp');   // [v4.25-LOGO]
     const full = _MKT_NAMES[r.coin] || r.coin;
     return `<div class="mkt-row" onclick="openFromMkt('${r.coin}','${isSpot?'spot':'futures'}')">
       <div class="mkt-row-inner">
@@ -32811,28 +32811,42 @@ function _hmIsStockRow(r) {
   if (/^XYZ\d+$/.test(r.coin)) return false;      // ดัชนีของ xyz เช่น XYZ100
   return true;
 }
-// ── โลโก้หุ้น: ลองตามลำดับ → ไม่ได้ก็ใช้ตัวอักษรย่อเดิม (span ถัดจาก img) ─────────────
-//   1) Hyperliquid  app.hyperliquid.xyz/coins/xyz:TICKER.svg   (รูปแบบ HIP-3)
-//   2) FMP          financialmodelingprep.com/image-stock/TICKER.png  (โลโก้บริษัท/ETF ฟรี ไม่ต้องใช้ key)
-//   เพิ่มแหล่งใหม่ได้ใน _stkLogoSrcs ที่เดียว
-function _stkLogoSrcs(coin) {
-  const c = encodeURIComponent(coin);
-  return [
+// ── [v4.25-LOGO] โลโก้เหรียญ/หุ้น (Home + Markets) ─────────────────────────────────
+//   kind: 'perp' | 'spot' | 'stock' — ลองแหล่งตามลำดับ · ล้มทุกแหล่ง = จำไว้ (_LOGO_FAIL) แล้วไม่ยิงซ้ำ → ใช้ตัวอักษรย่อ
+//   (รายการถูก render ใหม่ทุก ~10 วิ — เดิมทุกรอบจะยิงรูปที่ 404 ซ้ำจน console เต็ม)
+//   เพิ่ม/เปลี่ยนแหล่งโลโก้ได้ใน _logoSrcs ที่เดียว
+const _LOGO_FAIL = new Set();
+const _LOGO_OK   = {};
+function _logoSrcs(coin, kind) {
+  const c = encodeURIComponent(coin), lc = String(coin).toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (kind === 'stock') return [
     'https://app.hyperliquid.xyz/coins/xyz:' + c + '.svg',
     'https://financialmodelingprep.com/image-stock/' + c + '.png'
   ];
+  if (kind === 'spot') return [
+    'https://app.hyperliquid.xyz/coins/' + c + '_spot.svg',
+    'https://app.hyperliquid.xyz/coins/' + c + '.svg',
+    'https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/128/color/' + lc + '.png'
+  ];
+  return ['https://app.hyperliquid.xyz/coins/' + c + '.svg'];
 }
-function _stkLogoImg(coin) {
+function _logoImg(coin, kind) {
   if (!coin) return '';
-  const s = _stkLogoSrcs(coin);
-  return `<img src="${s[0]}" data-c="${coin}" data-i="0" loading="lazy" alt="" referrerpolicy="no-referrer" onerror="_stkLogoErr(this)">`;
+  const k = kind + ':' + coin;
+  if (_LOGO_FAIL.has(k)) return '';
+  const s = _logoSrcs(coin, kind), i = _LOGO_OK[k] || 0;
+  return `<img src="${s[i]}" data-c="${coin}" data-k="${kind}" data-i="${i}" loading="lazy" alt="" referrerpolicy="no-referrer" onload="_logoLoaded(this)" onerror="_logoErr(this)">`;
 }
-function _stkLogoErr(img) {
-  const s = _stkLogoSrcs(img.dataset.c || ''), i = (+img.dataset.i || 0) + 1;
+function _logoLoaded(img) { _LOGO_OK[(img.dataset.k || '') + ':' + (img.dataset.c || '')] = +img.dataset.i || 0; }
+function _logoErr(img) {
+  const kind = img.dataset.k || 'perp', coin = img.dataset.c || '';
+  const s = _logoSrcs(coin, kind), i = (+img.dataset.i || 0) + 1;
   if (i < s.length) { img.dataset.i = i; img.src = s[i]; return; }
+  _LOGO_FAIL.add(kind + ':' + coin);
   img.style.display = 'none';
   if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
 }
+function _stkLogoImg(coin) { return _logoImg(coin, 'stock'); }   // เผื่อโค้ดเดิมที่เรียกชื่อนี้
 // ปุ่ม Stocks (quick action) → สลับไปแท็บ Stocks ในการ์ดตลาด แล้วเลื่อนลงไปดู
 function _hmGoStocks() {
   _hmSubTab('stocks');
@@ -32912,7 +32926,7 @@ function _hmRenderMkt() {
     const _isXyzOthR = _isXyzR && !_isMetalR;
     const color = _isMetalR ? '#f0b90b' : (_HM_COLORS[r.coin] || cColor(r.coin) || '#7b8fa6');
     const abbr  = _isMetalR ? (METAL_ICONS[r.coin] || (r.coin||'?').slice(0,2)) : (r.coin || '?').substring(0, 3);
-    const hmLogo = (_isXyzOthR && _hmIsStockRow(r)) ? _stkLogoImg(r.coin) : (_isMetalR || _isXyzOthR || !r.coin) ? '' : `<img src="https://app.hyperliquid.xyz/coins/${encodeURIComponent(r.coin)}.svg" loading="lazy" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`;
+    const hmLogo = (_isXyzOthR && _hmIsStockRow(r)) ? _logoImg(r.coin, 'stock') : (_isMetalR || _isXyzOthR || !r.coin) ? '' : _logoImg(r.coin, _isSpotR ? 'spot' : 'perp');   // [v4.25-LOGO]
     const chgPos = chg >= 0;
     const chgTxt = (chgPos ? '+' : '') + chg.toFixed(2) + '%';
     const chgBg  = chgPos ? 'var(--gbg)' : 'var(--rbg)';

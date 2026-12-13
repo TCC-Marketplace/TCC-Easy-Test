@@ -2282,6 +2282,11 @@ window.obFetchData   = function( ){ window._earlyDispatch('obFetchData',   []); 
 <script>
 (function(){
 const TCC_I18N = {
+  'wh_tracker':["ติดตามวาฬ (รายใหญ่)", "Whale Tracker", "Theo dõi cá voi", "តាមដានត្រីបាឡែន", "ဝေလငါး စောင့်ကြည့်", "ຕິດຕາມວານ (ລາຍໃຫຍ່)", "Penjejak Paus", "Pelacak Paus", "巨鲸追踪"],
+  'wh_sub':["คำสั่งซื้อขายรายใหญ่แบบเรียลไทม์", "Big trades in real time", "Lệnh lớn theo thời gian thực", "ការជួញដូរធំៗ ភ្លាមៗ", "ငွေပမာဏကြီး အရောင်းအဝယ် တိုက်ရိုက်", "ການຊື້ຂາຍລາຍໃຫຍ່ແບບສົດ", "Dagangan besar masa nyata", "Transaksi besar real-time", "实时大额交易"],
+  'wh_alert':["แจ้งเตือนวาฬ", "Whale Alert", "Cảnh báo cá voi", "ជូនដំណឹងត្រីបាឡែន", "ဝေလငါး သတိပေးချက်", "ແຈ້ງເຕືອນວານ", "Amaran Paus", "Peringatan Paus", "巨鲸提醒"],
+  'wh_feed':["แจ้งเตือนจากแหล่งภายนอก", "External alert feed", "Nguồn cảnh báo bên ngoài", "ប្រភពព័ត៌មានខាងក្រៅ", "ပြင်ပ သတင်းရင်းမြစ်", "ແຫຼ່ງຂໍ້ມູນພາຍນອກ", "Suapan amaran luar", "Umpan peringatan eksternal", "外部提醒来源"],
+  'wh_live':["สด", "LIVE", "TRỰC TIẾP", "ផ្ទាល់", "တိုက်ရိုက်", "ສົດ", "LANGSUNG", "LANGSUNG", "实时"],
   'vc_center':["ศูนย์ยืนยันตัวตน", "Verification Center", "Trung tâm xác minh", "មជ្ឈមណ្ឌលផ្ទៀងផ្ទាត់", "စိစစ်ရေးစင်တာ", "ສູນຢືນຢັນຕົວຕົນ", "Pusat Pengesahan", "Pusat Verifikasi", "认证中心"],
   'vc_upfiat':["อัปเกรดเพื่อเพิ่มวงเงินเงินตราเป็น 2M USD ต่อวัน", "Upgrade to raise your fiat limit to 2M USD daily.", "Nâng cấp để tăng hạn mức fiat lên 2M USD/ngày.", "ដំឡើងដើម្បីបង្កើនដែនកំណត់ដល់ 2M USD/ថ្ងៃ", "fiat ကန့်သတ်ချက် တစ်ရက် 2M USD သို့မြှင့်ပါ", "ອັບເກຣດເພື່ອເພີ່ມວົງເງິນເປັນ 2M USD/ມື້", "Naik taraf untuk had fiat 2M USD sehari.", "Tingkatkan limit fiat menjadi 2M USD per hari.", "升级后法币限额提高至每日 2M USD"],
   'vc_required':["สิ่งที่ต้องใช้:", "Required:", "Yêu cầu:", "តម្រូវការ៖", "လိုအပ်ချက်-", "ສິ່ງທີ່ຕ້ອງໃຊ້:", "Diperlukan:", "Diperlukan:", "所需材料："],
@@ -5405,12 +5410,12 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <div class="hm-whale-bar" onclick="_hmToggleWhaleSplit()">
     <div class="hm-whale-ico">🐋</div>
     <div class="hm-whale-txt">
-      <div class="hm-whale-title">WHALE TRACKER</div>
-      <div class="hm-whale-sub">Real-time Whale Alert · BTC / ETH / SOL / BNB / XRP</div>
+      <div class="hm-whale-title" data-i18n="wh_tracker">WHALE TRACKER</div>
+      <div class="hm-whale-sub"><span data-i18n="wh_sub">Real-time Whale Alert</span> · BTC / ETH / SOL / BNB / XRP</div>
     </div>
     <div class="hm-whale-live">
       <div class="hm-live-dot"></div>
-      <span class="hm-live-lbl">LIVE</span>
+      <span class="hm-live-lbl" data-i18n="wh_live">LIVE</span>
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4db8ff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
     </div>
   </div>
@@ -10644,7 +10649,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 .wns-half:active { background: var(--bg3); }
 .wns-half .wns-ico { font-size: 18px; }
 .wns-half .wns-lbl { font-size: 10px; font-weight: 700; color: #4db8ff; white-space: nowrap; }
-.wns-half .wns-sub { font-size: 9px; color: rgba(100,160,255,.6); white-space: nowrap; }
+.wns-half .wns-sub { font-size: 9px; color: rgba(100,160,255,.6); white-space: normal; text-align: center; line-height: 1.3; padding: 0 4px; }
 </style>
 
 <!-- ══════════════════════════════════════════
@@ -11110,13 +11115,13 @@ textarea.tc-inp{resize:vertical;min-height:72px;}
 <div class="whale-nav-split" id="whaleNavSplit">
   <div class="wns-half" onclick="openMobTgPanel()">
     <span class="wns-ico">🐋</span>
-    <span class="wns-lbl">WHALE TRACKER</span>
-    <span class="wns-sub">Real-time BTC/ETH/SOL/BNB/XRP</span>
+    <span class="wns-lbl" data-i18n="wh_tracker">WHALE TRACKER</span>
+    <span class="wns-sub"><span data-i18n="wh_sub">Real-time</span> · BTC/ETH/SOL/BNB/XRP</span>
   </div>
   <div class="wns-half" onclick="navTo('whale')">
     <span class="wns-ico">🔔</span>
-    <span class="wns-lbl">Whale Alert</span>
-    <span class="wns-sub">External Feed ›</span>
+    <span class="wns-lbl" data-i18n="wh_alert">Whale Alert</span>
+    <span class="wns-sub"><span data-i18n="wh_feed">External Feed</span> ›</span>
   </div>
 </div>
 

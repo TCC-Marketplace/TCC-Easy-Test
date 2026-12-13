@@ -5107,7 +5107,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       </div>
       <span class="hm-qa-lbl">Add Funds</span>
     </div>
-    <div class="hm-qa" onclick="showToast('Stocks — Coming Soon')">
+    <div class="hm-qa" onclick="_hmGoStocks()">
       <div class="hm-qa-ico" style="position:relative;">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="1.8" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
         <div style="position:absolute;top:-4px;right:-4px;width:10px;height:10px;background:var(--y);border-radius:50%;border:1.5px solid var(--bg);"></div>
@@ -5262,6 +5262,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <div class="hm-st active" id="hm-st-crypto" onclick="_hmSubTab('crypto')">Crypto</div>
       <div class="hm-st" id="hm-st-spot" onclick="_hmSubTab('spot')">Spot</div>
       <div class="hm-st" id="hm-st-futures" onclick="_hmSubTab('futures')">Futures</div>
+      <div class="hm-st" id="hm-st-stocks" onclick="_hmSubTab('stocks')">Stocks</div>
     </div>
     <!-- Column headers -->
     <div class="hm-col-hdr">
@@ -17856,6 +17857,20 @@ setInterval(async () => {
     S.coinPrices = d;
     mktData.forEach(r => { if(d[r.coin]) r.price = parseFloat(d[r.coin]); });
     mktSpotData.forEach(r => { if(d[r.coin]) r.price = parseFloat(d[r.coin]); });
+    // [v4.24-HOME-STOCKS] ราคาแถว xyz (หุ้น/โลหะ) — ยิง allMids ของ dex xyz เฉพาะตอนอยู่หน้า Home/Markets · ไม่แตะ S.coinPrices
+    if (currentPage === 'home' || currentPage === 'markets') {
+      try {
+        const xm = await hlPost({ type:'allMids', dex: METAL_DEX });
+        if (xm && typeof xm === 'object') {
+          mktData.forEach(r => {
+            if (!r.isMetal) return;
+            const p = parseFloat(xm['xyz:' + r.coin] ?? xm[r.coin]);
+            if (p > 0) r.price = p;
+          });
+        }
+      } catch(_xe) {}
+    }
+    if (currentPage === 'home' && typeof _hmRenderMkt === 'function') _hmRenderMkt();
     if (currentPage === 'markets') renderMarket();
     ['ETH','BTC','SOL','BNB'].forEach(c => {
       const el = document.getElementById('sdd-'+c); if(el&&d[c]) el.textContent=fmtP(parseFloat(d[c]));
@@ -32766,11 +32781,38 @@ function _hmMktTab(el, key) {
 
 function _hmSubTab(key) {
   _hmSubKey = key;
-  ['crypto','spot','futures'].forEach(k => {
+  ['crypto','spot','futures','stocks'].forEach(k => {
     const el = document.getElementById('hm-st-' + k);
     if (el) el.classList.toggle('active', k === key);
   });
   _hmRenderMkt();
+}
+
+// ── [v4.24-HOME-STOCKS] Stocks sub-tab (การ์ดตลาดหน้า Home) ──────────────────────────
+// ข้อมูลมาจาก mktData เดิม (แถว dex xyz ที่ loadMarketData() ดึงมาแล้ว) — ไม่เพิ่ม API/GAS
+// มาตรฐานตลาด: "Stocks" = หุ้นรายตัว + ETF (EWY ฯลฯ) · ไม่รวมดัชนี / โภคภัณฑ์ / โลหะ / FX
+// ที่ยังอยู่ใน Futures เหมือนเดิม · แถว xyz ทั้งหมดไม่แสดงในแท็บ Crypto (ย้ายไป Stocks / Futures)
+// ถ้า dex xyz เพิ่มสินทรัพย์ที่ไม่ใช่หุ้นตัวใหม่ → เพิ่มชื่อใน _HM_NON_STOCK ได้ที่เดียว
+const _HM_NON_STOCK = new Set([
+  'XYZ100','SP500','US500','NDX','NAS100','US100','DJI','US30','RUT','US2000','VIX','DXY',   // ดัชนี
+  'CL','WTI','BRENTOIL','BRENT','OIL','NATGAS','NG','URANIUM','WHEAT','CORN','SOY',          // โภคภัณฑ์
+  'JPY','EUR','GBP','CHF','AUD','CAD','CNH','KRW','THB'                                      // FX
+]);
+function _hmIsXyzRow(r) {
+  return !!r && r.type !== 'spot' && (r.isMetal || _isMetalCoin(r.coin));
+}
+function _hmIsStockRow(r) {
+  if (!_hmIsXyzRow(r)) return false;
+  if (_isPreciousMetal(r.coin)) return false;     // GOLD / SILVER / PLATINUM / PALLADIUM / COPPER
+  if (_HM_NON_STOCK.has(r.coin)) return false;
+  if (/^XYZ\d+$/.test(r.coin)) return false;      // ดัชนีของ xyz เช่น XYZ100
+  return true;
+}
+// ปุ่ม Stocks (quick action) → สลับไปแท็บ Stocks ในการ์ดตลาด แล้วเลื่อนลงไปดู
+function _hmGoStocks() {
+  _hmSubTab('stocks');
+  const card = document.querySelector('.hm-mkt-card');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 const _HM_COLORS = {
@@ -32804,9 +32846,15 @@ function _hmRenderMkt() {
   let data = [];
   if (_hmSubKey === 'spot')    data = [...(mktSpotData || [])];
   else if (_hmSubKey === 'all') data = [...(mktData || []), ...(mktSpotData || [])];
-  else                          data = [...(mktData || [])];  // crypto/futures
+  else if (_hmSubKey === 'stocks')  data = (mktData || []).filter(_hmIsStockRow);              // [v4.24-HOME-STOCKS] หุ้น/ETF จาก dex xyz
+  else if (_hmSubKey === 'crypto')  data = (mktData || []).filter(r => !_hmIsXyzRow(r));       // [v4.24-HOME-STOCKS] Crypto = ไม่รวมแถว xyz
+  else                          data = [...(mktData || [])];  // futures (รวมทั้งหมด)
 
   if (data.length === 0) {
+    if (_hmSubKey === 'stocks' && mktLoaded) {
+      list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--t3);font-size:12px;">No stock data</div>';
+      return;
+    }
     list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--t3);font-size:12px;"><div class="spin-sm" style="margin:0 auto 8px;"></div>Loading market data…</div>';
     return;
   }
@@ -32853,7 +32901,8 @@ function _hmRenderMkt() {
     const pillBg   = showVol ? 'var(--bg4)' : chgBg;
     const pillClr  = showVol ? 'var(--t1)'  : chgClr;
 
-    return `<div class="hm-mkt-row" onclick="navTo('markets')">
+    const _rowGo = (_hmSubKey === 'stocks') ? `openFromMkt('${r.coin}','futures')` : `navTo('markets')`;   // [v4.24-HOME-STOCKS] แถวหุ้น → เปิดหน้า Futures ของเหรียญนั้น
+    return `<div class="hm-mkt-row" onclick="${_rowGo}">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="hm-coin-av" style="background:${color}20;border:1px solid ${color}50;color:${color};">${hmLogo}<span style="color:${color};align-items:center;justify-content:center;width:100%;height:100%;display:${hmLogo?'none':'flex'}">${abbr}</span></div>
         <div>

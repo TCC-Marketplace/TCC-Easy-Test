@@ -34070,7 +34070,7 @@ async function tcApi(path, opt) {
   const canProxy = _tccPxAllowed(path);
   // คำขอที่ทำซ้ำได้ปลอดภัย (อ่านอย่างเดียว/ขอ ticket/ล็อกอิน) → สลับโปรxีได้แม้ timeout · ที่เหลือ (ส่งใบสมัคร/ถอน/เคลม) สลับเฉพาะเมื่อเชื่อมต่อไม่ได้เลย
   const idempotent = method === 'GET' || /^\/api\/(member\/|auth\/share-)/.test(path);
-  let status, body;
+  let status, body, _direct = false;
   if (canProxy && _tccPxMode() === 'proxy') {
     ({ status, body } = await _tccProxyCall(path, method, opt.body, headers));
   } else {
@@ -34078,13 +34078,22 @@ async function tcApi(path, opt) {
     const tm = setTimeout(() => ctrl.abort(), 7000);
     try {
       const r = await fetch(WORKER_URL + path, { method: method, headers: headers, body: opt.body, signal: ctrl.signal });
-      status = r.status; body = await r.json().catch(() => ({}));
+      status = r.status; body = await r.json().catch(() => ({})); _direct = true;
     } catch (e) {
       const timedOut = !!(e && e.name === 'AbortError');
       if (!canProxy || (timedOut && !idempotent)) { const ne = new Error('network'); ne.code = 'NET'; throw ne; }
       ({ status, body } = await _tccProxyCall(path, method, opt.body, headers));   // เข้า Worker ตรงไม่ได้ → ผ่าน GAS
       _tccPxSet('proxy');
     } finally { clearTimeout(tm); }
+  }
+  // [FIX-5XX] Worker ตอบ 5xx (เช่น 500 จาก /api/member/lookup) = ไม่ใช่ error เครือข่าย จึงไม่เคยสลับไปทาง GAS มาก่อน
+  //            คำขอที่ทำซ้ำได้ปลอดภัยและอยู่ใน allow-list → ลองผ่าน GAS (workerProxy) อีกทางหนึ่ง · ถ้าทางนั้นก็ 5xx ใช้ error เดิม
+  if (status >= 500) { try { console.warn('[tcApi] Worker 5xx', String(path).split('?')[0], status, body && body.error); } catch (_e) {} }
+  if (_direct && status >= 500 && canProxy && idempotent) {
+    try {
+      const px = await _tccProxyCall(path, method, opt.body, headers);
+      if (px && px.status && px.status < 500) { status = px.status; body = px.body; _tccPxSet('proxy'); }
+    } catch (_e) { /* คงผล 5xx เดิม */ }
   }
   if (status < 200 || status >= 300) {
     const e = new Error((body && body.error) || ('HTTP ' + status)); e.status = status;

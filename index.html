@@ -36800,8 +36800,15 @@ function _msgFdt(dt) {
   if (!dt) return '—';
   try {
     const d = new Date(dt);
-    return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' +
-           d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    // [MSG-LOCALE] เดิมล็อก th-TH (ปี พ.ศ. + เดือนไทย) ทุกภาษา → ใช้ locale ตามภาษาที่สมาชิกเลือก (ไทยคงรูปแบบเดิม)
+    const _lg  = (window.tccGetLang && window.tccGetLang()) || 'th';
+    const _loc = ({ th:'th-TH', en:'en-GB', vi:'vi-VN', kh:'km-KH', mm:'my-MM', la:'lo-LA', ms:'ms-MY', id:'id-ID', zh:'zh-CN' })[_lg] || 'en-GB';
+    if (_lg === 'th') {
+      return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' +
+             d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleDateString(_loc, { day: '2-digit', month: 'short', year: 'numeric', calendar: 'gregory' }) + ' ' +
+           d.toLocaleTimeString(_loc, { hour: '2-digit', minute: '2-digit', hour12: false });
   } catch (e) { return String(dt); }
 }
 

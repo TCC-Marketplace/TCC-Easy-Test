@@ -125,6 +125,7 @@ th{color:var(--mu);font-weight:400}
   <section class="pg" id="org"></section>
   <section class="pg" id="gov"></section>
   <section class="pg" id="adm"></section>
+  <div id="rqbox"></div>
   <section class="pg" id="gate"></section>
 </div>
 <div id="demo">ดูในฐานะ <select id="as"></select>
@@ -135,7 +136,7 @@ th{color:var(--mu);font-weight:400}
 <script>
 // ── ตั้งค่า ──
 // ใส่ URL ของ Web app GAS_CoFounder ที่ CF_URL · เว้นว่าง = ข้อมูลตัวอย่าง
-const CF_URL='https://script.google.com/macros/s/AKfycbwN53ipYjMOgw_ZRCPnBJ6zgyAFXe2Az5LE0FK_xTjv5lHh4WYeFEsCxIb2SYq3u2PXLw/exec';
+const CF_URL='';
 // ค่าด้านล่างเป็นค่าตั้งต้น (ใน gas จะถูกแทนที่ด้วยค่าจาก Settings ที่เซิร์ฟเวอร์ส่งมา)
 const CFG={MODE:CF_URL?'gas':'mock',URL:CF_URL,LOGIN_URL:'index.html',HOME_URL:'index.html',   // HOME_URL = หน้าที่ปุ่ม "กลับหน้าหลัก" พาไป
  
@@ -297,6 +298,8 @@ function rPf(){const el=$('#pf');
 function applyServer(d){
  if(d.now)skew=d.now-Date.now();
  if(d.cfg)Object.assign(CFG,d.cfg);
+ if(d.req)REQ=d.req;
+ if(d.bal!=null)BAL=d.bal;
  if(d.G)G=d.G;if(d.gid)GID=d.gid;if(d.role)ROLE=d.role;if(d.me)ME=d.me;
  if(d.warn)WARN=d.warn;if(d.log)AL=d.log;if(d.meP)MEP=d.meP;
  S=G[GID]||blank()}
@@ -524,10 +527,37 @@ function rAdm(){
  <div class="card"><h2>แจ้งเตือนขอบเขตกลุ่ม</h2>${wn}</div>
  <div class="card"><h2>AuditLog</h2>${al?`<div class="tw"><table><tr><th>เวลา</th><th>ผู้ทำ</th><th>กลุ่ม</th><th>รายการ</th></tr>${al}</table></div>`:'<p class="sub">ยังไม่มีรายการ</p>'}</div>`}
 
+// [REQ-v1] คำขอสร้าง/เข้ากลุ่ม (ใช้เฉพาะโหมด gas)
+let REQ={mine:null,inbox:[],groups:[]};
+const reqBtn=(a,id,t,x)=>`<button class="s" data-a="${a}" data-id="${esc(id)}"${x||''}>${t}</button>`;
+function rReqGate(){
+ if(CFG.MODE!=='gas')return'';
+ const m=REQ.mine,what=m&&(m.type==='new'?'สร้างกลุ่ม ':'เข้ากลุ่ม ')+esc(m.gn);
+ if(m&&m.st==='pending')return`<div class="card"><h2>รออนุมัติ</h2><p class="sub">คำขอ${what}</p>${reqBtn('rqx',m.id,'ยกเลิกคำขอ')}</div>`;
+ const old=esc(val('#rq_n'));
+ return(m&&m.st==='rejected'?`<div class="wn">คำขอ${what} ไม่ได้รับอนุมัติ</div>`:'')
+  +`<div class="card"><h2>ขอสร้างกลุ่มใหม่</h2><div class="fr"><input type="text" id="rq_n" maxlength="60" placeholder="ชื่อกลุ่ม" aria-label="ชื่อกลุ่ม" value="${old}"><button data-a="rqnew">ส่งคำขอ</button></div></div>`
+  +`<div class="card"><h2>ขอเข้ากลุ่ม</h2>${REQ.groups.map(g=>`<div class="fr"><span>${esc(g.name)} · ${g.n} คน</span>${reqBtn('rqjoin',g.gid,'ขอเข้า')}</div>`).join('')||'<p class="sub">ยังไม่มีกลุ่ม</p>'}</div>`}
+// [CAP-v1] โอนเข้าเงินทุน · เก็บรายการค้างไว้ส่งซ้ำด้วยรหัสเดิม (กันหักซ้ำ)
+let BAL=0;
+const pendKey=()=>'cf_tx_'+ME;
+function pend(){try{return JSON.parse(localStorage.getItem(pendKey())||'null')}catch(e){return null}}
+function setPend(v){try{v?localStorage.setItem(pendKey(),JSON.stringify(v)):localStorage.removeItem(pendKey())}catch(e){}}
+function cxCard(old){
+ if(CFG.MODE!=='gas'||ROLE!=='cf')return'';
+ const p=pend();
+ return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${BAL.toLocaleString('en-US',{maximumFractionDigits:8})} USDT</p>`
+  +(p?`<div class="wn">มีรายการค้าง ${p.amount} USDT</div><div class="fr"><button data-a="cx">ส่งรายการเดิมอีกครั้ง</button><button class="s d" data-a="cxclr">ล้างรายการค้าง</button></div>`
+  :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div>`)+'</div>'}
+function rInbox(){
+ const old=val('#cx_a');
+ const l=ROLE==='admin'||ROLE==='cf'?REQ.inbox:[];
+ $('#rqbox').innerHTML=cxCard(old)+(l.length?`<div class="card"><h2>คำขอรออนุมัติ (${l.length})</h2>${l.map(r=>`<div class="fr"><span>${esc(r.uid)} ${esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${esc(r.gn)}</span>${r.type==='new'?`<input type="text" data-rg="${esc(r.id)}" maxlength="12" placeholder="รหัสกลุ่ม" aria-label="รหัสกลุ่ม">`:''}${reqBtn('rqd',r.id,'อนุมัติ',' data-v="1"')}${reqBtn('rqd',r.id,'ปฏิเสธ')}</div>`).join('')}</div>`:'')}
+
 function rGate(){
  $('#gate').innerHTML=ROLE==='login'
   ?`<div class="card"><h2>เข้าสู่ระบบ</h2><p class="sub">หน้านี้ใช้บัญชีสมาชิก (BNB_ID) เดิม ล็อกอินที่ระบบสมาชิกก่อน แล้วกลับมาเปิดหน้านี้อีกครั้ง ระบบจะตรวจสิทธิ์ Co-founder ฝั่งเซิร์ฟเวอร์</p>${CFG.LOGIN_URL?`<p style="margin-top:10px"><a href="${esc(CFG.LOGIN_URL)}" style="color:var(--gd)">ไปล็อกอิน</a></p>`:''}</div>`
-  :`<div class="card"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p class="sub">บัญชีนี้ไม่ได้อยู่ในรายชื่อ Co-founder ที่ active ของกลุ่มใด ติดต่อแอดมินหลักเพื่อตรวจสอบ</p></div>`}
+  :`<div class="card"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p class="sub">บัญชีนี้ไม่ได้อยู่ในรายชื่อ Co-founder ที่ active ของกลุ่มใด ติดต่อแอดมินหลักเพื่อตรวจสอบ</p></div>`+rReqGate()}
 
 function cdTick(){const el=$('#cd');if(!el)return;const r=Math.max(0,S.term.e-now());
  el.innerHTML=[[Math.floor(r/D),'วัน'],[Math.floor(r%D/H),'ชม.'],[Math.floor(r%H/6e4),'นาที'],[Math.floor(r%6e4/1e3),'วินาที']]
@@ -541,7 +571,7 @@ function render(){
  $('#nav').hidden=gate;$('#tadm').hidden=ROLE!=='admin';
  const gs=$('#gsel');gs.hidden=ROLE!=='admin';
  if(ROLE==='admin')gs.innerHTML=Object.values(G).map(g=>`<option value="${esc(g.gid)}"${g.gid===GID?' selected':''}>${esc(g.group)}</option>`).join('');
- rPf();
+ rPf();rInbox();
  $('#mk').textContent=CFG.MODE==='mock'?'ข้อมูลตัวอย่าง ยังไม่เชื่อมฐานข้อมูล':'';
  if(gate){gated=true;$('#ttl').textContent='TCC Co-founder';rGate();setTab('gate');return}
  if(gated||(ROLE!=='admin'&&$('#adm').classList.contains('on'))){gated=false;setTab('ov')}
@@ -595,7 +625,21 @@ document.addEventListener('click',async e=>{
  const j=e.target.closest('[data-j]');if(j){jump(j.dataset.j);return}
  const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,k=b.dataset.k;busy=true;
  try{
-  if(a==='nom'){const v=val(`select[data-k="${k}"]`);if(!v)return;await API.call('cfNominate',{k,nominee:v});toast('เสนอชื่อแล้ว รอผู้ถูกเสนอตอบรับ')}
+  if(a==='max'){$('#cx_a').value=BAL;return}
+  else if(a==='cxclr'){if(!confirm('ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม? ล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้'))return;setPend(null)}
+  else if(a==='cx'){let p=pend();
+   if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL)return toast('ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้',1);
+    if(!confirm('โอน '+n+' USDT เข้าเงินทุน? สมาชิกถอนคืนเองไม่ได้'))return;
+    p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
+   try{await API.call('cfTransfer',Object.assign({},p))}catch(x){if(/ยอดเงินไม่พอ/.test(x.message)){setPend(null);render()}throw x}
+   setPend(null);const i=$('#cx_a');if(i)i.value='';toast('โอนเข้าเงินทุนแล้ว')}
+  else if(a==='rqnew'){const n=val('#rq_n').trim();if(!n)return toast('ใส่ชื่อกลุ่ม',1);await API.call('cfCreateRequest',{n});toast('ส่งคำขอแล้ว')}
+  else if(a==='rqjoin'){await API.call('reqJoin',{to:b.dataset.id});toast('ส่งคำขอแล้ว')}
+  else if(a==='rqx'){await API.call('reqCancel',{id:b.dataset.id});toast('ยกเลิกคำขอแล้ว')}
+  else if(a==='rqd'){const id=b.dataset.id,ok=b.dataset.v==='1',i=document.querySelector(`[data-rg="${id}"]`),newGid=i?i.value.trim():'';
+   if(ok&&i&&!newGid)return toast('ใส่รหัสกลุ่มก่อนอนุมัติ',1);
+   await API.call('reqDecide',{id,ok,newGid});toast(ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว')}
+  else if(a==='nom'){const v=val(`select[data-k="${k}"]`);if(!v)return;await API.call('cfNominate',{k,nominee:v});toast('เสนอชื่อแล้ว รอผู้ถูกเสนอตอบรับ')}
   else if(a==='resp'){await API.call('cfRespond',{k,acc:b.dataset.v==='1'});toast(b.dataset.v==='1'?'รับการเสนอชื่อแล้ว':'ปฏิเสธแล้ว')}
   else if(a==='vote'){const r=document.querySelector(`input[name="v_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);await API.call('cfVote',{k,cand:r.value});toast('ลงคะแนนแล้ว')}
   else if(a==='rvote'){const r=document.querySelector(`input[name="r_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);await API.call('cfRunVote',{k,cand:r.value});toast('ลงคะแนนรอบตัดสินแล้ว')}
@@ -629,7 +673,7 @@ if(CFG.HOME_URL)$('#bk').href=CFG.HOME_URL;else $('#bk').hidden=true;
 ctx();render();tick(true);setInterval(tick,1000);
 if(CFG.MODE==='gas'){
  const sync=()=>{if(!token()){ROLE='login';return render()}
-  if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
+  if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]')||[...document.querySelectorAll('[data-rg]')].some(i=>i.value))return;
   API.call('cfState',{}).then(()=>tick(true)).catch(x=>toast(x.message,1))};
  sync();setInterval(sync,60000);addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
 </script>

@@ -10663,6 +10663,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   border-bottom: 1px solid var(--border);
 }
 .whale-nav-split.visible { display: flex; }
+.whale-nav-split .wns-dlg { display: contents; }  /* [DSK-WHALE-POPUP] มือถือ: ไม่มีกรอบ/หัวป๊อปอัพ เหมือนเดิม */
+.whale-nav-split .wns-head { display: none; }
 .wns-half {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
@@ -11142,6 +11144,8 @@ textarea.tc-inp{resize:vertical;min-height:72px;}
 <div id="ecoP-ov" role="dialog" aria-modal="true"><div class="ecoP-box"><div class="ecoP-bar"><span id="ecoP-ttl">TCC</span><button class="ecoP-x" id="ecoP-cl" type="button">✕</button></div><iframe id="ecoP-fr" title="TCC presentation"></iframe></div></div>
 </div>
 <div class="whale-nav-split" id="whaleNavSplit">
+  <div class="wns-dlg" role="dialog" aria-label="Whale">
+  <div class="wns-head"><span class="wns-head-t">🐋 Whale</span><button type="button" class="wns-x" aria-label="Close" onclick="event.stopPropagation();_whaleSplitApply(false)">✕</button></div>
   <div class="wns-half" onclick="openMobTgPanel()">
     <span class="wns-ico">🐋</span>
     <span class="wns-lbl" data-i18n="wh_tracker">WHALE TRACKER</span>
@@ -11151,6 +11155,7 @@ textarea.tc-inp{resize:vertical;min-height:72px;}
     <span class="wns-ico">🔔</span>
     <span class="wns-lbl" data-i18n="wh_alert">Whale Alert</span>
     <span class="wns-sub"><span data-i18n="wh_feed">External Feed</span> ›</span>
+  </div>
   </div>
 </div>
 
@@ -34946,6 +34951,18 @@ function _hmToggleWhaleSplit() {
     }, 60);
   }
 }
+// [DSK-WHALE-POPUP] เดสก์ท็อป: คลิกฉากหลัง/กด Esc = ปิดป๊อปอัพ · เลือกปุ่มแล้วปิดป๊อปอัพ (ปุ่มเดิมเปิดแผง Telegram / หน้า Whale Alert ตามเดิม)
+(function () {
+  const _isDsk = () => window.matchMedia && window.matchMedia('(min-width:1200px)').matches;
+  const el = document.getElementById('whaleNavSplit');
+  if (el) el.addEventListener('click', function (e) {
+    if (!_isDsk()) return;
+    if (e.target === el || (e.target.closest && e.target.closest('.wns-half'))) _whaleSplitApply(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && _whaleSplitVisible && _isDsk()) _whaleSplitApply(false);
+  });
+})();
 window.addEventListener('resize', () => {
   if (!_whaleSplitVisible) return;
   const el = document.getElementById('whaleNavSplit');
@@ -54920,36 +54937,48 @@ render();
   #page-futures>.topbar{top:auto}  /* หน้า Futures ตั้ง position:relative ไว้แล้ว */
   .fab-refresh{bottom:24px}
   .sch-fab{bottom:24px!important}
-  /* [DSK-WHALE-SPLIT] เดิมเป็นแถบเต็มจอติดขอบล่าง ตัวอักษร 9-10px ซ้อนใต้ไอคอน (สไตล์มือถือ) → การ์ดคู่จัดกลาง ไอคอนซ้าย-ข้อความขวา */
+  /* [DSK-WHALE-POPUP] เดสก์ท็อป: กดการ์ด Whale Tracker → ป๊อปอัพกลางจอ (ฉากหลังมืด) มี 2 ปุ่ม Whale Tracker / Whale Alert */
   .whale-nav-split{
-    left:0!important;right:0!important;bottom:20px!important;
-    width:min(760px,calc(100% - 48px))!important;max-width:none!important;margin:0 auto!important;
-    gap:14px;padding:0;background:transparent;border:0;z-index:199;
+    position:fixed!important;inset:0!important;left:0!important;right:0!important;bottom:0!important;top:0!important;
+    width:auto!important;max-width:none!important;margin:0!important;height:auto;
+    align-items:center;justify-content:center;
+    background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    border:0;padding:24px;z-index:8500;
   }
+  .whale-nav-split .wns-dlg{
+    display:flex;flex-direction:column;gap:14px;
+    width:min(460px,100%);padding:20px;
+    background:var(--bg2);border:1px solid var(--dline);border-radius:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.6);
+    animation:wnsPop .18s ease-out;
+  }
+  @keyframes wnsPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .whale-nav-split .wns-head{display:flex;align-items:center;justify-content:space-between;padding:0 2px 2px}
+  .whale-nav-split .wns-head-t{font-size:16px;font-weight:800;color:var(--t1);letter-spacing:.3px}
+  .whale-nav-split .wns-x{width:32px;height:32px;border-radius:50%;border:1px solid var(--dline);background:var(--bg3);color:var(--t2);font-size:14px;cursor:pointer;line-height:1}
+  .whale-nav-split .wns-x:hover{color:var(--t1);border-color:var(--y)}
   .whale-nav-split .wns-half{
-    flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;
-    padding:14px 18px;border:1px solid rgba(30,140,255,.28);border-radius:14px;
+    flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;
+    padding:14px 18px;border:1px solid rgba(30,140,255,.28)!important;border-radius:14px;
     background:linear-gradient(120deg,#050e1f 0%,#071629 45%,#060f1e 100%);
-    box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 18px rgba(0,80,200,.12);
+    box-shadow:0 0 18px rgba(0,80,200,.12);
     position:relative;min-width:0;text-align:left;
     transition:border-color .15s,transform .15s,box-shadow .15s;
   }
-  .whale-nav-split .wns-half:last-child{border:1px solid rgba(30,140,255,.28)}
-  .whale-nav-split .wns-half:hover{border-color:rgba(77,184,255,.7);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(0,110,255,.22)}
+  .whale-nav-split .wns-half:hover{border-color:rgba(77,184,255,.7)!important;transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(0,110,255,.22)}
   .whale-nav-split .wns-half:active{transform:translateY(0)}
+  .whale-nav-split .wns-half{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:0;align-content:center}
   .whale-nav-split .wns-ico{
-    flex:none;width:44px;height:44px;border-radius:12px;font-size:23px;
+    grid-row:1/3;align-self:center;
+    width:44px;height:44px;border-radius:12px;font-size:23px;
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,#002e6e,#004fcc);box-shadow:0 0 16px rgba(0,100,255,.3);
   }
-  .whale-nav-split .wns-lbl{font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.2;white-space:nowrap}
-  .whale-nav-split .wns-sub{font-size:11px;line-height:1.35;text-align:left;padding:0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  /* ข้อความ 2 บรรทัด (label บน · sub ล่าง) ถัดจากไอคอน */
-  .whale-nav-split .wns-half{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:0;align-content:center}
-  .whale-nav-split .wns-ico{grid-row:1/3;align-self:center}
-  .whale-nav-split .wns-lbl{align-self:end}
-  .whale-nav-split .wns-sub{align-self:start}
-  html.whale-split-open #page-home{padding-bottom:calc(var(--whale-split-h,80px) + 56px)}
+  .whale-nav-split .wns-lbl{align-self:end;font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.2;white-space:nowrap}
+  .whale-nav-split .wns-sub{align-self:start;font-size:11px;line-height:1.35;text-align:left;padding:0;margin-top:2px;white-space:normal}
+  /* ป๊อปอัพไม่ดันเนื้อหาหน้าโฮม / ไม่ยกปุ่มรีเฟรช */
+  html.whale-split-open #page-home{padding-bottom:40px}
+  html.whale-split-open .fab-refresh{bottom:24px;z-index:auto}
 
   /* หน้าฟอร์ม/รายการสั้น ไม่ยืดเต็มความกว้าง */
   /* [v4.43-PROFILE-DESKTOP] #page-profile/#page-account-info/#page-verification ถอดออกจากกฎ 720px — ใช้กรอบ 1280 · 2 คอลัมน์ จากบล็อก tcc-profile-desktop (ก่อนหน้านี้กฎนี้อยู่ท้ายไฟล์จึงทับไว้) */

@@ -8030,7 +8030,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       </div>
       <div class="ast-total-value" style="margin-top:8px"><span class="ast-hideable" id="spotTotalVal">0.00</span><span class="ast-unit">USDT</span><span class="ast-arrow">▼</span></div>
       <div class="ast-usd-equiv" id="spotTotalUsd">≈ $0.00</div>
-      <div class="ast-pnl-row"><span>Today's PNL</span><span id="spotPnlRow">&nbsp;0.00 USDT</span><span>&nbsp;›</span></div>
+      <div class="ast-pnl-row"><span>Today's PNL</span><span id="spotPnlRow" style="color:var(--t2)">&nbsp;0.00 USDT (0.00%)</span><span>&nbsp;›</span></div>
     </div>
     <div class="ast-action-row">
       <button class="ast-btn-primary" onclick="astOpenDepositSheet()">Add Funds</button>
@@ -19580,6 +19580,32 @@ function getSpotTotalUSDT() {
   return total;
 }
 
+// [SPOT-PNL] Today's PNL ของ Spot = Σ ยอดเหรียญ × (ราคาปัจจุบัน − ราคา ณ เที่ยงคืนท้องถิ่น) · USDT = 0
+//   ใช้ราคาต้นวันชุดเดียวกับ Futures-Direct (_aftdDay: Hyperliquid candleSnapshot 1m, เก็บ localStorage ต่อวัน)
+//   % = PNL ÷ (มูลค่ารวม Spot − PNL) เหมือนสูตร Overview · ยังไม่มีราคาต้นวันของเหรียญไหน → ข้ามเหรียญนั้นไปก่อน (ขอราคาแล้ววาดใหม่เอง)
+//   หมายเหตุ: คิดจากยอดที่ถือ "ตอนนี้" (ไม่แยกรายการซื้อ/ขาย/ฝาก/ถอนระหว่างวัน)
+function updateSpotTodayPnl(totalUsdt) {
+  const el = document.getElementById('spotPnlRow');
+  if (!el) return;
+  try {
+    const coins = Object.keys(spotWallet).filter(c => c !== 'USDT' && (spotWallet[c].bal || 0) > 0);
+    if (typeof _aftdDayEnsure === 'function' && typeof _aftdDayLoad === 'function') { _aftdDayLoad(); _aftdDayEnsure(coins); }
+    let pnl = 0;
+    coins.forEach(c => {
+      const open = (typeof _aftdDay !== 'undefined' && _aftdDay.px) ? _aftdDay.px[c] : 0;
+      const now  = parseFloat(S?.coinPrices?.[c]) || 0;
+      if (open > 0 && now > 0) pnl += (spotWallet[c].bal || 0) * (now - open);
+    });
+    const total = (totalUsdt != null) ? totalUsdt : getSpotTotalUSDT();
+    const basis = total - pnl;
+    const pct   = basis > 0 ? (pnl / basis) * 100 : 0;
+    const sg  = pnl >= 0 ? '+' : '-';
+    const sgp = pct >= 0 ? '+' : '-';
+    el.textContent = '\u00A0' + sg + fmtNum(Math.abs(pnl), 2) + ' USDT (' + sgp + fmtNum(Math.abs(pct), 2) + '%)';
+    el.style.color = pnl > 0.004 ? 'var(--g)' : (pnl < -0.004 ? 'var(--r)' : 'var(--t2)');
+  } catch (e) { console.warn('[updateSpotTodayPnl]', e); }
+}
+
 // ── Render spot balance list ──
 function renderSpotBalanceList() {
   const listEl = document.getElementById('spotBalanceList');
@@ -19602,6 +19628,7 @@ function renderSpotBalanceList() {
   if (tv) tv.textContent = fmtM(totalUsdt);
 
   if (tu) tu.textContent = '≈ $' + fmtM(totalUsdt);
+  updateSpotTodayPnl(totalUsdt); // [SPOT-PNL]
 
   // Build rows
   const rows = [];
@@ -20928,14 +20955,11 @@ function wdStartProcCountdown(openDetailsFn, sec) {
   let left = sec;
   const c = document.getElementById('wd-proc-count');
   const x = document.getElementById('wd-proc-close');
-  const paint = () => { if (c) c.textContent = 'Opening details in ' + left + 's'; };
-  if (c) c.classList.add('on');
+  // [WD-HOLD] ไม่แสดงตัวเลขนับถอยหลัง (กันสมาชิกกังวลว่าเงินยังไม่เข้า) — ค้างหน้าสำเร็จแล้วไปหน้า Details เอง
   if (x) x.classList.add('on');
-  paint();
   _wdProcTimer = setInterval(() => {
     left--;
     if (left <= 0) { wdOpenPendingDetails(); return; }
-    paint();
   }, 1000);
 }
 function wdOpenPendingDetails() {
@@ -24213,7 +24237,6 @@ setTimeout(() => updateOverviewBalances(), 500);
     <div class="wd-proc-title" id="wd-proc-title">Withdrawal Processing</div>
     <div class="wd-proc-amount" id="wd-proc-amount">— USDT</div>
     <div class="wd-proc-est" id="wd-proc-est"></div>
-    <div class="wd-proc-count" id="wd-proc-count"></div>
   </div>
   <div class="wd-proc-footer">
     <button class="wd-proc-btn" id="wd-proc-btn" onclick="wdViewHistory()">View History</button>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
+<!-- index_CoFounder V2 (2026-12-15) · แอดมินย้ายไป admin_V18 · คู่กับ GAS_CoFounder CAP-v1.2 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
 <style>
 :root{--bg:#0e1116;--pn:#171c24;--ln:#283040;--tx:#e8e4d8;--mu:#8a93a3;--gd:#e9b949;--ok:#3fb8a8;--rd:#e5676f;color-scheme:dark}
@@ -109,22 +110,31 @@ th{color:var(--mu);font-weight:400}
 .pf small{display:block;color:var(--mu);font-size:11.5px;line-height:1.25}
 .pf .av{width:36px;height:36px;margin:0;flex:none;font-size:15px}
 .wn.bd{border-color:var(--rd)}
+/* [NOTI-v1] กล่องแจ้งเตือนของระบบเอง */
+#dlg{margin:auto;width:min(420px,92vw);background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:22px 18px;text-align:center}
+#dlg::backdrop{background:rgba(0,0,0,.65)}
+#dlg.ok{border-color:var(--ok);color:var(--tx)}#dlg.bad{border-color:var(--rd);color:var(--tx)}
+#dic{width:52px;height:52px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;border:3px solid var(--gd);color:var(--gd)}
+#dlg.ok #dic{border-color:var(--ok);color:var(--ok)}#dlg.bad #dic{border-color:var(--rd);color:var(--rd)}
+#dlg.busy #dic{border-color:var(--ln);border-top-color:var(--gd);animation:sp .8s linear infinite}
+#dmsg{white-space:pre-line;color:var(--mu);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+#dbt{display:flex;gap:8px;justify-content:center;margin-top:18px}#dbt button{min-width:110px;padding:10px 16px}
+button.ld{opacity:.6;cursor:wait}button.ld::after{content:"";display:inline-block;width:11px;height:11px;margin-left:6px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="w">
-  <div class="hd"><div class="hl"><a class="bk" id="bk" href="index.html">‹ กลับหน้าหลัก</a><h1 id="ttl">TCC Co-founder</h1></div><div class="hr"><div class="pf" id="pf" hidden></div><select id="gsel" hidden aria-label="เลือกกลุ่ม"></select></div></div>
+  <div class="hd"><div class="hl"><a class="bk" id="bk" href="index.html">‹ กลับหน้าหลัก</a><h1 id="ttl">TCC Co-founder</h1></div><div class="hr"><div class="pf" id="pf" hidden></div></div></div>
   <div class="sub" id="mk"></div>
   <nav id="nav">
     <button class="on" data-t="ov">ภาพรวม</button>
     <button data-t="org">โครงสร้างกลุ่ม</button>
     <button data-t="gov">ตำแหน่งและโหวต</button>
-    <button data-t="adm" id="tadm" hidden>จัดการ (แอดมิน)</button>
   </nav>
   <section class="pg on" id="ov"></section>
   <section class="pg" id="org"></section>
   <section class="pg" id="gov"></section>
-  <section class="pg" id="adm"></section>
   <div id="rqbox"></div>
   <section class="pg" id="gate"></section>
 </div>
@@ -132,6 +142,7 @@ th{color:var(--mu);font-weight:400}
   <button data-j="nom">เริ่มเสนอชื่อ</button><button data-j="vote">เริ่มโหวต</button><button data-j="end">จบวาระ</button><button data-j="run">จบรอบตัดสิน</button><button data-j="vac">ประธานลาออก</button><button data-j="day">+1 วัน</button>
 </div>
 <div id="ts" role="status"></div>
+<dialog id="dlg" aria-labelledby="dtt" aria-describedby="dmsg"><div id="dic" aria-hidden="true"></div><h2 id="dtt"></h2><p id="dmsg"></p><div id="dbt"></div></dialog>
 
 <script>
 // ── ตั้งค่า ──
@@ -195,9 +206,8 @@ const act=s=>s.people.filter(p=>p.on);
 const pn=id=>(S.people.find(p=>p.id===id)||{}).n||'';
 function ctx(){
  if(CFG.MODE==='mock'){
-  if(ME==='ADMIN')ROLE='admin';
-  else{const g=Object.values(G).find(x=>x.people.some(p=>p.id===ME&&p.on));
-   if(g){ROLE='cf';GID=g.gid}else ROLE='none'}}
+  const g=Object.values(G).find(x=>x.people.some(p=>p.id===ME&&p.on));
+  if(g){ROLE='cf';GID=g.gid}else ROLE='none'}
  S=G[GID]||S||blank()}
 const audit=x=>AL.push({t:now(),w:ME,g:GID,x});
 const news=(s,x)=>s.news.push({t:now(),x});
@@ -291,8 +301,8 @@ const av=(id,ph)=>{const p=S.people.find(x=>x.id===id)||{},u=p.img;   // ph=true
  return ph&&p.n?`<span class="av ph" aria-hidden="true">${esc(Array.from(String(p.n))[0]||'')}</span>`:''};
 function rPf(){const el=$('#pf');
  if(ROLE==='login'||!ME){el.hidden=true;return}
- const p=S.people.find(x=>x.id===ME),n=(p&&p.n)||MEP.n||(ME==='ADMIN'?'แอดมินหลัก':ME==='OUT'?'ผู้ใช้ทั่วไป':ME),img=(p&&p.img)||MEP.img||'',
-  role=ROLE==='admin'?'แอดมินหลัก':ROLE==='cf'?'Co-founder':'ไม่มีสิทธิ์';
+ const p=S.people.find(x=>x.id===ME),n=(p&&p.n)||MEP.n||(ME==='OUT'?'ผู้ใช้ทั่วไป':ME),img=(p&&p.img)||MEP.img||'',
+  role=ROLE==='cf'?'Co-founder':'ไม่มีสิทธิ์';
  const a=img?`<img class="av" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${esc(Array.from(String(n))[0]||'?')}</span>`;
  el.innerHTML=`<div><b>${esc(n)}</b><small>${esc(ME)} · ${role}</small></div>${a}`;el.hidden=false}
 function applyServer(d){
@@ -306,17 +316,17 @@ function applyServer(d){
 const API={async call(a,d){
  d=d||{};
  if(CFG.MODE==='gas'){
-  if(ROLE==='admin'&&!d.gid)d.gid=GID;
   if(a!=='cfState')d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  const r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-   body:JSON.stringify({action:a,data:d,token:token()})})).json();
+  let r;const unk=a==='cfState'?'':'\nไม่ทราบผลของรายการ กรุณารีเฟรชและตรวจสอบก่อนทำซ้ำ';
+  try{r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},
+   body:JSON.stringify({action:a,data:d,token:token()}),signal:AbortSignal.timeout(90000)})).json()}
+  catch(x){throw new Error((x.name==='TimeoutError'?'เซิร์ฟเวอร์ไม่ตอบภายใน 90 วินาที':x.name==='SyntaxError'?'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจการ Deploy ของ Apps Script)':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')+unk)}
   if(!r.ok){if(r.code==='auth'){ROLE='login';render()}throw new Error(r.error)}
   applyServer(r.data);return}
  mock(a,d);ctx()}};
 
 function mock(a,d){
- const cf=ROLE==='cf',ad=ROLE==='admin';
- if(a.startsWith('cf'))need(cf,'เฉพาะ Co-founder ของกลุ่ม');else need(ad,'เฉพาะแอดมินหลัก');
+ need(ROLE==='cf','เฉพาะ Co-founder ของกลุ่ม');
  const k=d.k;
  switch(a){
  case'cfNominate':{
@@ -341,43 +351,6 @@ function mock(a,d){
   need(r.el.includes(ME),'คุณไม่อยู่ในบัญชีผู้มีสิทธิ์โหวต');
   need(r.c.includes(d.cand),'ผู้สมัครไม่อยู่ในรอบตัดสิน');
   need(!r.v[ME],'ลงคะแนนรอบตัดสินแล้ว');r.v[ME]=d.cand;break}
- case'admAdd':{
-  const id=String(d.id||'').trim(),n=String(d.n||'').trim();need(id&&n,'กรอก BNB_ID และชื่อ');
-  for(const g of Object.values(G)){const p=g.people.find(x=>x.id===id);
-   if(p&&g!==S&&p.on)throw new Error('สมาชิกนี้เป็น Co-founder ของกลุ่มอื่นอยู่แล้ว (อยู่ได้กลุ่มเดียว)');}
-  const p=S.people.find(x=>x.id===id);
-  if(p)need(!p.on,'มีในกลุ่มนี้แล้ว'),p.on=true;else S.people.push({id,n,on:true});
-  audit('เพิ่ม Co-founder '+id);break}
- case'admToggle':{
-  const p=S.people.find(x=>x.id===d.id);need(p,'ไม่พบสมาชิก');p.on=!p.on;
-  if(!p.on){POS.forEach(q=>{if(S.office[q.k]===p.id)vacate(S,q.k,'พ้นจาก Co-founder')});S.noms=S.noms.filter(x=>x.id!==p.id)}
-  audit((p.on?'เปิดใช้งาน ':'พ้นจาก Co-founder ')+p.id);break}
- case'admCap':{
-  const a2=+d.a;need(S.people.some(x=>x.id===d.id),'เลือกสมาชิก');need(isFinite(a2)&&a2!==0,'ใส่จำนวนเงินที่ไม่ใช่ 0 (ติดลบ = ถอน)');
-  need(capOf(S,d.id)+a2>=-0.005,'ถอนเกินเงินทุนคงเหลือ');
-  S.cap.push({id:d.id,a:a2,t:now(),note:String(d.note||'').slice(0,80)});audit('เงินทุน '+d.id+' '+(a2>0?'+':'')+a2);break}
- case'admSet':{
-  const pct=+d.pct/100,pos={};let sum=0;
-  need(pct>=0&&pct<=1,'% ของก้อน 40% ต้องอยู่ระหว่าง 0–100');
-  POS.forEach(p=>{const v=+d.pos[p.k]/100;need(v>=0&&v<=1,'% ตำแหน่งไม่ถูกต้อง');pos[p.k]=v;sum+=v});
-  need(sum<=1,'ผลรวม % ตำแหน่งเกิน 100% ของก้อน Co-founder');
-  const from=Date.parse((d.from||'')+'T00:00:00+07:00');need(isFinite(from),'ระบุวันที่เริ่มมีผล');
-  S.sets=S.sets.filter(x=>x.from!==from).concat({from,pct,pos}).sort((x,y)=>x.from-y.from);audit('แก้ Settings กลุ่ม '+S.gid+' มีผล '+d.from);break}
- case'admCfg':{
-  const c=d.cfg;need(c.NOM>c.VOTE&&c.VOTE>=1&&c.RUN>=0.25,'ช่วงเวลาไม่ถูกต้อง (เสนอชื่อ > โหวต ≥ 1 วัน)');
-  need(c.QUORUM>=0&&c.QUORUM<=1,'เกณฑ์ผู้ใช้สิทธิ์ต้อง 0–100%');
-  Object.assign(CFG,c);audit('แก้ค่ากลาง election');break}
- case'admVacate':need(S.office[k],'ตำแหน่งว่างอยู่แล้ว');vacate(S,k,'แอดมินปลด/ลาออก');audit('ปลด '+posName(k));break;
- case'admSetOffice':{
-  if(!d.id){need(S.office[k],'ตำแหน่งว่างอยู่แล้ว');setOffice(S,k,null,now())}
-  else{need(S.people.some(x=>x.id===d.id&&x.on),'ต้องเป็น Co-founder active ของกลุ่ม');
-   need(!CFG.ONE_POS||!POS.some(p=>p.k!==k&&S.office[p.k]===d.id),'คนนี้ถือตำแหน่งอื่นอยู่แล้ว (1 คน 1 ตำแหน่ง)');
-   setOffice(S,k,d.id,now());delete S.by[k]}
-  news(S,'แอดมินกำหนด '+posName(k)+': '+(d.id?pn(d.id):'ว่าง'));audit('กำหนด '+posName(k)+' = '+(d.id||'ว่าง'));break}
- case'admVoid':{
-  need(S.last&&!S.last.void&&S.last.prev,'ไม่มีผลรอบก่อนให้ยกเลิก');
-  POS.forEach(p=>{const o=S.last.prev[p.k]||null;if(o!==(S.office[p.k]||null))setOffice(S,p.k,o,now())});
-  S.last.void=true;news(S,'แอดมินยกเลิกผลรอบ '+S.last.l+' คืนตำแหน่งเดิม');audit('ยกเลิกผลรอบ '+S.last.l);break}
  default:throw new Error('ไม่รู้จัก action '+a)}}
 
 // ── แสดงผล ──
@@ -402,7 +375,7 @@ function rOv(){
   <div class="rw"><span>ส่วนประจำตำแหน่ง${mine.length?' ('+esc(mine.map(p=>p.n).join(', '))+')':''}</span><b>${f(my.pos)}</b></div>
   <div class="rw tt"><span>รวมประมาณการของฉัน</span><b>${f(my.tot)} USDT</b></div>
   <p class="sub" style="margin-top:8px">ประมาณการ ไม่ใช่ยอดจ่ายจริง · ${CFG.INC_FEE?'รวม':'ไม่รวม'}ค่าธรรมเนียมเทรดในฐานคำนวณ · ส่วนของตำแหน่งที่ว่างย้อนกลับไปแบ่งตามเงินทุน · % ใช้ตามค่าที่มีผลตั้งแต่ ${fdt(k.c.from)}</p></div>`
- :`<div class="card"><p class="sub">มุมมองแอดมิน ${esc(S.group)} · ดูส่วนแบ่งรายคนได้ในแท็บ "จัดการ"</p></div>`}
+ :''}
  <div class="card"><h2>รายได้แยกตามแพลตฟอร์ม</h2>${ov.src.map(x=>{const out=x.fee&&!CFG.INC_FEE;
   return`<div class="bar${out?' out':''}"><span>${esc(x.n)}${out?' · ไม่รวมในฐานคำนวณ':''}</span><i style="width:${x.v/all*100}%"></i><em>${f(x.v)}</em></div>`}).join('')||'<p class="sub">ยังไม่มีข้อมูล</p>'}</div>
  <div class="card"><h2>รายได้ก้อน 40% รายเดือน (พัน USDT)</h2><div class="mo">${ov.mo.map(([m,v])=>`<div>${v}<i style="height:${v/mx*75}%"></i>${m}</div>`).join('')}</div>
@@ -422,7 +395,6 @@ function rOrg(){const[a,b,...c]=POS,ov=S.ov,hs=S.hist.slice().sort((x,y)=>y.s-x.
  <div class="card"><h2>ประวัติผู้ถือตำแหน่ง</h2>${hs.length?`<div class="tw"><table><tr><th>ตำแหน่ง</th><th>ผู้ถือ</th><th>ตั้งแต่</th><th>ถึง</th></tr>${hs.map(h=>`<tr><td>${posName(h.k)}</td><td>${esc(pn(h.id))}</td><td>${fdt(h.s)}</td><td>${h.e?fdt(h.e):'ปัจจุบัน'}</td></tr>`).join('')}</table></div>`:'<p class="sub">ยังไม่มีประวัติ</p>'}</div>`}
 
 function myBox(){
- if(ROLE!=='cf')return`<div class="card"><h2>มุมมองแอดมิน</h2><p class="sub">แอดมินไม่มีสิทธิ์เสนอชื่อหรือโหวต · ดูสถานะได้ ปรับตำแหน่งได้ที่แท็บ "จัดการ" (ทุกครั้งบันทึก AuditLog)</p></div>`;
  const hold=POS.filter(p=>S.office[p.k]===ME).map(p=>p.n),
   pend=POS.filter(p=>S.noms.some(x=>x.k===p.k&&x.id===ME&&x.st==='pend')),
   acc=POS.filter(p=>S.noms.some(x=>x.k===p.k&&x.id===ME&&x.st==='acc')),
@@ -474,59 +446,6 @@ function rGov(){const t=S.term,ph=termPh(),
  +myBox()+(nw.length?`<div class="card nw"><h2>ประกาศ</h2>${nw.map(n=>`<p>${esc(n.x)} <span class="sub">${fd(n.t)}</span></p>`).join('')}</div>`:'')
  +POS.map(posCard).join('')+lastBox()}
 
-// ── ตรวจความถูกต้องของกลุ่ม · สมาชิก · เงินทุน (จากข้อมูลที่เซิร์ฟเวอร์ส่งให้แอดมิน) ──
-function chk(){const o=[],bd=x=>o.push(['bd',x]),wr=x=>o.push(['wr',x]),on={};
- Object.values(G).forEach(g=>{const A=act(g),ids=new Set(g.people.map(p=>p.id));
-  if(!A.length)wr(`กลุ่ม ${g.gid}: ยังไม่มี Co-founder active · ยอดรายเดือนจะเป็น 0 และยังไม่ล็อก snapshot จนกว่าจะเพิ่มสมาชิก`);
-  A.forEach(p=>(on[p.id]=on[p.id]||[]).push(g.gid));
-  const c=g.sets.slice().sort((a,b)=>b.from-a.from).find(x=>x.from<=now())||g.sets[0],ps=POS.reduce((a,p)=>a+(c.pos[p.k]||0),0);
-  if(ps>1.0000001)bd(`กลุ่ม ${g.gid}: ผลรวม % ตำแหน่ง ${pt(ps)} เกิน 100% ของก้อน Co-founder`);
-  if(A.length&&!c.pct)wr(`กลุ่ม ${g.gid}: % Co-founder = 0 ก้อน Co-founder จึงเป็น 0 (ตั้งในการ์ด % ของกลุ่ม)`);
-  g.cap.forEach(x=>{if(!ids.has(x.id))bd(`กลุ่ม ${g.gid}: มีรายการเงินทุนของ ${x.id} ที่ไม่อยู่ในรายชื่อกลุ่ม`)});
-  g.people.forEach(p=>{const cp=capOf(g,p.id);
-   if(cp<-0.005)bd(`${g.gid}/${p.id} ${p.n}: เงินทุนติดลบ ${f(cp)}`);
-   if(p.on&&cp<=0.005)wr(`${g.gid}/${p.id} ${p.n}: ยังไม่มีเงินทุน (ส่วนตามทุน = 0)`);
-   if(!p.on&&cp>0.005)wr(`${g.gid}/${p.id} ${p.n}: พ้นแล้วแต่ยังมีเงินทุนคงเหลือ ${f(cp)} (ไม่นับเข้าฐานแบ่ง)`);
-   if(!String(p.n||'').trim()||p.n===p.id)wr(`${g.gid}/${p.id}: ยังไม่มีชื่อแสดง`)});
-  POS.forEach(p=>{const h=g.office[p.k];if(h&&!A.some(x=>x.id===h))bd(`กลุ่ม ${g.gid}: ${p.n} ถูกถือโดยผู้ที่ไม่ active (${h})`)});
-  if(g.capTot!=null){const s=A.reduce((a,p)=>a+capOf(g,p.id),0);if(Math.abs(s-g.capTot)>0.005)bd(`กลุ่ม ${g.gid}: เงินทุนรวมจากเซิร์ฟเวอร์ ${f(g.capTot)} ไม่เท่าผลรวม ledger ${f(s)}`)}});
- Object.entries(on).forEach(([id,gs])=>{if(gs.length>1)bd(`${id} active ในหลายกลุ่ม: ${gs.join(', ')} (ต้องอยู่ได้กลุ่มเดียว)`)});
- return o}
-
-function rAdm(){
- const k=calc(S),c=k.c,today=new Date(now()+TZ).toISOString().slice(0,10),cap=S.cap.slice().sort((a,b)=>b.t-a.t).slice(0,8);
- const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${esc(g.gid)}</td><td>${esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${g.ov.teams}</td><td class="n">${g.ov.mem}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
- const mem=S.people.map(p=>{const v=k.per(p.id),h=POS.filter(q=>S.office[q.k]===p.id).map(q=>q.n).join(', ');
-  return`<tr><td>${esc(p.id)}</td><td>${av(p.id,1)}${esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${p.on?f(v.pos):'—'}</td><td class="n">${p.on?f(v.tot):'—'}</td><td>${esc(h)||'—'}</td><td><button class="s ${p.on?'d':'g'}" data-a="tgl" data-id="${esc(p.id)}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
- const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${fdt(x.from)}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
- const wn=WARN.map(w=>`<div class="wn"><b>${esc(w.t)}</b> · กลุ่ม ${esc(w.g)}<br>${esc(w.x)}</div>`).join('')||'<p class="sub">ไม่พบความผิดปกติ</p>';
- const al=AL.slice(-12).reverse().map(a=>`<tr><td>${fd(a.t)}</td><td>${esc(a.w)}</td><td>${esc(a.g)}</td><td>${esc(a.x)}</td></tr>`).join('');
- const ck=chk(),ckh=ck.length?ck.map(([t,x])=>`<div class="wn ${t}">${t==='bd'?'❌':'⚠️'} ${esc(x)}</div>`).join(''):'<p class="ok">✔ ไม่พบความผิดปกติในกลุ่ม สมาชิก และเงินทุน</p>';
- $('#adm').innerHTML=`<div class="card"><h2>ตรวจสอบความถูกต้อง (กลุ่ม · สมาชิก · เงินทุน)</h2>${ckh}<p class="sub" style="margin-top:6px">ตรวจจากข้อมูลที่เซิร์ฟเวอร์ส่งมา อัปเดตทุกครั้งที่บันทึก · ตรวจลึกกับชีตจริง (เช่น BNB_ID มีใน Members ไหม) รัน cfCheck() ใน Apps Script</p></div>
- <div class="card"><h2>ทุกกลุ่ม (เฉพาะแอดมินหลัก)</h2><div class="tw"><table><tr><th>group_id</th><th>ชื่อ</th><th class="n">CF</th><th class="n">เงินทุน</th><th class="n">ทีม</th><th class="n">สมาชิก</th><th class="n">รายได้ 40%</th><th class="n">ก้อน CF</th></tr>${gs}</table></div>
-  <p class="sub" style="margin-top:6px">แต่ละกลุ่มแยกกันเด็ดขาด ไม่รวมยอดข้ามกลุ่ม · เลือกกลุ่มที่ดูได้จากเมนูมุมขวาบน · นับขอบเขตด้วยสายทีมอย่างเดียว (ยังไม่รวม ReferrerId รอยืนยัน)</p></div>
- ${CFG.MODE==='gas'?'<div class="card"><h2>สร้างกลุ่มใหม่</h2><div class="fr"><input type="text" id="g_id" placeholder="รหัสกลุ่ม เช่น A (ขึ้นต้นด้วยตัวอักษร)" aria-label="รหัสกลุ่ม" maxlength="12"><input type="text" id="g_n" placeholder="ชื่อกลุ่ม" aria-label="ชื่อกลุ่ม"><button data-a="grp">สร้าง</button></div></div>':''}
- <div class="card"><h2>Co-founder ${esc(S.group)}</h2><div class="tw"><table><tr><th>BNB_ID</th><th>ชื่อ</th><th>สถานะ</th><th class="n">เงินทุน</th><th class="n">สัดส่วน</th><th class="n">ตามทุน</th><th class="n">ตำแหน่ง</th><th class="n">รวม</th><th>ตำแหน่งที่ถือ</th><th></th></tr>${mem}</table></div>
-  <h3>เพิ่ม Co-founder (อยู่ได้กลุ่มเดียว)</h3><div class="fr"><input type="text" id="cf_id" placeholder="BNB_ID" aria-label="BNB_ID">${CFG.MODE==='mock'?'<input type="text" id="cf_n" placeholder="ชื่อที่แสดง" aria-label="ชื่อ">':''}<button data-a="addcf">เพิ่ม</button></div></div>
- <div class="card"><h2>เงินทุน (ledger เพิ่มได้อย่างเดียว)</h2>
-  <div class="fr"><select id="cp_id" aria-label="สมาชิก">${act(S).map(p=>`<option value="${esc(p.id)}">${esc(p.n)} (${f(capOf(S,p.id))})</option>`).join('')}</select><input type="number" id="cp_a" placeholder="USDT (ติดลบ = ถอน)" aria-label="จำนวนเงิน"><input type="text" id="cp_n" placeholder="หมายเหตุ" aria-label="หมายเหตุ"><button data-a="cap">บันทึก</button></div>
-  <div class="tw" style="margin-top:10px"><table><tr><th>วันที่</th><th>สมาชิก</th><th>รายการ</th><th class="n">USDT</th></tr>${cap.map(x=>`<tr><td>${fdt(x.t)}</td><td>${esc(pn(x.id))}</td><td>${esc(x.note)}</td><td class="n">${x.a>0?'+':''}${f(x.a)}</td></tr>`).join('')}</table></div></div>
- <div class="card"><h2>% ของ ${esc(S.group)} (ตั้งทีหลังได้ มีผลตามวันที่)</h2>
-  <div class="f2"><label>% Co-founder จากก้อน 40%<input type="number" id="st_pct" min="0" max="100" step="0.01" value="${+(c.pct*100).toFixed(2)}"></label>
-  ${POS.map(p=>`<label>${p.n} (% ของก้อน CF)<input type="number" data-sp="${p.k}" min="0" max="100" step="0.01" value="${+((c.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
-  <label>เริ่มมีผล<input type="date" id="st_from" value="${today}"></label></div><button data-a="set">บันทึกเป็นเวอร์ชันใหม่</button>
-  <div class="tw" style="margin-top:10px"><table><tr><th>มีผลตั้งแต่</th><th class="n">CF</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${hist}</table></div></div>
- <div class="card"><h2>ค่ากลางการเลือกตั้งและฐานคำนวณ (ทุกกลุ่ม)</h2>
-  <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="c_nom" min="1" value="${CFG.NOM}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="c_vote" min="1" value="${CFG.VOTE}"></label><label>รอบตัดสิน (วัน)<input type="number" id="c_run" min="0.25" step="0.25" value="${CFG.RUN}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="c_q" min="0" max="100" value="${CFG.QUORUM*100}"></label>
-  <label class="ck"><input type="checkbox" id="c_self"${CFG.SELF_VOTE?' checked':''}>โหวตให้ตัวเองได้</label><label class="ck"><input type="checkbox" id="c_one"${CFG.ONE_POS?' checked':''}>1 คนถือได้ 1 ตำแหน่ง</label><label class="ck"><input type="checkbox" id="c_fee"${CFG.INC_FEE?' checked':''}>รวมค่าธรรมเนียมเทรด Easy ในฐานคำนวณ</label></div>
-  <button data-a="cfg">บันทึก</button></div>
- <div class="card"><h2>ตำแหน่ง (แก้ไข/ปลด/ยกเลิกผล — บันทึก AuditLog ทุกครั้ง)</h2>
-  ${POS.map(p=>`<div class="rw"><span>${p.i} ${p.n}: <b>${S.office[p.k]?esc(pn(S.office[p.k])):'ว่าง'}</b>${S.by[p.k]?'<span class="tag">เลือกซ่อม</span>':''}</span>
-  <span class="fr"><select data-o="${p.k}" aria-label="ผู้ถือ ${p.n}"><option value="">ว่าง</option>${act(S).map(x=>`<option value="${esc(x.id)}"${S.office[p.k]===x.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select><button class="s g" data-a="sof" data-k="${p.k}">กำหนด</button>${S.office[p.k]?`<button class="s d" data-a="vac" data-k="${p.k}">ปลด + เลือกซ่อม</button>`:''}</span></div>`).join('')}
-  ${S.last&&!S.last.void?`<div style="margin-top:10px"><button class="d" data-a="void">ยกเลิกผลรอบ ${esc(S.last.l)} (คืนตำแหน่งเดิม)</button></div>`:''}</div>
- <div class="card"><h2>แจ้งเตือนขอบเขตกลุ่ม</h2>${wn}</div>
- <div class="card"><h2>AuditLog</h2>${al?`<div class="tw"><table><tr><th>เวลา</th><th>ผู้ทำ</th><th>กลุ่ม</th><th>รายการ</th></tr>${al}</table></div>`:'<p class="sub">ยังไม่มีรายการ</p>'}</div>`}
-
 // [REQ-v1] คำขอสร้าง/เข้ากลุ่ม (ใช้เฉพาะโหมด gas)
 let REQ={mine:null,inbox:[],groups:[]};
 const reqBtn=(a,id,t,x)=>`<button class="s" data-a="${a}" data-id="${esc(id)}"${x||''}>${t}</button>`;
@@ -551,8 +470,8 @@ function cxCard(old){
   :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div>`)+'</div>'}
 function rInbox(){
  const old=val('#cx_a');
- const l=ROLE==='admin'||ROLE==='cf'?REQ.inbox:[];
- $('#rqbox').innerHTML=cxCard(old)+(l.length?`<div class="card"><h2>คำขอรออนุมัติ (${l.length})</h2>${l.map(r=>`<div class="fr"><span>${esc(r.uid)} ${esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${esc(r.gn)}</span>${r.type==='new'?`<input type="text" data-rg="${esc(r.id)}" maxlength="12" placeholder="รหัสกลุ่ม" aria-label="รหัสกลุ่ม">`:''}${reqBtn('rqd',r.id,'อนุมัติ',' data-v="1"')}${reqBtn('rqd',r.id,'ปฏิเสธ')}</div>`).join('')}</div>`:'')}
+ const l=ROLE==='cf'?REQ.inbox:[];
+ $('#rqbox').innerHTML=cxCard(old)+(l.length?`<div class="card"><h2>คำขอรออนุมัติ (${l.length})</h2>${l.map(r=>`<div class="fr"><span>${esc(r.uid)} ${esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${esc(r.gn)}</span>${reqBtn('rqd',r.id,'อนุมัติ',' data-v="1"')}${reqBtn('rqd',r.id,'ปฏิเสธ')}</div>`).join('')}</div>`:'')}
 
 function rGate(){
  $('#gate').innerHTML=ROLE==='login'
@@ -568,18 +487,31 @@ function setTab(id){document.querySelectorAll('nav button,.pg').forEach(x=>x.cla
 let gated=false;
 function render(){
  const gate=ROLE==='none'||ROLE==='login';
- $('#nav').hidden=gate;$('#tadm').hidden=ROLE!=='admin';
- const gs=$('#gsel');gs.hidden=ROLE!=='admin';
- if(ROLE==='admin')gs.innerHTML=Object.values(G).map(g=>`<option value="${esc(g.gid)}"${g.gid===GID?' selected':''}>${esc(g.group)}</option>`).join('');
+ $('#nav').hidden=gate;
  rPf();rInbox();
  $('#mk').textContent=CFG.MODE==='mock'?'ข้อมูลตัวอย่าง ยังไม่เชื่อมฐานข้อมูล':'';
  if(gate){gated=true;$('#ttl').textContent='TCC Co-founder';rGate();setTab('gate');return}
- if(gated||(ROLE!=='admin'&&$('#adm').classList.contains('on'))){gated=false;setTab('ov')}
+ if(gated){gated=false;setTab('ov')}
  $('#ttl').textContent='TCC Co-founder '+S.group;
- rOv();rOrg();rGov();if(ROLE==='admin')rAdm();else $('#adm').innerHTML='';
+ rOv();rOrg();rGov();
  cdTick()}
 
-function toast(m,bad){const t=$('#ts');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='',3200)}
+function toast(m,bad){const t=$('#ts');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='',bad?6000:3200)}
+
+// ── [NOTI-v1] ยืนยัน · กำลังทำงาน · ผลลัพธ์ ──
+let dres=null;   // resolver ของกล่องยืนยันที่เปิดอยู่
+function dlg(type,title,msg,btns){const d=$('#dlg');d.className=type;
+ $('#dic').textContent={ask:'?',ok:'✓',bad:'✕',busy:''}[type];$('#dtt').textContent=title;$('#dmsg').textContent=msg||'';
+ $('#dbt').replaceChildren(...(btns||[]).map(([t,c,fn])=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className=c;x.onclick=fn;return x}));
+ if(!d.open)d.showModal();const first=$('#dbt button');if(first)first.focus()}
+function answer(v){const fn=dres;dres=null;$('#dlg').close();if(fn)fn(v)}
+const ask=(title,msg,okText,danger)=>new Promise(res=>{dres=res;dlg('ask',title,msg,[['ยกเลิก','g',()=>answer(false)],[okText||'ยืนยัน',danger?'d':'',()=>answer(true)]])});
+const done=(title,msg)=>dlg('ok',title,msg,[['ตกลง','',()=>$('#dlg').close()]]);
+const fail=(title,msg)=>dlg('bad',title,msg,[['ปิด','g',()=>$('#dlg').close()]]);
+$('#dlg').addEventListener('cancel',e=>{const c=$('#dlg').className;if(c==='busy')e.preventDefault();else if(c==='ask'){e.preventDefault();answer(false)}});
+function errText(m){
+ if(/EASY_URL/.test(m))return m+'\nเซิร์ฟเวอร์ Co-founder ยังไม่ได้ตั้งค่าเชื่อมต่อกับ TCC Easy กรุณาแจ้งแอดมิน';
+ return m}
 
 let sig='';
 function tick(force){
@@ -624,58 +556,41 @@ document.addEventListener('click',async e=>{
  if(t){setTab(t.dataset.t);return}
  const j=e.target.closest('[data-j]');if(j){jump(j.dataset.j);return}
  const b=e.target.closest('[data-a]');if(!b||busy)return;const a=b.dataset.a,k=b.dataset.k;busy=true;
+ const go=()=>{b.classList.add('ld');b.disabled=true;dlg('busy','กำลังดำเนินการ…','กรุณารอสักครู่ อย่าปิดหรือรีเฟรชหน้านี้')};
+ const call=(x,d)=>{go();return API.call(x,d)};
  try{
   if(a==='max'){$('#cx_a').value=BAL;return}
-  else if(a==='cxclr'){if(!confirm('ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม? ล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้'))return;setPend(null)}
+  else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
   else if(a==='cx'){let p=pend();
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL)return toast('ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้',1);
-    if(!confirm('โอน '+n+' USDT เข้าเงินทุน? สมาชิกถอนคืนเองไม่ได้'))return;
+    if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้','ยืนยันโอน'))return;
     p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
-   try{await API.call('cfTransfer',Object.assign({},p))}catch(x){if(/ยอดเงินไม่พอ/.test(x.message)){setPend(null);render()}throw x}
-   setPend(null);const i=$('#cx_a');if(i)i.value='';toast('โอนเข้าเงินทุนแล้ว')}
-  else if(a==='rqnew'){const n=val('#rq_n').trim();if(!n)return toast('ใส่ชื่อกลุ่ม',1);await API.call('cfCreateRequest',{n});toast('ส่งคำขอแล้ว')}
-  else if(a==='rqjoin'){await API.call('reqJoin',{to:b.dataset.id});toast('ส่งคำขอแล้ว')}
-  else if(a==='rqx'){await API.call('reqCancel',{id:b.dataset.id});toast('ยกเลิกคำขอแล้ว')}
-  else if(a==='rqd'){const id=b.dataset.id,ok=b.dataset.v==='1',i=document.querySelector(`[data-rg="${id}"]`),newGid=i?i.value.trim():'';
-   if(ok&&i&&!newGid)return toast('ใส่รหัสกลุ่มก่อนอนุมัติ',1);
-   await API.call('reqDecide',{id,ok,newGid});toast(ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว')}
-  else if(a==='nom'){const v=val(`select[data-k="${k}"]`);if(!v)return;await API.call('cfNominate',{k,nominee:v});toast('เสนอชื่อแล้ว รอผู้ถูกเสนอตอบรับ')}
-  else if(a==='resp'){await API.call('cfRespond',{k,acc:b.dataset.v==='1'});toast(b.dataset.v==='1'?'รับการเสนอชื่อแล้ว':'ปฏิเสธแล้ว')}
-  else if(a==='vote'){const r=document.querySelector(`input[name="v_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);await API.call('cfVote',{k,cand:r.value});toast('ลงคะแนนแล้ว')}
-  else if(a==='rvote'){const r=document.querySelector(`input[name="r_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);await API.call('cfRunVote',{k,cand:r.value});toast('ลงคะแนนรอบตัดสินแล้ว')}
-  else if(a==='addcf'){const id=val('#cf_id').trim();if(!id)return toast('กรอก BNB_ID',1);await API.call('admAdd',{id,n:val('#cf_n')});toast('เพิ่ม Co-founder แล้ว')}
-  else if(a==='grp'){const id=val('#g_id').trim(),n=val('#g_n').trim();
-    if(!/^[A-Za-z][A-Za-z0-9_-]{0,11}$/.test(id))return toast('รหัสกลุ่มต้องขึ้นต้นด้วยตัวอักษร A-Z ตามด้วย A-Z 0-9 _ - รวมไม่เกิน 12 ตัว',1);
-    if(!n)return toast('ใส่ชื่อกลุ่ม',1);
-    await API.call('admGroup',{id,n,gid:id});toast('สร้างกลุ่มแล้ว')}
-  else if(a==='tgl'){await API.call('admToggle',{id:b.dataset.id});toast('อัปเดตสถานะแล้ว')}
-  else if(a==='cap'){const id=val('#cp_id'),amt=+val('#cp_a'),p=S.people.find(x=>x.id===id);
-    if(!p)return toast('เลือกสมาชิกก่อน',1);
-    if(!isFinite(amt)||amt===0)return toast('ใส่จำนวนเงินที่ไม่ใช่ 0 (ติดลบ = ถอน)',1);
-    if(capOf(S,id)+amt<-0.005)return toast('ถอนเกินเงินทุนคงเหลือ ('+f(capOf(S,id))+' USDT)',1);
-    if(!confirm('ยืนยัน'+(amt>0?'เพิ่ม':'ถอน')+'เงินทุน '+f(Math.abs(amt))+' USDT ของ '+p.n+'?\nledger แก้ไข/ลบไม่ได้ (ย้อนได้ด้วยรายการติดลบ)'))return;
-    await API.call('admCap',{id,a:amt,note:val('#cp_n')});toast('บันทึกเงินทุนแล้ว')}
-  else if(a==='set'){const pos={};document.querySelectorAll('[data-sp]').forEach(i=>pos[i.dataset.sp]=i.value);
-   await API.call('admSet',{pct:val('#st_pct'),pos,from:val('#st_from')});toast('บันทึก % เวอร์ชันใหม่แล้ว')}
-  else if(a==='cfg'){await API.call('admCfg',{cfg:{NOM:+val('#c_nom'),VOTE:+val('#c_vote'),RUN:+val('#c_run'),QUORUM:+val('#c_q')/100,
-    SELF_VOTE:$('#c_self').checked,ONE_POS:$('#c_one').checked,INC_FEE:$('#c_fee').checked}});toast('บันทึกค่ากลางแล้ว')}
-  else if(a==='vac'){await API.call('admVacate',{k});toast('ปลดแล้ว')}
-  else if(a==='sof'){await API.call('admSetOffice',{k,id:val(`select[data-o="${k}"]`)});toast('กำหนดตำแหน่งแล้ว')}
-  else if(a==='void'){await API.call('admVoid',{});toast('ยกเลิกผลแล้ว')}
-  sig='';tick(true)}catch(x){toast(x.message,1)}finally{busy=false}});
+   try{await call('cfTransfer',Object.assign({},p))}catch(x){const low=/ยอดเงินไม่พอ/.test(x.message);if(low)setPend(null);render();
+    fail('โอนไม่สำเร็จ',errText(x.message)+(low?'':'\n\nเก็บรายการ '+p.amount+' USDT ไว้แล้ว กด "ส่งรายการเดิมอีกครั้ง" (ใช้รหัสเดิม)'));return}
+   setPend(null);const i=$('#cx_a');if(i)i.value='';done('โอนเข้าเงินทุนแล้ว',p.amount+' USDT')}
+  else if(a==='rqnew'){const n=val('#rq_n').trim();if(!n)return toast('ใส่ชื่อกลุ่ม',1);await call('cfCreateRequest',{n});done('ส่งคำขอแล้ว')}
+  else if(a==='rqjoin'){await call('reqJoin',{to:b.dataset.id});done('ส่งคำขอแล้ว')}
+  else if(a==='rqx'){await call('reqCancel',{id:b.dataset.id});done('ยกเลิกคำขอแล้ว')}
+  else if(a==='rqd'){const id=b.dataset.id,ok=b.dataset.v==='1';
+   if(!await ask(ok?'อนุมัติคำขอเข้ากลุ่ม?':'ปฏิเสธคำขอ?',b.parentElement.querySelector('span').textContent,'ยืนยัน',!ok))return;
+   await call('reqDecide',{id,ok});done(ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว')}
+  else if(a==='nom'){const v=val(`select[data-k="${k}"]`);if(!v)return toast('เลือกผู้ถูกเสนอชื่อก่อน',1);await call('cfNominate',{k,nominee:v});done('เสนอชื่อแล้ว รอผู้ถูกเสนอตอบรับ')}
+  else if(a==='resp'){await call('cfRespond',{k,acc:b.dataset.v==='1'});done(b.dataset.v==='1'?'รับการเสนอชื่อแล้ว':'ปฏิเสธแล้ว')}
+  else if(a==='vote'){const r=document.querySelector(`input[name="v_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);if(!await ask('ยืนยันลงคะแนน',pn(r.value)+'\nลงแล้วแก้ไขไม่ได้'))return;await call('cfVote',{k,cand:r.value});done('ลงคะแนนแล้ว')}
+  else if(a==='rvote'){const r=document.querySelector(`input[name="r_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);if(!await ask('ยืนยันลงคะแนนรอบตัดสิน',pn(r.value)+'\nลงแล้วแก้ไขไม่ได้'))return;await call('cfRunVote',{k,cand:r.value});done('ลงคะแนนรอบตัดสินแล้ว')}
+  sig='';tick(true)}catch(x){fail('ทำรายการไม่สำเร็จ',errText(x.message))}finally{busy=false;b.classList.remove('ld');b.disabled=false}});
 
-$('#gsel').onchange=async e=>{GID=e.target.value;S=G[GID]||S;if(CFG.MODE==='gas'){try{await API.call('cfState',{gid:GID})}catch(x){toast(x.message,1)}}tick(true)};
 $('#as').innerHTML=Object.values(G).map(g=>`<optgroup label="${esc(g.group)}">${g.people.map(p=>`<option value="${esc(p.id)}"${p.id===ME?' selected':''}>${esc(p.id)} ${esc(p.n)}</option>`).join('')}</optgroup>`).join('')
- +'<option value="ADMIN">แอดมินหลัก</option><option value="OUT">คนนอก (ไม่ใช่ Co-founder)</option>';
+ +'<option value="OUT">คนนอก (ไม่ใช่ Co-founder)</option>';
 $('#as').onchange=e=>{ME=e.target.value;ctx();tick(true)};
 if(CFG.MODE!=='mock')$('#demo').hidden=true;
 if(CFG.HOME_URL)$('#bk').href=CFG.HOME_URL;else $('#bk').hidden=true;
 ctx();render();tick(true);setInterval(tick,1000);
 if(CFG.MODE==='gas'){
  const sync=()=>{if(!token()){ROLE='login';return render()}
-  if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]')||[...document.querySelectorAll('[data-rg]')].some(i=>i.value))return;
-  API.call('cfState',{}).then(()=>tick(true)).catch(x=>toast(x.message,1))};
- sync();setInterval(sync,60000);addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
+  if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
+  API.call('cfState',{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')}).catch(x=>toast(x.message,1))};
+ if(token())toast('กำลังโหลดข้อมูล…');sync();setInterval(sync,60000);addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
 </script>
 </body>
 </html>

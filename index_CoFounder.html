@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E">
+<!-- [CAP-v1.7-LAYOUT] เลย์เอาต์ตามไฟล์หลัก Easy V8 (จุดตัดเดียวกัน: มือถือ <600 · แท็บเล็ต 600–1199 แคบ/กว้าง 840 · เดสก์ท็อป ≥1200) · โลโก้สมาชิกเป็นวงกลมมีวงแหวน+ตัวอักษรสำรอง ขนาดตามจอ · แก้ "−0" · favicon · ไม่แตะ logic/GAS (ใช้กับ GAS_CoFounder CAP-v1.7 ได้ทันที) -->
 <!-- [CAP-v1.6-PERF] รอยต่อล็อกอิน + โหลดแรกเร็วขึ้น: token เผื่อ 60 วิ (เท่า Easy) · มี session แต่ token ใช้ไม่ได้ → รอ ≤10 วิ ก่อนโชว์ "เข้าสู่ระบบ" · cfState แรกไม่อ่านยอด Main (ส่ง nobal:1) แล้วขอยอดแยกด้วย cfBal · คู่กับ GAS_CoFounder CAP-v1.6 (ใช้กับ v1.5 ได้: server เก่าคืน bal มาเอง)
      [CAP-v1.5-PERF] โหลดเร็วขึ้น: แสดงข้อมูลล่าสุดทันที · กัน poll ซ้อน · ฟอนต์/รูปไม่บล็อก · คู่กับ GAS_CoFounder CAP-v1.5
      index_CoFounder V2 (2026-12-15) · แอดมินย้ายไป admin_V18 · คู่กับ GAS_CoFounder CAP-v1.2 -->
@@ -61,7 +63,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .r3 .nd::before{content:"";position:absolute;top:-18px;left:50%;width:1px;height:18px;background:var(--ln)}
 .nd{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 8px;text-align:center;min-width:140px}
 .nd.ch{border-color:var(--gd)}
-.nd span{font-size:20px}
+.nd>span{display:flex;align-items:center;justify-content:center;min-height:40px;font-size:22px;margin-bottom:2px}
+.nd .av{margin:0}
 .nd small{display:block;color:var(--mu);font-size:12px;line-height:1.3;margin-bottom:2px}
 .nd b{display:block;font-size:16px}
 .nd em{font-style:normal;font-size:11px;color:var(--ok)}
@@ -70,8 +73,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .nd.vac b{color:var(--mu);font-weight:400}
 .me{outline:1px solid var(--ok)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.chips span{background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:2px 10px;font-size:13px}
-.chips span.pd{border-style:dashed;color:var(--mu)}
+.chips>span{display:inline-flex;align-items:center;background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:3px 12px 3px 4px;font-size:13px}
+.chips>span.pd{border-style:dashed;color:var(--mu)}
 .cd{display:flex;gap:12px;margin:6px 0 14px}
 .cd div{text-align:center;min-width:56px}
 .cd b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gd)}
@@ -104,8 +107,9 @@ th{color:var(--mu);font-weight:400}
 #ts.on{opacity:1}#ts.bad{border-color:var(--rd)}
 @media(max-width:480px){.nd{min-width:0;padding:8px 4px}.nd b{font-size:14px}.cd b{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.av{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
-.av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--ln);color:var(--gd);font-size:12px;font-weight:600;line-height:1}
+.av{--s:24px;display:inline-block;flex:none;width:var(--s);height:var(--s);border-radius:50%;object-fit:cover;object-position:center;aspect-ratio:1/1;background:var(--ln);border:1.5px solid rgba(233,185,73,.45);vertical-align:middle;margin-right:6px;overflow:hidden}
+.av.lg{--s:40px}
+.av.ph{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--gd),#e8a800);border:0;color:#1a1405;font-size:calc(var(--s)*.5);font-weight:700;line-height:1;text-align:center}
 .hd{flex-wrap:wrap}
 .hl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .bk{color:var(--mu);font-size:13px;text-decoration:none;padding:2px 0}
@@ -114,7 +118,7 @@ th{color:var(--mu);font-weight:400}
 .pf{display:flex;align-items:center;gap:8px;text-align:right;max-width:210px}
 .pf b{display:block;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf small{display:block;color:var(--mu);font-size:11.5px;line-height:1.25}
-.pf .av{width:36px;height:36px;margin:0;flex:none;font-size:15px}
+.pf .av{--s:36px;margin:0}
 .wn.bd{border-color:var(--rd)}
 /* [NOTI-v1] กล่องแจ้งเตือนของระบบเอง */
 #dlg{margin:auto;width:min(420px,92vw);background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:22px 18px;text-align:center}
@@ -127,6 +131,50 @@ th{color:var(--mu);font-weight:400}
 #dbt{display:flex;gap:8px;justify-content:center;margin-top:18px}#dbt button{min-width:110px;padding:10px 16px}
 button.ld{opacity:.6;cursor:wait}button.ld::after{content:"";display:inline-block;width:11px;height:11px;margin-left:6px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* [CAP-v1.7-LAYOUT] จุดตัดเดียวกับไฟล์หลัก Easy V8 (v4.40-LAYOUT): มือถือ <600 หรือสูง <480 · แท็บเล็ต 600–1199 (แคบ 600–839 · กว้าง ≥840) · เดสก์ท็อป ≥1200 */
+#demo[hidden]~#ts{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+body:has(#demo[hidden]){padding-bottom:48px}
+@media (min-width:600px) and (min-height:480px){
+ .w{max-width:760px;padding:0 20px}
+ .hd{padding-top:22px}
+ h1{font-size:22px}
+ .pf{max-width:280px}.pf b{font-size:14.5px}.pf .av{--s:44px}
+ nav button{padding:12px 18px;font-size:15px}
+ .kp{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kp b{font-size:22px}
+ .card{padding:18px}
+ .av.lg{--s:48px}
+ .nd{padding:14px 10px}
+ .org{max-width:620px;margin:0 auto}
+}
+@media (min-width:840px) and (min-height:480px){
+ .w{max-width:960px}
+ #ov.on,#org.on,#gov.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ #ov>.card,#org>.card,#gov>.card{margin:0}
+ #ov>.kp,#org>.card:nth-child(-n+2),#gov>.card:first-child{grid-column:1/-1}
+ .kp{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #org .kp{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .org{max-width:720px}
+}
+@media (min-width:1200px){
+ :root{--bg:#0b0e11;--pn:#181a20;--ln:#2b3139}
+ html{background:var(--bg)}
+ .w{max-width:1280px;padding:0 32px}
+ .hd{padding-top:28px}
+ h1{font-size:26px}
+ .pf{max-width:340px}.pf b{font-size:15.5px}.pf small{font-size:12.5px}.pf .av{--s:48px}
+ nav{margin:14px 0 22px}
+ nav button{padding:14px 22px;font-size:15.5px}
+ .kp{gap:12px}
+ .kp b{font-size:24px}
+ .card{padding:20px}
+ #ov.on,#org.on,#gov.on{gap:16px}
+ #gov.on{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .av.lg{--s:52px}
+ .nd{padding:16px 12px;min-width:170px}
+ .org{max-width:820px}
+ ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#363c46;border-radius:3px}
+}
 </style>
 </head>
 <body>
@@ -324,14 +372,17 @@ function swrSave(d){try{const u=tokUid();if(!u||!d.role||d.role==='login'||d.rol
 function swrLoad(){try{const o=JSON.parse(localStorage.getItem(SWR_KEY)||'null');if(!o)return null;
  if(!o.u||o.u!==tokUid()||Date.now()-o.t>SWR_TTL){swrClear();return null}
  if(o.d.now)o.d.now+=Date.now()-o.t;return o.d}catch(e){return null}}
-const av=(id,ph)=>{const p=S.people.find(x=>x.id===id)||{},u=p.img;   // ph=true: ไม่มีรูปให้แสดงวงกลมตัวอักษรแรกของชื่อแทน
- if(u)return`<img class="av" src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
- return ph&&p.n?`<span class="av ph" aria-hidden="true">${esc(Array.from(String(p.n))[0]||'')}</span>`:''};
+const lt=n=>esc(Array.from(String(n||'').trim())[0]||'?');
+/** [CAP-v1.7] รูปโหลดไม่ขึ้น → สลับเป็นวงกลมตัวอักษรแรกของชื่อ (เดิมหายเงียบ ๆ) */
+function avErr(i){const s=document.createElement('span');s.className=i.className+' ph';s.setAttribute('aria-hidden','true');s.textContent=i.dataset.l||'?';i.replaceWith(s)}
+const av=(id,ph,sz)=>{const p=S.people.find(x=>x.id===id)||{},u=p.img,c='av'+(sz?' '+sz:'');   // ph=true: ไม่มีรูปให้แสดงวงกลมตัวอักษรแรกของชื่อแทน · sz='lg' = ขนาดใหญ่ (ผังตำแหน่ง)
+ if(u)return`<img class="${c}" src="${esc(u)}" alt="" data-l="${lt(p.n)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="avErr(this)">`;
+ return ph&&p.n?`<span class="${c} ph" aria-hidden="true">${lt(p.n)}</span>`:''};
 function rPf(){const el=$('#pf');
  if(ROLE==='login'||!ME){el.hidden=true;return}
  const p=S.people.find(x=>x.id===ME),n=(p&&p.n)||MEP.n||(ME==='OUT'?'ผู้ใช้ทั่วไป':ME),img=(p&&p.img)||MEP.img||'',
   role=ROLE==='cf'?'Co-founder':'ไม่มีสิทธิ์';
- const a=img?`<img class="av" src="${esc(img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${esc(Array.from(String(n))[0]||'?')}</span>`;
+ const a=img?`<img class="av" src="${esc(img)}" alt="" data-l="${lt(n)}" decoding="async" referrerpolicy="no-referrer" onerror="avErr(this)">`:`<span class="av ph" aria-hidden="true">${lt(n)}</span>`;
  el.innerHTML=`<div><b>${esc(n)}</b><small>${esc(ME)} · ${role}</small></div>${a}`;el.hidden=false}
 function applyServer(d,fromCache){
  LOADED=true;LOADERR='';STALE=!!fromCache;if(!fromCache)_last=Date.now();
@@ -401,7 +452,7 @@ function rOv(){
   <div><b>${ov.mem}</b><span>สมาชิกในสาย</span></div></div>
  ${cf?`<div class="card"><h2>ส่วนแบ่งของฉัน (ประมาณการเดือนนี้)</h2>
   <div class="rw"><span>ก้อน Co-founder ของกลุ่ม</span><b>${f(k.pool)}</b></div>
-  <div class="rw"><span>หัก ส่วนแบ่งประจำตำแหน่ง (ตามวันที่มีผู้ถือจริง)</span><b>−${f(k.posTot)}</b></div>
+  <div class="rw"><span>หัก ส่วนแบ่งประจำตำแหน่ง (ตามวันที่มีผู้ถือจริง)</span><b>${k.posTot>0.005?'−'+f(k.posTot):'0'}</b></div>
   <div class="rw"><span>คงเหลือแบ่งตามสัดส่วนเงินทุน</span><b>${f(k.rest)}</b></div>
   <div class="rw"><span>สัดส่วนเงินทุนของฉัน</span><b>${pt(my.r)}</b></div>
   <div class="rw"><span>ส่วนตามเงินทุน</span><b>${f(my.capSh)}</b></div>
@@ -417,7 +468,7 @@ function rOv(){
   <p class="sub" style="margin-top:6px">เห็นเฉพาะรายการของตัวเอง ไม่เห็นเงินทุนรายคนของคนอื่น</p></div>`:''}`}
 
 function node(p){const id=S.office[p.k],c=cs(S);
- return`<div class="nd${p.k==='chair'?' ch':''}${id?'':' vac'}${id===ME?' me':''}"><span>${av(id)||p.i}</span><small>${p.n}</small><b>${id?esc(pn(id)):'ว่าง'}</b>${id===ME?'<em>คุณ</em>':''}<i>${pt(c.pos[p.k])} ของก้อน</i></div>`}
+ return`<div class="nd${p.k==='chair'?' ch':''}${id?'':' vac'}${id===ME?' me':''}"><span>${id?av(id,1,'lg'):p.i}</span><small>${p.n}</small><b>${id?esc(pn(id)):'ว่าง'}</b>${id===ME?'<em>คุณ</em>':''}<i>${pt(c.pos[p.k])} ของก้อน</i></div>`}
 function rOrg(){const[a,b,...c]=POS,ov=S.ov,hs=S.hist.slice().sort((x,y)=>y.s-x.s).slice(0,8);
  $('#org').innerHTML=`<div class="card"><h2>ขอบเขต ${esc(S.group)}</h2>
   <p class="sub">นับจากทีมที่ Co-founder ในกลุ่มเป็นหัวหน้า แล้วไล่ทีมลูกทุกชั้น (ทีมแม่→ทีมลูก) · ตัดกิ่งที่เป็นรากของกลุ่มอื่น · กลุ่มอื่นไม่ถูกนับรวมเงินทุน รายได้ ทีม หรือสมาชิก</p>
@@ -599,7 +650,7 @@ function jump(kind){
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
-console.log('[CoFounder] HTML CAP-v1.5');
+console.log('[CoFounder] HTML CAP-v1.7');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
 let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});

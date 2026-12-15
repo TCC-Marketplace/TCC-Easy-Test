@@ -508,8 +508,10 @@ function answer(v){const fn=dres;dres=null;$('#dlg').close();if(fn)fn(v)}
 const ask=(title,msg,okText,danger)=>new Promise(res=>{dres=res;dlg('ask',title,msg,[['ยกเลิก','g',()=>answer(false)],[okText||'ยืนยัน',danger?'d':'',()=>answer(true)]])});
 const done=(title,msg)=>dlg('ok',title,msg,[['ตกลง','',()=>$('#dlg').close()]]);
 const fail=(title,msg)=>dlg('bad',title,msg,[['ปิด','g',()=>$('#dlg').close()]]);
+$('#dlg').addEventListener('close',()=>{if(dres){const f=dres;dres=null;f(false)}});   // [CAP-v1.3] ปิดหน้าต่างยืนยันด้วยทางใดก็ตาม = ตอบ "ไม่" (กัน busy ค้าง)
 $('#dlg').addEventListener('cancel',e=>{const c=$('#dlg').className;if(c==='busy')e.preventDefault();else if(c==='ask'){e.preventDefault();answer(false)}});
 function errText(m){
+ if(/external_request|UrlFetchApp/.test(m))return m+'\n\nแจ้งแอดมิน: Co-founder ยังไม่ได้รับสิทธิ์เชื่อมต่อ TCC Easy (รัน cfAuthorize() แล้ว Deploy เวอร์ชันใหม่)';
  if(/EASY_URL/.test(m))return m+'\nเซิร์ฟเวอร์ Co-founder ยังไม่ได้ตั้งค่าเชื่อมต่อกับ TCC Easy กรุณาแจ้งแอดมิน';
  return m}
 
@@ -550,7 +552,12 @@ function jump(kind){
 
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
-let busy=false;   // กันกดซ้ำระหว่างรอเซิร์ฟเวอร์
+let busy=false;
+console.log('[CoFounder] HTML CAP-v1.3');
+// [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
+let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
+addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});
+addEventListener('error',e=>{if(e.error){try{fail('เกิดข้อผิดพลาด',String(e.message))}catch(_){}}});   // กันกดซ้ำระหว่างรอเซิร์ฟเวอร์
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-t]');
  if(t){setTab(t.dataset.t);return}
@@ -562,7 +569,7 @@ document.addEventListener('click',async e=>{
   if(a==='max'){$('#cx_a').value=BAL;return}
   else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
   else if(a==='cx'){let p=pend();
-   if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL)return toast('ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้',1);
+   if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
     if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้','ยืนยันโอน'))return;
     p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
    try{await call('cfTransfer',Object.assign({},p))}catch(x){const low=/ยอดเงินไม่พอ/.test(x.message);if(low)setPend(null);render();

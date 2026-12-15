@@ -10800,11 +10800,23 @@ function _fcNewsRenderFallback(list, txt, chk, badge) {
   window._fcEcoSource = 'fallback';
 }
 
+// [NOTI-v1] ข้อความแจ้งเตือนของระบบเอง (แทน alert)
+function whNotice(msg) {
+  let el = document.getElementById('whNotice');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'whNotice'; el.setAttribute('role','alert');
+    el.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:10000;max-width:92vw;background:#0d1117;color:#e6edf3;border:1px solid #ffd54f;border-radius:8px;padding:12px 16px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.5)';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(whNotice._t); whNotice._t = setTimeout(() => el.style.display = 'none', 5000);
+}
+
 // v17: Manual trigger สำหรับ AI วิเคราะห์ข่าว (กด 🤖 วิเคราะห์ AI)
 function fcManualAnalyzeNews() {
   const txt = (document.getElementById('fcNewsText')?.value || '').trim();
   if (!txt) {
-    alert(whT('fc.noNewsAlert'));
+    whNotice(whT('fc.noNewsAlert'));
     return;
   }
   const isFallback = document.getElementById('fcNewsStatusBadge')?.textContent?.includes('Fallback') || false;

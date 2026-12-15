@@ -1,4 +1,5 @@
 <!-- [v4.37-TPSL-CLEAR] ปุ่มล้าง TP/SL · ปิด Trailing · ล็อกแถบ Amount ที่ 100% (Direct) · [v4.36-OVERLAY-Z] หน้าเต็มจอฝากเหรียญอยู่เหนือเมนูบน + Esc ปิด · [v4.35-PAIRS-LOAD] รายการคู่เหรียญหน้า Trade (USDT/All) ไม่ค้าง Loading… · [v4.34-COIN-LOGO] โลโก้เหรียญในกล่องค้นหา Trade/Spot + Balances แท็บ Spot · [v4.33-SUBNAV-ALWAYS] (2026-12-09) เมนูบนเดสก์ท็อป: แท็บ Wallet · Overview · Futures · Earn · Spot · Commission แสดงค้างตลอดทุกหน้า (ไม่ต้องกดเข้า Assets ก่อน) · ซ่อนเมนู Assets · ค้นด้วยแท็ก v4.32 / v4.33 -->
+<!-- index_Easy V8_10 (2026-12-15) · ต่อจาก V8_9 · กล่องยืนยัน/แจ้งเตือนของระบบแทน popup เบราว์เซอร์ -->
 <!-- [v4.31-FUT-BOTTOM] (2026-12-09) Futures เดสก์ท็อป: แผงล่างแบบ Binance (Positions · Open Orders · Order/Trade/Transaction/Position History · Bots · Assets) ใช้ My Trades เดิมฝังในแผง + กล่อง Margin Ratio · [v4.31-CHART-H] แก้แถบดำใต้กราฟ Direct (ความสูง canvas ผูกกับกรอบจริง) · ค้นด้วยแท็ก v4.31 -->
 <!-- [v4.40-LAYOUT] (2026-12-11) แยก layout 3 ระดับ: มือถือ <600 · แท็บเล็ต 600–1199 (แนวตั้ง 600–839 = 1 คอลัมน์ · แนวนอน 840–1199 = 2 คอลัมน์) · เดสก์ท็อป ≥1200 · ตัวตรวจกลาง TCC_LAYOUT (html[data-layout]) · Order Book ผูกกับ layout · ความสูงเมนูล่างวัดจริง (--bnav-h) · แก้เฉพาะ HTML/CSS/JS ไม่แตะ GAS/logic/id -->
 <!-- [v4.30-FUT3COL] (2026-12-09) Futures (Contract + Direct) เดสก์ท็อป: เลย์เอาต์ 3 คอลัมน์แบบ Binance (กราฟ+ตำแหน่ง | Order Book | ฟอร์มเทรด) + แถบข้อมูลบน (Funding/Mark/High/Low/Vol) · Header เปลี่ยนเป็นโลโก้ + TRADER CAFE CLUB [v4.30-BRAND] · แก้เฉพาะ CSS/JS ใน @media ≥1024px ไม่แตะ logic/id/GAS/มือถือ -->
@@ -12977,15 +12978,7 @@ function posEditTPSL(id) {
   if (typeof openTpslSheet === 'function') {
     openTpslSheet(id);
   } else {
-    // fallback กรณี openTpslSheet ยังไม่ถูก define (เช่น โหลดช้า)
-    const p = S.positions.find(x => x.id == id);
-    if (!p) return;
-    const tpVal = prompt(tccT('js_0118'), p.tp || '');
-    const slVal = prompt(tccT('js_0117'), p.sl || '');
-    p.tp = parseFloat(tpVal) || null;
-    p.sl = parseFloat(slVal) || null;
-    showToast(tccT('tpsl_updated') + (p.tp ? ' TP:'+p.tp : '') + (p.sl ? ' SL:'+p.sl : ''));
-    renderPositions();
+    showToast(tccT('loading'));
   }
 }
 
@@ -23684,7 +23677,7 @@ async function checkCanOpenPosition(earnContractId) {
         return false;
       }
       if (st.isWarning) {
-        if (!confirm(tccTF('sys_dd_confirm', {dd: (st.drawdown_pct||'—')}))) return false;
+        if (!(await _sysAsk(tccTF('sys_dd_confirm', {dd: (st.drawdown_pct||'—')})))) return false;
       }
     }
     return true;
@@ -23889,7 +23882,24 @@ function _liqAfterChange(earnContractId, commitPromise) {
 //   cache ใช้ "อนุญาต" เท่านั้น: ติด frozen/matured/วงเงินเต็ม → null → เส้นทางเดิมดึงสถานะสดแล้วแจ้ง toast ข้อความเดิม · confirm() เตือน DD เก็บไว้ (ข้อความเดิม)
 //   GAS logPositionWithGuard ยังตรวจ frozen/matured/margin cap/per-order cap ซ้ำใต้ lock เสมอ → cache เก่าผิดพลาดก็ไม่ทะลุ (โดน reject → rollback)
 const _PRECHECK_TTL_MS = 30000;
-function _checkCanOpenFromCache(earnContractId) {
+// [NOTI-v1] กล่องยืนยันของระบบเอง (แทน confirm() ของเบราว์เซอร์)
+function _sysAsk(msg) {
+  return new Promise(resolve => {
+    const d = document.createElement('dialog');
+    d.style.cssText = 'margin:auto;width:min(340px,90vw);background:var(--bg3);color:var(--t1);border:1px solid var(--bl);border-radius:14px;padding:18px';
+    const p = document.createElement('p'); p.textContent = msg; p.style.cssText = 'white-space:pre-line;font-size:13px;line-height:1.7;margin:0';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;margin-top:16px';
+    const end = v => { d.close(); d.remove(); resolve(v); };
+    [['cancel', false, 'transparent', 'var(--t1)'], ['confirm', true, 'var(--g)', '#06130c']].forEach(([k, v, bg, fg]) => {
+      const x = document.createElement('button'); x.type = 'button'; x.textContent = tccT(k);
+      x.style.cssText = `flex:1;padding:10px;border-radius:8px;border:1px solid var(--bl);background:${bg};color:${fg};font:inherit;font-weight:700;cursor:pointer`;
+      x.onclick = () => end(v); row.appendChild(x);
+    });
+    d.addEventListener('cancel', e => { e.preventDefault(); end(false); });
+    d.append(p, row); document.body.appendChild(d); d.showModal();
+  });
+}
+async function _checkCanOpenFromCache(earnContractId) {
   try {
     if (!earnContractId) return null;
     if (!(USER_PROFILE && USER_PROFILE.uid)) return null;
@@ -23898,7 +23908,7 @@ function _checkCanOpenFromCache(earnContractId) {
     if (m.isFrozen || m.isMatured) return null;
     if (m.margin_cap !== undefined && m.isMarginBlocked) return null;
     if (m.isWarning) {
-      if (!confirm(tccTF('sys_dd_confirm', {dd: (m.drawdown_pct || '—')}))) return false;
+      if (!(await _sysAsk(tccTF('sys_dd_confirm', {dd: (m.drawdown_pct || '—')})))) return false;
     }
     return true;
   } catch (e) { return null; }
@@ -23910,7 +23920,7 @@ async function placeOrder(side) {
   try {
     const c = (typeof _getSelectedContract === 'function') ? _getSelectedContract() : null;
     const contractId = c ? c.contractId : (typeof selectedEarnContractId !== 'undefined' ? selectedEarnContractId : null);
-    let canOpen = _checkCanOpenFromCache(contractId);   // [vx20-CONTRACT-PRECHECK] cache สด → ไม่รอ GAS
+    let canOpen = await _checkCanOpenFromCache(contractId);   // [vx20-CONTRACT-PRECHECK] cache สด → ไม่รอ GAS
     if (canOpen === null) canOpen = await checkCanOpenPosition(contractId);
     if (!canOpen) return;
     _placeOrderCore(side);
@@ -36038,7 +36048,7 @@ window.fpnlDownloadExcel = async function () {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (e) {
     console.warn('[fpnlDownloadExcel] fail:', e && e.message);
-    alert(tccT('sys_download_failed') + ((e && e.message) || 'unknown error'));
+    showToast(tccT('sys_download_failed') + ((e && e.message) || 'unknown error'), 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = _origLabel || tccT('sys_download_excel'); }
   }

@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E">
+<!-- [CAP-v1.10-EXHOLDER] สูตรรายคน: คนที่พ้นสถานะแล้วแต่เคยถือตำแหน่งในเดือนนี้ได้ส่วนประจำตำแหน่งตามวันที่ถือจริง (ไม่ร่วมแบ่งตามเงินทุน) → ส่วนตำแหน่งที่หักออกจากก้อนไม่หายอีก · สูตรเดียวกับ admin_V18.4 (ไม่ต้องแก้ GAS) -->
+<!-- [CAP-v1.9-NOBACK] การ์ด "ส่วนแบ่งของกลุ่ม": บอกว่าค่าเปลี่ยนมีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · ค่าเริ่มต้นของระบบ (from=0) แสดงว่า "ตามค่าเริ่มต้นของระบบ" แทนวันที่ปี 2513 · คู่กับ GAS_CoFounder CAP-v1.9 -->
 <!-- [CAP-v1.7-LAYOUT] เลย์เอาต์ตามไฟล์หลัก Easy V8 (จุดตัดเดียวกัน: มือถือ <600 · แท็บเล็ต 600–1199 แคบ/กว้าง 840 · เดสก์ท็อป ≥1200) · โลโก้สมาชิกเป็นวงกลมมีวงแหวน+ตัวอักษรสำรอง ขนาดตามจอ · แก้ "−0" · favicon · ไม่แตะ logic/GAS (ใช้กับ GAS_CoFounder CAP-v1.7 ได้ทันที) -->
 <!-- [CAP-v1.6-PERF] รอยต่อล็อกอิน + โหลดแรกเร็วขึ้น: token เผื่อ 60 วิ (เท่า Easy) · มี session แต่ token ใช้ไม่ได้ → รอ ≤10 วิ ก่อนโชว์ "เข้าสู่ระบบ" · cfState แรกไม่อ่านยอด Main (ส่ง nobal:1) แล้วขอยอดแยกด้วย cfBal · คู่กับ GAS_CoFounder CAP-v1.6 (ใช้กับ v1.5 ได้: server เก่าคืน bal มาเอง)
      [CAP-v1.5-PERF] โหลดเร็วขึ้น: แสดงข้อมูลล่าสุดทันที · กัน poll ซ้อน · ฟอนต์/รูปไม่บล็อก · คู่กับ GAS_CoFounder CAP-v1.5
@@ -287,7 +289,7 @@ function calc(s){
  const pa={};POS.forEach(p=>pa[p.k]=pool*(c.pos[p.k]||0)*held(s,null,p.k));
  const posTot=Object.values(pa).reduce((a,b)=>a+b,0),rest=pool-posTot,
   capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
- const per=id=>{const cp=capOf(s,id),r=capTot?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);
+ const per=id=>{const cp=capOf(s,id),r=capTot&&act(s).some(p=>p.id===id)?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);
   return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
  return{c,inc,pool,pa,posTot,rest,capTot,per}}
 
@@ -466,7 +468,7 @@ function rOv(){
   <div class="rw"><span>ส่วนตามเงินทุน</span><b>${f(my.capSh)}</b></div>
   <div class="rw"><span>ส่วนประจำตำแหน่ง${mine.length?' ('+esc(mine.map(p=>p.n).join(', '))+')':''}</span><b>${f(my.pos)}</b></div>
   <div class="rw tt"><span>รวมประมาณการของฉัน</span><b>${f(my.tot)} USDT</b></div>
-  <p class="sub" style="margin-top:8px">ประมาณการ ไม่ใช่ยอดจ่ายจริง · ${CFG.INC_FEE?'รวม':'ไม่รวม'}ค่าธรรมเนียมเทรดในฐานคำนวณ · ส่วนของตำแหน่งที่ว่างย้อนกลับไปแบ่งตามเงินทุน · % ใช้ตามค่าที่มีผลตั้งแต่ ${fdt(k.c.from)}</p></div>`
+  <p class="sub" style="margin-top:8px">ประมาณการ ไม่ใช่ยอดจ่ายจริง · ${CFG.INC_FEE?'รวม':'ไม่รวม'}ค่าธรรมเนียมเทรดในฐานคำนวณ · ส่วนของตำแหน่งที่ว่างย้อนกลับไปแบ่งตามเงินทุน · % ใช้ตาม${k.c.from?'ค่าที่มีผลตั้งแต่ '+fdt(k.c.from):'ค่าเริ่มต้นของระบบ'}</p></div>`
  :''}
  <div class="card"><h2>รายได้แยกตามแพลตฟอร์ม</h2>${ov.src.map(x=>{const out=x.fee&&!CFG.INC_FEE;
   return`<div class="bar${out?' out':''}"><span>${esc(x.n)}${out?' · ไม่รวมในฐานคำนวณ':''}</span><i style="width:${x.v/all*100}%"></i><em>${f(x.v)}</em></div>`}).join('')||'<p class="sub">ยังไม่มีข้อมูล</p>'}</div>
@@ -483,6 +485,13 @@ function rOrg(){const[a,b,...c]=POS,ov=S.ov,hs=S.hist.slice().sort((x,y)=>y.s-x.
   <div class="kp" style="margin-top:10px"><div><b>${ov.teams}</b><span>ทีมในสาย</span></div><div><b>${ov.mem}</b><span>สมาชิกในสาย</span></div><div><b>${act(S).length}</b><span>Co-founder</span></div></div></div>
  <div class="card"><div class="org"><div>${node(a)}</div><div class="vl"></div><div>${node(b)}</div><div class="vl"></div><div class="r3">${c.map(node).join('')}</div></div>
  <p class="sub" style="margin-top:12px">วาระ ${S.term.l} สิ้นสุด ${fd(S.term.e)} ผู้ชนะการโหวตเข้ารับตำแหน่งทันทีเมื่อวาระนี้จบ</p></div>
+ ${(()=>{const k=calc(S),c=k.c,sum=POS.reduce((x,p)=>x+(c.pos[p.k]||0),0),mx=CFG.POS_MAX||0.2;
+  return`<div class="card"><h2>ส่วนแบ่งของกลุ่ม${c.std?' (ค่ามาตรฐาน)':''}</h2>
+  <div class="rw"><span>ก้อนกลุ่มจากรายได้ 40%</span><b>${pt(c.pct)}</b></div>
+  ${POS.map(p=>`<div class="rw"><span>${p.i} ${esc(p.n)}</span><b>${pt(c.pos[p.k])}</b></div>`).join('')}
+  <div class="rw"><span>รวมเงินประจำตำแหน่ง (เพดาน ${pt(mx)})</span><b class="${sum>mx+1e-9?'bad':''}">${pt(sum)}</b></div>
+  <div class="rw"><span>ที่เหลือแบ่งตามเงินทุน</span><b>${pt(Math.max(0,1-sum))}</b></div>
+  <p class="sub" style="margin-top:8px">% ตำแหน่งเป็นสัดส่วนของก้อนกลุ่ม · ผู้ถือตำแหน่งได้เท่ากันทุกคนตามวันที่ถือจริง · ตำแหน่งว่างส่วนนั้นไหลไปแบ่งตามเงินทุน · แอดมินปรับค่าได้ โดยค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง)</p></div>`})()}
  <div class="card"><h2>Co-founder ในกลุ่ม (${act(S).length})</h2><div class="chips">${act(S).map(p=>`<span class="${p.id===ME?'me':''}">${av(p.id,1)}${esc(p.n)}</span>`).join('')}</div></div>
  <div class="card"><h2>ประวัติผู้ถือตำแหน่ง</h2>${hs.length?`<div class="tw"><table><tr><th>ตำแหน่ง</th><th>ผู้ถือ</th><th>ตั้งแต่</th><th>ถึง</th></tr>${hs.map(h=>`<tr><td>${posName(h.k)}</td><td>${esc(pn(h.id))}</td><td>${fdt(h.s)}</td><td>${h.e?fdt(h.e):'ปัจจุบัน'}</td></tr>`).join('')}</table></div>`:'<p class="sub">ยังไม่มีประวัติ</p>'}</div>`}
 

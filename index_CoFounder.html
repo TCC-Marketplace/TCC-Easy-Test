@@ -201,6 +201,7 @@ let WARN=CFG.MODE==='mock'?[
  {g:'A',t:'ตัดกิ่ง',x:'สายทีมของกลุ่ม A พบทีม "Orion|TH" ซึ่งเป็นรากของกลุ่ม B — ตัดกิ่งออก ไม่นับให้กลุ่ม A'},
  {g:'B',t:'ซ้อนกลุ่ม',x:'พบสมาชิก 1 คนเข้าได้ 2 กลุ่ม (Members.Team) — ตรวจสอบก่อนปิด snapshot'}]:[];
 let AL=[],MEP={n:'',img:''};   // MEP = โปรไฟล์ของฉัน (ชื่อ/รูป) จากเซิร์ฟเวอร์ — ใช้กรณีแอดมินที่ไม่ได้อยู่ในรายชื่อกลุ่ม
+let LOADED=CFG.MODE==='mock',LOADERR='',LOADTRY=0;   // [CAP-v1.4] LOADED=false จนกว่า cfState แรกสำเร็จ (กันหน้า "เข้าสู่ระบบ" ขึ้นผิดตอนเซิร์ฟเวอร์ช้า)
 let ME=CFG.MODE==='mock'?'CF03':'',GID='A',ROLE=CFG.MODE==='mock'?'cf':'login',S=G.A||blank();
 const act=s=>s.people.filter(p=>p.on);
 const pn=id=>(S.people.find(p=>p.id===id)||{}).n||'';
@@ -306,6 +307,7 @@ function rPf(){const el=$('#pf');
  const a=img?`<img class="av" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${esc(Array.from(String(n))[0]||'?')}</span>`;
  el.innerHTML=`<div><b>${esc(n)}</b><small>${esc(ME)} · ${role}</small></div>${a}`;el.hidden=false}
 function applyServer(d){
+ LOADED=true;LOADERR='';
  if(d.now)skew=d.now-Date.now();
  if(d.cfg)Object.assign(CFG,d.cfg);
  if(d.req)REQ=d.req;
@@ -321,7 +323,7 @@ const API={async call(a,d){
   try{r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},
    body:JSON.stringify({action:a,data:d,token:token()}),signal:AbortSignal.timeout(90000)})).json()}
   catch(x){throw new Error((x.name==='TimeoutError'?'เซิร์ฟเวอร์ไม่ตอบภายใน 90 วินาที':x.name==='SyntaxError'?'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจการ Deploy ของ Apps Script)':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')+unk)}
-  if(!r.ok){if(r.code==='auth'){ROLE='login';render()}throw new Error(r.error)}
+  if(!r.ok){if(r.code==='auth'){ROLE='login';LOADED=true;render()}throw new Error(r.error)}
   applyServer(r.data);return}
  mock(a,d);ctx()}};
 
@@ -474,7 +476,9 @@ function rInbox(){
  $('#rqbox').innerHTML=cxCard(old)+(l.length?`<div class="card"><h2>คำขอรออนุมัติ (${l.length})</h2>${l.map(r=>`<div class="fr"><span>${esc(r.uid)} ${esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${esc(r.gn)}</span>${reqBtn('rqd',r.id,'อนุมัติ',' data-v="1"')}${reqBtn('rqd',r.id,'ปฏิเสธ')}</div>`).join('')}</div>`:'')}
 
 function rGate(){
- $('#gate').innerHTML=ROLE==='login'
+ $('#gate').innerHTML=ROLE==='login'&&token()&&!LOADED
+  ?`<div class="card"><h2>กำลังโหลดข้อมูล…</h2><p class="sub">เซิร์ฟเวอร์ตอบช้า ระบบจะลองใหม่ให้อัตโนมัติ${LOADERR?'<br>'+esc(LOADERR):''}</p><div class="fr"><button data-a="retry">ลองใหม่ทันที</button></div></div>`
+  :ROLE==='login'
   ?`<div class="card"><h2>เข้าสู่ระบบ</h2><p class="sub">หน้านี้ใช้บัญชีสมาชิก (BNB_ID) เดิม ล็อกอินที่ระบบสมาชิกก่อน แล้วกลับมาเปิดหน้านี้อีกครั้ง ระบบจะตรวจสิทธิ์ Co-founder ฝั่งเซิร์ฟเวอร์</p>${CFG.LOGIN_URL?`<p style="margin-top:10px"><a href="${esc(CFG.LOGIN_URL)}" style="color:var(--gd)">ไปล็อกอิน</a></p>`:''}</div>`
   :`<div class="card"><h2>ไม่มีสิทธิ์เข้าถึง</h2><p class="sub">บัญชีนี้ไม่ได้อยู่ในรายชื่อ Co-founder ที่ active ของกลุ่มใด ติดต่อแอดมินหลักเพื่อตรวจสอบ</p></div>`+rReqGate()}
 
@@ -567,6 +571,7 @@ document.addEventListener('click',async e=>{
  const call=(x,d)=>{go();return API.call(x,d)};
  try{
   if(a==='max'){$('#cx_a').value=BAL;return}
+  else if(a==='retry'){await call('cfState',{})}
   else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
   else if(a==='cx'){let p=pend();
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
@@ -596,7 +601,7 @@ ctx();render();tick(true);setInterval(tick,1000);
 if(CFG.MODE==='gas'){
  const sync=()=>{if(!token()){ROLE='login';return render()}
   if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
-  API.call('cfState',{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')}).catch(x=>toast(x.message,1))};
+  API.call('cfState',{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')}).catch(x=>{toast(x.message,1);if(!LOADED){LOADERR=x.message;render();if(++LOADTRY<=8)setTimeout(sync,5000)}})};
  if(token())toast('กำลังโหลดข้อมูล…');sync();setInterval(sync,60000);addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
 </script>
 </body>

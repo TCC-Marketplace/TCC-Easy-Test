@@ -7,6 +7,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TCC Admin Panel</title>
+<!-- admin_V18.4 (2026-12-15) · Co-founder: ตารางสมาชิกแสดงส่วนตำแหน่งของคนที่พ้นแล้วแต่เคยถือตำแหน่งในเดือนนี้ (เดิมแสดง "—" ทำให้เงินส่วนนั้นหาย) · การ์ดตรวจสอบเทียบผลรวมยอดรายคนกับก้อน Co-founder (ไม่เท่า = ❌ · ไม่มีเงินทุน active = ⚠️) · สูตรเดียวกับ index_CoFounder v1.10 · ไม่ต้องแก้ GAS -->
+<!-- admin_V18.3 (2026-12-15) · Co-founder: วันเริ่มมีผลของ % เลือกได้ตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง · ค่าเริ่มต้นในฟอร์มเป็นเดือนหน้า) · % กลุ่มนอกช่วงแนะนำ 5–10% ต้องกดยืนยัน (ส่ง ack:true) + เตือนในการ์ดตรวจสอบ · คู่กับ GAS_CoFounder CAP-v1.9 + GAS_Admin_Easy V4.2 -->
+<!-- admin_V18.2 (2026-12-15) · Co-founder: +ค่ามาตรฐานส่วนแบ่งทุกกลุ่ม (admStd) · เพดานเงินประจำตำแหน่งรวม 20% (POS_MAX) · เริ่มมีผลวันที่ 1 ของเดือน · คู่กับ GAS_Admin_Easy V4.1 + GAS_CoFounder CAP-v1.8 -->
 <!-- admin_V18.1 (2026-12-15) · +กล่องของระบบแทน prompt() + แถบกำลังดำเนินการ · +เมนู Co-founder · คู่กับ GAS_Admin_Easy V4 + GAS_CoFounder CAP-v1.2 -->
 <!-- [LOGO] ใส่ URL โลโก้จริงที่ const TCC_LOGO_URL (ใกล้ท้ายไฟล์) — favicon/โลโก้จะใช้รูปนั้นอัตโนมัติ · ถ้าว่างใช้ไอคอน TC สีทองในตัว -->
 <link id="tccFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231a1508'/%3E%3Cstop offset='1' stop-color='%232d2008'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)' stroke='%23c9a227' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-weight='700' font-size='28' text-anchor='middle' fill='%23e8b83a'%3ETC%3C/text%3E%3C/svg%3E">
@@ -6753,7 +6756,7 @@ const TCC_FAVICON_URL = TCC_LOGO_URL; // แยกเป็นรูปอื่
 window.CFA = (function () {
   const POS=[{k:'chair',n:'ประธาน',i:'👑'},{k:'vice',n:'รองประธาน',i:'🥈'},{k:'member',n:'กำกับดูแลสมาชิก',i:'👥'},{k:'mkt',n:'กำกับดูแลการตลาด',i:'📣'},{k:'fin',n:'กำกับดูแลการเงินและที่เกี่ยวข้อง',i:'💰'}];
   const D=864e5,TZ=7*36e5,TH={timeZone:'Asia/Bangkok'};
-  let G={},S=null,GID='',CFG={NOM:7,VOTE:3,RUN:1,QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,INC_FEE:false},WARN=[],AL=[],INBOX=[],skew=0,busy=false,owner='';
+  let G={},S=null,GID='',CFG={NOM:7,VOTE:3,RUN:1,QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,INC_FEE:false,POS_MAX:0.2},STDS=[],WARN=[],AL=[],INBOX=[],skew=0,busy=false,owner='';
   const now=()=>Date.now()+skew;
   const root=()=>document.getElementById('cfaBody');
   const q=s=>root().querySelector(s);
@@ -6773,8 +6776,8 @@ window.CFA = (function () {
   function calc(s){
     const c=cs(s),inc=s.ov.src.filter(x=>!x.fee||CFG.INC_FEE).reduce((a,x)=>a+x.v,0),pool=inc*c.pct;
     const posTot=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,null,p.k),0),rest=pool-posTot,capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
-    const per=id=>{const cp=capOf(s,id),r=capTot?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
-    return{c,inc,pool,capTot,per}}
+    const per=id=>{const cp=capOf(s,id),r=capTot&&act(s).some(p=>p.id===id)?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
+    return{c,inc,pool,posTot,rest,capTot,per}}   // [V18.4] เพิ่ม posTot/rest ให้ตัวตรวจใช้
   const av=id=>{const p=S.people.find(x=>x.id===id)||{};
     return p.img?`<img class="av" src="${_esc(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${_esc(Array.from(String(p.n||'?'))[0])}</span>`};
 
@@ -6784,8 +6787,13 @@ window.CFA = (function () {
       if(!A.length)wr(`กลุ่ม ${g.gid}: ยังไม่มี Co-founder active · ยอดรายเดือนจะเป็น 0 และยังไม่ล็อก snapshot จนกว่าจะเพิ่มสมาชิก`);
       A.forEach(p=>(on[p.id]=on[p.id]||[]).push(g.gid));
       const c=cs(g),ps=POS.reduce((a,p)=>a+(c.pos[p.k]||0),0);
-      if(ps>1.0000001)bd(`กลุ่ม ${g.gid}: ผลรวม % ตำแหน่ง ${pt(ps)} เกิน 100% ของก้อน Co-founder`);
+      const mx=CFG.POS_MAX||0.2;if(ps>mx+1e-7)bd(`กลุ่ม ${g.gid}: ผลรวม % ตำแหน่ง ${pt(ps)} เกินเพดาน ${pt(mx)} ของก้อนกลุ่ม`);
       if(A.length&&!c.pct)wr(`กลุ่ม ${g.gid}: % Co-founder = 0 ก้อน Co-founder จึงเป็น 0 (ตั้งในการ์ด % ของกลุ่ม)`);
+      if(A.length&&c.pct&&outRec(c.pct*100))wr(`กลุ่ม ${g.gid}: % Co-founder ${pt(c.pct)} อยู่นอกช่วงแนะนำ 5–10%`);
+      {const k2=calc(g);   // [V18.4] ยอดรายคนรวมทุกคน (รวมผู้ที่พ้นแล้วแต่เคยถือตำแหน่ง) ต้องเท่าก้อน Co-founder
+       if(k2.pool>0.005){const dist=g.people.reduce((a,p)=>a+k2.per(p.id).tot,0);
+        if(!(k2.capTot>0))wr(`กลุ่ม ${g.gid}: ไม่มีเงินทุนของ Co-founder ที่ active ส่วนตามเงินทุน ${f(k2.rest)} จึงไม่มีผู้ได้รับ`);
+        else if(Math.abs(k2.pool-dist)>0.01)bd(`กลุ่ม ${g.gid}: ผลรวมยอดรายคน ${f(dist)} ไม่เท่าก้อน Co-founder ${f(k2.pool)} (ตรวจประวัติผู้ถือตำแหน่ง)`)}}
       g.cap.forEach(x=>{if(!ids.has(x.id))bd(`กลุ่ม ${g.gid}: มีรายการเงินทุนของ ${x.id} ที่ไม่อยู่ในรายชื่อกลุ่ม`)});
       g.people.forEach(p=>{const cp=capOf(g,p.id);
         if(cp<-0.005)bd(`${g.gid}/${p.id} ${p.n}: เงินทุนติดลบ ${f(cp)}`);
@@ -6808,10 +6816,13 @@ window.CFA = (function () {
     if(!G[GID]){root().innerHTML=inboxCard()+'<div class="card"><p class="sub">ยังไม่มีกลุ่ม สร้างกลุ่มแรกได้ด้านล่าง</p></div>'+newGroup;return}
     S=G[GID];
     const k=calc(S),c=k.c,today=new Date(now()+TZ).toISOString().slice(0,10),cap=S.cap.slice().sort((a,b)=>b.t-a.t).slice(0,8);
+    const mx=CFG.POS_MAX||0.2,m1=nm1(),DEFSTD={from:0,pct:0.1,pos:{chair:.05,vice:.04,member:.04,mkt:.04,fin:.03}},
+      stdNow=STDS.filter(x=>x.from<=now()).sort((a,b)=>b.from-a.from)[0]||STDS[0]||DEFSTD,stdSum=POS.reduce((a,p)=>a+(stdNow.pos[p.k]||0),0),
+      stdHist=(STDS.length?STDS:[DEFSTD]).slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
     const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${g.ov.teams}</td><td class="n">${g.ov.mem}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
-    const mem=S.people.map(p=>{const v=k.per(p.id),h=POS.filter(o=>S.office[o.k]===p.id).map(o=>o.n).join(', ');
-      return`<tr><td>${_esc(p.id)}</td><td>${av(p.id)}${_esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${p.on?f(v.pos):'—'}</td><td class="n">${p.on?f(v.tot):'—'}</td><td>${_esc(h)||'—'}</td><td><button class="ab ${p.on?'no':'ok'}" data-a="tgl" data-id="${_esc(p.id)}" data-on="${p.on?1:''}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
-    const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${fdt(x.from)}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
+    const mem=S.people.map(p=>{const v=k.per(p.id),paid=p.on||v.pos>0.005,h=POS.filter(o=>S.office[o.k]===p.id).map(o=>o.n).join(', ');
+      return`<tr><td>${_esc(p.id)}</td><td>${av(p.id)}${_esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'+(v.pos>0.005?' <span class="tag">ได้ส่วนตำแหน่งที่เคยถือ</span>':'')}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${paid?f(v.pos):'—'}</td><td class="n">${paid?f(v.tot):'—'}</td><td>${_esc(h)||'—'}</td><td><button class="ab ${p.on?'no':'ok'}" data-a="tgl" data-id="${_esc(p.id)}" data-on="${p.on?1:''}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
+    const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}${x.std?' <span class="tag">มาตรฐาน</span>':''}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
     const wn=WARN.map(w=>`<div class="wn"><b>${_esc(w.t)}</b> · กลุ่ม ${_esc(w.g)}<br>${_esc(w.x)}</div>`).join('')||'<p class="sub">ไม่พบความผิดปกติ</p>';
     const al=AL.slice(-12).reverse().map(a=>`<tr><td>${fd(a.t)}</td><td>${_esc(a.w)}</td><td>${_esc(a.g)}</td><td>${_esc(a.x)}</td></tr>`).join('');
     const ck=chk(),ckh=ck.length?ck.map(([t,x])=>`<div class="wn ${t}">${t==='bd'?'❌':'⚠️'} ${_esc(x)}</div>`).join(''):'<p class="ok">✔ ไม่พบความผิดปกติในกลุ่ม สมาชิก และเงินทุน</p>';
@@ -6819,17 +6830,27 @@ window.CFA = (function () {
     <div class="card"><h2>ทุกกลุ่ม</h2><div class="sx"><table><tr><th>group_id</th><th>ชื่อ</th><th class="n">CF</th><th class="n">เงินทุน</th><th class="n">ทีม</th><th class="n">สมาชิก</th><th class="n">รายได้ 40%</th><th class="n">ก้อน CF</th></tr>${gs}</table></div><p class="sub">แต่ละกลุ่มแยกกัน ไม่รวมยอดข้ามกลุ่ม · เลือกกลุ่มที่จัดการจากเมนูด้านบน</p></div>
     ${newGroup}
     <div class="card"><h2>Co-founder ${_esc(S.group)}</h2><div class="sx"><table><tr><th>BNB_ID</th><th>ชื่อ</th><th>สถานะ</th><th class="n">เงินทุน</th><th class="n">สัดส่วน</th><th class="n">ตามทุน</th><th class="n">ตำแหน่ง</th><th class="n">รวม</th><th>ตำแหน่งที่ถือ</th><th></th></tr>${mem}</table></div>
+      <p class="sub">คนที่พ้นแล้วแต่เคยถือตำแหน่งในเดือนนี้ได้ส่วนประจำตำแหน่งตามวันที่ถือจริง (ไม่ร่วมแบ่งตามเงินทุน) · เงินส่วนนั้นจึงไม่หายจากก้อน Co-founder · เป็นประมาณการของเดือนปัจจุบัน</p>
       <h3>เพิ่ม Co-founder (อยู่ได้กลุ่มเดียว)</h3><div class="fr"><input type="text" id="cfa_id" placeholder="BNB_ID ของสมาชิก" aria-label="BNB_ID"><button class="mb pri" data-a="addcf">เพิ่ม</button></div></div>
     <div class="card"><h2>เงินทุน (ledger เพิ่มได้อย่างเดียว)</h2>
       <div class="fr"><select id="cfa_cpid" aria-label="สมาชิก">${act(S).map(p=>`<option value="${_esc(p.id)}">${_esc(p.n)} (${f(capOf(S,p.id))})</option>`).join('')}</select><input type="number" id="cfa_cpa" placeholder="USDT (ติดลบ = ถอน)" aria-label="จำนวนเงิน"><input type="text" id="cfa_cpn" placeholder="หมายเหตุ" aria-label="หมายเหตุ"><button class="mb pri" data-a="cap">บันทึก</button></div>
       <div class="sx"><table><tr><th>วันที่</th><th>สมาชิก</th><th>รายการ</th><th class="n">USDT</th></tr>${cap.map(x=>`<tr><td>${fdt(x.t)}</td><td>${_esc(pn(x.id))}</td><td>${_esc(x.note)}</td><td class="n">${x.a>0?'+':''}${f(x.a)}</td></tr>`).join('')}</table></div></div>
-    <div class="card"><h2>% ของ ${_esc(S.group)} (มีผลตามวันที่)</h2>
+    <div class="card"><h2>ค่ามาตรฐานทุกกลุ่ม (ส่วนแบ่งจากก้อน 40%)</h2>
+      <p class="sub">กลุ่มที่ไม่ได้ตั้งค่าเองใช้ค่านี้ · มาตรฐานเริ่มต้น: กลุ่ม 10% (แนะนำ 5–10%) · เงินประจำตำแหน่งรวมไม่เกิน ${pt(mx)} ของก้อนกลุ่ม · ที่เหลือแบ่งตามเงินทุน · ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · % กลุ่มนอก 5–10% ต้องกดยืนยัน</p>
+      <div class="f2"><label>% กลุ่มจากก้อน 40%<input type="number" id="cfa_spct" min="0" max="100" step="0.01" value="${+(stdNow.pct*100).toFixed(2)}"></label>
+      ${POS.map(p=>`<label>${p.n} (% ของก้อนกลุ่ม)<input type="number" data-ss="${p.k}" min="0" max="100" step="0.01" value="${+((stdNow.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
+      <label>เริ่มมีผล (วันที่ 1 ของเดือน · เร็วสุดเดือนถัดไป)<input type="date" id="cfa_sfrom" value="${m1}" min="${m1}"></label></div>
+      <p class="sub">รวมเงินประจำตำแหน่งตอนนี้ ${pt(stdSum)} จากเพดาน ${pt(mx)} · ที่เหลือ ${pt(Math.max(0,1-stdSum))} แบ่งตามเงินทุน</p>
+      <button class="mb pri" data-a="std">บันทึกค่ามาตรฐาน</button>
+      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">กลุ่ม</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${stdHist}</table></div></div>
+    <div class="card"><h2>% ของ ${_esc(S.group)} (มีผลตามวันที่)${c.std?' · ตอนนี้ใช้ค่ามาตรฐาน':' · ตั้งค่าเอง'}</h2>
       <div class="f2"><label>% Co-founder จากก้อน 40%<input type="number" id="cfa_pct" min="0" max="100" step="0.01" value="${+(c.pct*100).toFixed(2)}"></label>
       ${POS.map(p=>`<label>${p.n} (% ของก้อน CF)<input type="number" data-sp="${p.k}" min="0" max="100" step="0.01" value="${+((c.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
-      <label>เริ่มมีผล<input type="date" id="cfa_from" value="${today}"></label></div><button class="mb pri" data-a="set">บันทึกเป็นเวอร์ชันใหม่</button>
+      <label>เริ่มมีผล (วันที่ 1 ของเดือน · เร็วสุดเดือนถัดไป)<input type="date" id="cfa_from" value="${m1}" min="${m1}"></label></div>
+      <p class="sub">เงินประจำตำแหน่งรวมต้องไม่เกิน ${pt(mx)} · ผู้ถือตำแหน่งได้เท่ากันทุกคนตามวันที่ถือจริง · เมื่อตั้งค่าเองแล้ว กลุ่มนี้จะไม่ตามค่ามาตรฐานอีก · ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · % กลุ่มนอก 5–10% ต้องกดยืนยัน</p><button class="mb pri" data-a="set">บันทึกเป็นเวอร์ชันใหม่</button>
       <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">CF</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${hist}</table></div></div>
     <div class="card"><h2>ค่ากลางการเลือกตั้งและฐานคำนวณ (ทุกกลุ่ม)</h2>
-      <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="cfa_nom" min="1" value="${CFG.NOM}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="cfa_vote" min="1" value="${CFG.VOTE}"></label><label>รอบตัดสิน (วัน)<input type="number" id="cfa_run" min="0.25" step="0.25" value="${CFG.RUN}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="cfa_q" min="0" max="100" value="${CFG.QUORUM*100}"></label>
+      <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="cfa_nom" min="1" value="${CFG.NOM}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="cfa_vote" min="1" value="${CFG.VOTE}"></label><label>รอบตัดสิน (วัน)<input type="number" id="cfa_run" min="0.25" step="0.25" value="${CFG.RUN}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="cfa_q" min="0" max="100" value="${CFG.QUORUM*100}"></label><label>เพดานเงินประจำตำแหน่งรวม (% ของก้อนกลุ่ม)<input type="number" id="cfa_pmax" min="1" max="100" step="0.01" value="${+(mx*100).toFixed(2)}"></label>
       <label class="ck"><input type="checkbox" id="cfa_self"${CFG.SELF_VOTE?' checked':''}>โหวตให้ตัวเองได้</label><label class="ck"><input type="checkbox" id="cfa_one"${CFG.ONE_POS?' checked':''}>1 คนถือได้ 1 ตำแหน่ง</label><label class="ck"><input type="checkbox" id="cfa_fee"${CFG.INC_FEE?' checked':''}>รวมค่าธรรมเนียมเทรด Easy ในฐานคำนวณ</label></div>
       <button class="mb pri" data-a="cfg">บันทึก</button></div>
     <div class="card"><h2>ตำแหน่ง (กำหนด/ปลด/ยกเลิกผล — บันทึก AuditLog ทุกครั้ง)</h2>
@@ -6862,13 +6883,24 @@ window.CFA = (function () {
       if(j.status!=='ok')throw new Error(j.message||'ทำรายการไม่สำเร็จ');
       const x=j.data;
       if(x.now)skew=x.now-Date.now();
-      Object.assign(CFG,x.cfg||{});G=x.G||{};WARN=x.warn||[];AL=x.log||[];INBOX=(x.req&&x.req.inbox)||[];GID=x.gid||'';owner=_adminToken;
+      Object.assign(CFG,x.cfg||{});STDS=x.std||[];G=x.G||{};WARN=x.warn||[];AL=x.log||[];INBOX=(x.req&&x.req.inbox)||[];GID=x.gid||'';owner=_adminToken;
       render();status('');return true;
     }catch(e){status('❌ '+e.message,'bad');toast('❌ '+e.message,'er');return false}
     finally{busy=false;root().inert=false}
   }
 
   async function act_(cfAction,data,okMsg){if(await send(cfAction,data)){status('✅ '+okMsg,'ok');toast('✅ '+okMsg)}}
+
+  // ตรวจค่าส่วนแบ่งฝั่งหน้าจอ (server ตรวจซ้ำ) — คืนข้อความผิดพลาด หรือ '' ถ้าถูกต้อง
+  // [V18.3] วันที่ 1 ของเดือนถัดไป (เวลาไทย) = วันเริ่มมีผลที่เลือกได้เร็วสุด (ไม่ย้อนหลัง) · outRec = % กลุ่มอยู่นอกช่วงแนะนำ 5–10% (รับเลขเปอร์เซ็นต์)
+  const nm1=()=>{const d=new Date(now()+TZ);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)).toISOString().slice(0,10)};
+  const outRec=p=>{p=+p;return p<5-1e-9||p>10+1e-9};
+  function vSet(pct,pos,from){const mx=(CFG.POS_MAX||0.2)*100,p=+pct;
+    if(!isFinite(p)||p<0||p>100)return'% กลุ่มต้องอยู่ระหว่าง 0–100';
+    let sum=0;for(const x of POS){const v=+pos[x.k];if(!isFinite(v)||v<0||v>100)return'% '+x.n+' ไม่ถูกต้อง';sum+=v}
+    if(sum>mx+1e-9)return'ผลรวม % ตำแหน่ง '+(Math.round(sum*100)/100)+'% เกินเพดาน '+mx+'%';
+    if(!/^\d{4}-\d{2}-01$/.test(from))return'เริ่มมีผลต้องเป็นวันที่ 1 ของเดือน';
+    const m1=nm1();if(from<m1)return'เริ่มมีผลได้ตั้งแต่วันที่ 1 ของเดือนถัดไปเท่านั้น (ไม่ย้อนหลัง) — เลือกได้ตั้งแต่ '+m1;return''}
 
   async function onClick(e){
     const b=e.target.closest('[data-a]');if(!b||busy)return;
@@ -6897,9 +6929,21 @@ window.CFA = (function () {
       act_('admCap',{id,a:amt,note},'บันทึกเงินทุนแล้ว')}
     else if(a==='set'){const pos={};root().querySelectorAll('[data-sp]').forEach(i=>pos[i.dataset.sp]=i.value);
       const d={pct:val('#cfa_pct'),pos,from:val('#cfa_from')};
-      if(!await ask('บันทึก % เวอร์ชันใหม่?','กลุ่ม '+S.group+' · Co-founder '+d.pct+'% · เริ่มมีผล '+d.from))return;
+      const er=vSet(d.pct,pos,d.from);if(er)return warn(er);
+      const out=outRec(d.pct);   // [V18.3] นอกช่วงแนะนำ 5–10% → ต้องยืนยัน (ส่ง ack:true ให้ server)
+      if(!await ask(out?'⚠️ % กลุ่มนอกช่วงแนะนำ 5–10% — ยืนยันบันทึก?':'บันทึก % เวอร์ชันใหม่?','กลุ่ม '+S.group+' · Co-founder '+d.pct+'% · เริ่มมีผล '+d.from+(out?'\n% กลุ่ม '+d.pct+'% อยู่นอกช่วงแนะนำ 5–10%':''),out))return;
+      if(out)d.ack=true;
       act_('admSet',d,'บันทึก % เวอร์ชันใหม่แล้ว')}
-    else if(a==='cfg'){const cfg={NOM:+val('#cfa_nom'),VOTE:+val('#cfa_vote'),RUN:+val('#cfa_run'),QUORUM:+val('#cfa_q')/100,SELF_VOTE:q('#cfa_self').checked,ONE_POS:q('#cfa_one').checked,INC_FEE:q('#cfa_fee').checked};
+    else if(a==='std'){const pos={};root().querySelectorAll('[data-ss]').forEach(i=>pos[i.dataset.ss]=i.value);
+      const d={pct:val('#cfa_spct'),pos,from:val('#cfa_sfrom')};
+      const er=vSet(d.pct,pos,d.from);if(er)return warn(er);
+      const sm=POS.reduce((x,p)=>x+(+pos[p.k]||0),0);
+      const out=outRec(d.pct);   // [V18.3]
+      if(!await ask(out?'⚠️ % กลุ่มนอกช่วงแนะนำ 5–10% — ยืนยันบันทึกค่ามาตรฐาน?':'บันทึกค่ามาตรฐานทุกกลุ่ม?','กลุ่ม '+d.pct+'% · ตำแหน่งรวม '+(Math.round(sm*100)/100)+'% · เริ่มมีผล '+d.from+'\nใช้กับทุกกลุ่มที่ไม่ได้ตั้งค่าเอง'+(out?'\n% กลุ่ม '+d.pct+'% อยู่นอกช่วงแนะนำ 5–10%':''),out))return;
+      if(out)d.ack=true;
+      act_('admStd',d,'บันทึกค่ามาตรฐานแล้ว')}
+    else if(a==='cfg'){const cfg={NOM:+val('#cfa_nom'),POS_MAX:+val('#cfa_pmax')/100,VOTE:+val('#cfa_vote'),RUN:+val('#cfa_run'),QUORUM:+val('#cfa_q')/100,SELF_VOTE:q('#cfa_self').checked,ONE_POS:q('#cfa_one').checked,INC_FEE:q('#cfa_fee').checked};
+      if(!(cfg.POS_MAX>0&&cfg.POS_MAX<=1))return warn('เพดานเงินประจำตำแหน่งต้องอยู่ระหว่าง 0–100%');
       if(!await ask('บันทึกค่ากลาง?','มีผลกับทุกกลุ่ม'))return;
       act_('admCfg',{cfg},'บันทึกค่ากลางแล้ว')}
     else if(a==='sof'){const id=val(`select[data-o="${k}"]`);
@@ -6913,7 +6957,7 @@ window.CFA = (function () {
     // เปิดเมนู: ล้างข้อมูลค้างถ้าเปลี่ยนบัญชี แล้วโหลดใหม่
     open(){if(busy)return;if(owner!==_adminToken){G={};GID='';S=null;root().innerHTML='';document.getElementById('cfaGroup').innerHTML=''}send('cfState',{})},
     pick(id){if(busy)return;GID=id;send('cfState',{gid:id})},
-    reset(){G={};GID='';S=null;owner='';INBOX=[];AL=[];WARN=[];const r=root();if(r){r.innerHTML='';document.getElementById('cfaGroup').innerHTML='';status('')}},
+    reset(){G={};GID='';S=null;owner='';INBOX=[];AL=[];WARN=[];STDS=[];const r=root();if(r){r.innerHTML='';document.getElementById('cfaGroup').innerHTML='';status('')}},
     onClick
   };
 })();

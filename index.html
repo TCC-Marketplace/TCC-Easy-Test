@@ -10272,7 +10272,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <div class="prf-sc-ico">👥</div>
         <span class="prf-sc-lbl">Referral</span>
       </div>
-      <div class="prf-sc-item" onclick="window.location.href='index_CoFounder.html'">
+      <div class="prf-sc-item" onclick="tccGoCoFounder()">
         <div class="prf-sc-ico">🤝</div>
         <span class="prf-sc-lbl">Co-founder</span>
       </div>
@@ -36276,6 +36276,24 @@ function _tccEnsureSession(force, workerToken) {
     .catch(e => { console.warn('[auth] issueSession failed:', e && e.message); return false; })
     .finally(() => { if (_tccEnsureUid === _forUid) _tccEnsureP = null; });
   return _tccEnsureP;
+}
+
+// [CAP-v1.6] เมนู Co-founder: ก่อนนำทางให้มี token ที่เหลืออายุพอ (>5 นาที) — หน้า Co-founder ไม่มีระบบล็อกอิน/ต่ออายุเอง อ่านแค่ token จาก tcc_login_session
+//   เดิมนำทางทันที → ถ้า token ใกล้หมด/ยังไม่มี คำขอ issueSession ที่กำลังบินอยู่ถูกเบราว์เซอร์ยกเลิก หน้า Co-founder เลยเห็นว่ายังไม่ล็อกอิน
+//   รอสูงสุด ~8 วินาที ถ้าต่ออายุไม่ได้ก็ไปต่อตามเดิม (หน้า Co-founder มีตัวรอ token ซ้ำอีกชั้น) · กดซ้ำระหว่างรอไม่ทำอะไรเพิ่ม
+let _tccCfGoing = false;
+window.addEventListener('pageshow', () => { _tccCfGoing = false; });   // กลับมาจาก bfcache (ปุ่มย้อนกลับ) ต้องกดเมนูได้อีก
+async function tccGoCoFounder() {
+  if (_tccCfGoing) return;
+  _tccCfGoing = true;
+  try {
+    const s = _tccSessRead();
+    const left = s && s.token && s.tokenExp ? s.tokenExp - Date.now() : (s && s.token ? Infinity : 0);
+    if (!s || !s.token || left < 5 * 60000) {
+      await Promise.race([_tccEnsureSession(true), new Promise(r => setTimeout(() => r(false), 8000))]);
+    }
+  } catch (e) { /* ไม่ขัดการนำทาง */ }
+  window.location.href = 'index_CoFounder.html';
 }
 
 async function _dbCallRawOnce(action, data = {}, _authRetry = false) {

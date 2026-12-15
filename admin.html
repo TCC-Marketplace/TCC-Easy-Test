@@ -7,6 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TCC Admin Panel</title>
+<!-- admin_V18.1 (2026-12-15) · +กล่องของระบบแทน prompt() + แถบกำลังดำเนินการ · +เมนู Co-founder · คู่กับ GAS_Admin_Easy V4 + GAS_CoFounder CAP-v1.2 -->
 <!-- [LOGO] ใส่ URL โลโก้จริงที่ const TCC_LOGO_URL (ใกล้ท้ายไฟล์) — favicon/โลโก้จะใช้รูปนั้นอัตโนมัติ · ถ้าว่างใช้ไอคอน TC สีทองในตัว -->
 <link id="tccFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231a1508'/%3E%3Cstop offset='1' stop-color='%232d2008'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)' stroke='%23c9a227' stroke-width='3'/%3E%3Ctext x='32' y='42' font-family='monospace' font-weight='700' font-size='28' text-anchor='middle' fill='%23e8b83a'%3ETC%3C/text%3E%3C/svg%3E">
 <link id="tccAppleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1508'/%3E%3Ctext x='32' y='42' font-family='monospace' font-weight='700' font-size='28' text-anchor='middle' fill='%23e8b83a'%3ETC%3C/text%3E%3C/svg%3E">
@@ -365,6 +366,24 @@ tr:hover td{background:var(--bgh)}
   .fsum-chips{width:100%}
   .fsum-chip{min-width:60px}
 }
+/* [V18-CF] เมนู Co-founder — จำกัดขอบเขตใน #p-cofounder */
+#p-cofounder .card{margin-bottom:12px}
+#p-cofounder h2{font-size:14px;margin:0 0 10px}#p-cofounder h3{font-size:13px;margin:14px 0 6px}
+#p-cofounder .sub{color:var(--t3);font-size:11.5px;margin-top:6px}
+#p-cofounder .ok,#cfaStatus.ok{color:var(--g)}#p-cofounder .bad,#cfaStatus.bad{color:var(--r)}
+#cfaStatus{display:none;position:sticky;top:0;z-index:20;background:var(--bg3);border:1px solid var(--bl);border-radius:var(--rmd);padding:9px 12px;margin-bottom:10px;font-size:12.5px}
+#p-cofounder .fr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#p-cofounder input:not([type=checkbox]),#p-cofounder select,#cfaGroup{background:var(--bg3);color:var(--t1);border:1px solid var(--border);border-radius:var(--rmd);padding:8px 10px;font:inherit;font-size:12.5px;min-width:0}
+#p-cofounder .fr>input,#p-cofounder .fr>select{flex:1}
+#p-cofounder .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+#p-cofounder .f2 label{font-size:11.5px;color:var(--t2);display:block}#p-cofounder .f2 label input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
+#p-cofounder .f2 label.ck{display:flex;gap:6px;align-items:center;color:var(--t1);padding-top:18px}
+#p-cofounder .sx{overflow-x:auto;margin-top:8px}#p-cofounder th,#p-cofounder td{white-space:nowrap}#p-cofounder .n{text-align:right}
+#p-cofounder .rw{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+#p-cofounder .wn{border-left:3px solid var(--gold);padding:4px 10px;margin-bottom:8px;font-size:12.5px}#p-cofounder .wn.bd{border-color:var(--r)}
+#p-cofounder .tag{font-size:10.5px;border:1px solid var(--goldbr);color:var(--goldb);border-radius:999px;padding:1px 8px;margin-left:6px}
+#p-cofounder .av{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+#p-cofounder .av.ph{display:inline-flex;align-items:center;justify-content:center;background:var(--bg3);color:var(--goldb);font-size:11px}
 </style>
 </head>
 <body>
@@ -540,6 +559,10 @@ tr:hover td{background:var(--bgh)}
       <div class="si" onclick="go('system')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         <span class="lbl">System Center</span>
+      </div>
+      <div class="si" onclick="go('cofounder')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M12 8v4M5 16v-4h14v4"/></svg>
+        <span class="lbl">Co-founder</span>
       </div>
       <div class="si" onclick="go('admins')">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
@@ -1140,6 +1163,12 @@ tr:hover td{background:var(--bgh)}
         </div>
       </div>
 
+      <div class="panel" id="p-cofounder">
+        <div class="sh"><h3>🤝 Co-founder</h3><select id="cfaGroup" aria-label="เลือกกลุ่ม" onchange="CFA.pick(this.value)"></select><button class="ab gl" onclick="CFA.open()">↻ รีเฟรช</button></div>
+        <div id="cfaStatus" role="status"></div>
+        <div id="cfaBody"></div>
+      </div>
+
       <div class="panel" id="p-admins">
         <div id="admBoot" style="display:none;background:var(--goldbg);border:1px solid var(--goldbr);border-radius:var(--rmd);padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--t1);line-height:1.6"></div>
         <div class="sg sg-4" style="margin-bottom:12px">
@@ -1349,6 +1378,7 @@ tr:hover td{background:var(--bgh)}
     <div class="cf-ico" id="cfIco">⚠️</div>
     <div class="cf-title" id="cfTit"></div>
     <div class="cf-msg" id="cfMsg"></div>
+    <input type="text" id="cfInput" style="display:none;width:100%;margin-top:10px" autocomplete="off">
     <div class="cf-acts">
       <button class="mb can" id="cfCancelBtn">ยกเลิก</button>
       <button class="mb pri" id="cfOkBtn">ตกลง</button>
@@ -1539,6 +1569,7 @@ function _coinBalHtml(rows, cols){
 function can(action){ return _perms.indexOf('*')>-1 || _perms.indexOf(action)>-1 || action==='adminWhoAmI'; }
 function _clearSession(){
   _adminToken=''; _role=''; _perms=[];
+  if (window.CFA) CFA.reset();
   ['tcc_admin_token','tcc_admin_role','tcc_admin_email'].forEach(k=>sessionStorage.removeItem(k));
 }
 function _sessionExpired(msg){
@@ -1771,6 +1802,7 @@ async function chgPass() {
 //  NAV
 // ══════════════════════════════════════════
 const pgTitles = {
+  cofounder:'Co-founder — จัดการกลุ่ม',
   dashboard:'Dashboard — ภาพรวม', search:'ค้นหา BNB ID / Contract ID',
   deposits:'อนุมัติฝากเงิน',
   withdrawals:'อนุมัติถอนเงิน',   txlog:'รายการธุรกรรม (GAS)',
@@ -1797,7 +1829,7 @@ function go(id) {
   // lazy render
   const rmap = {deposits:rdep,withdrawals:rwd,txlog:rtx,members:rmem,
     positions:()=>{rpos();updatePosHead()},earncontracts:rec,
-    revenue:rrv,fundingfee:rff,team:rteam,system:rsystem,futures:()=>rfx(true),admins:radmins,ledger:()=>rledger(true),reqlog:()=>rreqlog(true),kyc:()=>rkyc()};
+    revenue:rrv,fundingfee:rff,team:rteam,system:rsystem,futures:()=>rfx(true),admins:radmins,cofounder:()=>CFA.open(),ledger:()=>rledger(true),reqlog:()=>rreqlog(true),kyc:()=>rkyc()};
   if (rmap[id]) rmap[id]();
 }
 
@@ -1866,7 +1898,21 @@ async function gasAdminCall(action, params={}) {
 }
 
 // GAS write (admin actions → ADMIN_SCRIPT_URL, POST)
+let _gwN = 0;
+function _gwBusy(d) {
+  _gwN = Math.max(0, _gwN + d);
+  let el = document.getElementById('gwBusy');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'gwBusy'; el.setAttribute('role','status');
+    el.textContent = '⏳ กำลังดำเนินการ… อย่าปิดหรือรีเฟรชหน้านี้';
+    el.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:9500;background:var(--bg3);border:1px solid var(--border);color:var(--t1);border-radius:999px;padding:8px 16px;font-size:12.5px;box-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap';
+    document.body.appendChild(el);
+  }
+  el.style.display = _gwN ? 'block' : 'none';
+}
 async function gasWrite(action, data={}) {
+  const busy = !/^admin(Get|List)|^get/i.test(action);
+  if (busy) _gwBusy(1);
   try {
     // [v4.0] เช็กสิทธิ์เบื้องต้นฝั่งหน้าเว็บ (ตัวจริงบังคับที่ GAS) — ไม่ต้องยิงถ้ารู้อยู่แล้วว่าไม่ได้รับอนุญาต
     if (_AUTH_NOTOKEN.indexOf(action)===-1 && _perms.length && !can(action)) {
@@ -1887,7 +1933,7 @@ async function gasWrite(action, data={}) {
     console.warn('[Admin GAS write]', action, e.message);
     toast('❌ GAS Error ['+action+']: '+e.message,'er');
     return null;
-  }
+  } finally { if (busy) _gwBusy(-1); }
 }
 
 // ══════════════════════════════════════════
@@ -3111,7 +3157,7 @@ function _wdcRenderBl() {
 }
 async function wdQuickOpen(uid) {
   if (!can('adminSetMemberWithdrawBlock')) { toast('⛔ สิทธิ์ไม่พอ','er'); return; }
-  const reason = prompt('เหตุผลที่เปิดการถอนคืนให้ '+uid+' (อย่างน้อย 5 ตัวอักษร)');
+  const reason = await customConfirm('เหตุผลที่เปิดการถอนคืนให้ '+uid+' (อย่างน้อย 5 ตัวอักษร)', {title:'เปิดการถอน', okLabel:'ยืนยันเปิดการถอน', input:true});
   if (reason===null) return;
   if (reason.trim().length<5) { toast('⚠️ ระบุเหตุผลอย่างน้อย 5 ตัวอักษร','er'); return; }
   const res = await gasWrite('adminSetMemberWithdrawBlock', { uid, scope:'none', public_msg:'', reason:reason.trim(), hold_pending:false });
@@ -5771,6 +5817,7 @@ function customConfirm(message, opts = {}) {
     okLabel  = 'ตกลง',
     cancelLabel = 'ยกเลิก',
     danger   = false,
+    input    = false,
     icon     = danger ? '🗑️' : '⚠️'
   } = opts;
   return new Promise(resolve => {
@@ -5784,12 +5831,16 @@ function customConfirm(message, opts = {}) {
     ok.textContent = okLabel;
     ok.className = 'mb ' + (danger ? 'no' : 'pri');
     document.getElementById('cfCancelBtn').textContent = cancelLabel;
+    const inp = document.getElementById('cfInput');
+    inp.style.display = input ? 'block' : 'none'; inp.value = ''; inp.dataset.on = input ? '1' : '';
     document.getElementById('cfOv').classList.add('on');
-    setTimeout(() => ok.focus(), 30);
+    setTimeout(() => (input ? inp : ok).focus(), 30);
   });
 }
 function _cfClose(result) {
   document.getElementById('cfOv').classList.remove('on');
+  const inp = document.getElementById('cfInput');
+  if (inp.dataset.on) result = result ? inp.value : null;   // โหมดกรอกข้อความ: คืน string | null
   if (_cfResolve) { const r = _cfResolve; _cfResolve = null; r(result); }
 }
 document.getElementById('cfOkBtn').addEventListener('click', () => _cfClose(true));
@@ -6694,6 +6745,179 @@ const TCC_FAVICON_URL = TCC_LOGO_URL; // แยกเป็นรูปอื่
     });
   });
 })();
+
+// ══════════════════════════════════════════
+//  [V18-CF] CO-FOUNDER — ย้ายมาจาก index_CoFounder · สิทธิ์ตามอีเมลแอดมิน (owner)
+//  เส้นทาง: admin_V18 → GAS_Admin_Easy V4 (adminCfState / adminCfAction) → GAS_CoFounder CAP-v1.2
+// ══════════════════════════════════════════
+window.CFA = (function () {
+  const POS=[{k:'chair',n:'ประธาน',i:'👑'},{k:'vice',n:'รองประธาน',i:'🥈'},{k:'member',n:'กำกับดูแลสมาชิก',i:'👥'},{k:'mkt',n:'กำกับดูแลการตลาด',i:'📣'},{k:'fin',n:'กำกับดูแลการเงินและที่เกี่ยวข้อง',i:'💰'}];
+  const D=864e5,TZ=7*36e5,TH={timeZone:'Asia/Bangkok'};
+  let G={},S=null,GID='',CFG={NOM:7,VOTE:3,RUN:1,QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,INC_FEE:false},WARN=[],AL=[],INBOX=[],skew=0,busy=false,owner='';
+  const now=()=>Date.now()+skew;
+  const root=()=>document.getElementById('cfaBody');
+  const q=s=>root().querySelector(s);
+  const val=s=>{const e=q(s);return e?e.value:''};
+  const f=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+  const pt=n=>((+n||0)*100).toFixed(2).replace(/\.?0+$/,'')+'%';
+  const fd=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',...TH});
+  const fdt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric',...TH});
+  const posName=k=>(POS.find(p=>p.k===k)||{}).n||k;
+  const blank=()=>({gid:'',group:'',people:[],cap:[],ov:{teams:0,mem:0,src:[],mo:[]},sets:[{from:0,pct:0,pos:{}}],office:{},hist:[],by:{},last:null,term:{}});
+  const act=s=>s.people.filter(p=>p.on);
+  const pn=id=>(S.people.find(p=>p.id===id)||{}).n||'';
+  const cs=s=>s.sets.filter(x=>x.from<=now()).sort((a,b)=>b.from-a.from)[0]||s.sets[0];
+  const capOf=(s,id)=>s.cap.filter(c=>c.id===id).reduce((a,c)=>a+c.a,0);
+  function held(s,id,k){const t=now(),d0=new Date(t+TZ),m=Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth(),1)-TZ,el=Math.max(t-m,1);let d=0;
+    s.hist.forEach(h=>{if(h.k!==k||(id&&h.id!==id))return;const a=Math.max(h.s,m),b=Math.min(h.e==null?t:h.e,t);if(b>a)d+=b-a});return d/el}
+  function calc(s){
+    const c=cs(s),inc=s.ov.src.filter(x=>!x.fee||CFG.INC_FEE).reduce((a,x)=>a+x.v,0),pool=inc*c.pct;
+    const posTot=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,null,p.k),0),rest=pool-posTot,capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
+    const per=id=>{const cp=capOf(s,id),r=capTot?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
+    return{c,inc,pool,capTot,per}}
+  const av=id=>{const p=S.people.find(x=>x.id===id)||{};
+    return p.img?`<img class="av" src="${_esc(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${_esc(Array.from(String(p.n||'?'))[0])}</span>`};
+
+  // ── ตรวจความถูกต้องของกลุ่ม · สมาชิก · เงินทุน ──
+  function chk(){const o=[],bd=x=>o.push(['bd',x]),wr=x=>o.push(['wr',x]),on={};
+    Object.values(G).forEach(g=>{const A=act(g),ids=new Set(g.people.map(p=>p.id));
+      if(!A.length)wr(`กลุ่ม ${g.gid}: ยังไม่มี Co-founder active · ยอดรายเดือนจะเป็น 0 และยังไม่ล็อก snapshot จนกว่าจะเพิ่มสมาชิก`);
+      A.forEach(p=>(on[p.id]=on[p.id]||[]).push(g.gid));
+      const c=cs(g),ps=POS.reduce((a,p)=>a+(c.pos[p.k]||0),0);
+      if(ps>1.0000001)bd(`กลุ่ม ${g.gid}: ผลรวม % ตำแหน่ง ${pt(ps)} เกิน 100% ของก้อน Co-founder`);
+      if(A.length&&!c.pct)wr(`กลุ่ม ${g.gid}: % Co-founder = 0 ก้อน Co-founder จึงเป็น 0 (ตั้งในการ์ด % ของกลุ่ม)`);
+      g.cap.forEach(x=>{if(!ids.has(x.id))bd(`กลุ่ม ${g.gid}: มีรายการเงินทุนของ ${x.id} ที่ไม่อยู่ในรายชื่อกลุ่ม`)});
+      g.people.forEach(p=>{const cp=capOf(g,p.id);
+        if(cp<-0.005)bd(`${g.gid}/${p.id} ${p.n}: เงินทุนติดลบ ${f(cp)}`);
+        if(p.on&&cp<=0.005)wr(`${g.gid}/${p.id} ${p.n}: ยังไม่มีเงินทุน (ส่วนตามทุน = 0)`);
+        if(!p.on&&cp>0.005)wr(`${g.gid}/${p.id} ${p.n}: พ้นแล้วแต่ยังมีเงินทุนคงเหลือ ${f(cp)} (ไม่นับเข้าฐานแบ่ง)`);
+        if(!String(p.n||'').trim()||p.n===p.id)wr(`${g.gid}/${p.id}: ยังไม่มีชื่อแสดง`)});
+      POS.forEach(p=>{const h=g.office[p.k];if(h&&!A.some(x=>x.id===h))bd(`กลุ่ม ${g.gid}: ${p.n} ถูกถือโดยผู้ที่ไม่ active (${h})`)});
+      if(g.capTot!=null){const s=A.reduce((a,p)=>a+capOf(g,p.id),0);if(Math.abs(s-g.capTot)>0.005)bd(`กลุ่ม ${g.gid}: เงินทุนรวมจากเซิร์ฟเวอร์ ${f(g.capTot)} ไม่เท่าผลรวม ledger ${f(s)}`)}});
+    Object.entries(on).forEach(([id,gs])=>{if(gs.length>1)bd(`${id} active ในหลายกลุ่ม: ${gs.join(', ')} (ต้องอยู่ได้กลุ่มเดียว)`)});
+    return o}
+
+  function inboxCard(){
+    if(!INBOX.length)return'';
+    return`<div class="card"><h2>คำขอรออนุมัติ (${INBOX.length})</h2>${INBOX.map(r=>`<div class="fr rq"><span>${_esc(r.uid)} ${_esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${_esc(r.gn)}</span>${r.type==='new'?`<input type="text" data-rg="${_esc(r.id)}" maxlength="12" placeholder="รหัสกลุ่ม" aria-label="รหัสกลุ่ม">`:''}<button class="ab ok" data-a="rqd" data-id="${_esc(r.id)}" data-v="1">อนุมัติ</button><button class="ab no" data-a="rqd" data-id="${_esc(r.id)}">ปฏิเสธ</button></div>`).join('')}</div>`}
+
+  function render(){
+    const newGroup=`<div class="card"><h2>สร้างกลุ่มใหม่</h2><div class="fr"><input type="text" id="cfa_gid" placeholder="รหัสกลุ่ม เช่น A (ขึ้นต้นด้วยตัวอักษร)" aria-label="รหัสกลุ่ม" maxlength="12"><input type="text" id="cfa_gn" placeholder="ชื่อกลุ่ม" aria-label="ชื่อกลุ่ม"><button class="mb pri" data-a="grp">สร้าง</button></div></div>`;
+    const sel=document.getElementById('cfaGroup');
+    sel.innerHTML=Object.values(G).map(g=>`<option value="${_esc(g.gid)}"${g.gid===GID?' selected':''}>${_esc(g.group)}</option>`).join('');
+    if(!G[GID]){root().innerHTML=inboxCard()+'<div class="card"><p class="sub">ยังไม่มีกลุ่ม สร้างกลุ่มแรกได้ด้านล่าง</p></div>'+newGroup;return}
+    S=G[GID];
+    const k=calc(S),c=k.c,today=new Date(now()+TZ).toISOString().slice(0,10),cap=S.cap.slice().sort((a,b)=>b.t-a.t).slice(0,8);
+    const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${g.ov.teams}</td><td class="n">${g.ov.mem}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
+    const mem=S.people.map(p=>{const v=k.per(p.id),h=POS.filter(o=>S.office[o.k]===p.id).map(o=>o.n).join(', ');
+      return`<tr><td>${_esc(p.id)}</td><td>${av(p.id)}${_esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${p.on?f(v.pos):'—'}</td><td class="n">${p.on?f(v.tot):'—'}</td><td>${_esc(h)||'—'}</td><td><button class="ab ${p.on?'no':'ok'}" data-a="tgl" data-id="${_esc(p.id)}" data-on="${p.on?1:''}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
+    const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${fdt(x.from)}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
+    const wn=WARN.map(w=>`<div class="wn"><b>${_esc(w.t)}</b> · กลุ่ม ${_esc(w.g)}<br>${_esc(w.x)}</div>`).join('')||'<p class="sub">ไม่พบความผิดปกติ</p>';
+    const al=AL.slice(-12).reverse().map(a=>`<tr><td>${fd(a.t)}</td><td>${_esc(a.w)}</td><td>${_esc(a.g)}</td><td>${_esc(a.x)}</td></tr>`).join('');
+    const ck=chk(),ckh=ck.length?ck.map(([t,x])=>`<div class="wn ${t}">${t==='bd'?'❌':'⚠️'} ${_esc(x)}</div>`).join(''):'<p class="ok">✔ ไม่พบความผิดปกติในกลุ่ม สมาชิก และเงินทุน</p>';
+    root().innerHTML=inboxCard()+`<div class="card"><h2>ตรวจสอบความถูกต้อง (กลุ่ม · สมาชิก · เงินทุน)</h2>${ckh}<p class="sub">ตรวจจากข้อมูลที่เซิร์ฟเวอร์ส่งมา อัปเดตทุกครั้งที่บันทึก · ตรวจลึกกับชีตจริง รัน cfCheck() ใน Apps Script</p></div>
+    <div class="card"><h2>ทุกกลุ่ม</h2><div class="sx"><table><tr><th>group_id</th><th>ชื่อ</th><th class="n">CF</th><th class="n">เงินทุน</th><th class="n">ทีม</th><th class="n">สมาชิก</th><th class="n">รายได้ 40%</th><th class="n">ก้อน CF</th></tr>${gs}</table></div><p class="sub">แต่ละกลุ่มแยกกัน ไม่รวมยอดข้ามกลุ่ม · เลือกกลุ่มที่จัดการจากเมนูด้านบน</p></div>
+    ${newGroup}
+    <div class="card"><h2>Co-founder ${_esc(S.group)}</h2><div class="sx"><table><tr><th>BNB_ID</th><th>ชื่อ</th><th>สถานะ</th><th class="n">เงินทุน</th><th class="n">สัดส่วน</th><th class="n">ตามทุน</th><th class="n">ตำแหน่ง</th><th class="n">รวม</th><th>ตำแหน่งที่ถือ</th><th></th></tr>${mem}</table></div>
+      <h3>เพิ่ม Co-founder (อยู่ได้กลุ่มเดียว)</h3><div class="fr"><input type="text" id="cfa_id" placeholder="BNB_ID ของสมาชิก" aria-label="BNB_ID"><button class="mb pri" data-a="addcf">เพิ่ม</button></div></div>
+    <div class="card"><h2>เงินทุน (ledger เพิ่มได้อย่างเดียว)</h2>
+      <div class="fr"><select id="cfa_cpid" aria-label="สมาชิก">${act(S).map(p=>`<option value="${_esc(p.id)}">${_esc(p.n)} (${f(capOf(S,p.id))})</option>`).join('')}</select><input type="number" id="cfa_cpa" placeholder="USDT (ติดลบ = ถอน)" aria-label="จำนวนเงิน"><input type="text" id="cfa_cpn" placeholder="หมายเหตุ" aria-label="หมายเหตุ"><button class="mb pri" data-a="cap">บันทึก</button></div>
+      <div class="sx"><table><tr><th>วันที่</th><th>สมาชิก</th><th>รายการ</th><th class="n">USDT</th></tr>${cap.map(x=>`<tr><td>${fdt(x.t)}</td><td>${_esc(pn(x.id))}</td><td>${_esc(x.note)}</td><td class="n">${x.a>0?'+':''}${f(x.a)}</td></tr>`).join('')}</table></div></div>
+    <div class="card"><h2>% ของ ${_esc(S.group)} (มีผลตามวันที่)</h2>
+      <div class="f2"><label>% Co-founder จากก้อน 40%<input type="number" id="cfa_pct" min="0" max="100" step="0.01" value="${+(c.pct*100).toFixed(2)}"></label>
+      ${POS.map(p=>`<label>${p.n} (% ของก้อน CF)<input type="number" data-sp="${p.k}" min="0" max="100" step="0.01" value="${+((c.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
+      <label>เริ่มมีผล<input type="date" id="cfa_from" value="${today}"></label></div><button class="mb pri" data-a="set">บันทึกเป็นเวอร์ชันใหม่</button>
+      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">CF</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${hist}</table></div></div>
+    <div class="card"><h2>ค่ากลางการเลือกตั้งและฐานคำนวณ (ทุกกลุ่ม)</h2>
+      <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="cfa_nom" min="1" value="${CFG.NOM}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="cfa_vote" min="1" value="${CFG.VOTE}"></label><label>รอบตัดสิน (วัน)<input type="number" id="cfa_run" min="0.25" step="0.25" value="${CFG.RUN}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="cfa_q" min="0" max="100" value="${CFG.QUORUM*100}"></label>
+      <label class="ck"><input type="checkbox" id="cfa_self"${CFG.SELF_VOTE?' checked':''}>โหวตให้ตัวเองได้</label><label class="ck"><input type="checkbox" id="cfa_one"${CFG.ONE_POS?' checked':''}>1 คนถือได้ 1 ตำแหน่ง</label><label class="ck"><input type="checkbox" id="cfa_fee"${CFG.INC_FEE?' checked':''}>รวมค่าธรรมเนียมเทรด Easy ในฐานคำนวณ</label></div>
+      <button class="mb pri" data-a="cfg">บันทึก</button></div>
+    <div class="card"><h2>ตำแหน่ง (กำหนด/ปลด/ยกเลิกผล — บันทึก AuditLog ทุกครั้ง)</h2>
+      ${POS.map(p=>`<div class="rw"><span>${p.i} ${p.n}: <b>${S.office[p.k]?_esc(pn(S.office[p.k])):'ว่าง'}</b>${S.by[p.k]?'<span class="tag">เลือกซ่อม</span>':''}</span>
+      <span class="fr"><select data-o="${p.k}" aria-label="ผู้ถือ ${p.n}"><option value="">ว่าง</option>${act(S).map(x=>`<option value="${_esc(x.id)}"${S.office[p.k]===x.id?' selected':''}>${_esc(x.n)}</option>`).join('')}</select><button class="ab gl" data-a="sof" data-k="${p.k}">กำหนด</button>${S.office[p.k]?`<button class="ab no" data-a="vac" data-k="${p.k}">ปลด + เลือกซ่อม</button>`:''}</span></div>`).join('')}
+      ${S.last&&!S.last.void?`<button class="ab no" data-a="void">ยกเลิกผลรอบ ${_esc(S.last.l)} (คืนตำแหน่งเดิม)</button>`:''}</div>
+    <div class="card"><h2>แจ้งเตือนขอบเขตกลุ่ม</h2>${wn}</div>
+    <div class="card"><h2>AuditLog Co-founder</h2>${al?`<div class="sx"><table><tr><th>เวลา</th><th>ผู้ทำ</th><th>กลุ่ม</th><th>รายการ</th></tr>${al}</table></div>`:'<p class="sub">ยังไม่มีรายการ</p>'}</div>`}
+
+  function status(msg,cls){const e=document.getElementById('cfaStatus');e.textContent=msg||'';e.className=cls||'';e.style.display=msg?'block':'none'}
+
+  // คืน true เมื่อสำเร็จ · error แสดงทั้งแถบสถานะและ toast
+  async function send(cfAction,data){
+    const write=cfAction!=='cfState',action=write?'adminCfAction':'adminCfState';
+    if(!can(action)){status('⛔ เมนูนี้ใช้ได้เฉพาะ Owner','bad');return false}
+    busy=true;root().inert=true;
+    status(write?'⏳ กำลังดำเนินการ… อย่าปิดหรือรีเฟรชหน้านี้':'⏳ กำลังโหลดข้อมูล Co-founder…');
+    const d=Object.assign({},data);
+    if(GID&&!d.gid)d.gid=GID;
+    if(write)d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const unknown=write?' — ไม่ทราบผลของรายการ กดรีเฟรชและตรวจก่อนทำซ้ำ':'';
+    try{
+      let j;
+      try{
+        const r=await fetch(ADMIN_SCRIPT_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({action,cfAction,cfData:d,_adminToken}),signal:AbortSignal.timeout(90000)});
+        j=await r.json();
+      }catch(e){throw new Error('เชื่อมต่อ GAS_Admin ไม่สำเร็จ'+unknown)}
+      if(j.code==='UNAUTHORIZED'){_sessionExpired(j.message);return false}
+      if(j.status!=='ok')throw new Error(j.message||'ทำรายการไม่สำเร็จ');
+      const x=j.data;
+      if(x.now)skew=x.now-Date.now();
+      Object.assign(CFG,x.cfg||{});G=x.G||{};WARN=x.warn||[];AL=x.log||[];INBOX=(x.req&&x.req.inbox)||[];GID=x.gid||'';owner=_adminToken;
+      render();status('');return true;
+    }catch(e){status('❌ '+e.message,'bad');toast('❌ '+e.message,'er');return false}
+    finally{busy=false;root().inert=false}
+  }
+
+  async function act_(cfAction,data,okMsg){if(await send(cfAction,data)){status('✅ '+okMsg,'ok');toast('✅ '+okMsg)}}
+
+  async function onClick(e){
+    const b=e.target.closest('[data-a]');if(!b||busy)return;
+    const a=b.dataset.a,k=b.dataset.k,ask=(title,msg,danger)=>customConfirm(msg,{title,danger,okLabel:'ยืนยัน'});
+    const warn=m=>toast('⚠️ '+m,'er');
+    if(a==='rqd'){const id=b.dataset.id,ok=b.dataset.v==='1',i=q(`[data-rg="${id}"]`),newGid=i?i.value.trim():'';
+      if(ok&&i&&!newGid)return warn('ใส่รหัสกลุ่มก่อนอนุมัติ');
+      if(!await ask(ok?'อนุมัติคำขอ?':'ปฏิเสธคำขอ?',b.closest('.rq').querySelector('span').textContent,!ok))return;
+      act_('reqDecide',{id,ok,newGid},ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว')}
+    else if(a==='grp'){const id=val('#cfa_gid').trim(),n=val('#cfa_gn').trim();
+      if(!/^[A-Za-z][A-Za-z0-9_-]{0,11}$/.test(id))return warn('รหัสกลุ่มต้องขึ้นต้นด้วยตัวอักษร A-Z ตามด้วย A-Z 0-9 _ - รวมไม่เกิน 12 ตัว');
+      if(!n)return warn('ใส่ชื่อกลุ่ม');
+      if(!await ask('สร้างกลุ่มใหม่?',id+' · '+n))return;
+      act_('admGroup',{id,n,gid:id},'สร้างกลุ่มแล้ว')}
+    else if(a==='addcf'){const id=val('#cfa_id').trim();if(!id)return warn('กรอก BNB_ID');
+      if(!await ask('เพิ่ม Co-founder?',id+' เข้ากลุ่ม '+S.group))return;
+      act_('admAdd',{id},'เพิ่ม Co-founder แล้ว')}
+    else if(a==='tgl'){const off=b.dataset.on==='1';
+      if(!await ask(off?'ให้พ้นจาก Co-founder?':'คืนสถานะ Co-founder?',pn(b.dataset.id)+' ('+b.dataset.id+')',off))return;
+      act_('admToggle',{id:b.dataset.id},'อัปเดตสถานะแล้ว')}
+    else if(a==='cap'){const id=val('#cfa_cpid'),amt=+val('#cfa_cpa'),note=val('#cfa_cpn'),p=S.people.find(x=>x.id===id);
+      if(!p)return warn('เลือกสมาชิกก่อน');
+      if(!isFinite(amt)||amt===0)return warn('ใส่จำนวนเงินที่ไม่ใช่ 0 (ติดลบ = ถอน)');
+      if(capOf(S,id)+amt<-0.005)return warn('ถอนเกินเงินทุนคงเหลือ ('+f(capOf(S,id))+' USDT)');
+      if(!await ask('ยืนยัน'+(amt>0?'เพิ่ม':'ถอน')+'เงินทุน',f(Math.abs(amt))+' USDT ของ '+p.n+'\nledger แก้ไข/ลบไม่ได้ (ย้อนได้ด้วยรายการตรงข้าม)',amt<0))return;
+      act_('admCap',{id,a:amt,note},'บันทึกเงินทุนแล้ว')}
+    else if(a==='set'){const pos={};root().querySelectorAll('[data-sp]').forEach(i=>pos[i.dataset.sp]=i.value);
+      const d={pct:val('#cfa_pct'),pos,from:val('#cfa_from')};
+      if(!await ask('บันทึก % เวอร์ชันใหม่?','กลุ่ม '+S.group+' · Co-founder '+d.pct+'% · เริ่มมีผล '+d.from))return;
+      act_('admSet',d,'บันทึก % เวอร์ชันใหม่แล้ว')}
+    else if(a==='cfg'){const cfg={NOM:+val('#cfa_nom'),VOTE:+val('#cfa_vote'),RUN:+val('#cfa_run'),QUORUM:+val('#cfa_q')/100,SELF_VOTE:q('#cfa_self').checked,ONE_POS:q('#cfa_one').checked,INC_FEE:q('#cfa_fee').checked};
+      if(!await ask('บันทึกค่ากลาง?','มีผลกับทุกกลุ่ม'))return;
+      act_('admCfg',{cfg},'บันทึกค่ากลางแล้ว')}
+    else if(a==='sof'){const id=val(`select[data-o="${k}"]`);
+      if(!await ask('กำหนดตำแหน่ง?',posName(k)+' = '+(id?pn(id):'ว่าง')))return;
+      act_('admSetOffice',{k,id},'กำหนดตำแหน่งแล้ว')}
+    else if(a==='vac'){if(!await ask('ปลดจากตำแหน่ง?',posName(k)+' และเริ่มเลือกซ่อมตามกำหนด',true))return;act_('admVacate',{k},'ปลดแล้ว')}
+    else if(a==='void'){if(!await ask('ยกเลิกผลรอบก่อน?','คืนตำแหน่งเดิมทั้งหมด',true))return;act_('admVoid',{},'ยกเลิกผลแล้ว')}
+  }
+
+  return{
+    // เปิดเมนู: ล้างข้อมูลค้างถ้าเปลี่ยนบัญชี แล้วโหลดใหม่
+    open(){if(busy)return;if(owner!==_adminToken){G={};GID='';S=null;root().innerHTML='';document.getElementById('cfaGroup').innerHTML=''}send('cfState',{})},
+    pick(id){if(busy)return;GID=id;send('cfState',{gid:id})},
+    reset(){G={};GID='';S=null;owner='';INBOX=[];AL=[];WARN=[];const r=root();if(r){r.innerHTML='';document.getElementById('cfaGroup').innerHTML='';status('')}},
+    onClick
+  };
+})();
+document.getElementById('cfaBody').addEventListener('click', CFA.onClick);
 </script>
 </body>
 </html>

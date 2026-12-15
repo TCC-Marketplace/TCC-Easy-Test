@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
-<!-- [CAP-v1.5-PERF] โหลดเร็วขึ้น: แสดงข้อมูลล่าสุดทันที · กัน poll ซ้อน · ฟอนต์/รูปไม่บล็อก · คู่กับ GAS_CoFounder CAP-v1.5
+<!-- [CAP-v1.6-PERF] รอยต่อล็อกอิน + โหลดแรกเร็วขึ้น: token เผื่อ 60 วิ (เท่า Easy) · มี session แต่ token ใช้ไม่ได้ → รอ ≤10 วิ ก่อนโชว์ "เข้าสู่ระบบ" · cfState แรกไม่อ่านยอด Main (ส่ง nobal:1) แล้วขอยอดแยกด้วย cfBal · คู่กับ GAS_CoFounder CAP-v1.6 (ใช้กับ v1.5 ได้: server เก่าคืน bal มาเอง)
+     [CAP-v1.5-PERF] โหลดเร็วขึ้น: แสดงข้อมูลล่าสุดทันที · กัน poll ซ้อน · ฟอนต์/รูปไม่บล็อก · คู่กับ GAS_CoFounder CAP-v1.5
      index_CoFounder V2 (2026-12-15) · แอดมินย้ายไป admin_V18 · คู่กับ GAS_CoFounder CAP-v1.2 -->
 <!-- [CAP-v1.5] ฟอนต์ไม่บล็อกการแสดงผลหน้าแรก -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -301,7 +302,17 @@ function step(s){let ch=0;const t=now();
 // สิทธิ์/กลุ่ม/ผู้เสนอ/ผู้โหวต: เซิร์ฟเวอร์อ่านจาก BNB_ID ใน token + แถว CoFounders เสมอ ไม่รับจากหน้าเว็บ
 // (แอดมินหลักเท่านั้นที่ส่ง gid เพื่อเลือกดูกลุ่ม)
 // ใช้เซสชันเดียวกับ TCC Easy (โดเมนเดียวกัน)
-function token(){try{const s=JSON.parse(localStorage.getItem('tcc_login_session')||'null');return s&&s.token&&!(s.tokenExp&&Date.now()>=s.tokenExp)?s.token:''}catch(e){return''}}
+let BADTOK='',SYNC=null,PREP=false;   // [CAP-v1.6] BADTOK = token ที่ server ปฏิเสธแล้ว (ไม่ใช้ซ้ำจนกว่า Easy ออกใหม่) · SYNC = ฟังก์ชันโหลดข้อมูล · PREP = กำลังรอ token
+function token(){try{const s=JSON.parse(localStorage.getItem('tcc_login_session')||'null');return s&&s.token&&s.token!==BADTOK&&!(s.tokenExp&&Date.now()>=s.tokenExp-60000)?s.token:''}catch(e){return''}}   // [CAP-v1.6] เผื่อ 60 วิ ตรงกับ Easy (_tccGetToken) — เดิมใช้จนวินาทีสุดท้าย → หมดกลางทางแล้ว server ตอบ auth
+function hasSess(){try{const s=JSON.parse(localStorage.getItem('tcc_login_session')||'null');return !!(s&&(s.uid||s.passHash||s.token))}catch(e){return false}}   // [CAP-v1.6] ยังล็อกอิน Easy อยู่ (มี session) แม้ token ใช้ไม่ได้
+/** [CAP-v1.6] session ยังอยู่แต่ token ใช้ไม่ได้ → โชว์ "กำลังเตรียมการเข้าสู่ระบบ…" รอ token ใหม่ ≤10 วิ (Easy ต่ออายุให้ · ฟังผ่านเช็คทุก 0.5 วิ) ก่อนจะโชว์หน้า "เข้าสู่ระบบ" และล้าง cache */
+function prepLogin(){
+ if(PREP)return;PREP=true;const t0=Date.now();
+ const chk=()=>{
+  if(token()){PREP=false;if(SYNC)SYNC();return}
+  if(!hasSess()||Date.now()-t0>=10000){PREP=false;ROLE='login';LOADED=true;swrClear();render();return}
+  setTimeout(chk,500)};
+ render();chk()}
 // [CAP-v1.5] เก็บข้อมูลล่าสุดไว้โชว์ทันทีตอนเปิดหน้า (ผูกกับบัญชีใน token · หมดอายุ 6 ชม. · ไม่เก็บยอด Main) แล้วอัปเดตจากเซิร์ฟเวอร์ต่อ
 const SWR_KEY='tcc_cf_state_v1',SWR_TTL=6*36e5;
 let wver=0,_last=0,_syncing=false,STALE=false;   // wver = นับ action เขียนที่เสร็จแล้ว · _last = เวลาซิงก์สำเร็จล่าสุด · STALE = กำลังโชว์ข้อมูลเก่าจากเครื่อง
@@ -327,7 +338,7 @@ function applyServer(d,fromCache){
  if(d.now)skew=d.now-Date.now();
  if(d.cfg)Object.assign(CFG,d.cfg);
  if(d.req)REQ=d.req;
- if(d.bal!=null)BAL=d.bal;
+ if(d.bal!=null){BAL=d.bal;BALP=false;BALERR=false}   // [CAP-v1.6]
  if(d.G)G=d.G;if(d.gid)GID=d.gid;if(d.role)ROLE=d.role;if(d.me)ME=d.me;
  if(d.warn)WARN=d.warn;if(d.log)AL=d.log;if(d.meP)MEP=d.meP;
  S=G[GID]||blank();
@@ -337,11 +348,11 @@ const API={async call(a,d){
  if(CFG.MODE==='gas'){
   if(a!=='cfState')d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   let r;const unk=a==='cfState'?'':'\nไม่ทราบผลของรายการ กรุณารีเฟรชและตรวจสอบก่อนทำซ้ำ';
-  const v0=wver;   // [CAP-v1.5] จำจำนวน action เขียนที่เสร็จแล้ว ณ ตอนส่ง
+  const v0=wver,tk=token();   // [CAP-v1.5] จำจำนวน action เขียนที่เสร็จแล้ว ณ ตอนส่ง · [CAP-v1.6] tk = token ที่ใช้ส่งรอบนี้
   try{r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},
-   body:JSON.stringify({action:a,data:d,token:token()}),signal:AbortSignal.timeout(90000)})).json()}
+   body:JSON.stringify({action:a,data:d,token:tk}),signal:AbortSignal.timeout(90000)})).json()}
   catch(x){throw new Error((x.name==='TimeoutError'?'เซิร์ฟเวอร์ไม่ตอบภายใน 90 วินาที':x.name==='SyntaxError'?'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจการ Deploy ของ Apps Script)':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')+unk)}
-  if(!r.ok){if(r.code==='auth'){ROLE='login';LOADED=true;swrClear();render()}throw new Error(r.error)}
+  if(!r.ok){if(r.code==='auth'){BADTOK=tk;if(hasSess()){ROLE='login';LOADED=false;prepLogin()}else{ROLE='login';LOADED=true;swrClear();render()}}throw new Error(r.error)}   // [CAP-v1.6] ยังมี session Easy = รอ token ใหม่ก่อน (ไม่ล้าง cache ทันที)
   if(d.poll&&wver!==v0)return;   // [CAP-v1.5] มี action เขียนเสร็จระหว่างรอ → ผล poll เก่ากว่า ทิ้ง (กันหน้ากลับไปเป็นสถานะก่อนกด)
   if(a!=='cfState')wver++;
   applyServer(r.data);return}
@@ -480,14 +491,25 @@ function rReqGate(){
   +`<div class="card"><h2>ขอสร้างกลุ่มใหม่</h2><div class="fr"><input type="text" id="rq_n" maxlength="60" placeholder="ชื่อกลุ่ม" aria-label="ชื่อกลุ่ม" value="${old}"><button data-a="rqnew">ส่งคำขอ</button></div></div>`
   +`<div class="card"><h2>ขอเข้ากลุ่ม</h2>${REQ.groups.map(g=>`<div class="fr"><span>${esc(g.name)} · ${g.n} คน</span>${reqBtn('rqjoin',g.gid,'ขอเข้า')}</div>`).join('')||'<p class="sub">ยังไม่มีกลุ่ม</p>'}</div>`}
 // [CAP-v1] โอนเข้าเงินทุน · เก็บรายการค้างไว้ส่งซ้ำด้วยรหัสเดิม (กันหักซ้ำ)
-let BAL=0;
+let BAL=0,BALP=false,BALERR=false;   // [CAP-v1.6] BALP = รอยอด Main (cfBal) · BALERR = อ่านยอดไม่สำเร็จ
+/** [CAP-v1.6] ขอยอด Main แยกจาก cfState แรก (server ไม่ถือ Lock) · ลองซ้ำ 2 ครั้ง · ทิ้งผลถ้ามีการโอน/เขียนเสร็จระหว่างรอ (ผลนั้นมี bal ใหม่กว่าแล้ว) */
+async function loadBal(n){
+ n=n||0;BALP=true;BALERR=false;if(n===0){sig='';tick(true)}
+ const v0=wver;
+ try{
+  const r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'cfBal',data:{},token:token()}),signal:AbortSignal.timeout(30000)})).json();
+  if(!r.ok)throw new Error(r.error||'cfBal');
+  if(wver===v0)BAL=+r.data.bal||0;
+  BALP=false}
+ catch(x){if(n<2){setTimeout(()=>loadBal(n+1),3000);return}BALP=false;BALERR=true}
+ sig='';tick(true)}
 const pendKey=()=>'cf_tx_'+ME;
 function pend(){try{return JSON.parse(localStorage.getItem(pendKey())||'null')}catch(e){return null}}
 function setPend(v){try{v?localStorage.setItem(pendKey(),JSON.stringify(v)):localStorage.removeItem(pendKey())}catch(e){}}
 function cxCard(old){
  if(CFG.MODE!=='gas'||ROLE!=='cf')return'';
  const p=pend();
- return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${STALE?'กำลังอัปเดต…':BAL.toLocaleString('en-US',{maximumFractionDigits:8})+' USDT'}</p>`
+ return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${STALE||BALP?'กำลังอัปเดต…':BALERR?'อ่านยอดไม่สำเร็จ (กด MAX เพื่ออ่านใหม่)':BAL.toLocaleString('en-US',{maximumFractionDigits:8})+' USDT'}</p>`
   +(p?`<div class="wn">มีรายการค้าง ${p.amount} USDT</div><div class="fr"><button data-a="cx">ส่งรายการเดิมอีกครั้ง</button><button class="s d" data-a="cxclr">ล้างรายการค้าง</button></div>`
   :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div>`)+'</div>'}
 function rInbox(){
@@ -496,7 +518,7 @@ function rInbox(){
  $('#rqbox').innerHTML=cxCard(old)+(l.length?`<div class="card"><h2>คำขอรออนุมัติ (${l.length})</h2>${l.map(r=>`<div class="fr"><span>${esc(r.uid)} ${esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${esc(r.gn)}</span>${reqBtn('rqd',r.id,'อนุมัติ',' data-v="1"')}${reqBtn('rqd',r.id,'ปฏิเสธ')}</div>`).join('')}</div>`:'')}
 
 function rGate(){
- $('#gate').innerHTML=ROLE==='login'&&token()&&!LOADED
+ $('#gate').innerHTML=ROLE==='login'&&PREP?`<div class="card"><h2>กำลังเตรียมการเข้าสู่ระบบ…</h2><p class="sub">ตรวจพบการล็อกอิน TCC Easy แล้ว กำลังรอระบบออกสิทธิ์ใหม่ (ไม่เกิน 10 วินาที)</p></div>`:ROLE==='login'&&token()&&!LOADED
   ?`<div class="card"><h2>กำลังโหลดข้อมูล…</h2><p class="sub">เซิร์ฟเวอร์ตอบช้า ระบบจะลองใหม่ให้อัตโนมัติ${LOADERR?'<br>'+esc(LOADERR):''}</p><div class="fr"><button data-a="retry">ลองใหม่ทันที</button></div></div>`
   :ROLE==='login'
   ?`<div class="card"><h2>เข้าสู่ระบบ</h2><p class="sub">หน้านี้ใช้บัญชีสมาชิก (BNB_ID) เดิม ล็อกอินที่ระบบสมาชิกก่อน แล้วกลับมาเปิดหน้านี้อีกครั้ง ระบบจะตรวจสิทธิ์ Co-founder ฝั่งเซิร์ฟเวอร์</p>${CFG.LOGIN_URL?`<p style="margin-top:10px"><a href="${esc(CFG.LOGIN_URL)}" style="color:var(--gd)">ไปล็อกอิน</a></p>`:''}</div>`
@@ -590,11 +612,12 @@ document.addEventListener('click',async e=>{
  const go=()=>{b.classList.add('ld');b.disabled=true;dlg('busy','กำลังดำเนินการ…','กรุณารอสักครู่ อย่าปิดหรือรีเฟรชหน้านี้')};
  const call=(x,d)=>{go();return API.call(x,d)};
  try{
-  if(a==='max'){if(STALE)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);$('#cx_a').value=BAL;return}
+  if(a==='max'){if(STALE||BALP)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);if(BALERR){loadBal();return toast('กำลังอ่านยอดใหม่…',1)}$('#cx_a').value=BAL;return}
   else if(a==='retry'){await call('cfState',{})}
   else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
   else if(a==='cx'){let p=pend();
-   if(!p&&STALE)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);
+   if(!p&&(STALE||BALP))return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);
+    if(!p&&BALERR){loadBal();return toast('กำลังอ่านยอดใหม่ ลองกดโอนอีกครั้งใน 2–3 วินาที',1)}
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
     if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้','ยืนยันโอน'))return;
     p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
@@ -622,13 +645,14 @@ ctx();render();tick(true);setInterval(tick,1000);
 if(CFG.MODE==='gas'){
  // [CAP-v1.5] เปิดหน้า: โชว์ข้อมูลล่าสุดที่เก็บไว้ทันที (เฉพาะบัญชีเดิม) แล้วอัปเดตจากเซิร์ฟเวอร์ต่อ
  const c0=token()?swrLoad():null;if(c0){applyServer(c0,1);ctx();render();tick(true)}
- const sync=poll=>{if(!token()){ROLE='login';return render()}
+ const sync=poll=>{if(!token()){if(hasSess()){if(poll&&LOADED)return;ROLE='login';return prepLogin()}ROLE='login';return render()}   // [CAP-v1.6] ยังล็อกอิน Easy อยู่ → รอ token (poll ที่ token หมดเงียบๆ ไม่ดีดหน้าออก)
   if(_syncing||document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
   _syncing=true;   // [CAP-v1.5] รอบก่อนยังไม่จบ = ไม่ยิงซ้ำ (เดิมเซิร์ฟเวอร์ช้า → ยิงทับกัน ยิ่งต่อคิวยาว)
-  API.call('cfState',poll?{poll:1}:{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')})
+  if(!poll)BALP=true;   // [CAP-v1.6] cfState แรกไม่อ่านยอด Main → ขอแยกด้วย cfBal (server เก่าคืน bal มาเอง → applyServer ปิด BALP เอง)
+  API.call('cfState',poll?{poll:1}:{nobal:1}).then(()=>{tick(true);if(BALP)loadBal();if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')})
    .catch(x=>{toast(x.message,1);if(!LOADED){LOADERR=x.message;render();if(++LOADTRY<=8)setTimeout(()=>sync(),5000)}})
    .finally(()=>{_syncing=false})};
- if(token())toast('กำลังโหลดข้อมูล…');sync();
+ SYNC=sync;if(token())toast('กำลังโหลดข้อมูล…');sync();
  const loop=()=>setTimeout(()=>{sync(1);loop()},75000+Math.random()*30000);loop();   // poll ทุก 75–105 วิ แบบสุ่ม (เดิม 60 วิ ตายตัว) กันทุกแท็บยิงพร้อมกัน
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-_last>45000)sync(1)});   // กลับมาที่แท็บ → อัปเดตทันทีถ้าข้อมูลเก่ากว่า 45 วิ
  addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}

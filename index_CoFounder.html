@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
-<!-- index_CoFounder V2 (2026-12-15) · แอดมินย้ายไป admin_V18 · คู่กับ GAS_CoFounder CAP-v1.2 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<!-- [CAP-v1.5-PERF] โหลดเร็วขึ้น: แสดงข้อมูลล่าสุดทันที · กัน poll ซ้อน · ฟอนต์/รูปไม่บล็อก · คู่กับ GAS_CoFounder CAP-v1.5
+     index_CoFounder V2 (2026-12-15) · แอดมินย้ายไป admin_V18 · คู่กับ GAS_CoFounder CAP-v1.2 -->
+<!-- [CAP-v1.5] ฟอนต์ไม่บล็อกการแสดงผลหน้าแรก -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap"></noscript>
 <style>
 :root{--bg:#0e1116;--pn:#171c24;--ln:#283040;--tx:#e8e4d8;--mu:#8a93a3;--gd:#e9b949;--ok:#3fb8a8;--rd:#e5676f;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -297,33 +302,48 @@ function step(s){let ch=0;const t=now();
 // (แอดมินหลักเท่านั้นที่ส่ง gid เพื่อเลือกดูกลุ่ม)
 // ใช้เซสชันเดียวกับ TCC Easy (โดเมนเดียวกัน)
 function token(){try{const s=JSON.parse(localStorage.getItem('tcc_login_session')||'null');return s&&s.token&&!(s.tokenExp&&Date.now()>=s.tokenExp)?s.token:''}catch(e){return''}}
+// [CAP-v1.5] เก็บข้อมูลล่าสุดไว้โชว์ทันทีตอนเปิดหน้า (ผูกกับบัญชีใน token · หมดอายุ 6 ชม. · ไม่เก็บยอด Main) แล้วอัปเดตจากเซิร์ฟเวอร์ต่อ
+const SWR_KEY='tcc_cf_state_v1',SWR_TTL=6*36e5;
+let wver=0,_last=0,_syncing=false,STALE=false;   // wver = นับ action เขียนที่เสร็จแล้ว · _last = เวลาซิงก์สำเร็จล่าสุด · STALE = กำลังโชว์ข้อมูลเก่าจากเครื่อง
+function tokUid(){try{const t=token().split('.')[0].replace(/-/g,'+').replace(/_/g,'/'),b=atob(t+'='.repeat((4-t.length%4)%4));
+ return String(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))).u||'').trim()}catch(e){return''}}
+function swrClear(){try{localStorage.removeItem(SWR_KEY)}catch(e){}}
+function swrSave(d){try{const u=tokUid();if(!u||!d.role||d.role==='login'||d.role==='admin')return;
+ const c=Object.assign({},d);delete c.bal;localStorage.setItem(SWR_KEY,JSON.stringify({u,t:Date.now(),d:c}))}catch(e){}}
+function swrLoad(){try{const o=JSON.parse(localStorage.getItem(SWR_KEY)||'null');if(!o)return null;
+ if(!o.u||o.u!==tokUid()||Date.now()-o.t>SWR_TTL){swrClear();return null}
+ if(o.d.now)o.d.now+=Date.now()-o.t;return o.d}catch(e){return null}}
 const av=(id,ph)=>{const p=S.people.find(x=>x.id===id)||{},u=p.img;   // ph=true: ไม่มีรูปให้แสดงวงกลมตัวอักษรแรกของชื่อแทน
- if(u)return`<img class="av" src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+ if(u)return`<img class="av" src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
  return ph&&p.n?`<span class="av ph" aria-hidden="true">${esc(Array.from(String(p.n))[0]||'')}</span>`:''};
 function rPf(){const el=$('#pf');
  if(ROLE==='login'||!ME){el.hidden=true;return}
  const p=S.people.find(x=>x.id===ME),n=(p&&p.n)||MEP.n||(ME==='OUT'?'ผู้ใช้ทั่วไป':ME),img=(p&&p.img)||MEP.img||'',
   role=ROLE==='cf'?'Co-founder':'ไม่มีสิทธิ์';
- const a=img?`<img class="av" src="${esc(img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${esc(Array.from(String(n))[0]||'?')}</span>`;
+ const a=img?`<img class="av" src="${esc(img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:`<span class="av ph" aria-hidden="true">${esc(Array.from(String(n))[0]||'?')}</span>`;
  el.innerHTML=`<div><b>${esc(n)}</b><small>${esc(ME)} · ${role}</small></div>${a}`;el.hidden=false}
-function applyServer(d){
- LOADED=true;LOADERR='';
+function applyServer(d,fromCache){
+ LOADED=true;LOADERR='';STALE=!!fromCache;if(!fromCache)_last=Date.now();
  if(d.now)skew=d.now-Date.now();
  if(d.cfg)Object.assign(CFG,d.cfg);
  if(d.req)REQ=d.req;
  if(d.bal!=null)BAL=d.bal;
  if(d.G)G=d.G;if(d.gid)GID=d.gid;if(d.role)ROLE=d.role;if(d.me)ME=d.me;
  if(d.warn)WARN=d.warn;if(d.log)AL=d.log;if(d.meP)MEP=d.meP;
- S=G[GID]||blank()}
+ S=G[GID]||blank();
+ if(!fromCache)swrSave(d)}
 const API={async call(a,d){
  d=d||{};
  if(CFG.MODE==='gas'){
   if(a!=='cfState')d.rid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   let r;const unk=a==='cfState'?'':'\nไม่ทราบผลของรายการ กรุณารีเฟรชและตรวจสอบก่อนทำซ้ำ';
+  const v0=wver;   // [CAP-v1.5] จำจำนวน action เขียนที่เสร็จแล้ว ณ ตอนส่ง
   try{r=await(await fetch(CFG.URL,{method:'POST',headers:{'Content-Type':'text/plain'},
    body:JSON.stringify({action:a,data:d,token:token()}),signal:AbortSignal.timeout(90000)})).json()}
   catch(x){throw new Error((x.name==='TimeoutError'?'เซิร์ฟเวอร์ไม่ตอบภายใน 90 วินาที':x.name==='SyntaxError'?'เซิร์ฟเวอร์ตอบกลับผิดรูปแบบ (ตรวจการ Deploy ของ Apps Script)':'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')+unk)}
-  if(!r.ok){if(r.code==='auth'){ROLE='login';LOADED=true;render()}throw new Error(r.error)}
+  if(!r.ok){if(r.code==='auth'){ROLE='login';LOADED=true;swrClear();render()}throw new Error(r.error)}
+  if(d.poll&&wver!==v0)return;   // [CAP-v1.5] มี action เขียนเสร็จระหว่างรอ → ผล poll เก่ากว่า ทิ้ง (กันหน้ากลับไปเป็นสถานะก่อนกด)
+  if(a!=='cfState')wver++;
   applyServer(r.data);return}
  mock(a,d);ctx()}};
 
@@ -467,7 +487,7 @@ function setPend(v){try{v?localStorage.setItem(pendKey(),JSON.stringify(v)):loca
 function cxCard(old){
  if(CFG.MODE!=='gas'||ROLE!=='cf')return'';
  const p=pend();
- return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${BAL.toLocaleString('en-US',{maximumFractionDigits:8})} USDT</p>`
+ return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${STALE?'กำลังอัปเดต…':BAL.toLocaleString('en-US',{maximumFractionDigits:8})+' USDT'}</p>`
   +(p?`<div class="wn">มีรายการค้าง ${p.amount} USDT</div><div class="fr"><button data-a="cx">ส่งรายการเดิมอีกครั้ง</button><button class="s d" data-a="cxclr">ล้างรายการค้าง</button></div>`
   :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div>`)+'</div>'}
 function rInbox(){
@@ -557,7 +577,7 @@ function jump(kind){
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
-console.log('[CoFounder] HTML CAP-v1.3');
+console.log('[CoFounder] HTML CAP-v1.5');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
 let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});
@@ -570,10 +590,11 @@ document.addEventListener('click',async e=>{
  const go=()=>{b.classList.add('ld');b.disabled=true;dlg('busy','กำลังดำเนินการ…','กรุณารอสักครู่ อย่าปิดหรือรีเฟรชหน้านี้')};
  const call=(x,d)=>{go();return API.call(x,d)};
  try{
-  if(a==='max'){$('#cx_a').value=BAL;return}
+  if(a==='max'){if(STALE)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);$('#cx_a').value=BAL;return}
   else if(a==='retry'){await call('cfState',{})}
   else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
   else if(a==='cx'){let p=pend();
+   if(!p&&STALE)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
     if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้','ยืนยันโอน'))return;
     p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
@@ -599,10 +620,18 @@ if(CFG.MODE!=='mock')$('#demo').hidden=true;
 if(CFG.HOME_URL)$('#bk').href=CFG.HOME_URL;else $('#bk').hidden=true;
 ctx();render();tick(true);setInterval(tick,1000);
 if(CFG.MODE==='gas'){
- const sync=()=>{if(!token()){ROLE='login';return render()}
-  if(document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
-  API.call('cfState',{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')}).catch(x=>{toast(x.message,1);if(!LOADED){LOADERR=x.message;render();if(++LOADTRY<=8)setTimeout(sync,5000)}})};
- if(token())toast('กำลังโหลดข้อมูล…');sync();setInterval(sync,60000);addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
+ // [CAP-v1.5] เปิดหน้า: โชว์ข้อมูลล่าสุดที่เก็บไว้ทันที (เฉพาะบัญชีเดิม) แล้วอัปเดตจากเซิร์ฟเวอร์ต่อ
+ const c0=token()?swrLoad():null;if(c0){applyServer(c0,1);ctx();render();tick(true)}
+ const sync=poll=>{if(!token()){ROLE='login';return render()}
+  if(_syncing||document.hidden||/INPUT|SELECT/.test((document.activeElement||{}).tagName)||document.querySelector('input:checked[type=radio]'))return;
+  _syncing=true;   // [CAP-v1.5] รอบก่อนยังไม่จบ = ไม่ยิงซ้ำ (เดิมเซิร์ฟเวอร์ช้า → ยิงทับกัน ยิ่งต่อคิวยาว)
+  API.call('cfState',poll?{poll:1}:{}).then(()=>{tick(true);if($('#ts').textContent==='กำลังโหลดข้อมูล…')toast('โหลดข้อมูลแล้ว')})
+   .catch(x=>{toast(x.message,1);if(!LOADED){LOADERR=x.message;render();if(++LOADTRY<=8)setTimeout(()=>sync(),5000)}})
+   .finally(()=>{_syncing=false})};
+ if(token())toast('กำลังโหลดข้อมูล…');sync();
+ const loop=()=>setTimeout(()=>{sync(1);loop()},75000+Math.random()*30000);loop();   // poll ทุก 75–105 วิ แบบสุ่ม (เดิม 60 วิ ตายตัว) กันทุกแท็บยิงพร้อมกัน
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-_last>45000)sync(1)});   // กลับมาที่แท็บ → อัปเดตทันทีถ้าข้อมูลเก่ากว่า 45 วิ
+ addEventListener('storage',e=>{if(e.key==='tcc_login_session')sync()})}
 </script>
 </body>
 </html>

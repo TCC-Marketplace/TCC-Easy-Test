@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E">
+<!-- [CAP-v1.13-CONTRIB] แหล่งรายได้: Information 40% · Easy 40% · เงินสมทบ (ตัดค่าธรรมเนียมเทรดออก) · ก้อน Co-founder = รายได้ 40% × % กลุ่ม + เงินสมทบ (ไม่คูณ %) · เงื่อนไขฉบับที่ 3 · คู่กับ GAS_CoFounder CAP-v1.12 -->
+<!-- [CAP-v1.12-TERMS2] เงื่อนไขฉบับที่ 2: ข้อ 3 แยกแหล่งที่มารายได้ 40% (ส่วนแบ่งการนำเทรด · Easy Earn ระบบ 40% · ไม่นับค่าธรรมเนียมเทรด · เงินสมทบโดยแอดมิน) · สมาชิกที่เคยติ๊กฉบับที่ 1 ต้องยอมรับใหม่ · คู่กับ GAS_CoFounder CAP-v1.11 -->
 <!-- [CAP-v1.11-TERMS] เงื่อนไข Co-founder (ภาษาไทยก่อน · โครง TERMS รองรับเพิ่ม 9 ภาษาภายหลัง) · ก่อนโอนเข้าเงินทุนต้องเลื่อนอ่านถึงท้ายสุด ช่องติ๊กจึงขึ้น · ติ๊กครั้งเดียวต่อฉบับ · ส่งเลขฉบับ+ภาษา (tv/tl) ไปกับ cfTransfer · คู่กับ GAS_CoFounder CAP-v1.10 (ต้อง Deploy คู่กัน) -->
 <!-- [CAP-v1.10-EXHOLDER] สูตรรายคน: คนที่พ้นสถานะแล้วแต่เคยถือตำแหน่งในเดือนนี้ได้ส่วนประจำตำแหน่งตามวันที่ถือจริง (ไม่ร่วมแบ่งตามเงินทุน) → ส่วนตำแหน่งที่หักออกจากก้อนไม่หายอีก · สูตรเดียวกับ admin_V18.4 (ไม่ต้องแก้ GAS) -->
 <!-- [CAP-v1.9-NOBACK] การ์ด "ส่วนแบ่งของกลุ่ม": บอกว่าค่าเปลี่ยนมีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · ค่าเริ่มต้นของระบบ (from=0) แสดงว่า "ตามค่าเริ่มต้นของระบบ" แทนวันที่ปี 2513 · คู่กับ GAS_CoFounder CAP-v1.9 -->
@@ -232,7 +234,7 @@ const CFG={MODE:CF_URL?'gas':'mock',URL:CF_URL,LOGIN_URL:'index.html',HOME_URL:'
  NOM:7,VOTE:3,RUN:1,          // วัน: เสนอชื่อก่อนจบวาระ · โหวตก่อนจบวาระ · รอบตัดสิน (1 วัน = 24 ชม.)
  BYE_NOM:2,BYE_VOTE:2,        // เลือกซ่อม: วันเสนอชื่อ · วันโหวต
  QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,
- INC_FEE:false};              // รวมค่าธรรมเนียมเทรด Easy ในฐานคำนวณ (ตั้งต้น = ไม่รวม)
+ };
 const POS=[
  {k:'chair',n:'ประธาน',i:'👑'},
  {k:'vice',n:'รองประธาน',i:'🥈'},
@@ -257,7 +259,8 @@ function qt(t){const d=new Date(t+TZ),m=Math.floor(d.getUTCMonth()/3)*3,y=d.getU
 function mstart(t){const d=new Date(t+TZ);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-TZ}
 
 // ── ข้อมูลตัวอย่าง: 2 กลุ่มแยกกัน (เงินทุน รายได้ ทีม สมาชิก ตำแหน่ง โหวต ไม่ปนกัน) ──
-const blank=()=>({gid:'',group:'',people:[],cap:[],ov:{teams:0,mem:0,src:[],mo:[]},sets:[{from:0,pct:0,pos:{}}],
+const ymNow=()=>new Date(now()+TZ).toISOString().slice(0,7);
+const blank=()=>({gid:'',group:'',people:[],cap:[],con:[],ov:{teams:0,mem:0,src:[],mo:[]},sets:[{from:0,pct:0,pos:{}}],
  office:{},hist:[],noms:[],votes:{},elect:null,run:{},by:{},last:null,news:[],term:qt(now())});
 function mk(gid,name,pfx,names,ov,pct,own){
  const term=qt(now()),people=names.map((n,i)=>({id:pfx+String(i+1).padStart(2,'0'),n,on:true})),office={};
@@ -265,15 +268,16 @@ function mk(gid,name,pfx,names,ov,pct,own){
  return{gid,group:name,term,people,ov,office,
   hist:POS.filter(p=>office[p.k]).map(p=>({k:p.k,id:office[p.k],s:term.s,e:null})),
   cap:people.map((p,i)=>({id:p.id,a:20000+i*2500,t:term.s-60*D,note:'เงินทุนเริ่มต้น'})),
+  con:[{m:ymNow(),sc:'all',a:1000,note:'ตัวอย่างสมทบรวม',t:now()}].concat(gid==='A'?[{m:ymNow(),sc:'group',a:500,note:'ตัวอย่างสมทบเฉพาะกลุ่ม',t:now()}]:[]),
   sets:[{from:term.s-60*D,pct,pos:{chair:.06,vice:.04,member:.03,mkt:.03,fin:.03}}],
   noms:[],votes:{},elect:null,run:{},by:{},last:null,news:[]}}
 function mkAll(){return{
  A:mk('A','กลุ่ม A','CF',NM,{teams:14,mem:386,
-  src:[{n:'Information (ส่วนกลาง 40%)',v:3240.5},{n:'Easy Earn (ระบบ 40%)',v:2118.75},{n:'Easy ค่าธรรมเนียมเทรด (รายได้ 100%)',v:640.2,fee:true}],
-  mo:[['ก.ค.',1.9],['ส.ค.',2.4],['ก.ย.',3.1],['ต.ค.',4.0],['พ.ย.',4.8],['ธ.ค.',5.36]]},.30,{chair:0,vice:1,member:4,fin:10}),
+  src:[{n:'Information (ส่วนกลาง 40%)',v:3240.5},{n:'Easy Earn (ระบบ 40%)',v:2118.75}],
+  mo:[['ก.ค.',1.9],['ส.ค.',2.4],['ก.ย.',3.1],['ต.ค.',4.0],['พ.ย.',4.8],['ธ.ค.',5.36]]},.10,{chair:0,vice:1,member:4,fin:10}),
  B:mk('B','กลุ่ม B','CB',NM.slice(0,8).reverse(),{teams:5,mem:92,
-  src:[{n:'Information (ส่วนกลาง 40%)',v:820.4},{n:'Easy Earn (ระบบ 40%)',v:640.1},{n:'Easy ค่าธรรมเนียมเทรด (รายได้ 100%)',v:95.3,fee:true}],
-  mo:[['ก.ค.',.6],['ส.ค.',.8],['ก.ย.',.9],['ต.ค.',1.1],['พ.ย.',1.3],['ธ.ค.',1.46]]},.25,{chair:0,vice:1})}}
+  src:[{n:'Information (ส่วนกลาง 40%)',v:820.4},{n:'Easy Earn (ระบบ 40%)',v:640.1}],
+  mo:[['ก.ค.',.6],['ส.ค.',.8],['ก.ย.',.9],['ต.ค.',1.1],['พ.ย.',1.3],['ธ.ค.',1.46]]},.10,{chair:0,vice:1})}}
 let G=CFG.MODE==='mock'?mkAll():{};
 let WARN=CFG.MODE==='mock'?[
  {g:'A',t:'ตัดกิ่ง',x:'สายทีมของกลุ่ม A พบทีม "Orion|TH" ซึ่งเป็นรากของกลุ่ม B — ตัดกิ่งออก ไม่นับให้กลุ่ม A'},
@@ -291,7 +295,7 @@ function ctx(){
 const audit=x=>AL.push({t:now(),w:ME,g:GID,x});
 const news=(s,x)=>s.news.push({t:now(),x});
 
-// ── ส่วนแบ่ง: ก้อน Co-founder = รายได้ก้อน 40% × % กลุ่ม → หักส่วนประจำตำแหน่ง (ตามวันที่ถือจริง) → ที่เหลือแบ่งตามเงินทุน ──
+// ── ส่วนแบ่ง: ก้อน Co-founder = รายได้ก้อน 40% × % กลุ่ม + เงินสมทบเดือนนี้ (ไม่คูณ %) → หักส่วนประจำตำแหน่ง (ตามวันที่ถือจริง) → ที่เหลือแบ่งตามเงินทุน ──
 const cs=s=>s.sets.filter(x=>x.from<=now()).sort((a,b)=>b.from-a.from)[0]||s.sets[0];
 const capOf=(s,id)=>s.cap.filter(c=>c.id===id).reduce((a,c)=>a+c.a,0);
 function held(s,id,k){ // สัดส่วนวันในเดือนนี้ (ถึงปัจจุบัน) ที่ตำแหน่ง k มีผู้ถือ (id ว่าง = ใครก็ได้)
@@ -299,13 +303,14 @@ function held(s,id,k){ // สัดส่วนวันในเดือนน
  s.hist.forEach(h=>{if(h.k!==k||(id&&h.id!==id))return;const a=Math.max(h.s,m),b=Math.min(h.e==null?t:h.e,t);if(b>a)d+=b-a});
  return d/el}
 function calc(s){
- const c=cs(s),inc=s.ov.src.filter(x=>!x.fee||CFG.INC_FEE).reduce((a,x)=>a+x.v,0),pool=inc*c.pct;
+ const c=cs(s),inc=s.ov.src.filter(x=>!x.fee).reduce((a,x)=>a+x.v,0),share=inc*c.pct;
+ const con=sc=>(s.con||[]).filter(x=>x.m===ymNow()&&x.sc===sc).reduce((a,x)=>a+x.a,0),conAll=con('all'),conGrp=con('group'),pool=share+conAll+conGrp;
  const pa={};POS.forEach(p=>pa[p.k]=pool*(c.pos[p.k]||0)*held(s,null,p.k));
  const posTot=Object.values(pa).reduce((a,b)=>a+b,0),rest=pool-posTot,
   capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
  const per=id=>{const cp=capOf(s,id),r=capTot&&act(s).some(p=>p.id===id)?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);
   return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
- return{c,inc,pool,pa,posTot,rest,capTot,per}}
+ return{c,inc,share,conAll,conGrp,pool,pa,posTot,rest,capTot,per}}
 
 // ── เฟส: รายตำแหน่ง (วาระปกติ / เลือกซ่อม / รอบตัดสิน) ──
 const termPh=()=>{const t=now(),e=S.term.e;return t>=e-CFG.VOTE*D?'vote':t>=e-CFG.NOM*D?'nom':'idle'};
@@ -463,18 +468,21 @@ function mock(a,d){
 
 // ── แสดงผล ──
 function rOv(){
- const k=calc(S),ov=S.ov,my=k.per(ME),cf=ROLE==='cf',all=ov.src.reduce((a,x)=>a+x.v,0)||1,mx=Math.max(1,...ov.mo.map(m=>m[1]));
+ const k=calc(S),ov=S.ov,my=k.per(ME),cf=ROLE==='cf',src=ov.src.filter(x=>!x.fee),all=k.inc||1,cons=(S.con||[]).slice().sort((a,b)=>b.m.localeCompare(a.m)||b.t-a.t),mx=Math.max(1,...ov.mo.map(m=>m[1]));
  const mine=POS.filter(p=>S.office[p.k]===ME);
  const myCap=S.cap.filter(c=>c.id===ME).slice().sort((a,b)=>b.t-a.t).slice(0,6);
  $('#ov').innerHTML=`<div class="kp">
   <div><b>${f(k.capTot)}</b><span>เงินทุนรวมของกลุ่ม (USDT)</span></div>
   ${cf?`<div><b>${f(my.cp)}</b><span>เงินทุนของฉัน (${pt(my.r)})</span></div>`:''}
   <div><b>${f(k.inc)}</b><span>รายได้ก้อน 40% ของกลุ่ม เดือนนี้</span></div>
-  <div><b>${f(k.pool)}</b><span>ก้อน Co-founder (${pt(k.c.pct)} ของก้อน 40%)</span></div>
+  <div><b>${f(k.pool)}</b><span>ก้อน Co-founder เดือนนี้ (รวมเงินสมทบ)</span></div>
   <div><b>${act(S).length}</b><span>Co-founder ในกลุ่ม</span></div>
   <div><b>${ov.teams}</b><span>ทีมในสาย</span></div>
   <div><b>${ov.mem}</b><span>สมาชิกในสาย</span></div></div>
  ${cf?`<div class="card"><h2>ส่วนแบ่งของฉัน (ประมาณการเดือนนี้)</h2>
+  <div class="rw"><span>จากรายได้ 40% (${f(k.inc)} × ${pt(k.c.pct)})</span><b>${f(k.share)}</b></div>
+  <div class="rw"><span>เงินสมทบรวม</span><b>${f(k.conAll)}</b></div>
+  <div class="rw"><span>เงินสมทบเฉพาะกลุ่ม</span><b>${f(k.conGrp)}</b></div>
   <div class="rw"><span>ก้อน Co-founder ของกลุ่ม</span><b>${f(k.pool)}</b></div>
   <div class="rw"><span>หัก ส่วนแบ่งประจำตำแหน่ง (ตามวันที่มีผู้ถือจริง)</span><b>${k.posTot>0.005?'−'+f(k.posTot):'0'}</b></div>
   <div class="rw"><span>คงเหลือแบ่งตามสัดส่วนเงินทุน</span><b>${f(k.rest)}</b></div>
@@ -482,10 +490,14 @@ function rOv(){
   <div class="rw"><span>ส่วนตามเงินทุน</span><b>${f(my.capSh)}</b></div>
   <div class="rw"><span>ส่วนประจำตำแหน่ง${mine.length?' ('+esc(mine.map(p=>p.n).join(', '))+')':''}</span><b>${f(my.pos)}</b></div>
   <div class="rw tt"><span>รวมประมาณการของฉัน</span><b>${f(my.tot)} USDT</b></div>
-  <p class="sub" style="margin-top:8px">ประมาณการ ไม่ใช่ยอดจ่ายจริง · ${CFG.INC_FEE?'รวม':'ไม่รวม'}ค่าธรรมเนียมเทรดในฐานคำนวณ · ส่วนของตำแหน่งที่ว่างย้อนกลับไปแบ่งตามเงินทุน · % ใช้ตาม${k.c.from?'ค่าที่มีผลตั้งแต่ '+fdt(k.c.from):'ค่าเริ่มต้นของระบบ'}</p></div>`
+  <p class="sub" style="margin-top:8px">ประมาณการ ไม่ใช่ยอดจ่ายจริง · เงินสมทบบวกเข้าก้อนโดยตรง ไม่คูณ % · ส่วนของตำแหน่งที่ว่างย้อนกลับไปแบ่งตามเงินทุน · % ใช้ตาม${k.c.from?'ค่าที่มีผลตั้งแต่ '+fdt(k.c.from):'ค่าเริ่มต้นของระบบ'}</p></div>`
  :''}
- <div class="card"><h2>รายได้แยกตามแพลตฟอร์ม</h2>${ov.src.map(x=>{const out=x.fee&&!CFG.INC_FEE;
-  return`<div class="bar${out?' out':''}"><span>${esc(x.n)}${out?' · ไม่รวมในฐานคำนวณ':''}</span><i style="width:${x.v/all*100}%"></i><em>${f(x.v)}</em></div>`}).join('')||'<p class="sub">ยังไม่มีข้อมูล</p>'}</div>
+ <div class="card"><h2>รายได้แยกตามแหล่ง (เดือนนี้)</h2>${src.map(x=>`<div class="bar"><span>${esc(x.n)}</span><i style="width:${x.v/all*100}%"></i><em>${f(x.v)}</em></div>`).join('')||'<p class="sub">ยังไม่มีข้อมูล</p>'}
+  <div class="rw"><span>เงินสมทบรวม</span><b>${f(k.conAll)}</b></div>
+  <div class="rw"><span>เงินสมทบเฉพาะกลุ่ม</span><b>${f(k.conGrp)}</b></div>
+  <p class="sub" style="margin-top:8px">สองแหล่งแรกเป็นรายได้ 40% ที่นำไปคูณ % กลุ่ม · เงินสมทบเข้าก้อน Co-founder เต็มจำนวน</p></div>
+ <div class="card"><h2>รายการเงินสมทบของกลุ่ม</h2>${cons.length?`<div class="tw"><table><tr><th>เดือน</th><th>ประเภท</th><th>หมายเหตุ</th><th class="n">USDT</th></tr>${cons.map(c=>`<tr><td>${esc(c.m)}</td><td>${c.sc==='all'?'รวม':'เฉพาะกลุ่ม'}</td><td>${esc(c.note)}</td><td class="n">${f(c.a)}</td></tr>`).join('')}</table></div>`:'<p class="sub">ยังไม่มีรายการใน 6 เดือนล่าสุด</p>'}
+  <p class="sub" style="margin-top:6px">ประมาณการเดือนนี้นับเฉพาะรายการของเดือนนี้ รายการเดือนก่อนแสดงไว้เป็นประวัติ</p></div>
  <div class="card"><h2>รายได้ก้อน 40% รายเดือน (พัน USDT)</h2><div class="mo">${ov.mo.map(([m,v])=>`<div>${v}<i style="height:${v/mx*75}%"></i>${m}</div>`).join('')}</div>
   <p class="sub" style="margin-top:8px">snapshot รายเดือนของกลุ่มนี้ (ระบุ group_id) ย้ายทีมภายหลังไม่ย้อนเปลี่ยนยอดเก่า</p></div>
  ${cf?`<div class="card"><h2>เงินทุนของฉัน (ledger)</h2>${myCap.length?`<div class="tw"><table><tr><th>วันที่</th><th>รายการ</th><th class="n">USDT</th></tr>${myCap.map(c=>`<tr><td>${fdt(c.t)}</td><td>${esc(c.note)}</td><td class="n">${c.a>0?'+':''}${f(c.a)}</td></tr>`).join('')}</table></div>`:'<p class="sub">ยังไม่มีรายการ</p>'}
@@ -638,12 +650,12 @@ const ask=(title,msg,okText,danger)=>new Promise(res=>{dres=res;dlg('ask',title,
 // ── [CAP-v1.11-TERMS] เงื่อนไข Co-founder ──
 // ภาษาไทยก่อน · เพิ่มภาษาอื่นโดยใส่คีย์ใน TERMS (th,en,vi,kh,mm,la,ms,id,zh — ตรงกับ tcc_lang ของ Easy) โครงเดียวกับ TERMS.th · ไม่มี = ใช้ไทย
 // แก้เนื้อหาเงื่อนไข = ต้องเพิ่มเลข v ที่นี่และ TERMS_V ใน GAS (สมาชิกจะถูกขอให้ยอมรับใหม่)
-const TERMS={v:'1',th:{l:'th',t:'เงื่อนไข Co-founder และการโอนเข้าเงินทุน',sub:'ฉบับที่ 1 · โปรดอ่านให้ครบก่อนโอน',
+const TERMS={v:'3',th:{l:'th',t:'เงื่อนไข Co-founder และการโอนเข้าเงินทุน',sub:'ฉบับที่ 3 · โปรดอ่านให้ครบก่อนโอน',
  s:[
  ['1. เงินทุนคืออะไร',['เงินทุนคือยอดที่โอนจากกระเป๋า Main/Spot ของคุณใน TCC Easy เข้ามาเป็นเงินทุนของกลุ่ม Co-founder ที่คุณสังกัด ใช้เป็นฐานคิดส่วนแบ่งรายได้ในส่วนที่แบ่งตามเงินทุน','ยอดที่นำมาโอนต้องเป็นยอดคงค้างในระบบ TCC ที่ไม่ใช่เงินฝากเข้าระบบเพื่อการเทรด เช่น เงินเคลม LP กำไรจากการเทรด เงินส่วนแบ่ง APT ค่าคอมมิชชั่น หรือเงินส่วนเกินที่เกิดจากระบบขัดข้อง คุณเป็นผู้รับผิดชอบในการเลือกยอดที่โอน']],
  ['2. ถอนคืนเองไม่ได้',['เมื่อโอนเข้าเงินทุนแล้ว สมาชิกไม่สามารถถอนคืนเองได้ โปรดตรวจจำนวนเงินให้แน่ใจก่อนกดยืนยัน']],
- ['3. รายได้เป็นประมาณการ ไม่ใช่การรับประกัน',['ตัวเลขรายได้ที่แสดงเป็นประมาณการรายเดือน ไม่ใช่ยอดจ่ายจริง และไม่ใช่การรับประกันรายได้หรือผลตอบแทนใดๆ','รายได้มาจากก้อน 40% ของสายทีมในกลุ่ม ซึ่งขึ้นกับผลงานสายทีมในแต่ละเดือน อาจเพิ่ม ลด หรือเป็นศูนย์ได้ ค่าธรรมเนียมเทรดของ Easy ไม่ถูกนับรวมตามการตั้งค่าปัจจุบัน ข้อมูลที่แสดงอาจอัปเดตล่าช้า']],
- ['4. วิธีแบ่งเงิน',['ก้อนของกลุ่ม = ก้อนรายได้ 40% × เปอร์เซ็นต์ของกลุ่ม (ค่ามาตรฐาน 10%)','หักส่วนประจำตำแหน่งก่อน รวมสูงสุด 20% ของก้อนกลุ่ม (ค่ามาตรฐาน: ประธาน 5% รองประธาน 4% กำกับดูแลสมาชิก 4% กำกับดูแลการตลาด 4% กำกับดูแลการเงินและที่เกี่ยวข้อง 3%) ผู้ถือตำแหน่งได้ตามจำนวนวันที่ถือจริงในเดือนนั้น','ส่วนที่เหลือแบ่งตามสัดส่วนเงินทุน ตำแหน่งที่ว่างจะไหลมารวมกับส่วนที่แบ่งตามเงินทุน']],
+ ['3. แหล่งที่มาของรายได้',['3.1 ก้อน Co-founder ของกลุ่มมาจาก 3 แหล่ง ตามข้อ 3.2 ถึง 3.4 ซึ่งหน้านี้แสดงแยกไว้ในการ์ด "รายได้แยกตามแหล่ง"','3.2 แหล่งที่ 1 คือส่วนแบ่งการนำเทรดในแพลตฟอร์มต่างๆ ของทีม (แสดงในหน้านี้เป็น "Information (ส่วนกลาง 40%)")','3.3 แหล่งที่ 2 คือรายได้จากการเทรดในแพลตฟอร์มของทีมใน TCC ในส่วนที่ระบบกำหนดเป็นรายได้ก้อน 40% (แสดงในหน้านี้เป็น "Easy Earn (ระบบ 40%)")','3.4 แหล่งที่ 3 คือเงินสมทบที่แอดมินบันทึก มี 2 แบบ คือเงินสมทบรวม ซึ่งแบ่งเท่ากันทุกกลุ่มที่มี Co-founder ใช้งานอยู่ ณ เวลาที่บันทึก และเงินสมทบเฉพาะกลุ่ม ซึ่งให้เพิ่มแก่กลุ่มที่ส่วนกลางกำหนด จำนวนและช่วงเวลาขึ้นอยู่กับโครงสร้างรายได้โดยรวมของ TCC ไม่มีการรับประกันว่าจะมีทุกเดือน และรายการที่บันทึกผิดอาจถูกยกเลิกได้','3.5 ค่าธรรมเนียมเทรดของ Easy ไม่นับเป็นแหล่งรายได้ของ Co-founder','3.6 ทุกแหล่งแปรผันตามกิจกรรมของทีมและรายได้โดยรวมของ TCC อาจเพิ่ม ลด หรือเป็นศูนย์ได้ ตัวเลขที่แสดงเป็นประมาณการรายเดือน ไม่ใช่ยอดจ่ายจริง และไม่ใช่การรับประกันรายได้หรือผลตอบแทนใดๆ ข้อมูลที่แสดงอาจอัปเดตล่าช้า']],
+ ['4. วิธีแบ่งเงิน',['ก้อนของกลุ่ม = (แหล่งที่ 1 + แหล่งที่ 2) × เปอร์เซ็นต์ของกลุ่ม (ค่ามาตรฐาน 10%) + เงินสมทบ โดยเงินสมทบไม่ถูกคูณเปอร์เซ็นต์','หักส่วนประจำตำแหน่งก่อน รวมสูงสุด 20% ของก้อนกลุ่ม (ค่ามาตรฐาน: ประธาน 5% รองประธาน 4% กำกับดูแลสมาชิก 4% กำกับดูแลการตลาด 4% กำกับดูแลการเงินและที่เกี่ยวข้อง 3%) ผู้ถือตำแหน่งได้ตามจำนวนวันที่ถือจริงในเดือนนั้น','ส่วนที่เหลือแบ่งตามสัดส่วนเงินทุน ตำแหน่งที่ว่างจะไหลมารวมกับส่วนที่แบ่งตามเงินทุน']],
  ['5. การเปลี่ยนค่าต่างๆ',['แอดมินปรับเปอร์เซ็นต์ของกลุ่มและส่วนประจำตำแหน่งได้ ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไปเท่านั้น ไม่ย้อนหลัง']],
  ['6. ตำแหน่งและการโหวต',['วาระตำแหน่งเป็นรายไตรมาส เปิดเสนอชื่อ 7 วันก่อนจบวาระ จากนั้นโหวต 3 วัน การโหวตเป็นแบบลับ ผลมีผลเมื่อมีผู้ใช้สิทธิ์อย่างน้อย 50% ของผู้มีสิทธิ์ 1 คนถือได้ 1 ตำแหน่ง และผู้ถูกเสนอชื่อต้องกดรับเอง']],
  ['7. สถานะ Co-founder',['แอดมินสามารถเพิ่มหรือถอดสถานะ Co-founder ในกลุ่มได้ ผู้ที่พ้นสถานะแล้วจะไม่ร่วมแบ่งส่วนตามเงินทุน (แต่ยังได้ส่วนประจำตำแหน่งตามวันที่เคยถือจริงในเดือนที่พ้น)']],
@@ -717,7 +729,7 @@ function jump(kind){
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
-console.log('[CoFounder] HTML CAP-v1.11');
+console.log('[CoFounder] HTML CAP-v1.12');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
 let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open||$('#tdlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});

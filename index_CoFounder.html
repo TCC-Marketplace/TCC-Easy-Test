@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>TCC Co-founder</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%9D%3C/text%3E%3C/svg%3E">
+<!-- [CAP-v1.11-TERMS] เงื่อนไข Co-founder (ภาษาไทยก่อน · โครง TERMS รองรับเพิ่ม 9 ภาษาภายหลัง) · ก่อนโอนเข้าเงินทุนต้องเลื่อนอ่านถึงท้ายสุด ช่องติ๊กจึงขึ้น · ติ๊กครั้งเดียวต่อฉบับ · ส่งเลขฉบับ+ภาษา (tv/tl) ไปกับ cfTransfer · คู่กับ GAS_CoFounder CAP-v1.10 (ต้อง Deploy คู่กัน) -->
 <!-- [CAP-v1.10-EXHOLDER] สูตรรายคน: คนที่พ้นสถานะแล้วแต่เคยถือตำแหน่งในเดือนนี้ได้ส่วนประจำตำแหน่งตามวันที่ถือจริง (ไม่ร่วมแบ่งตามเงินทุน) → ส่วนตำแหน่งที่หักออกจากก้อนไม่หายอีก · สูตรเดียวกับ admin_V18.4 (ไม่ต้องแก้ GAS) -->
 <!-- [CAP-v1.9-NOBACK] การ์ด "ส่วนแบ่งของกลุ่ม": บอกว่าค่าเปลี่ยนมีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · ค่าเริ่มต้นของระบบ (from=0) แสดงว่า "ตามค่าเริ่มต้นของระบบ" แทนวันที่ปี 2513 · คู่กับ GAS_CoFounder CAP-v1.9 -->
 <!-- [CAP-v1.7-LAYOUT] เลย์เอาต์ตามไฟล์หลัก Easy V8 (จุดตัดเดียวกัน: มือถือ <600 · แท็บเล็ต 600–1199 แคบ/กว้าง 840 · เดสก์ท็อป ≥1200) · โลโก้สมาชิกเป็นวงกลมมีวงแหวน+ตัวอักษรสำรอง ขนาดตามจอ · แก้ "−0" · favicon · ไม่แตะ logic/GAS (ใช้กับ GAS_CoFounder CAP-v1.7 ได้ทันที) -->
@@ -138,6 +139,18 @@ th{color:var(--mu);font-weight:400}
 #dbt{display:flex;gap:8px;justify-content:center;margin-top:18px}#dbt button{min-width:110px;padding:10px 16px}
 button.ld{opacity:.6;cursor:wait}button.ld::after{content:"";display:inline-block;width:11px;height:11px;margin-left:6px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* [CAP-v1.11-TERMS] กล่องเงื่อนไข · เลื่อนอ่านถึงท้ายสุดก่อนช่องติ๊กขึ้น */
+[hidden]{display:none!important}
+#tdlg{margin:auto;width:min(560px,94vw);max-height:92vh;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:18px 16px;flex-direction:column}
+#tdlg[open]{display:flex}
+#tdlg::backdrop{background:rgba(0,0,0,.65)}
+#ttt{font-size:17px;margin:0}#tsb{color:var(--mu);font-size:13px;margin:4px 0 10px}
+#tbx{flex:1 1 auto;min-height:120px;max-height:50vh;overflow-y:auto;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.6;overscroll-behavior:contain}
+#tbx h3{font-size:14.5px;margin:12px 0 4px;color:var(--gd)}#tbx h3:first-child{margin-top:0}
+#tbx p{margin:0 0 6px;overflow-wrap:anywhere}#tbx .te{text-align:center;color:var(--mu);margin-top:14px}
+#tht{color:var(--mu);font-size:13px;margin:8px 0 0}
+#tck{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;cursor:pointer}#tck input{flex:none;margin-top:3px;width:18px;height:18px}
+#tbt{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}#tbt button{min-width:110px;padding:10px 16px}
 /* [CAP-v1.7-LAYOUT] จุดตัดเดียวกับไฟล์หลัก Easy V8 (v4.40-LAYOUT): มือถือ <600 หรือสูง <480 · แท็บเล็ต 600–1199 (แคบ 600–839 · กว้าง ≥840) · เดสก์ท็อป ≥1200 */
 body:has(#demo[hidden]){padding-bottom:48px}
 @media (min-width:600px) and (min-height:480px){
@@ -207,6 +220,7 @@ body:has(#demo[hidden]){padding-bottom:48px}
   <button data-j="nom">เริ่มเสนอชื่อ</button><button data-j="vote">เริ่มโหวต</button><button data-j="end">จบวาระ</button><button data-j="run">จบรอบตัดสิน</button><button data-j="vac">ประธานลาออก</button><button data-j="day">+1 วัน</button>
 </div>
 <dialog id="dlg" aria-labelledby="dtt" aria-describedby="dmsg"><div id="dic" aria-hidden="true"></div><h2 id="dtt"></h2><p id="dmsg"></p><div id="dbt"></div></dialog>
+<dialog id="tdlg" aria-labelledby="ttt"><h2 id="ttt"></h2><p id="tsb"></p><div id="tbx" tabindex="0"></div><p id="tht"></p><label id="tck" for="tcb" hidden><input type="checkbox" id="tcb"><span id="tcl"></span></label><div id="tbt"><button type="button" class="g" id="tcx"></button><button type="button" id="tok" disabled></button></div></dialog>
 
 <script>
 // ── ตั้งค่า ──
@@ -579,7 +593,7 @@ function cxCard(old){
  const p=pend();
  return`<div class="card"><h2>โอนเข้าเงินทุน</h2><p class="sub">ยอด Main/Spot ที่โอนได้ ${STALE||BALP?'กำลังอัปเดต…':BALERR?'อ่านยอดไม่สำเร็จ (กด MAX เพื่ออ่านใหม่)':BAL.toLocaleString('en-US',{maximumFractionDigits:8})+' USDT'}</p>`
   +(p?`<div class="wn">มีรายการค้าง ${p.amount} USDT</div><div class="fr"><button data-a="cx">ส่งรายการเดิมอีกครั้ง</button><button class="s d" data-a="cxclr">ล้างรายการค้าง</button></div>`
-  :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div>`)+'</div>'}
+  :`<div class="fr"><input type="number" id="cx_a" min="0" step="any" placeholder="USDT" aria-label="จำนวนโอน" value="${esc(old)}"><button class="s" data-a="max">MAX</button><button data-a="cx">โอน</button></div><div class="fr" style="margin-top:8px"><button class="s g" data-a="terms">อ่านเงื่อนไข Co-founder</button></div><p class="sub" style="margin-top:6px">ก่อนโอนครั้งแรกต้องอ่านและยอมรับเงื่อนไข · โอนแล้วสมาชิกถอนคืนเองไม่ได้</p>`)+'</div>'}
 function rInbox(){
  const old=val('#cx_a');
  const l=ROLE==='cf'?REQ.inbox:[];
@@ -620,6 +634,42 @@ function dlg(type,title,msg,btns){const d=$('#dlg');d.className=type;
  if(!d.open)d.showModal();const first=$('#dbt button');if(first)first.focus()}
 function answer(v){const fn=dres;dres=null;$('#dlg').close();if(fn)fn(v)}
 const ask=(title,msg,okText,danger)=>new Promise(res=>{dres=res;dlg('ask',title,msg,[['ยกเลิก','g',()=>answer(false)],[okText||'ยืนยัน',danger?'d':'',()=>answer(true)]])});
+
+// ── [CAP-v1.11-TERMS] เงื่อนไข Co-founder ──
+// ภาษาไทยก่อน · เพิ่มภาษาอื่นโดยใส่คีย์ใน TERMS (th,en,vi,kh,mm,la,ms,id,zh — ตรงกับ tcc_lang ของ Easy) โครงเดียวกับ TERMS.th · ไม่มี = ใช้ไทย
+// แก้เนื้อหาเงื่อนไข = ต้องเพิ่มเลข v ที่นี่และ TERMS_V ใน GAS (สมาชิกจะถูกขอให้ยอมรับใหม่)
+const TERMS={v:'1',th:{l:'th',t:'เงื่อนไข Co-founder และการโอนเข้าเงินทุน',sub:'ฉบับที่ 1 · โปรดอ่านให้ครบก่อนโอน',
+ s:[
+ ['1. เงินทุนคืออะไร',['เงินทุนคือยอดที่โอนจากกระเป๋า Main/Spot ของคุณใน TCC Easy เข้ามาเป็นเงินทุนของกลุ่ม Co-founder ที่คุณสังกัด ใช้เป็นฐานคิดส่วนแบ่งรายได้ในส่วนที่แบ่งตามเงินทุน','ยอดที่นำมาโอนต้องเป็นยอดคงค้างในระบบ TCC ที่ไม่ใช่เงินฝากเข้าระบบเพื่อการเทรด เช่น เงินเคลม LP กำไรจากการเทรด เงินส่วนแบ่ง APT ค่าคอมมิชชั่น หรือเงินส่วนเกินที่เกิดจากระบบขัดข้อง คุณเป็นผู้รับผิดชอบในการเลือกยอดที่โอน']],
+ ['2. ถอนคืนเองไม่ได้',['เมื่อโอนเข้าเงินทุนแล้ว สมาชิกไม่สามารถถอนคืนเองได้ โปรดตรวจจำนวนเงินให้แน่ใจก่อนกดยืนยัน']],
+ ['3. รายได้เป็นประมาณการ ไม่ใช่การรับประกัน',['ตัวเลขรายได้ที่แสดงเป็นประมาณการรายเดือน ไม่ใช่ยอดจ่ายจริง และไม่ใช่การรับประกันรายได้หรือผลตอบแทนใดๆ','รายได้มาจากก้อน 40% ของสายทีมในกลุ่ม ซึ่งขึ้นกับผลงานสายทีมในแต่ละเดือน อาจเพิ่ม ลด หรือเป็นศูนย์ได้ ค่าธรรมเนียมเทรดของ Easy ไม่ถูกนับรวมตามการตั้งค่าปัจจุบัน ข้อมูลที่แสดงอาจอัปเดตล่าช้า']],
+ ['4. วิธีแบ่งเงิน',['ก้อนของกลุ่ม = ก้อนรายได้ 40% × เปอร์เซ็นต์ของกลุ่ม (ค่ามาตรฐาน 10%)','หักส่วนประจำตำแหน่งก่อน รวมสูงสุด 20% ของก้อนกลุ่ม (ค่ามาตรฐาน: ประธาน 5% รองประธาน 4% กำกับดูแลสมาชิก 4% กำกับดูแลการตลาด 4% กำกับดูแลการเงินและที่เกี่ยวข้อง 3%) ผู้ถือตำแหน่งได้ตามจำนวนวันที่ถือจริงในเดือนนั้น','ส่วนที่เหลือแบ่งตามสัดส่วนเงินทุน ตำแหน่งที่ว่างจะไหลมารวมกับส่วนที่แบ่งตามเงินทุน']],
+ ['5. การเปลี่ยนค่าต่างๆ',['แอดมินปรับเปอร์เซ็นต์ของกลุ่มและส่วนประจำตำแหน่งได้ ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไปเท่านั้น ไม่ย้อนหลัง']],
+ ['6. ตำแหน่งและการโหวต',['วาระตำแหน่งเป็นรายไตรมาส เปิดเสนอชื่อ 7 วันก่อนจบวาระ จากนั้นโหวต 3 วัน การโหวตเป็นแบบลับ ผลมีผลเมื่อมีผู้ใช้สิทธิ์อย่างน้อย 50% ของผู้มีสิทธิ์ 1 คนถือได้ 1 ตำแหน่ง และผู้ถูกเสนอชื่อต้องกดรับเอง']],
+ ['7. สถานะ Co-founder',['แอดมินสามารถเพิ่มหรือถอดสถานะ Co-founder ในกลุ่มได้ ผู้ที่พ้นสถานะแล้วจะไม่ร่วมแบ่งส่วนตามเงินทุน (แต่ยังได้ส่วนประจำตำแหน่งตามวันที่เคยถือจริงในเดือนที่พ้น)']],
+ ['8. การยอมรับเงื่อนไข',['เมื่อติ๊กยอมรับ ถือว่าคุณอ่านและยอมรับเงื่อนไขทั้งหมดข้างต้น ระบบจะบันทึกเลขฉบับของเงื่อนไขพร้อมรายการโอน หากเงื่อนไขเปลี่ยนฉบับ คุณจะต้องยอมรับใหม่ก่อนโอนครั้งถัดไป','เอกสารนี้เป็นคำอธิบายการทำงานของระบบ ไม่ใช่คำแนะนำทางการเงินหรือกฎหมาย']]],
+ end:'— จบเงื่อนไข —',hint:'เลื่อนอ่านลงไปให้ถึงบรรทัดสุดท้าย ช่องยอมรับจึงจะปรากฏ',
+ ck:'ฉันอ่านเงื่อนไขทั้งหมดแล้ว และยอมรับ รวมถึงการที่เงินที่โอนเข้าเงินทุนแล้วถอนคืนเองไม่ได้',ok:'ยอมรับและโอน',cx:'ยกเลิก',cl:'ปิด'}};
+const tm=()=>{let l='th';try{l=localStorage.getItem('tcc_lang')||'th'}catch(e){}return TERMS[l]&&TERMS[l].s?TERMS[l]:TERMS.th};
+const tkey=()=>'cf_terms_'+ME+'_'+TERMS.v;
+const accepted=()=>{try{return!!localStorage.getItem(tkey())}catch(e){return false}};
+const markTerms=()=>{try{localStorage.setItem(tkey(),JSON.stringify({v:TERMS.v,l:tm().l,ts:Date.now()}))}catch(e){}};
+let tres=null;
+// amount=null → อ่านอย่างเดียว (ไม่มีช่องติ๊ก) · มียอด → ต้องเลื่อนถึงท้ายสุด ช่องติ๊กขึ้น แล้วติ๊กจึงกดโอนได้ · คืน true เมื่อยอมรับ
+function terms(amount){return new Promise(res=>{
+ const T=tm(),d=$('#tdlg'),bx=$('#tbx'),row=$('#tck'),cb=$('#tcb'),ok=$('#tok'),rd=amount==null;
+ tres=res;
+ $('#ttt').textContent=T.t;$('#tsb').textContent=T.sub;
+ bx.innerHTML=T.s.map(([h,ps])=>'<h3>'+esc(h)+'</h3>'+ps.map(p=>'<p>'+esc(p)+'</p>').join('')).join('')+'<p class="te">'+esc(T.end)+'</p>';
+ $('#tht').textContent=T.hint;$('#tht').hidden=rd;$('#tcl').textContent=T.ck;
+ row.hidden=true;cb.checked=false;ok.hidden=rd;ok.disabled=true;ok.textContent=T.ok+(rd?'':' '+amount+' USDT');
+ $('#tcx').textContent=rd?T.cl:T.cx;
+ const chk=()=>{if(rd||!row.hidden)return;if(bx.scrollTop+bx.clientHeight>=bx.scrollHeight-8){row.hidden=false;$('#tht').hidden=true}};
+ bx.onscroll=chk;cb.onchange=()=>{ok.disabled=!cb.checked};
+ ok.onclick=()=>tdone(true);$('#tcx').onclick=()=>tdone(false);
+ d.showModal();bx.scrollTop=0;requestAnimationFrame(chk)})}   // ข้อความสั้นจนไม่ต้องเลื่อน → ช่องติ๊กขึ้นเลย
+function tdone(v){const f=tres;tres=null;$('#tdlg').close();if(f)f(v)}
+$('#tdlg').addEventListener('close',()=>{if(tres){const f=tres;tres=null;f(false)}});   // ปิดด้วย Esc/ทางอื่น = ไม่ยอมรับ
 const done=(title,msg)=>dlg('ok',title,msg,[['ตกลง','',()=>$('#dlg').close()]]);
 const fail=(title,msg)=>dlg('bad',title,msg,[['ปิด','g',()=>$('#dlg').close()]]);
 $('#dlg').addEventListener('close',()=>{if(dres){const f=dres;dres=null;f(false)}});   // [CAP-v1.3] ปิดหน้าต่างยืนยันด้วยทางใดก็ตาม = ตอบ "ไม่" (กัน busy ค้าง)
@@ -667,9 +717,9 @@ function jump(kind){
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
-console.log('[CoFounder] HTML CAP-v1.7');
+console.log('[CoFounder] HTML CAP-v1.11');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
-let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
+let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open||$('#tdlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});
 addEventListener('error',e=>{if(e.error){try{fail('เกิดข้อผิดพลาด',String(e.message))}catch(_){}}});   // กันกดซ้ำระหว่างรอเซิร์ฟเวอร์
 document.addEventListener('click',async e=>{
@@ -683,12 +733,17 @@ document.addEventListener('click',async e=>{
   if(a==='max'){if(STALE||BALP)return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);if(BALERR){loadBal();return toast('กำลังอ่านยอดใหม่…',1)}$('#cx_a').value=BAL;return}
   else if(a==='retry'){await call('cfState',{})}
   else if(a==='cxclr'){if(!await ask('ล้างรายการค้าง?','ตรวจประวัติใน TCC Easy และเงินทุนแล้วใช่ไหม\nล้างแล้วจะส่งรายการเดิมซ้ำไม่ได้','ล้างรายการ',1))return;setPend(null);done('ล้างรายการค้างแล้ว')}
+  else if(a==='terms'){await terms(null)}
   else if(a==='cx'){let p=pend();
    if(!p&&(STALE||BALP))return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);
     if(!p&&BALERR){loadBal();return toast('กำลังอ่านยอดใหม่ ลองกดโอนอีกครั้งใน 2–3 วินาที',1)}
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
-    if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้','ยืนยันโอน'))return;
-    p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)};setPend(p)}
+    if(!accepted()){if(!await terms(n))return;markTerms()}   // [CAP-v1.11-TERMS] ยังไม่ยอมรับฉบับนี้ → เปิดเงื่อนไข (ติ๊กแล้วกดยอมรับและโอน = ยืนยันในตัว)
+    else if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้ · คุณยอมรับเงื่อนไข Co-founder ฉบับที่ '+TERMS.v+' แล้ว','ยืนยันโอน'))return;
+    p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tv:TERMS.v,tl:tm().l};setPend(p)}
+    else if(p.tv!==TERMS.v){   // [CAP-v1.11-TERMS] รายการค้างจากรุ่นก่อน/ฉบับเก่า → ต้องยอมรับฉบับปัจจุบันก่อนส่งซ้ำ (รหัสรายการเดิมคงเดิม)
+     if(!accepted()){if(!await terms(p.amount))return;markTerms()}
+     p.tv=TERMS.v;p.tl=tm().l;setPend(p)}
    try{await call('cfTransfer',Object.assign({},p))}catch(x){const low=/ยอดเงินไม่พอ/.test(x.message);if(low)setPend(null);render();
     fail('โอนไม่สำเร็จ',errText(x.message)+(low?'':'\n\nเก็บรายการ '+p.amount+' USDT ไว้แล้ว กด "ส่งรายการเดิมอีกครั้ง" (ใช้รหัสเดิม)'));return}
    setPend(null);const i=$('#cx_a');if(i)i.value='';done('โอนเข้าเงินทุนแล้ว',p.amount+' USDT')}

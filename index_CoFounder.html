@@ -757,7 +757,7 @@ function jump(kind){
 // ── เหตุการณ์ ──
 const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
-console.log('[CoFounder] HTML v1.29');
+console.log('[CoFounder] HTML v1.30');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
 let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open||$('#tdlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});
@@ -778,15 +778,17 @@ document.addEventListener('click',async e=>{
    if(!p&&(STALE||BALP))return toast('กำลังอัปเดตยอดล่าสุด รอสักครู่',1);
     if(!p&&BALERR){loadBal();return toast('กำลังอ่านยอดใหม่ ลองกดโอนอีกครั้งใน 2–3 วินาที',1)}
    if(!p){const n=+val('#cx_a');if(!(n>0)||n>BAL){fail('ยอดไม่ถูกต้อง','ใส่ยอดมากกว่า 0 และไม่เกินยอดที่โอนได้ ('+BAL+' USDT)\nยอดที่ใส่: '+(val('#cx_a')||'ว่าง'));return}
-    if(!accepted()){if(!await terms(n))return;markTerms()}   // [CAP-v1.11-TERMS] ยังไม่ยอมรับฉบับนี้ → เปิดเงื่อนไข (ติ๊กแล้วกดยอมรับและโอน = ยืนยันในตัว)
+    if(!accepted()){if(!await terms(n))return}   // [CAP-v1.30] จำการยอมรับหลังโอนสำเร็จเท่านั้น · [CAP-v1.11-TERMS] ยังไม่ยอมรับฉบับนี้ → เปิดเงื่อนไข (ติ๊กแล้วกดยอมรับและโอน = ยืนยันในตัว)
     else if(!await ask('ยืนยันโอนเข้าเงินทุน',n+' USDT\nสมาชิกถอนคืนเองไม่ได้ · คุณยอมรับเงื่อนไข Co-founder ฉบับที่ '+TERMS.v+' แล้ว','ยืนยันโอน'))return;
     p={amount:n,tid:'cf-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tv:TERMS.v,tl:tm().l};setPend(p)}
     else if(p.tv!==TERMS.v){   // [CAP-v1.11-TERMS] รายการค้างจากรุ่นก่อน/ฉบับเก่า → ต้องยอมรับฉบับปัจจุบันก่อนส่งซ้ำ (รหัสรายการเดิมคงเดิม)
-     if(!accepted()){if(!await terms(p.amount))return;markTerms()}
+     if(!accepted()){if(!await terms(p.amount))return}
      p.tv=TERMS.v;p.tl=tm().l;setPend(p)}
-   try{await call('cfTransfer',Object.assign({},p))}catch(x){const low=/ยอดเงินไม่พอ/.test(x.message);if(low)setPend(null);render();
+   try{await call('cfTransfer',Object.assign({},p))}catch(x){const low=/ยอดเงินไม่พอ/.test(x.message);if(low)setPend(null);
+    else if(/ยอมรับเงื่อนไข/.test(x.message)){try{localStorage.removeItem(tkey())}catch(e){}p.tv='';setPend(p)}   // [CAP-v1.30] เซิร์ฟเวอร์ไม่รับฉบับเงื่อนไข → ครั้งหน้าเปิดเงื่อนไขให้อ่านใหม่ (รหัสรายการเดิม)
+    render();
     fail('โอนไม่สำเร็จ',errText(x.message)+(low?'':'\n\nเก็บรายการ '+p.amount+' USDT ไว้แล้ว กด "ส่งรายการเดิมอีกครั้ง" (ใช้รหัสเดิม)'));return}
-   setPend(null);const i=$('#cx_a');if(i)i.value='';done('โอนเข้าเงินทุนแล้ว',p.amount+' USDT')}
+   markTerms();setPend(null);const i=$('#cx_a');if(i)i.value='';done('โอนเข้าเงินทุนแล้ว',p.amount+' USDT')}
   else if(a==='rqnew'){const n=val('#rq_n').trim();if(!n)return toast('ใส่ชื่อกลุ่ม',1);await call('cfCreateRequest',{n});done('ส่งคำขอแล้ว')}
   else if(a==='rqjoin'){await call('reqJoin',{to:b.dataset.id});done('ส่งคำขอแล้ว')}
   else if(a==='rqx'){await call('reqCancel',{id:b.dataset.id});done('ยกเลิกคำขอแล้ว')}

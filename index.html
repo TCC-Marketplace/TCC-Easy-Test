@@ -288,18 +288,16 @@ function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 2
 <!-- Open Graph (สำคัญสำหรับ Line, Facebook, Telegram) -->
 <meta property="og:title" content="Trader Cafe Club - TCC Trader Agency">
 <meta property="og:description" content="We are a Digital Trader Agency platform for crypto trading and modern investing | Trade • Earn • Wallet • Loans">
-<meta property="og:image" content="https://i.ibb.co/MDMqT92z/f5e6a70f5a69.jpg">
+<meta property="og:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/t_Share_Card_TCC/Share_Card_TCC.jpg">
 <meta property="og:url" content="https://tradercafeclub.com">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trader Cafe Club">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 
 <!-- Twitter / X Card (สำคัญสำหรับ Twitter/X) -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trader Cafe Club - TCC Trader Agency">
 <meta name="twitter:description" content="We are a Digital Trader Agency platform for crypto trading and modern investing | Trade • Earn • Wallet • Loans">
-<meta name="twitter:image" content="https://i.ibb.co/MDMqT92z/f5e6a70f5a69.jpg">
+<meta name="twitter:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/t_Share_Card_TCC/Share_Card_TCC.jpg">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- Bitcoin crypto bundle: noble-secp256k1 + noble-hashes sha256/ripemd160 (~71KB inline) -->
@@ -2266,6 +2264,168 @@ var _nobleEd25519Tmp=(()=>{var _t=Object.defineProperty;var se=(t,e,n)=>e in t?_
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
+/* ══════════════════════════════════════════════════════════════════════════
+   [v1.0-EXT-OPEN] เปิดรูป / เอกสาร / ไฟล์ ในเบราว์เซอร์หลัก — แก้ LINE in-app browser
+   LINE in-app browser บันทึก/แชร์รูป พิมพ์ PDF และดาวน์โหลดไฟล์ไม่ได้
+   ไหลงาน: หน้านี้สร้างไฟล์ → POST ไป Worker tcc-share-tmp (ลิงก์ชั่วคราว ~30 นาที ไม่ต้องล็อกอินซ้ำ)
+           → LINE: เปิดลิงก์ด้วย ?openExternalBrowser=1 | แอปอื่น (FB/IG/WebView): คัดลอกลิงก์ไปวางใน Chrome/Safari
+   ใช้: TccExt.showImage(dataUrl,{name,fallback}) · TccExt.showDoc(html) · TccExt.showFile(blob,{name})
+   Worker: worker_TCC_ShareTmp.js — ชื่อ worker ต้องตรงกับ TCC_SHARE_TMP_BASE
+   ══════════════════════════════════════════════════════════════════════════ */
+const TCC_SHARE_TMP_BASE = 'https://tcc-share-tmp.tradercafeclub.workers.dev';
+window.TccExt = (function () {
+  var UA = navigator.userAgent || '';
+  var isLine = /\bLine\//i.test(UA);
+  var api = { isLine: isLine, isFB: /FBAN|FBAV|Instagram/i.test(UA), isInApp: isLine || /FBAN|FBAV|Instagram|MicroMessenger|KAKAOTALK|Snapchat|\bwv\)/i.test(UA) };
+
+  function lang() {
+    try { if (typeof window.tccGetLang === 'function') { var l = window.tccGetLang(); if (l) return String(l).toLowerCase(); } } catch (e) {}
+    try { if (typeof _tccLang !== 'undefined' && _tccLang) return String(_tccLang).toLowerCase(); } catch (e) {}
+    return 'th';
+  }
+  function t(k) { try { return (typeof tccT === 'function') ? tccT(k) : k; } catch (e) { return k; } }
+  function toast(m) {
+    try { if (typeof showToast === 'function') showToast(m, 'info'); else if (typeof showMsg === 'function') showMsg(m, 3500); } catch (e) {}
+  }
+  function el(tag, css, text) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function dataUrlToBlob(du) {
+    var i = du.indexOf(','), bin = atob(du.slice(i + 1));
+    var mime = (du.slice(0, i).match(/data:([^;]+)/) || [])[1] || 'image/png';
+    var u8 = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    return new Blob([u8], { type: mime });
+  }
+  function upload(kind, body, o) {
+    o = o || {};
+    var ctl = new AbortController();
+    var to = setTimeout(function () { ctl.abort(); }, 25000);
+    var q = new URLSearchParams({ kind: kind, lang: lang(), name: o.name || '' });
+    return fetch(TCC_SHARE_TMP_BASE + '/api/put?' + q.toString(), {
+      method: 'POST', body: body, headers: o.type ? { 'Content-Type': o.type } : {}, signal: ctl.signal, cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (j) {
+        if (!r.ok || !j || !j.ok || !j.url) throw new Error((j && j.error) || ('HTTP ' + r.status));
+        return j.url;
+      });
+    }).then(function (u) { clearTimeout(to); return u; }, function (e) { clearTimeout(to); throw e; });
+  }
+  function copy(text) {
+    return new Promise(function (res) {
+      function legacy() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy'); document.body.removeChild(ta); res(!!ok);
+        } catch (e) { res(false); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { res(true); }, legacy);
+      else legacy();
+    });
+  }
+  // นำทางหน้าบนสุด (กรณีฝังใน iframe) — แยกเป็นฟังก์ชันเพื่อให้ทดสอบ/แทนที่ได้
+  api.nav = function (u) {
+    try { (window.top && window.top !== window ? window.top : window).location.href = u; }
+    catch (e) { window.location.href = u; }
+  };
+  function withExt(u) {
+    try { var x = new URL(u); x.searchParams.set('openExternalBrowser', '1'); return x.toString(); }
+    catch (e) { return u + (u.indexOf('?') > -1 ? '&' : '?') + 'openExternalBrowser=1'; }
+  }
+  function openMain(url) {
+    if (isLine) { api.nav(withExt(url)); return; }                      // LINE: สั่งเปิดใน Chrome/Safari
+    copy(url).then(function () { toast(t('ext_copied')); });              // แอปอื่น: คัดลอกลิงก์ให้ไปวาง
+  }
+  function close() { var o = document.getElementById('tccExtOv'); if (o && o.parentNode) o.parentNode.removeChild(o); }
+
+  function show(o) {
+    close();
+    var url = '', busy = false;
+    var ov = el('div', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:999990;background:rgba(0,0,0,.88);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;');
+    ov.id = 'tccExtOv';
+    var card = el('div', 'position:relative;width:100%;max-width:360px;margin:auto 0;background:#171a21;border:1px solid #2b3139;border-radius:16px;padding:16px;color:#eaecef;font-family:inherit;box-shadow:0 10px 40px rgba(0,0,0,.6);');
+    var x = el('div', 'position:absolute;top:6px;right:10px;font-size:20px;line-height:1;color:#848e9c;cursor:pointer;padding:8px;', '✕');
+    x.onclick = close;
+    var warn = el('div', 'background:rgba(240,185,11,.12);border:1px solid rgba(240,185,11,.35);border-radius:10px;padding:10px 12px;margin:22px 0 12px;');
+    warn.appendChild(el('div', 'font-size:13px;font-weight:700;color:#f0b90b;line-height:1.45;', '⚠️ ' + t('ext_title')));
+    warn.appendChild(el('div', 'font-size:12px;color:#eaecef;line-height:1.5;margin-top:5px;', t('ext_body_' + o.kind)));
+    card.appendChild(x); card.appendChild(warn);
+    if (o.preview) {
+      var pv = el('img', 'display:block;max-width:100%;max-height:170px;margin:0 auto 12px;border-radius:10px;object-fit:contain;');
+      pv.src = o.preview; pv.alt = ''; card.appendChild(pv);
+    }
+    var btnCss = 'width:100%;padding:13px 10px;border-radius:12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;';
+    var btn = el('button', btnCss + 'border:none;background:#f0b90b;color:#1a1a1a;', t('ext_preparing'));
+    btn.disabled = true; btn.style.opacity = '.6';
+    var row = el('div', 'display:flex;gap:8px;margin-top:8px;');
+    var cpy = el('button', btnCss + 'flex:1;border:1px solid #2b3139;background:rgba(255,255,255,.06);color:#eaecef;', t('ext_btn_copy'));
+    cpy.disabled = true; cpy.style.opacity = '.6';
+    row.appendChild(cpy);
+    if (o.fallback) {
+      var shot = el('button', btnCss + 'flex:1;border:1px solid #2b3139;background:rgba(255,255,255,.06);color:#eaecef;', t('ext_btn_shot'));
+      shot.onclick = function () { try { o.fallback(); } catch (e) {} };
+      row.appendChild(shot);
+    }
+    var status = el('div', 'font-size:12px;color:#f6465d;text-align:center;margin-top:8px;');
+    var urlBox = el('div', 'font-size:10.5px;color:#848e9c;word-break:break-all;margin-top:10px;text-align:center;-webkit-user-select:all;user-select:all;');
+    card.appendChild(btn); card.appendChild(row); card.appendChild(status); card.appendChild(urlBox);
+    ov.appendChild(card); document.body.appendChild(ov);
+
+    function start() {
+      if (busy) return Promise.resolve('');
+      busy = true; btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = t('ext_preparing'); status.textContent = '';
+      return Promise.resolve().then(o.make).then(function (u) {
+        busy = false; url = u;
+        btn.disabled = false; btn.style.opacity = '1'; btn.textContent = t('ext_btn_open');
+        cpy.disabled = false; cpy.style.opacity = '1'; urlBox.textContent = u;
+        return u;
+      }, function (e) {
+        busy = false;
+        try { console.warn('[TccExt] upload failed:', e && e.message); } catch (_) {}
+        btn.disabled = false; btn.style.opacity = '1'; btn.textContent = t('ext_btn_open');
+        status.textContent = t('ext_fail');
+        return '';
+      });
+    }
+    btn.onclick = function () {
+      if (url) { openMain(url); return; }
+      start().then(function (u) { if (u) openMain(u); });
+    };
+    cpy.onclick = function () { if (url) copy(url).then(function () { toast(t('ext_copied')); }); };
+    start();
+    return ov;
+  }
+
+  api.close = close;
+  api.showImage = function (dataUrl, o) {
+    o = o || {};
+    return show({ kind: 'img', preview: dataUrl, fallback: o.fallback, make: function () {
+      return upload('png', dataUrlToBlob(dataUrl), { type: 'image/png', name: o.name || 'tcc-share.png' });
+    } });
+  };
+  api.showDoc = function (html, o) {
+    o = o || {};
+    var clean = String(html).replace(/<script[\s\S]*?<\/script\s*>/gi, '');   // หน้าพิมพ์ใช้สคริปต์ของ Worker เอง
+    return show({ kind: 'doc', make: function () {
+      return upload('doc', new Blob([clean], { type: 'text/html;charset=utf-8' }), { type: 'text/html;charset=utf-8', name: o.name || '' });
+    } });
+  };
+  api.showFile = function (blob, o) {
+    o = o || {};
+    return show({ kind: 'file', make: function () {
+      return upload('xlsx', blob, { type: blob.type || 'application/octet-stream', name: o.name || 'tcc-file.xlsx' });
+    } });
+  };
+  return api;
+})();
+</script>
+<script>
 // ── Whale Tracker Early Stubs ──────────────────────────────────
 // Queue onclick calls that fire before main script block parses
 window._earlyQueue = [];
@@ -3524,6 +3684,18 @@ const TCC_I18N = {
   'mon_10':['ต.ค.','Oct','Th10','តុលា','အောက်','ຕ.ລ.','Okt','Okt','10月'],
   'mon_11':['พ.ย.','Nov','Th11','វិច្ឆិកា','နို','ພ.ຈ.','Nov','Nov','11月'],
   'mon_12':['ธ.ค.','Dec','Th12','ធ្នូ','ဒီ','ທ.ວ.','Dis','Des','12月'],
+  /* [v1.0-EXT-OPEN] เปิดรูป/เอกสาร/ไฟล์ในเบราว์เซอร์หลัก (LINE in-app) */
+  'ext_title':['เบราว์เซอร์ในแอป (เช่น LINE) บันทึก แชร์ หรือดาวน์โหลดไม่ได้','In-app browsers (such as LINE) cannot save, share or download','Trình duyệt trong ứng dụng (như LINE) không thể lưu, chia sẻ hoặc tải xuống','browser ក្នុងកម្មវិធី (ដូចជា LINE) មិនអាចរក្សាទុក ចែករំលែក ឬទាញយកបានទេ','အက်ပ်အတွင်း browser (ဥပမာ LINE) တွင် သိမ်းခြင်း၊ မျှဝေခြင်း၊ ဒေါင်းလုဒ်လုပ်ခြင်း မရပါ','browser ໃນແອັບ (ເຊັ່ນ LINE) ບັນທຶກ ແຊຣ໌ ຫຼື ດາວໂຫຼດບໍ່ໄດ້','Pelayar dalam aplikasi (seperti LINE) tidak boleh menyimpan, berkongsi atau memuat turun','Browser dalam aplikasi (seperti LINE) tidak bisa menyimpan, membagikan, atau mengunduh','应用内浏览器（如 LINE）无法保存、分享或下载'],
+  'ext_body_img':['กรุณาเปิดในเบราว์เซอร์หลัก (Google Chrome / Safari) เพื่อบันทึกหรือแชร์รูปนี้','Please open it in your main browser (Google Chrome / Safari) to save or share this image.','Vui lòng mở bằng trình duyệt chính (Google Chrome / Safari) để lưu hoặc chia sẻ ảnh này.','សូមបើកក្នុង browser ចម្បង (Google Chrome / Safari) ដើម្បីរក្សាទុក ឬចែករំលែករូបនេះ។','ဤပုံကို သိမ်း/မျှဝေရန် အဓိက browser (Google Chrome / Safari) ဖြင့် ဖွင့်ပါ။','ກະລຸນາເປີດໃນ browser ຫຼັກ (Google Chrome / Safari) ເພື່ອບັນທຶກ ຫຼື ແຊຣ໌ຮູບນີ້','Sila buka dalam pelayar utama (Google Chrome / Safari) untuk menyimpan atau berkongsi imej ini.','Silakan buka di browser utama (Google Chrome / Safari) untuk menyimpan atau membagikan gambar ini.','请在主浏览器（Google Chrome / Safari）中打开，以保存或分享此图片。'],
+  'ext_body_doc':['กรุณาเปิดในเบราว์เซอร์หลัก (Google Chrome / Safari) เพื่อพิมพ์หรือบันทึกเป็น PDF','Please open it in your main browser (Google Chrome / Safari) to print or save as PDF.','Vui lòng mở bằng trình duyệt chính (Google Chrome / Safari) để in hoặc lưu thành PDF.','សូមបើកក្នុង browser ចម្បង (Google Chrome / Safari) ដើម្បីបោះពុម្ព ឬរក្សាទុកជា PDF។','ပရင့်ထုတ်ရန် သို့မဟုတ် PDF အဖြစ်သိမ်းရန် အဓိက browser (Google Chrome / Safari) ဖြင့် ဖွင့်ပါ။','ກະລຸນາເປີດໃນ browser ຫຼັກ (Google Chrome / Safari) ເພື່ອພິມ ຫຼື ບັນທຶກເປັນ PDF','Sila buka dalam pelayar utama (Google Chrome / Safari) untuk mencetak atau menyimpan sebagai PDF.','Silakan buka di browser utama (Google Chrome / Safari) untuk mencetak atau menyimpan sebagai PDF.','请在主浏览器（Google Chrome / Safari）中打开，以打印或另存为 PDF。'],
+  'ext_body_file':['กรุณาเปิดในเบราว์เซอร์หลัก (Google Chrome / Safari) เพื่อดาวน์โหลดไฟล์','Please open it in your main browser (Google Chrome / Safari) to download the file.','Vui lòng mở bằng trình duyệt chính (Google Chrome / Safari) để tải tệp xuống.','សូមបើកក្នុង browser ចម្បង (Google Chrome / Safari) ដើម្បីទាញយកឯកសារ។','ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ရန် အဓိက browser (Google Chrome / Safari) ဖြင့် ဖွင့်ပါ။','ກະລຸນາເປີດໃນ browser ຫຼັກ (Google Chrome / Safari) ເພື່ອດາວໂຫຼດໄຟລ໌','Sila buka dalam pelayar utama (Google Chrome / Safari) untuk memuat turun fail.','Silakan buka di browser utama (Google Chrome / Safari) untuk mengunduh file.','请在主浏览器（Google Chrome / Safari）中打开，以下载文件。'],
+  'ext_btn_open':['เปิดในเบราว์เซอร์หลัก (Chrome)','Open in main browser (Chrome)','Mở bằng trình duyệt chính (Chrome)','បើកក្នុង browser ចម្បង (Chrome)','အဓိက browser (Chrome) ဖြင့်ဖွင့်မည်','ເປີດໃນ browser ຫຼັກ (Chrome)','Buka dalam pelayar utama (Chrome)','Buka di browser utama (Chrome)','在主浏览器（Chrome）中打开'],
+  'ext_btn_copy':['คัดลอกลิงก์','Copy link','Sao chép liên kết','ចម្លងតំណ','လင့်ခ်ကူးမည်','ສຳເນົາລິ້ງ','Salin pautan','Salin tautan','复制链接'],
+  'ext_btn_shot':['แคปหน้าจอแทน','Take a screenshot instead','Chụp màn hình thay thế','ថតអេក្រង់ជំនួស','Screenshot ရိုက်မည်','ແຄັບໜ້າຈໍແທນ','Tangkap skrin sebagai ganti','Screenshot saja','改为截屏'],
+  'ext_preparing':['กำลังเตรียมลิงก์…','Preparing link…','Đang chuẩn bị liên kết…','កំពុងរៀបចំតំណ…','လင့်ခ် ပြင်ဆင်နေသည်…','ກຳລັງກະກຽມລິ້ງ…','Menyediakan pautan…','Menyiapkan tautan…','正在准备链接…'],
+  'ext_copied':['คัดลอกลิงก์แล้ว — นำไปวางในเบราว์เซอร์หลัก','Link copied — paste it in your main browser','Đã sao chép liên kết — hãy dán vào trình duyệt chính','បានចម្លងតំណ — សូមបិទភ្ជាប់ក្នុង browser ចម្បង','လင့်ခ်ကူးပြီး — အဓိက browser တွင် paste လုပ်ပါ','ສຳເນົາລິ້ງແລ້ວ — ນຳໄປວາງໃນ browser ຫຼັກ','Pautan disalin — tampal dalam pelayar utama','Tautan disalin — tempel di browser utama','链接已复制，请粘贴到主浏览器'],
+  'ext_fail':['สร้างลิงก์ไม่สำเร็จ กรุณาลองใหม่','Could not create the link. Please try again.','Không tạo được liên kết. Vui lòng thử lại.','បង្កើតតំណមិនបានសម្រេច សូមព្យាយាមម្តងទៀត','လင့်ခ်ဖန်တီး၍ မရပါ။ ထပ်ကြိုးစားပါ။','ສ້າງລິ້ງບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່','Gagal mencipta pautan. Sila cuba lagi.','Gagal membuat tautan. Silakan coba lagi.','生成链接失败，请重试'],
+  'ext_note':['กด Share → เปิดในเบราว์เซอร์หลัก (Chrome) เพื่อบันทึกหรือแชร์รูป','Tap Share → open in your main browser (Chrome) to save or share the image','Nhấn Share → mở bằng trình duyệt chính (Chrome) để lưu hoặc chia sẻ ảnh','ចុច Share → បើកក្នុង browser ចម្បង (Chrome) ដើម្បីរក្សាទុក ឬចែករំលែករូប','Share ကိုနှိပ် → အဓိက browser (Chrome) ဖြင့်ဖွင့်၍ ပုံကိုသိမ်း/မျှဝေပါ','ກົດ Share → ເປີດໃນ browser ຫຼັກ (Chrome) ເພື່ອບັນທຶກ ຫຼື ແຊຣ໌ຮູບ','Tekan Share → buka dalam pelayar utama (Chrome) untuk menyimpan atau berkongsi imej','Ketuk Share → buka di browser utama (Chrome) untuk menyimpan atau membagikan gambar','点击 Share → 在主浏览器（Chrome）中打开，以保存或分享图片'],
 };
 const LANG_IDX={th:0,en:1,vi:2,kh:3,mm:4,la:5,ms:6,id:7,zh:8};
 let _L='th';
@@ -31101,11 +31273,8 @@ function tccFallbackSVG(){
   setTimeout(function() {
     const note = document.getElementById('scShareNote');
     if (!note) return;
-    const ua = navigator.userAgent || '';
-    if (/Line\//i.test(ua)) {
-      note.textContent = tccT('share_note_line_or_hold');
-    } else if (/FBAN|FBAV|Instagram/i.test(ua)) {
-      note.textContent = tccT('share_note_download_or_hold');
+    if (window.TccExt && TccExt.isInApp) {
+      note.textContent = tccT('ext_note');   // [v1.0-EXT-OPEN]
     } else if (navigator.share && navigator.canShare) {
       note.textContent = tccT('share_note_line_only');
     } else {
@@ -31582,12 +31751,18 @@ function _scShowActionBar(msg, type) {
 
 /* ── Browser Environment Detection ── */
 const _scEnv = (function() {
+  // [v1.1-EXT-OPEN] ตัวตรวจ LINE/in-app รวมที่ TccExt (ต้นทางเดียว) — fallback เดิมไว้กรณี TccExt ไม่พร้อม
   const ua = navigator.userAgent || '';
+  const X = window.TccExt || {
+    isLine: /\bLine\//i.test(ua),
+    isFB: /FBAN|FBAV|Instagram/i.test(ua),
+    isInApp: /\bLine\//i.test(ua) || /FBAN|FBAV|Instagram/i.test(ua) || /wv\)/i.test(ua)
+  };
   return {
-    isLine:    /Line\//i.test(ua),
-    isFB:      /FBAN|FBAV|Instagram/i.test(ua),
-    isInApp:   /Line\//i.test(ua) || /FBAN|FBAV|Instagram/i.test(ua) || /wv\)/i.test(ua),
-    canShare:  !/Line\//i.test(ua) && !/FBAN|FBAV|Instagram/i.test(ua) && !/wv\)/i.test(ua) && !!navigator.share && !!navigator.canShare,
+    isLine:    !!X.isLine,
+    isFB:      !!X.isFB,
+    isInApp:   !!X.isInApp,
+    canShare:  !X.isInApp && !!navigator.share && !!navigator.canShare,
     canBlob:   (function(){ try { return !!URL.createObjectURL; } catch(e){ return false; } })(),
   };
 })();
@@ -31649,8 +31824,12 @@ async function _scCapture(card) {
 
 /* ── LINE / In-App Browser overlay ── */
 function _scShowLineOverlay(dataUrl) {
-  const ua = navigator.userAgent || '';
-  const isLine = /Line\//i.test(ua);
+  // [v1.0-EXT-OPEN] in-app (LINE/FB/IG/WebView) บันทึก-แชร์รูปไม่ได้ → เตือน + ปุ่มเปิดเบราว์เซอร์หลัก (ลิงก์ชั่วคราวจาก Worker)
+  if (_scEnv.isInApp && window.TccExt) {
+    TccExt.showImage(dataUrl, { name: 'tcc-share-' + Date.now() + '.png', fallback: function () { _scShowFullImg(dataUrl); } });
+    return;
+  }
+  const isLine = _scEnv.isLine;
 
   // LINE: ข้ามตรงไปรูปเต็มจอ + แถบแคปหน้าจอเลย
   if (isLine) {
@@ -31735,8 +31914,7 @@ function _scLineSaveImage() {
 
   // LINE browser บล็อก a.click() download และ blob URL
   // → ตรงไปที่ fullscreen screenshot guide ทันที
-  const ua = navigator.userAgent || '';
-  const isLine = /Line\//i.test(ua);
+  const isLine = _scEnv.isLine;
   if (isLine) {
     setTimeout(() => _scShowFullImg(dataUrl), 200);
     return;
@@ -31768,30 +31946,6 @@ function _scLineSaveImage() {
   }
 }
 
-/* ── เปิดรูปใน new tab / full browser (LINE จะถามว่าจะเปิดใน external browser ไหม) ── */
-function _scLineOpenInNewTab() {
-  const img = document.getElementById('scLineImg');
-  if (!img) return;
-  const dataUrl = img.src;
-  try {
-    const byteStr = atob(dataUrl.split(',')[1]);
-    const ab = new ArrayBuffer(byteStr.length);
-    const ia = new Uint8Array(ab);
-    for (let i = 0; i < byteStr.length; i++) ia[i] = byteStr.charCodeAt(i);
-    const blob = new Blob([ab], { type: 'image/png' });
-    const blobUrl = URL.createObjectURL(blob);
-    const w = window.open(blobUrl, '_blank');
-    if (!w) {
-      // popup blocked — แสดง full-screen img ใน overlay เดิม
-      _scShowFullImg(dataUrl);
-      return;
-    }
-    _scShowActionBar(tccT('sys_img_open_browser'), 'success');
-  } catch(e) {
-    _scShowFullImg(dataUrl);
-  }
-}
-
 /* ── แสดงรูปเต็มจอ (fallback สุดท้าย) ── */
 function _scShowFullImg(dataUrl) {
   // ปิด overlay เดิม
@@ -31814,6 +31968,22 @@ function _scShowFullImg(dataUrl) {
       <button onclick="document.getElementById('scFullImgWrap').style.display='none';" style="background:rgba(255,255,255,.15);border:none;color:rgba(255,255,255,.7);border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">✕</button>
     </div>
   `;
+  // [v1.1-EXT-OPEN] in-app (LINE/FB/IG): เตือน + ปุ่มเปิดเบราว์เซอร์หลัก (รูปเต็มจอ + แคปหน้าจอเป็นทางสำรอง)
+  if (window.TccExt && TccExt.isInApp) {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:absolute;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(23,26,33,.94);border-top:1px solid #2b3139;text-align:center;';
+    const msg = document.createElement('div');
+    msg.style.cssText = 'font-size:12px;color:#f0b90b;font-weight:700;line-height:1.45;margin-bottom:8px;';
+    msg.textContent = '⚠️ ' + tccT('ext_title');
+    const btn = document.createElement('button');
+    btn.style.cssText = 'width:100%;max-width:360px;padding:12px 10px;border:none;border-radius:12px;background:#f0b90b;color:#1a1a1a;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;';
+    btn.textContent = tccT('ext_btn_open');
+    btn.onclick = function () {
+      fw.style.display = 'none';
+      TccExt.showImage(dataUrl, { name: 'tcc-share-' + Date.now() + '.png' });   // ไม่ใส่ fallback กันวนกลับมาหน้านี้
+    };
+    bar.appendChild(msg); bar.appendChild(btn); fw.appendChild(bar);
+  }
   fw.style.display = 'flex';
 }
 
@@ -31884,7 +32054,7 @@ async function scDownload() {
     // LINE / Instagram / In-App: ไม่รองรับ a.click() download → แสดง overlay
     if (_scEnv.isInApp) {
       _scShowLineOverlay(dataUrl);
-      _scShowActionBar(tccT('sys_hold_save'), 'success');
+      try { document.getElementById('scActionBar').style.transform = 'translateY(100%)'; } catch (e) {}   // [v1.0-EXT-OPEN] overlay อธิบายเองแล้ว
       return;
     }
 
@@ -31920,7 +32090,7 @@ async function scShareNative() {
     // LINE / In-App: Web Share API ไม่รองรับ → แสดง overlay ให้กดค้าง long-press บันทึก/แชร์
     if (_scEnv.isInApp) {
       _scShowLineOverlay(dataUrl);
-      _scShowActionBar(tccT('sys_hold_share_line'), 'success');
+      try { document.getElementById('scActionBar').style.transform = 'translateY(100%)'; } catch (e) {}   // [v1.0-EXT-OPEN] overlay อธิบายเองแล้ว
       return;
     }
 
@@ -36077,6 +36247,8 @@ window.fpnlDownloadExcel = async function () {
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    // [v1.0-EXT-OPEN] in-app (LINE ฯลฯ) ดาวน์โหลดไฟล์ไม่ได้ → ส่งผ่านลิงก์ชั่วคราวไปเปิดในเบราว์เซอร์หลัก
+    if (window.TccExt && TccExt.isInApp) { TccExt.showFile(blob, { name: res.filename || ('FuturesPnL_' + mode + '.xlsx') }); return; }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = res.filename || ('FuturesPnL_' + mode + '.xlsx');
@@ -40767,6 +40939,8 @@ td,th{border:1px solid #dde3ef;padding:6px 11px;font-size:.83rem;}
   <script>${AG?"window.onload=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},300);});};":'window.onload=function(){window.print();};'}<\/script></body></html>`;
 
   if(AG) html=html.split("'Sarabun',sans-serif").join("'Sarabun','Noto Sans','Noto Sans SC','Noto Sans Khmer','Noto Sans Myanmar','Noto Sans Lao',sans-serif");
+  // [v1.0-EXT-OPEN] in-app (LINE ฯลฯ) พิมพ์/บันทึก PDF ไม่ได้ → ส่งเอกสารผ่านลิงก์ชั่วคราวไปเปิดในเบราว์เซอร์หลัก
+  if(window.TccExt&&TccExt.isInApp){ TccExt.showDoc(html); return; }
   const blob=new Blob([html],{type:'text/html;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   const win=window.open(url,'_blank');
@@ -44360,8 +44534,7 @@ window.wltShareDownloadQR = function() {
     }
     return;
   }
-  _downloadDataUrl(_shareCurrentQrB64, 'TCC_QR_' + _shareCurrentAddr.slice(0,8) + '.png');
-  showToast(tccT('sys_qr_saved'));
+  if (_downloadDataUrl(_shareCurrentQrB64, 'TCC_QR_' + _shareCurrentAddr.slice(0,8) + '.png') !== false) showToast(tccT('sys_qr_saved'));
 };
 
 /* copy address จาก share sheet */
@@ -44379,6 +44552,8 @@ window.wltShareCopyAddr = function() {
 
 /* helper: download dataURL */
 function _downloadDataUrl(dataUrl, filename) {
+  // [v1.0-EXT-OPEN] in-app (LINE ฯลฯ) a.download ใช้ไม่ได้ → เปิดผ่านลิงก์ชั่วคราวในเบราว์เซอร์หลัก (คืน false = ยังไม่ได้บันทึก)
+  if (window.TccExt && TccExt.isInApp && /^data:image\//i.test(dataUrl || '')) { TccExt.showImage(dataUrl, { name: filename }); return false; }
   const a = document.createElement('a');
   a.href = dataUrl; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
@@ -44386,10 +44561,11 @@ function _downloadDataUrl(dataUrl, filename) {
 
 /* helper: platform ที่ไม่รองรับ share image url (Instagram, TikTok) → download ก่อนแล้ว prompt */
 function _wltShareDownloadAndPrompt(addr, qrB64, platform) {
+  let _dlOk = true;
   if (qrB64) {
-    _downloadDataUrl(qrB64, 'TCC_QR_' + addr.slice(0,8) + '.png');
+    _dlOk = _downloadDataUrl(qrB64, 'TCC_QR_' + addr.slice(0,8) + '.png');
   }
-  showToast(tccT('sys_qr_downloaded') + platform);
+  if (_dlOk !== false) showToast(tccT('sys_qr_downloaded') + platform);
 }
 
 

@@ -288,7 +288,7 @@ function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 2
 <!-- Open Graph (สำคัญสำหรับ Line, Facebook, Telegram) -->
 <meta property="og:title" content="Trader Cafe Club - TCC Trader Agency">
 <meta property="og:description" content="We are a Digital Trader Agency platform for crypto trading and modern investing | Trade • Earn • Wallet • Loans">
-<meta property="og:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/v1797568651/Share_Card_TCC.jpg">
+<meta property="og:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/ar_16:9,c_auto/Share_Card_TCC.jpg">
 <meta property="og:url" content="https://tradercafeclub.com">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Trader Cafe Club">
@@ -297,7 +297,7 @@ function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 2
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Trader Cafe Club - TCC Trader Agency">
 <meta name="twitter:description" content="We are a Digital Trader Agency platform for crypto trading and modern investing | Trade • Earn • Wallet • Loans">
-<meta name="twitter:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/v1797568651/Share_Card_TCC.jpg">
+<meta name="twitter:image" content="https://res.cloudinary.com/xrrp4ekk/image/upload/ar_16:9,c_auto/Share_Card_TCC.jpg">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- Bitcoin crypto bundle: noble-secp256k1 + noble-hashes sha256/ripemd160 (~71KB inline) -->
@@ -3684,6 +3684,38 @@ const TCC_I18N = {
   'mon_10':['ต.ค.','Oct','Th10','តុលា','အောက်','ຕ.ລ.','Okt','Okt','10月'],
   'mon_11':['พ.ย.','Nov','Th11','វិច្ឆិកា','နို','ພ.ຈ.','Nov','Nov','11月'],
   'mon_12':['ธ.ค.','Dec','Th12','ធ្នូ','ဒီ','ທ.ວ.','Dis','Des','12月'],
+  /* [CF-LOAN v1 · S4] เงินกู้ Co-founder 9 ภาษา (th,en,vi,kh,mm,la,ms,id,zh) */
+  'cfl_menu':['เงินกู้ Co-founder','Co-founder Loan','Vay Co-founder','កម្ចី Co-founder','Co-founder ချေးငွေ','ເງິນກູ້ Co-founder','Pinjaman Co-founder','Pinjaman Co-founder','联合创始人借款'],
+  'cfl_off':['ระบบเงินกู้ Co-founder ยังไม่เปิดให้บัญชีนี้ใช้งาน','Co-founder Loan is not yet available for this account','Khoản vay Co-founder chưa mở cho tài khoản này','កម្ចី Co-founder មិនទាន់បើកសម្រាប់គណនីនេះទេ','ဤအကောင့်အတွက် Co-founder ချေးငွေ မဖွင့်သေးပါ','ເງິນກູ້ Co-founder ຍັງບໍ່ເປີດໃຫ້ບັນຊີນີ້','Pinjaman Co-founder belum dibuka untuk akaun ini','Pinjaman Co-founder belum dibuka untuk akun ini','该账户暂未开放联合创始人借款'],
+  'cfl_terms':['สัญญากู้ตายตัว {amt} USDT · {days} วัน · Coverage 100% · ไม่หักจาก Main Balance ของคุณ · เปิดได้ครั้งละ 1 สัญญา','Fixed loan contract: {amt} USDT · {days} days · Coverage 100% · not deducted from your Main Balance · one open contract at a time','Hợp đồng vay cố định: {amt} USDT · {days} ngày · Coverage 100% · không trừ vào Main Balance · mỗi lần chỉ 1 hợp đồng đang mở','កិច្ចសន្យាកម្ចីថេរ៖ {amt} USDT · {days} ថ្ងៃ · Coverage 100% · មិនកាត់ពី Main Balance របស់អ្នក · បើកបានម្តង 1 កិច្ចសន្យា','ပုံသေချေးငွေစာချုပ် - {amt} USDT · {days} ရက် · Coverage 100% · သင့် Main Balance မှ မနှုတ်ပါ · တစ်ကြိမ်လျှင် စာချုပ်တစ်ခုသာ','ສັນຍາກູ້ຄົງທີ່: {amt} USDT · {days} ມື້ · Coverage 100% · ບໍ່ຫັກຈາກ Main Balance ຂອງທ່ານ · ເປີດໄດ້ເທື່ອລະ 1 ສັນຍາ','Kontrak pinjaman tetap: {amt} USDT · {days} hari · Coverage 100% · tidak ditolak daripada Main Balance anda · satu kontrak aktif pada satu masa','Kontrak pinjaman tetap: {amt} USDT · {days} hari · Coverage 100% · tidak dipotong dari Main Balance Anda · satu kontrak aktif pada satu waktu','固定借款合约：{amt} USDT · {days} 天 · Coverage 100% · 不从您的 Main Balance 扣除 · 同时仅可有 1 份未结合约'],
+  'cfl_warn':['รายได้จากสัญญากู้จะถูกพักไว้ ถอน/โอนไม่ได้ จนกว่าจะมีผู้ถูกแนะนำที่ผ่านเกณฑ์ครบ {req} คน · ยอดที่ปล่อยแล้วอาจถูกเรียกคืนได้ หากสัญญาติดลบภายหลัง','Income from the loan contract is held (cannot be withdrawn or transferred) until {req} qualified referees are reached. Released amounts may be recalled if the contract ends in a loss.','Thu nhập từ hợp đồng vay bị giữ lại (không thể rút/chuyển) cho đến khi đủ {req} người được giới thiệu đạt chuẩn. Số tiền đã giải phóng có thể bị thu hồi nếu hợp đồng thua lỗ sau đó.','ប្រាក់ចំណូលពីកិច្ចសន្យាកម្ចីនឹងត្រូវផ្អាកទុក (ដកឬផ្ទេរមិនបាន) រហូតដល់មានអ្នកត្រូវបានណែនាំដែលបំពេញលក្ខខណ្ឌគ្រប់ {req} នាក់ · ទឹកប្រាក់ដែលបានបញ្ចេញអាចត្រូវហៅត្រឡប់វិញ ប្រសិនបើកិច្ចសន្យាខាតបង់ក្រោយមក','ချေးငွေစာချုပ်မှ ဝင်ငွေကို {req} ဦး အရည်အချင်းပြည့်မီသည့်အထိ ထိန်းထားမည် (ထုတ်/လွှဲမရ) · လွှတ်ပေးပြီးသော ငွေကို စာချုပ်နောက်ပိုင်း အရှုံးဖြစ်ပါက ပြန်ရုပ်သိမ်းနိုင်သည်','ລາຍໄດ້ຈາກສັນຍາກູ້ຈະຖືກພັກໄວ້ (ຖອນ/ໂອນບໍ່ໄດ້) ຈົນກວ່າຈະມີຜູ້ຖືກແນະນຳທີ່ຜ່ານເກນຄົບ {req} ຄົນ · ຍອດທີ່ປ່ອຍແລ້ວອາດຖືກເອີ້ນຄືນ ຖ້າສັນຍາຂາດທຶນພາຍຫຼັງ','Pendapatan daripada kontrak pinjaman ditahan (tidak boleh dikeluarkan/dipindah) sehingga {req} rujukan layak dicapai. Jumlah yang telah dilepaskan boleh dituntut semula jika kontrak rugi kemudian.','Pendapatan dari kontrak pinjaman ditahan (tidak dapat ditarik/ditransfer) sampai {req} referee memenuhi syarat. Dana yang sudah dilepas dapat ditarik kembali jika kontrak merugi di kemudian hari.','借款合约的收益将被暂扣（不可提现/转账），直至合格被推荐人达到 {req} 人。已释放的金额若合约事后亏损，可能被追回。'],
+  'cfl_rule':['เกณฑ์ผู้ถูกแนะนำ: มีสัญญา Earn เงินสด ≥ 100 USDT · ครบ 30 วันนับจากสัญญาเงินสดแรก · ฝาก USDT ออนเชนสะสม ≥ ยอดสัญญาเงินสดทั้งหมด · ต้องเป็นชุดใหม่ทุกสัญญากู้','Referee criteria: a cash Earn contract ≥ 100 USDT · 30 days since their first cash contract · cumulative on-chain USDT deposits ≥ total cash contracts · a fresh set for every loan contract','Tiêu chí người được giới thiệu: có hợp đồng Earn tiền mặt ≥ 100 USDT · đủ 30 ngày kể từ hợp đồng tiền mặt đầu tiên · tổng USDT nạp on-chain ≥ tổng hợp đồng tiền mặt · phải là nhóm mới cho mỗi hợp đồng vay','លក្ខខណ្ឌអ្នកត្រូវបានណែនាំ៖ មានកិច្ចសន្យា Earn សាច់ប្រាក់ ≥ 100 USDT · គ្រប់ 30 ថ្ងៃចាប់ពីកិច្ចសន្យាសាច់ប្រាក់ដំបូង · USDT on-chain ដែលបានដាក់សរុប ≥ ចំនួនកិច្ចសន្យាសាច់ប្រាក់សរុប · ត្រូវជាក្រុមថ្មីសម្រាប់រាល់កិច្ចសន្យាកម្ចី','ညွှန်းဆိုခံ စံနှုန်း - ငွေသားထည့် Earn စာချုပ် ≥ 100 USDT · ပထမငွေသားစာချုပ်မှ ၃၀ ရက်ပြည့် · on-chain USDT စုစုပေါင်းသွင်းငွေ ≥ ငွေသားစာချုပ်စုစုပေါင်း · ချေးငွေစာချုပ်တိုင်း အသစ်ဖြစ်ရမည်','ເກນຜູ້ຖືກແນະນຳ: ມີສັນຍາ Earn ເງິນສົດ ≥ 100 USDT · ຄົບ 30 ມື້ນັບຈາກສັນຍາເງິນສົດທຳອິດ · ຝາກ USDT ອອນເຊນສະສົມ ≥ ຍອດສັນຍາເງິນສົດທັງໝົດ · ຕ້ອງເປັນຊຸດໃໝ່ທຸກສັນຍາກູ້','Kriteria rujukan: kontrak Earn tunai ≥ 100 USDT · 30 hari sejak kontrak tunai pertama · deposit USDT on-chain terkumpul ≥ jumlah kontrak tunai · set baharu bagi setiap kontrak pinjaman','Kriteria referee: kontrak Earn tunai ≥ 100 USDT · 30 hari sejak kontrak tunai pertama · total deposit USDT on-chain ≥ total kontrak tunai · set baru untuk setiap kontrak pinjaman','被推荐人条件：现金 Earn 合约 ≥ 100 USDT · 自首份现金合约起满 30 天 · 累计链上 USDT 充值 ≥ 现金合约总额 · 每份借款合约须为全新一组'],
+  'cfl_ack':['ฉันเข้าใจและยอมรับเงื่อนไขข้างต้น','I understand and accept the terms above','Tôi hiểu và chấp nhận các điều kiện trên','ខ្ញុំយល់ និងទទួលយកលក្ខខណ្ឌខាងលើ','အထက်ပါ စည်းကမ်းချက်များကို နားလည်၍ လက်ခံပါသည်','ຂ້ອຍເຂົ້າໃຈ ແລະ ຍອມຮັບເງື່ອນໄຂຂ້າງເທິງ','Saya faham dan terima syarat di atas','Saya memahami dan menerima ketentuan di atas','我已了解并接受以上条款'],
+  'cfl_ack_need':['กรุณาติ๊กยอมรับเงื่อนไขก่อน','Please accept the terms first','Vui lòng chấp nhận điều kiện trước','សូមទទួលយកលក្ខខណ្ឌជាមុនសិន','စည်းကမ်းချက်ကို အရင်လက်ခံပါ','ກະລຸນາຍອມຮັບເງື່ອນໄຂກ່ອນ','Sila terima syarat dahulu','Harap setujui ketentuan terlebih dahulu','请先接受条款'],
+  'cfl_btn_request':['ขอกู้ {amt} USDT','Request {amt} USDT loan','Yêu cầu vay {amt} USDT','ស្នើខ្ចី {amt} USDT','{amt} USDT ချေးရန်တောင်းဆိုမည်','ຂໍກູ້ {amt} USDT','Mohon pinjaman {amt} USDT','Ajukan pinjaman {amt} USDT','申请借款 {amt} USDT'],
+  'cfl_btn_check':['ตรวจสอบ / ปล่อยยอดพัก','Check / release held income','Kiểm tra / giải phóng thu nhập giữ','ពិនិត្យ / បញ្ចេញចំណូលដែលផ្អាក','စစ်ဆေး / ထိန်းထားသောဝင်ငွေ လွှတ်ပေးရန်','ກວດສອບ / ປ່ອຍຍອດພັກ','Semak / lepaskan pendapatan ditahan','Periksa / lepas pendapatan tertahan','检查 / 释放暂扣收益'],
+  'cfl_btn_close':['ปิดสัญญากู้','Close loan contract','Đóng hợp đồng vay','បិទកិច្ចសន្យាកម្ចី','ချေးငွေစာချုပ် ပိတ်မည်','ປິດສັນຍາກູ້','Tutup kontrak pinjaman','Tutup kontrak pinjaman','关闭借款合约'],
+  'cfl_hold':['ยอดพักรายได้ (ถอน/โอนไม่ได้)','Held income (cannot withdraw/transfer)','Thu nhập bị giữ (không rút/chuyển được)','ចំណូលដែលផ្អាក (ដក/ផ្ទេរមិនបាន)','ထိန်းထားသောဝင်ငွေ (ထုတ်/လွှဲမရ)','ຍອດພັກລາຍໄດ້ (ຖອນ/ໂອນບໍ່ໄດ້)','Pendapatan ditahan (tidak boleh keluar/pindah)','Pendapatan tertahan (tidak dapat tarik/transfer)','暂扣收益（不可提现/转账）'],
+  'cfl_ref_prog':['ผู้ถูกแนะนำที่ผ่านเกณฑ์ {n}/{req}','Qualified referees {n}/{req}','Người được giới thiệu đạt chuẩn {n}/{req}','អ្នកត្រូវបានណែនាំដែលបំពេញលក្ខខណ្ឌ {n}/{req}','အရည်အချင်းပြည့်မီ ညွှန်းဆိုခံ {n}/{req}','ຜູ້ຖືກແນະນຳທີ່ຜ່ານເກນ {n}/{req}','Rujukan layak {n}/{req}','Referee memenuhi syarat {n}/{req}','合格被推荐人 {n}/{req}'],
+  'cfl_active':['สัญญากู้ที่เปิดอยู่','Open loan contract','Hợp đồng vay đang mở','កិច្ចសន្យាកម្ចីដែលកំពុងបើក','ဖွင့်ထားသော ချေးငွေစာချုပ်','ສັນຍາກູ້ທີ່ເປີດຢູ່','Kontrak pinjaman aktif','Kontrak pinjaman aktif','进行中的借款合约'],
+  'cfl_ends':['ครบกำหนด','Ends','Đáo hạn','ផុតកំណត់','ကုန်ဆုံးရက်','ຄົບກຳນົດ','Tamat','Berakhir','到期'],
+  'cfl_released':['ปล่อยแล้ว (เรียกคืนได้)','Released (recallable)','Đã giải phóng (có thể thu hồi)','បានបញ្ចេញ (អាចហៅត្រឡប់)','လွှတ်ပေးပြီး (ပြန်ရုပ်သိမ်းနိုင်)','ປ່ອຍແລ້ວ (ເອີ້ນຄືນໄດ້)','Dilepaskan (boleh dituntut semula)','Dilepas (dapat ditarik kembali)','已释放（可追回）'],
+  'cfl_history':['ประวัติสัญญากู้','Loan history','Lịch sử hợp đồng vay','ប្រវត្តិកិច្ចសន្យាកម្ចី','ချေးငွေစာချုပ် မှတ်တမ်း','ປະຫວັດສັນຍາກູ້','Sejarah pinjaman','Riwayat pinjaman','借款记录'],
+  'cfl_recovered':['หักชดเชยแล้ว','Recovered','Đã bù trừ','បានកាត់ជំនួស','နှုတ်ယူပြီး','ຫັກຊົດເຊີຍແລ້ວ','Dipulihkan','Dipulihkan','已追偿'],
+  'cfl_arrears':['ยอดค้าง','Arrears','Còn nợ','ជំពាក់','ကျန်ငွေ','ຍອດຄ້າງ','Tunggakan','Tunggakan','欠款'],
+  'cfl_free':['วงเงินว่างของกองทุน','Fund available capacity','Hạn mức trống của quỹ','ទំហំទំនេររបស់មូលនិធិ','ရန်ပုံငွေ အားလပ်ကန့်သတ်ငွေ','ວົງເງິນວ່າງຂອງກອງທຶນ','Kapasiti dana tersedia','Kapasitas dana tersedia','基金可用额度'],
+  'cfl_none':['ยังไม่มีสัญญากู้','No loan contracts yet','Chưa có hợp đồng vay','មិនទាន់មានកិច្ចសន្យាកម្ចី','ချေးငွေစာချုပ် မရှိသေးပါ','ຍັງບໍ່ມີສັນຍາກູ້','Belum ada kontrak pinjaman','Belum ada kontrak pinjaman','暂无借款合约'],
+  'cfl_loading':['กำลังโหลด...','Loading...','Đang tải...','កំពុងផ្ទុក...','ဖွင့်နေသည်...','ກຳລັງໂຫຼດ...','Memuatkan...','Memuat...','加载中...'],
+  'cfl_toast_created':['✅ ขอกู้สำเร็จ สัญญา {id}','✅ Loan opened: {id}','✅ Đã mở hợp đồng vay: {id}','✅ បានបើកកិច្ចសន្យាកម្ចី៖ {id}','✅ ချေးငွေစာချုပ် ဖွင့်ပြီး - {id}','✅ ເປີດສັນຍາກູ້ສຳເລັດ: {id}','✅ Pinjaman dibuka: {id}','✅ Pinjaman dibuka: {id}','✅ 借款已开通：{id}'],
+  'cfl_toast_released':['✅ ปล่อยยอดพัก {amt} USDT เข้า Main แล้ว (อาจถูกเรียกคืนได้ หากสัญญาติดลบภายหลัง)','✅ Released {amt} USDT to Main (may be recalled if the contract ends in a loss)','✅ Đã giải phóng {amt} USDT vào Main (có thể bị thu hồi nếu hợp đồng thua lỗ sau đó)','✅ បានបញ្ចេញ {amt} USDT ចូល Main (អាចត្រូវហៅត្រឡប់ ប្រសិនបើកិច្ចសន្យាខាតបង់ក្រោយមក)','✅ {amt} USDT ကို Main သို့ လွှတ်ပေးပြီး (စာချုပ်နောက်ပိုင်း အရှုံးဖြစ်ပါက ပြန်ရုပ်သိမ်းနိုင်)','✅ ປ່ອຍ {amt} USDT ເຂົ້າ Main ແລ້ວ (ອາດຖືກເອີ້ນຄືນ ຖ້າສັນຍາຂາດທຶນພາຍຫຼັງ)','✅ {amt} USDT dilepaskan ke Main (boleh dituntut semula jika kontrak rugi kemudian)','✅ {amt} USDT dilepas ke Main (dapat ditarik kembali jika kontrak merugi kemudian)','✅ 已将 {amt} USDT 释放至 Main（合约事后亏损可能被追回）'],
+  'cfl_toast_none':['ยังไม่มียอดที่ปล่อยได้ในตอนนี้','Nothing can be released right now','Hiện chưa có khoản nào để giải phóng','បច្ចុប្បន្នមិនមានទឹកប្រាក់អាចបញ្ចេញបានទេ','ယခုအချိန်တွင် လွှတ်ပေးနိုင်သောငွေ မရှိပါ','ຕອນນີ້ຍັງບໍ່ມີຍອດທີ່ປ່ອຍໄດ້','Tiada jumlah yang boleh dilepaskan sekarang','Belum ada dana yang dapat dilepas saat ini','目前没有可释放的金额'],
+  'cfl_toast_claim_held':['✅ รายได้ {amt} USDT ถูกพักในยอดเงินกู้ (ยังถอน/โอนไม่ได้)','✅ {amt} USDT income held in the loan balance (cannot withdraw/transfer yet)','✅ Thu nhập {amt} USDT được giữ trong số dư vay (chưa rút/chuyển được)','✅ ចំណូល {amt} USDT ត្រូវបានផ្អាកក្នុងសមតុល្យកម្ចី (ដក/ផ្ទេរមិនទាន់បាន)','✅ ဝင်ငွေ {amt} USDT ကို ချေးငွေလက်ကျန်တွင် ထိန်းထားသည် (မထုတ်/မလွှဲနိုင်သေးပါ)','✅ ລາຍໄດ້ {amt} USDT ຖືກພັກໄວ້ໃນຍອດເງິນກູ້ (ຍັງຖອນ/ໂອນບໍ່ໄດ້)','✅ Pendapatan {amt} USDT ditahan dalam baki pinjaman (belum boleh keluar/pindah)','✅ Pendapatan {amt} USDT ditahan di saldo pinjaman (belum dapat tarik/transfer)','✅ 收益 {amt} USDT 已暂扣于借款余额（暂不可提现/转账）'],
+  'cfl_toast_redeem':['✅ ปิดสัญญากู้แล้ว — เงินต้นไม่ถูกคืนเข้า Main (เป็นเงินกู้) ระบบกำลังสรุปยอดชดเชยถ้ามี','✅ Loan contract closed — principal is not returned to Main (it is borrowed). Any recovery is being settled','✅ Đã đóng hợp đồng vay — gốc không hoàn về Main (là tiền vay). Hệ thống đang tất toán bù trừ nếu có','✅ បានបិទកិច្ចសន្យាកម្ចី — ដើមទុនមិនត្រូវបានប្រគល់ចូល Main (ជាប្រាក់ខ្ចី)។ ប្រព័ន្ធកំពុងសម្រេចការកាត់ជំនួស ប្រសិនបើមាន','✅ ချေးငွေစာချုပ် ပိတ်ပြီး — အရင်းကို Main သို့ ပြန်မပေးပါ (ချေးငွေဖြစ်၍) လိုအပ်ပါက နှုတ်ယူမှုကို စီစစ်နေသည်','✅ ປິດສັນຍາກູ້ແລ້ວ — ເງິນຕົ້ນບໍ່ຄືນເຂົ້າ Main (ເປັນເງິນກູ້) ລະບົບກຳລັງສະຫຼຸບຍອດຊົດເຊີຍ ຖ້າມີ','✅ Kontrak pinjaman ditutup — prinsipal tidak dikembalikan ke Main (ia pinjaman). Pemulihan sedang diselesaikan jika ada','✅ Kontrak pinjaman ditutup — pokok tidak dikembalikan ke Main (itu pinjaman). Pemulihan sedang diselesaikan jika ada','✅ 借款合约已关闭 — 本金不退回 Main（属借款）。如有追偿将自动结算'],
+  'cfl_close_title':['ปิดสัญญากู้ Co-founder','Close Co-founder loan contract','Đóng hợp đồng vay Co-founder','បិទកិច្ចសន្យាកម្ចី Co-founder','Co-founder ချေးငွေစာချုပ် ပိတ်မည်','ປິດສັນຍາກູ້ Co-founder','Tutup kontrak pinjaman Co-founder','Tutup kontrak pinjaman Co-founder','关闭联合创始人借款合约'],
+  'cfl_close_body':['เงินต้นเป็นเงินกู้ของกองทุน จึงไม่ถูกคืนเข้า Main Balance · หากสัญญาปิดแบบติดลบ ระบบจะหักชดเชยตามลำดับ: ยอดพักของสัญญา → ยอดที่ปล่อยแล้ว → ค่าคอมมิชชั่น → Reserve · รายได้ที่ยังพักอยู่จะถูกปล่อยเมื่อผู้ถูกแนะนำครบตามเกณฑ์','The principal is the fund’s loan, so it is not returned to your Main Balance. If the contract closes at a loss, recovery is deducted in this order: contract held income → already released income → commissions → Reserve. Remaining held income is released once your referees qualify.','Gốc là tiền vay của quỹ nên không hoàn về Main Balance. Nếu hợp đồng đóng với khoản lỗ, hệ thống bù trừ theo thứ tự: thu nhập giữ của hợp đồng → thu nhập đã giải phóng → hoa hồng → Reserve. Thu nhập còn giữ sẽ được giải phóng khi người được giới thiệu đạt chuẩn.','ដើមទុនជាប្រាក់ខ្ចីរបស់មូលនិធិ ដូច្នេះមិនត្រូវប្រគល់ចូល Main Balance ទេ · ប្រសិនបើកិច្ចសន្យាបិទដោយខាតបង់ ប្រព័ន្ធនឹងកាត់ជំនួសតាមលំដាប់៖ ចំណូលដែលផ្អាកនៃកិច្ចសន្យា → ចំណូលដែលបានបញ្ចេញ → កម្រៃជើងសារ → Reserve · ចំណូលដែលនៅផ្អាកនឹងត្រូវបញ្ចេញនៅពេលអ្នកត្រូវបានណែនាំបំពេញលក្ខខណ្ឌ','အရင်းသည် ရန်ပုံငွေ၏ ချေးငွေဖြစ်သဖြင့် Main Balance သို့ မပြန်ပေးပါ · စာချုပ်အရှုံးဖြင့် ပိတ်ပါက အစဉ်လိုက် နှုတ်ယူမည် - စာချုပ်၏ ထိန်းထားဝင်ငွေ → လွှတ်ပေးပြီးဝင်ငွေ → ကော်မရှင် → Reserve · ကျန်ထိန်းထားသောဝင်ငွေကို ညွှန်းဆိုခံများ အရည်အချင်းပြည့်မီသောအခါ လွှတ်ပေးမည်','ເງິນຕົ້ນເປັນເງິນກູ້ຂອງກອງທຶນ ຈຶ່ງບໍ່ຄືນເຂົ້າ Main Balance · ຖ້າສັນຍາປິດແບບຂາດທຶນ ລະບົບຈະຫັກຊົດເຊີຍຕາມລຳດັບ: ຍອດພັກຂອງສັນຍາ → ຍອດທີ່ປ່ອຍແລ້ວ → ຄ່າຄອມມິດຊັນ → Reserve · ລາຍໄດ້ທີ່ຍັງພັກຢູ່ຈະຖືກປ່ອຍເມື່ອຜູ້ຖືກແນະນຳຄົບເກນ','Prinsipal ialah pinjaman dana, jadi tidak dikembalikan ke Main Balance. Jika kontrak ditutup dengan kerugian, pemulihan ditolak mengikut turutan: pendapatan ditahan kontrak → pendapatan yang telah dilepaskan → komisen → Reserve. Pendapatan yang masih ditahan akan dilepaskan apabila rujukan anda layak.','Pokok adalah pinjaman dana, sehingga tidak dikembalikan ke Main Balance. Jika kontrak ditutup rugi, pemulihan dipotong berurutan: pendapatan tertahan kontrak → pendapatan yang sudah dilepas → komisi → Reserve. Pendapatan yang masih tertahan dilepas setelah referee Anda memenuhi syarat.','本金为基金的借款，不会退回 Main Balance。若合约亏损关闭，将按顺序追偿：合约暂扣收益 → 已释放收益 → 佣金 → Reserve。剩余暂扣收益将在被推荐人达标后释放。'],
+  'cfl_confirm':['ยืนยันปิดสัญญา','Confirm close','Xác nhận đóng','បញ្ជាក់ការបិទ','ပိတ်ရန် အတည်ပြုမည်','ຢືນຢັນປິດສັນຍາ','Sahkan penutupan','Konfirmasi penutupan','确认关闭'],
+  'cfl_cancel':['ยกเลิก','Cancel','Hủy','បោះបង់','မလုပ်တော့ပါ','ຍົກເລີກ','Batal','Batal','取消'],
+  'cfl_ovw_note':['ยอดรวมหักเงินต้นกู้ {amt}','Total excludes borrowed principal {amt}','Tổng đã trừ gốc vay {amt}','សរុបបានកាត់ដើមទុនខ្ចី {amt}','စုစုပေါင်းမှ ချေးအရင်း {amt} နှုတ်ထားသည်','ຍອດລວມຫັກເງິນຕົ້ນກູ້ {amt}','Jumlah tidak termasuk prinsipal pinjaman {amt}','Total tidak termasuk pokok pinjaman {amt}','总额已扣除借款本金 {amt}'],
   /* [v1.0-EXT-OPEN] เปิดรูป/เอกสาร/ไฟล์ในเบราว์เซอร์หลัก (LINE in-app) */
   'ext_title':['เบราว์เซอร์ในแอป (เช่น LINE) บันทึก แชร์ หรือดาวน์โหลดไม่ได้','In-app browsers (such as LINE) cannot save, share or download','Trình duyệt trong ứng dụng (như LINE) không thể lưu, chia sẻ hoặc tải xuống','browser ក្នុងកម្មវិធី (ដូចជា LINE) មិនអាចរក្សាទុក ចែករំលែក ឬទាញយកបានទេ','အက်ပ်အတွင်း browser (ဥပမာ LINE) တွင် သိမ်းခြင်း၊ မျှဝေခြင်း၊ ဒေါင်းလုဒ်လုပ်ခြင်း မရပါ','browser ໃນແອັບ (ເຊັ່ນ LINE) ບັນທຶກ ແຊຣ໌ ຫຼື ດາວໂຫຼດບໍ່ໄດ້','Pelayar dalam aplikasi (seperti LINE) tidak boleh menyimpan, berkongsi atau memuat turun','Browser dalam aplikasi (seperti LINE) tidak bisa menyimpan, membagikan, atau mengunduh','应用内浏览器（如 LINE）无法保存、分享或下载'],
   'ext_body_img':['กรุณาเปิดในเบราว์เซอร์หลัก (Google Chrome / Safari) เพื่อบันทึกหรือแชร์รูปนี้','Please open it in your main browser (Google Chrome / Safari) to save or share this image.','Vui lòng mở bằng trình duyệt chính (Google Chrome / Safari) để lưu hoặc chia sẻ ảnh này.','សូមបើកក្នុង browser ចម្បង (Google Chrome / Safari) ដើម្បីរក្សាទុក ឬចែករំលែករូបនេះ។','ဤပုံကို သိမ်း/မျှဝေရန် အဓိက browser (Google Chrome / Safari) ဖြင့် ဖွင့်ပါ။','ກະລຸນາເປີດໃນ browser ຫຼັກ (Google Chrome / Safari) ເພື່ອບັນທຶກ ຫຼື ແຊຣ໌ຮູບນີ້','Sila buka dalam pelayar utama (Google Chrome / Safari) untuk menyimpan atau berkongsi imej ini.','Silakan buka di browser utama (Google Chrome / Safari) untuk menyimpan atau membagikan gambar ini.','请在主浏览器（Google Chrome / Safari）中打开，以保存或分享此图片。'],
@@ -7139,6 +7171,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <!-- [FUTURES-DIRECT v1] แถวใหม่เพิ่มเข้ามาเท่านั้น — ไม่แก้แถว Futures (Earn-linked) ด้านบน -->
       <div class="ast-account-row" onclick="navTo('futures');requestAnimationFrame(()=>futSwitchTab('direct'))"><span class="ast-acct-name">Futures-Direct <span style="font-size:9px;color:var(--y);background:var(--ybg);border-radius:5px;padding:1px 5px;margin-left:4px"><span data-i18n="ui_0019">เทรดตรง</span></span></span><div class="ast-acct-right"><div class="ast-acct-usdt ast-hideable" id="ovw-futd-usdt">…</div><div class="ast-acct-usd ast-hideable" id="ovw-futd-usd">≈ $…</div></div></div>
       <div class="ast-account-row" onclick="astSwitchTabByName('earn')"><span class="ast-acct-name">Earn</span><div class="ast-acct-right"><div class="ast-acct-usdt ast-hideable" id="ovw-earn-usdt">0.00 USDT</div><div class="ast-acct-usd ast-hideable" id="ovw-earn-usd">≈ $0.00</div></div></div>
+      <!-- [CF-LOAN v1] ยอดพักรายได้สัญญากู้ — รวมใน Est. Total Value แต่โอน/ถอนไม่ได้ · ซ่อนเมื่อไม่มีสัญญา/ยอดพัก -->
+      <div class="ast-account-row" id="ovw-loan-row" onclick="navTo('cfloan')" style="display:none"><span class="ast-acct-name">🏦 <span data-i18n="cfl_menu">เงินกู้ Co-founder</span></span><div class="ast-acct-right"><div class="ast-acct-usdt ast-hideable" id="ovw-loan-usdt">0.00 USDT</div><div class="ast-acct-usd ast-hideable" id="ovw-loan-usd" style="font-size:10px"></div></div></div>
       <div class="ast-account-row" onclick="astSwitchTabByName('funding')" style="display:none"><span class="ast-acct-name">Funding</span><div class="ast-acct-right"><div class="ast-acct-usdt ast-hideable" id="ovw-funding-usdt">0.00000044 USDT</div><div class="ast-acct-usd ast-hideable" id="ovw-funding-usd">≈ $0.00001433</div></div></div>
       <div class="ast-account-row" onclick="astSwitchTabByName('spot-a')"><span class="ast-acct-name">Spot</span><div class="ast-acct-right"><div class="ast-acct-usdt ast-hideable" id="ovw-spot-usdt">0.00 USDT</div><div class="ast-acct-usd ast-hideable" id="ovw-spot-usd">≈ $0.00</div></div></div>
     </div>
@@ -10422,6 +10456,11 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <div class="prf-sc-item" onclick="navTo('loan')">
         <div class="prf-sc-ico">🏦</div>
         <span class="prf-sc-lbl">Loans</span>
+      </div>
+      <!-- [CF-LOAN v1] เงินกู้ Co-founder -->
+      <div class="prf-sc-item" onclick="navTo('cfloan')">
+        <div class="prf-sc-ico">🤝</div>
+        <span class="prf-sc-lbl" data-i18n="cfl_menu">เงินกู้ Co-founder</span>
       </div>
       <div class="prf-sc-item" onclick="showToast('Megadrop')">
         <div class="prf-sc-ico">🪂</div>
@@ -16034,11 +16073,11 @@ function confirmTpsl(tab) {
 //  NAVIGATION SYSTEM
 // ═══════════════════════════════════════════════
 let currentPage = 'trade';
-const PAGE_IDS = { home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', security:'security', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible' };
+const PAGE_IDS = { home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', security:'security', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible', cfloan:'cfloan' };
 // [v2.49-TAB] 'futures-direct' ถูกรวมเป็น sub-tab ของ page-futures แล้ว — ไม่ต้องอยู่ใน PAGE_IDS อีก
 
 // ── Sub-pages that don't appear in bottom nav (no ni-xxx) ──
-const PAGE_NAV_KEY = { 'account-info':'home', 'verification':'home', 'security':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home' };
+const PAGE_NAV_KEY = { 'account-info':'home', 'verification':'home', 'security':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home', 'cfloan':'home' };
 // [v2.49-TAB] 'futures-direct':'assets' ถูกลบออก — futures-direct เป็น sub-tab ของ page-futures
 
 function navTo(page) {
@@ -16100,6 +16139,7 @@ function navTo(page) {
     }
   }
   currentPage = target;
+  if (target === 'cfloan' && typeof cfLoanLoad === 'function') cfLoanLoad(true); // [CF-LOAN v1]
 
   // [FIX v2.49-PROFILE-SYNC] เผื่อกรณี USER_PROFILE ยังไม่ sync ทันตอนที่ user กดเข้าหน้านี้
   // (ดูปัญหาเดิม: ai-avatar/vf-avatar ค้างเป็นตัวอักษรย่อ) — sync ซ้ำอีกครั้งทุกครั้งที่เปิดหน้านี้
@@ -19683,6 +19723,7 @@ function astSwitchTab(name, el) {
                 lastAptClaimMs:  parseInt(r.last_apt_claim_ms)   || 0,
                 // [NEW: TIER] 'standard' | 'vip'
                 contractTier:    (String(r.contract_tier || '').toLowerCase() === 'vip') ? 'vip' : 'standard',
+        cfLoan:          _cfLoanTruthyC(r.cf_loan), // [CF-LOAN v1] สัญญากู้ Co-founder — ซ่อน +เงินต้น / เครดิตเข้า loan_hold
                 coveragePct:    _normEarnCov(r.coverage_pct), // [COVERAGE] ว่าง = 100
                 // [v2.46] APT Tracking — แยก APT ออกจาก Trade Claim เพื่อ Contract Summary
                 aptTotalClaimed:  parseFloat(r.apt_total_claimed)  || 0,
@@ -19941,7 +19982,10 @@ function updateOverviewBalances() {
   // (Earn/Contract รวม Unrealized อยู่ใน currentBalance แล้ว — Direct จึงนับแบบเดียวกัน) ; แถว Direct ด้านล่างยังแสดง futures_balance เหมือนหน้า Assets → Futures-Direct
   const _dx = _ovwDirectStats();
   const directUsdt = _dx.bal + _dx.upnl;
-  const total = earnUsdt + spotUsdt + fundingUsdt + directUsdt;
+  // [CF-LOAN v1] + ยอดพักรายได้สัญญากู้ (loan_hold_balance) − เงินต้นกู้ที่ค้างอยู่ใน Earn (เป็นเงินกองทุน ไม่ใช่สินทรัพย์ผู้ใช้)
+  const _cflHold = (typeof loanHoldBalance === 'number' && isFinite(loanHoldBalance)) ? loanHoldBalance : 0;
+  const _cflPrin = (typeof _cfLoanOpenPrincipal === 'function') ? _cfLoanOpenPrincipal() : 0;
+  const total = earnUsdt + spotUsdt + fundingUsdt + directUsdt + _cflHold - _cflPrin;
 
   // Update overview rows
   const setRow = (id, usdt, usd) => {
@@ -19954,6 +19998,7 @@ function updateOverviewBalances() {
   setRow('ovw-earn', earnUsdt, earnUsdt);
   setRow('ovw-funding', fundingUsdt, fundingUsdt);
   setRow('ovw-spot', spotUsdt, spotUsdt);
+  try { _cfLoanRenderOvwRow(_cflHold, _cflPrin); } catch (e) {} // [CF-LOAN v1]
   // [vx10-OVW-DIRECT] แถว Futures-Direct: แสดง futures_balance (ตัวเลขเดียวกับ Margin Balance ใน Assets → Futures-Direct)
   try { _ovwRenderDirectRow(); } catch (e) {}
 
@@ -21492,6 +21537,7 @@ let claimMode = 'all'; // 'all' | 'trade' | 'apt'
 // [NEW] กัน fetch getReferralDashboard ซ้ำระหว่างรอผล (ใช้โดย openClaimModal ตอน claimMode==='fixed')
 let _fixedGateFetching = false;
 let mainWalletBalance = 0.00; // [v13.3] เริ่มที่ 0 — GAS จะ set ค่าจริงหลัง loadDashboard
+let loanHoldBalance = 0; // [CF-LOAN v1] Users.loan_hold_balance — รายได้สัญญากู้ที่ถูกพัก: นับรวมใน Overview แต่ "โอน/ถอนไม่ได้" (ไม่ถูกรวมใน main/spot/funding จึงไม่โผล่ในตัวเลือกโอน/ถอน)
 let fundingWalletBalance = 0.00; // [NEW] Funding Wallet balance — set จริงหลัง loadDashboard
 
 // [vx10-OVW-DIRECT] ยอด Futures-Direct (futures_balance) สำหรับแถวใน Assets → Overview
@@ -22117,11 +22163,12 @@ function buildEarnCard(c) {
       </div>
       <span class="earn-progress-label">${daysPassed}/${c.planDays}d</span>
     </div>
+    ${c.cfLoan ? `<div style="margin:6px 0 2px;font-size:10px;color:var(--y);background:var(--ybg);border-radius:5px;padding:3px 8px;display:inline-block">🏦 ${tccT('cfl_menu')}</div>` : ''}
     <!-- Actions -->
     <div class="earn-card-actions">
       ${(isRedeemReady || isFrozenRedeemReady)
         ? `<button class="earn-act-btn redeem" onclick="openRedeemModal('${c.contractId}')">
-             ${tccT('btn_redeem_principal')} (+$${fmtM(c.stakedAmount)})
+             ${c.cfLoan ? tccT('cfl_btn_close') : tccT('btn_redeem_principal') + ' (+$' + fmtM(c.stakedAmount) + ')'}
            </button>`
         : `<button class="earn-act-btn claim" ${!canClaim?'disabled':''} onclick="openClaimModal('${c.contractId}','${c.isFixed ? 'fixed' : 'all'}')">
              ${c.isFixed ? '🔒 ' : ''}${tccT('btn_share_profit')}${canClaim?' (+$'+fmtM(netProfit)+')':''}
@@ -23261,7 +23308,9 @@ function submitClaimProfit(mode) {
   }
 
   c.totalClaimed = (c.totalClaimed || 0) + userAmt;
-  mainWalletBalance += userAmt;
+  // [CF-LOAN v1] สัญญากู้: รายได้ผู้กู้เข้า loan_hold_balance (พัก) ไม่เข้า main_balance — ตรงกับที่ GAS เบี่ยง
+  if (c.cfLoan) { loanHoldBalance += userAmt; try { updateOverviewBalances(); } catch (_e) {} }
+  else { mainWalletBalance += userAmt; }
   syncContractBalance(c);
 
   if (typeof sysWalletState !== 'undefined') {
@@ -23278,7 +23327,7 @@ function submitClaimProfit(mode) {
   renderEarnContracts();
   updateSysWalletDisplay();
   if (selectedEarnContractId === claimTargetId) selectEarnContract(claimTargetId);
-  showToast(tccTF('toast_claim_success',{extra:toastExtra,amt:fmtNum(userAmt,4)}));
+  showToast(c.cfLoan ? tccTF('cfl_toast_claim_held',{amt:fmtNum(userAmt,4)}) : tccTF('toast_claim_success',{extra:toastExtra,amt:fmtNum(userAmt,4)}));
 
   // ── ส่ง GAS ตาม action ──
   if (gasAction === 'logEarnClaimFixed') {
@@ -23370,6 +23419,8 @@ function _calcRedeemBreakdown(c, isFrozenReady) {
 function openRedeemModal(contractId) {
   const c = earnContracts.find(x => x.contractId === contractId);
   if (!c) return;
+  // [CF-LOAN v1] สัญญากู้: ไม่มีเงินต้นคืน → ใช้กล่องยืนยันของเงินกู้แทน (ไม่โชว์ "+เงินต้น")
+  if (c.cfLoan) { cfLoanConfirmClose(contractId); return; }
 
   // [v2.46] Merge apt fields จาก _contractDDMap (ถ้ามี) เข้า c ก่อนคำนวณ _calcRedeemBreakdown
   // aptYieldAccrued = APT ที่สะสมค้างอยู่ตอนนี้ (จาก getContractStatus ของ GAS)
@@ -23709,8 +23760,8 @@ function submitRedeemPrincipal(contractId) {
 
   // Optimistic local update — ปิดสัญญาทันที
   c.status = 'closed';
-  mainWalletBalance += principal;
-  recordTx(c.contractId, 'redeem', principal,
+  if (!c.cfLoan) mainWalletBalance += principal; // [CF-LOAN v1] สัญญากู้ไม่คืนเงินต้นเข้า main
+  recordTx(c.contractId, 'redeem', c.cfLoan ? 0 : principal,
     isFrozenReady
       ? tccT('js_0066')
       : tccT('js_0065'));
@@ -23719,13 +23770,13 @@ function submitRedeemPrincipal(contractId) {
   renderPositions();
   updateSysWalletDisplay();
   // [NEW: NET-SETTLEMENT] ถ้ามีการหักบัฟเฟอร์ ให้แจ้งรายละเอียดในข้อความยืนยันด้วย
-  showToast(_bd2.claimBuffer > 0
+  if (c.cfLoan) showToast(tccT('cfl_toast_redeem')); else showToast(_bd2.claimBuffer > 0
     ? tccTF('sys_redeem_ok_buffer', {amt: fmtM(principal), buf: fmtM(_bd2.claimBuffer)})
     : tccTF('sys_redeem_ok', {amt: fmtM(principal)}));
 
   // [v2.35/v2.39] hook → saveEarnRedeem (GAS logEarnRedeem)
   if (typeof saveEarnRedeem === 'function') {
-    saveEarnRedeem({ contractId, stakedAmount: principal });
+    saveEarnRedeem({ contractId, stakedAmount: c.cfLoan ? 0 : principal });
   }
 }
 
@@ -36288,6 +36339,7 @@ const _REQ_ID_ACTIONS = new Set([
   'submitWithdraw', 'logTransfer',
   'logEarnClaim', 'logEarnClaimTrade', 'logEarnClaimApt', 'logEarnClaimFixed',
   'logEarnRedeem', 'logCommissionTransfer', 'createLoan', 'repayLoan',
+  'cfLoanCreate', // [CF-LOAN v1 · S4] ตรงกับ REQ_IDEM_ACTIONS ฝั่ง GAS — กันกดซ้ำ/timeout แล้วล็อกวงเงิน-สร้างสัญญาซ้ำ
 ]);
 const _REQ_STICKY_LS_KEY = 'tcc_req_sticky_v1';           // ไม่ใช้ prefix ของ LS เพื่อไม่ให้ LS.evictOld() แตะ
 const _REQ_STICKY_TTL_MS = 30 * 60 * 1000;                // 30 นาที
@@ -37304,6 +37356,7 @@ async function _loadDashboardImpl(_injected) {
     });
     if (u.main_balance !== undefined) { const _b = parseFloat(u.main_balance); if (!isNaN(_b)) mainWalletBalance = _b; }
     if (u.funding_balance !== undefined) { const _fb = parseFloat(u.funding_balance); if (!isNaN(_fb)) fundingWalletBalance = _fb; }
+    if (u.loan_hold_balance !== undefined) { const _lh = parseFloat(u.loan_hold_balance); loanHoldBalance = isNaN(_lh) ? 0 : _lh; } // [CF-LOAN v1]
     // [vx10-OVW-DIRECT] futures_balance อยู่ใน Users row ที่ getDashboard ส่งมาอยู่แล้ว → ใช้แสดงแถว Futures-Direct ใน Overview
     if (u.futures_balance !== undefined) setDirectWalletBalance(u.futures_balance, _dashFresh ? _dashT0 : undefined, !_dashFresh);
     // [FIX v2.49-PROFILE-SYNC] ใช้ _syncAllProfilePages() แทน _profileRender()+_homeUpdateAvatar()
@@ -38526,6 +38579,7 @@ function saveEarnRedeem(data) {
   const _optimisticAmt = parseFloat(data.stakedAmount) || 0;
 
   dbWrite('logEarnRedeem', fullData, (res) => {
+    if (res && res.cfLoan) { try { cfLoanAfterClient(); } catch (_cl) {} } // [CF-LOAN v1] GAS คืน cfLoan:true redeemedAmount:0 → รีเฟรชยอดพัก/สถานะ
     // [FIX #4] reconcile balance จาก GAS response
     if (res && typeof res.netReturned === 'number' && res.netReturned > 0) {
       const _diff = res.netReturned - _optimisticAmt;
@@ -38959,6 +39013,7 @@ async function _loadOfflineStateCore() {
         isFixed:         String(r.contract_mode || '').trim().toLowerCase() === 'fixed',
         // [NEW: TIER] 'standard' | 'vip'
         contractTier:    (String(r.contract_tier || '').toLowerCase() === 'vip') ? 'vip' : 'standard',
+        cfLoan:          _cfLoanTruthyC(r.cf_loan), // [CF-LOAN v1] สัญญากู้ Co-founder — ซ่อน +เงินต้น / เครดิตเข้า loan_hold
         coveragePct:    _normEarnCov(r.coverage_pct), // [COVERAGE] ว่าง = 100
         // [v2.46] APT Tracking — แยก APT ออกจาก Trade Claim เพื่อ Contract Summary
         aptTotalClaimed: parseFloat(r.apt_total_claimed) || 0,
@@ -39291,6 +39346,7 @@ async function _loadOfflineStateCore() {
                   // [v2.34 FIX-Q] sync contract_mode + isFixed — admin อาจสลับโหมดโดยไม่ reload
                   contract_mode:   _gasRow.contract_mode || 'trade',
                   isFixed:         !!_gasRow.isFixed,
+                  cfLoan:          !!_gasRow.cfLoan, // [CF-LOAN v1]
                   // [NEW: TIER] sync contractTier จาก GAS
                   contractTier:    _gasRow.contractTier || 'standard',
                   coveragePct:     _normEarnCov(_gasRow.coveragePct), // [COVERAGE] GAS เป็น SSOT
@@ -41383,6 +41439,20 @@ async function softRefreshCurrentPage() {
 <!-- ══════════════════════════════════════════════════════
      PAGE: TCC Loan — Main
 ══════════════════════════════════════════════════════ -->
+<!-- [CF-LOAN v1 · S4] หน้าเงินกู้ Co-founder: ขอกู้ / สถานะ / ผู้ถูกแนะนำ x/5 / ตรวจ-ปล่อยยอดพัก -->
+<div class="page" id="page-cfloan">
+  <div class="loan-header">
+    <button class="loan-back-btn" onclick="navTo('profile')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="loan-header-title" data-i18n="cfl_menu">เงินกู้ Co-founder</span>
+    <span style="width:36px"></span>
+  </div>
+  <div style="overflow-y:auto;height:calc(100vh - 56px);padding:16px 16px 90px;">
+    <div id="cfl-body"><div style="color:var(--t2);text-align:center;padding:40px 0" data-i18n="cfl_loading">กำลังโหลด...</div></div>
+  </div>
+</div>
+
 <div class="page" id="page-loan">
   <!-- Header -->
   <div class="loan-header">
@@ -42016,6 +42086,187 @@ async function loanSubmitBorrow() {
     if (btn) { btn.disabled = false; btn.textContent = tccT('confirm_loan'); }
   }
 }
+
+// ══════════════════════════════════════════════════════════════════
+//  [CF-LOAN v1 · S4] เงินกู้ Co-founder — ฝั่ง client
+//  • สัญญากู้ = 200 USDT · 90 วัน (GAS บังคับค่า ไม่เชื่อ client) · ไม่หัก main_balance · เงินต้นไม่คืนเข้า main
+//  • รายได้ผู้กู้เข้า Users.loan_hold_balance (พัก โอน/ถอนไม่ได้) → ปล่อยเมื่อผู้ถูกแนะนำผ่านเกณฑ์ครบ 5 คน
+//  • ยอดที่ปล่อยแล้วอาจถูกเรียกคืนถ้าสัญญาติดลบภายหลัง (ข้อความแจ้งเตือน 9 ภาษา: cfl_*)
+//  • action: cfLoanCreate (request_id อัตโนมัติผ่าน _REQ_ID_ACTIONS) · cfLoanStatus · cfLoanCheckRelease
+// ══════════════════════════════════════════════════════════════════
+let _cflState = null, _cflBusy = false;
+
+function _cfLoanTruthyC(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase();
+  return s === '1' || s === 'true' || s === 'yes' || s === 'y';
+}
+function _cflEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function _cflUid() { return (typeof USER_PROFILE !== 'undefined' && USER_PROFILE) ? USER_PROFILE.uid : null; }
+
+/** เงินต้นกู้ของสัญญากู้ที่ยังนับอยู่ใน earnUsdt (ใช้ชุดเดียวกับ Earn row) — ใช้หักออกจาก Est. Total Value */
+function _cfLoanOpenPrincipal() {
+  try { return _earnLiveContracts().filter(c => c && c.cfLoan).reduce((s, c) => s + (parseFloat(c.stakedAmount) || 0), 0); }
+  catch (e) { return 0; }
+}
+function _cfLoanRenderOvwRow(hold, prin) {
+  const row = document.getElementById('ovw-loan-row'); if (!row) return;
+  const show = hold > 0.00000001 || prin > 0;
+  row.style.display = show ? '' : 'none';
+  const a = document.getElementById('ovw-loan-usdt'), b = document.getElementById('ovw-loan-usd');
+  if (a) a.textContent = ((hold > 0 && hold < 0.01) ? hold.toFixed(8) : fmtNum(hold, 2)) + ' USDT';
+  if (b) b.textContent = prin > 0 ? tccTF('cfl_ovw_note', { amt: fmtNum(prin, 2) + ' USDT' }) : '';
+}
+
+async function cfLoanLoad(check) {
+  const body = document.getElementById('cfl-body'); if (!body) return;
+  const uid = _cflUid();
+  if (!uid) { showToast(tccT('toast_login_required_x')); return; }
+  try {
+    const st = await dbCallRaw('cfLoanStatus', { uid: uid, check: !!check });
+    _cflState = st;
+    if (st && st.holdBalance !== undefined) {
+      loanHoldBalance = parseFloat(st.holdBalance) || 0;
+      try { updateOverviewBalances(); } catch (e) {}
+    }
+    cfLoanRender(st);
+  } catch (e) {
+    body.innerHTML = '<div style="color:var(--r);padding:24px 0;text-align:center;font-size:13px">' + _cflEsc(e && e.message ? e.message : tccT('err_generic')) + '</div>';
+  }
+}
+
+function cfLoanRender(st) {
+  const body = document.getElementById('cfl-body'); if (!body || !st) return;
+  const card = 'background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px';
+  const lbl = 'font-size:11px;color:var(--t2)';
+  const num = v => fmtNum(parseFloat(v) || 0, 2);
+  const req = st.requiredReferees || 5;
+  const contracts = Array.isArray(st.contracts) ? st.contracts : [];
+  const open = contracts.filter(c => String(c.status || '').toLowerCase() !== 'closed')[0] || null;
+  const closed = contracts.filter(c => String(c.status || '').toLowerCase() === 'closed');
+  let h = '';
+
+  // ยอดพัก
+  h += '<div style="' + card + '">'
+     + '<div style="' + lbl + '"><span data-i18n="cfl_hold">' + tccT('cfl_hold') + '</span></div>'
+     + '<div style="font-size:24px;font-weight:700;margin-top:4px">' + num(st.holdBalance) + ' <span style="font-size:12px;color:var(--t2)">USDT</span></div>'
+     + '</div>';
+
+  // สัญญาที่เปิดอยู่
+  if (open) {
+    const ref = st.referees || {};
+    const n = ref.count || open.refCount || 0;
+    const pct = Math.max(0, Math.min(100, (n / req) * 100));
+    const endTxt = open.endTimeMs ? new Date(open.endTimeMs).toLocaleDateString() : '-';
+    h += '<div style="' + card + '">'
+       + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">🏦 ' + tccT('cfl_active') + '</b><span style="font-size:10px;color:var(--t3)">' + _cflEsc(open.contractId) + '</span></div>'
+       + '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px"><span>' + num(open.stakedAmount) + ' USDT</span><span style="color:var(--t2)">' + tccT('cfl_ends') + ' ' + _cflEsc(endTxt) + '</span></div>'
+       + '<div style="margin-top:10px;' + lbl + '">' + tccTF('cfl_ref_prog', { n: n, req: req }) + '</div>'
+       + '<div style="height:6px;background:var(--bg4);border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (n >= req ? 'var(--g)' : 'var(--y)') + '"></div></div>'
+       + (ref.error ? '<div style="margin-top:6px;font-size:11px;color:var(--r)">' + _cflEsc(ref.error) + '</div>' : '')
+       + '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--t2)"><span>' + tccT('cfl_released') + '</span><span>' + num(open.released) + ' USDT</span></div>'
+       + '<button onclick="cfLoanCheckRelease()" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700;font-size:13px">' + tccT('cfl_btn_check') + '</button>'
+       + '</div>';
+  }
+
+  // คำเตือน + เกณฑ์ (แสดงเสมอเมื่อมีสิทธิ์ใช้/มีสัญญา)
+  const canUse = !!st.enabled || !!open || contracts.length > 0;
+  if (!canUse) {
+    h += '<div style="' + card + ';color:var(--t2);font-size:13px;text-align:center">' + tccT('cfl_off') + '</div>';
+  } else {
+    h += '<div style="' + card + ';border-color:var(--y)">'
+       + '<div style="font-size:12px;line-height:1.6">' + tccTF('cfl_terms', { amt: st.amount || 200, days: st.planDays || 90 }) + '</div>'
+       + '<div style="font-size:12px;line-height:1.6;color:var(--y);margin-top:8px">⚠️ ' + tccTF('cfl_warn', { req: req }) + '</div>'
+       + '<div style="font-size:11px;line-height:1.6;color:var(--t2);margin-top:8px">' + tccT('cfl_rule') + '</div>'
+       + '</div>';
+    // ปุ่มขอกู้ (เมื่อเปิดใช้ได้และยังไม่มีสัญญาเปิด)
+    if (st.enabled && !st.hasOpen) {
+      let freeTxt = '';
+      if (st.cf && typeof st.cf.free === 'number') freeTxt = '<div style="' + lbl + ';margin-bottom:8px">' + tccT('cfl_free') + ': ' + num(st.cf.free) + ' USDT</div>';
+      h += '<div style="' + card + '">' + freeTxt
+         + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" id="cfl-ack" style="margin-top:2px"><span>' + tccT('cfl_ack') + '</span></label>'
+         + '<button id="cfl-req-btn" onclick="cfLoanRequest()" style="width:100%;margin-top:12px;padding:12px;border-radius:8px;border:none;background:var(--g);color:#000;font-weight:700;font-size:14px">' + tccTF('cfl_btn_request', { amt: st.amount || 200 }) + '</button>'
+         + '</div>';
+    }
+  }
+
+  // ประวัติ
+  h += '<div style="margin:16px 0 8px;font-size:13px;font-weight:700">' + tccT('cfl_history') + '</div>';
+  if (!closed.length) {
+    h += '<div style="color:var(--t3);font-size:12px;text-align:center;padding:12px 0">' + tccT('cfl_none') + '</div>';
+  } else {
+    closed.forEach(c => {
+      const rec = (parseFloat(c.recHold) || 0) + (parseFloat(c.recReleased) || 0) + (parseFloat(c.recComm) || 0) + (parseFloat(c.recReserve) || 0);
+      h += '<div style="' + card + ';font-size:12px">'
+         + '<div style="display:flex;justify-content:space-between"><b>' + _cflEsc(c.contractId) + '</b><span style="color:var(--t3)">' + (c.settledAt ? _cflEsc(new Date(c.settledAt).toLocaleDateString()) : '') + '</span></div>'
+         + '<div style="display:flex;justify-content:space-between;margin-top:6px;color:var(--t2)"><span>' + tccT('cfl_released') + '</span><span>' + num(c.released) + '</span></div>'
+         + '<div style="display:flex;justify-content:space-between;color:var(--t2)"><span>' + tccT('cfl_recovered') + '</span><span>' + num(rec) + '</span></div>'
+         + ((parseFloat(c.arrears) || 0) > 0 ? '<div style="display:flex;justify-content:space-between;color:var(--r)"><span>' + tccT('cfl_arrears') + '</span><span>' + num(c.arrears) + '</span></div>' : '')
+         + '</div>';
+    });
+  }
+  body.innerHTML = h;
+}
+
+async function cfLoanRequest() {
+  if (_cflBusy) return;
+  const ack = document.getElementById('cfl-ack');
+  if (!ack || !ack.checked) { showToast(tccT('cfl_ack_need')); return; }
+  const uid = _cflUid(); if (!uid) { showToast(tccT('toast_login_required_x')); return; }
+  const btn = document.getElementById('cfl-req-btn');
+  _cflBusy = true; if (btn) { btn.disabled = true; btn.textContent = tccT('btn_processing'); }
+  try {
+    const r = await dbCallRaw('cfLoanCreate', { uid: uid }); // GAS บังคับ 200/90/100%/standard เอง — client ส่งแค่ uid
+    showToast(tccTF('cfl_toast_created', { id: (r && r.contractId) || '' }));
+    try { _invalidateDashCache(); } catch (e) {}
+    try { if (typeof loadOfflineState === 'function') loadOfflineState(); } catch (e) {}
+    await cfLoanLoad(false);
+  } catch (e) {
+    showToast('❌ ' + ((e && e.message) || tccT('err_generic')));
+    if (btn) { btn.disabled = false; btn.textContent = tccTF('cfl_btn_request', { amt: (_cflState && _cflState.amount) || 200 }); }
+  } finally { _cflBusy = false; }
+}
+
+async function cfLoanCheckRelease() {
+  if (_cflBusy) return;
+  const uid = _cflUid(); if (!uid) { showToast(tccT('toast_login_required_x')); return; }
+  _cflBusy = true;
+  try {
+    const r = await dbCallRaw('cfLoanCheckRelease', { uid: uid });
+    const amt = (r && r.release && parseFloat(r.release.released)) || 0;
+    showToast(amt > 0 ? tccTF('cfl_toast_released', { amt: fmtNum(amt, 4) }) : tccT('cfl_toast_none'));
+    if (amt > 0) { try { _invalidateDashCache(); if (typeof loadDashboard === 'function') loadDashboard(); } catch (e) {} }
+    _cflState = r; if (r && r.holdBalance !== undefined) { loanHoldBalance = parseFloat(r.holdBalance) || 0; try { updateOverviewBalances(); } catch (e) {} }
+    cfLoanRender(r);
+  } catch (e) {
+    showToast('❌ ' + ((e && e.message) || tccT('err_generic')));
+  } finally { _cflBusy = false; }
+}
+
+/** กล่องยืนยันปิดสัญญากู้ (แทน openRedeemModal) — แจ้งว่าเงินต้นไม่คืน main + ลำดับหักชดเชย */
+function cfLoanConfirmClose(contractId) {
+  const old = document.getElementById('cfl-close-ov'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'cfl-close-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML = '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;max-width:360px;width:100%;padding:18px">'
+    + '<div style="font-weight:700;font-size:15px;margin-bottom:8px">🏦 ' + tccT('cfl_close_title') + '</div>'
+    + '<div style="font-size:12px;line-height:1.6;color:var(--t2)">' + tccT('cfl_close_body') + '</div>'
+    + '<div style="display:flex;gap:8px;margin-top:14px">'
+    + '<button id="cfl-close-no" style="flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--t1)">' + tccT('cfl_cancel') + '</button>'
+    + '<button id="cfl-close-yes" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700">' + tccT('cfl_confirm') + '</button>'
+    + '</div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.getElementById('cfl-close-no').addEventListener('click', () => ov.remove());
+  document.getElementById('cfl-close-yes').addEventListener('click', () => { ov.remove(); submitRedeemPrincipal(contractId); });
+}
+
+function cfLoanAfterClient() {
+  try { _invalidateDashCache(); } catch (e) {}
+  try { if (typeof loadDashboard === 'function') loadDashboard(); } catch (e) {}
+  try { if (typeof currentPage !== 'undefined' && currentPage === 'cfloan') cfLoanLoad(false); } catch (e) {}
+}
+
 
 // ══════════════════════════════════════════════════════════════════
 //  LOAD MY LOANS from GAS

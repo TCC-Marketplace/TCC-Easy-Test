@@ -42163,6 +42163,7 @@ function cfLoanRender(st) {
        + '<div style="margin-top:10px;' + lbl + '">' + tccTF('cfl_ref_prog', { n: n, req: req }) + '</div>'
        + '<div style="height:6px;background:var(--bg4);border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (n >= req ? 'var(--g)' : 'var(--y)') + '"></div></div>'
        + (ref.error ? '<div style="margin-top:6px;font-size:11px;color:var(--r)">' + _cflEsc(ref.error) + '</div>' : '')
++ (ref.pending ? '<div style="margin-top:6px;font-size:11px;color:var(--t3)">' + tccT('cfl_loading') + '</div>' : '')
        + '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--t2)"><span>' + tccT('cfl_released') + '</span><span>' + num(open.released) + ' USDT</span></div>'
        + '<button onclick="cfLoanCheckRelease()" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700;font-size:13px">' + tccT('cfl_btn_check') + '</button>'
        + '</div>';

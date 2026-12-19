@@ -36565,7 +36565,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = 20000;
+  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : 20000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -42222,6 +42222,8 @@ async function cfLoanRequest() {
     try { if (typeof loadOfflineState === 'function') loadOfflineState(); } catch (e) {}
     await cfLoanLoad(false);
   } catch (e) {
+    // [V9_6] ถ้าเชื่อมต่อช้า (Timeout) สัญญาอาจถูกสร้างไปแล้ว → โหลดสถานะจริงก่อนแจ้งว่าไม่สำเร็จ
+    try { if (e && e.message && e.message.indexOf('[Timeout]') > -1) { await cfLoanLoad(false); if (_cflState && _cflState.hasOpen) { try { _invalidateDashCache(); } catch (_i) {} try { if (typeof loadOfflineState === 'function') loadOfflineState(); } catch (_l) {} showToast(tccTF('cfl_toast_created', { id: _cflState.openContractId || '' })); return; } } } catch (_re) {}
     showToast('❌ ' + ((e && e.message) || tccT('err_generic')));
     if (btn) { btn.disabled = false; btn.textContent = tccTF('cfl_btn_request', { amt: (_cflState && _cflState.amount) || 200 }); }
   } finally { _cflBusy = false; }

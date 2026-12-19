@@ -7,6 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TCC Admin Panel</title>
+<!-- admin_V18.6 (2026-12-19) · Co-founder: +เมนูเงินกู้ (สวิตช์เปิด/ปิด · ตารางระดับระบบ loan.sys · สัญญา 30 ล่าสุด loan.loans · void เฉพาะ reserved · ปิดยอดค้าง id/a/note) · ส่ง admLoanOn/admLoanVoid/admLoanArrears ผ่าน GAS_Admin_Easy V4.4 · คู่กับ GAS_CoFounder CAP-v1.21 (view() คืน loan{on,sys,fund} + loans) -->
 <!-- admin_V18.5 (2026-12-16) · Co-founder: +เงินสมทบ (รวมแบ่งเท่ากันทุกกลุ่ม / เฉพาะกลุ่ม · ยกเลิกได้ · ไม่คูณ %) · ตัดค่าธรรมเนียมเทรดออกจากฐานคำนวณ · คู่กับ GAS_CoFounder CAP-v1.12 · GAS_Admin_Easy ต้องยอมรับคำสั่ง admContrib, admContribVoid -->
 <!-- admin_V18.4 (2026-12-15) · Co-founder: ตารางสมาชิกแสดงส่วนตำแหน่งของคนที่พ้นแล้วแต่เคยถือตำแหน่งในเดือนนี้ (เดิมแสดง "—" ทำให้เงินส่วนนั้นหาย) · การ์ดตรวจสอบเทียบผลรวมยอดรายคนกับก้อน Co-founder (ไม่เท่า = ❌ · ไม่มีเงินทุน active = ⚠️) · สูตรเดียวกับ index_CoFounder v1.10 · ไม่ต้องแก้ GAS -->
 <!-- admin_V18.3 (2026-12-15) · Co-founder: วันเริ่มมีผลของ % เลือกได้ตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง · ค่าเริ่มต้นในฟอร์มเป็นเดือนหน้า) · % กลุ่มนอกช่วงแนะนำ 5–10% ต้องกดยืนยัน (ส่ง ack:true) + เตือนในการ์ดตรวจสอบ · คู่กับ GAS_CoFounder CAP-v1.9 + GAS_Admin_Easy V4.2 -->
@@ -6757,7 +6758,7 @@ const TCC_FAVICON_URL = TCC_LOGO_URL; // แยกเป็นรูปอื่
 window.CFA = (function () {
   const POS=[{k:'chair',n:'ประธาน',i:'👑'},{k:'vice',n:'รองประธาน',i:'🥈'},{k:'member',n:'กำกับดูแลสมาชิก',i:'👥'},{k:'mkt',n:'กำกับดูแลการตลาด',i:'📣'},{k:'fin',n:'กำกับดูแลการเงินและที่เกี่ยวข้อง',i:'💰'}];
   const D=864e5,TZ=7*36e5,TH={timeZone:'Asia/Bangkok'};
-  let G={},S=null,GID='',CFG={NOM:7,VOTE:3,RUN:1,QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,POS_MAX:0.2},STDS=[],WARN=[],AL=[],INBOX=[],skew=0,busy=false,owner='';
+  let G={},S=null,GID='',CFG={NOM:7,VOTE:3,RUN:1,QUORUM:0.5,SELF_VOTE:true,ONE_POS:true,POS_MAX:0.2},STDS=[],LN=null,WARN=[],AL=[],INBOX=[],skew=0,busy=false,owner='';
   const now=()=>Date.now()+skew;
   const root=()=>document.getElementById('cfaBody');
   const q=s=>root().querySelector(s);
@@ -6821,6 +6822,27 @@ window.CFA = (function () {
       <div class="fr"><select id="cfa_gm" aria-label="เดือนของเงินสมทบกลุ่ม">${opt}</select><input type="number" id="cfa_ga" min="0" step="0.01" placeholder="ยอดของกลุ่มนี้ (USDT)" aria-label="ยอดของกลุ่มนี้"><input type="text" id="cfa_gnote" maxlength="120" placeholder="หมายเหตุ" aria-label="หมายเหตุสมทบกลุ่ม"><button class="mb pri" data-a="congrp">บันทึก</button></div>
       ${list.length?`<div class="sx"><table><tr><th>เดือน</th><th>ประเภท</th><th class="n">USDT ของกลุ่มนี้</th><th>หมายเหตุ</th><th>สถานะ</th><th></th></tr>${list.map(x=>`<tr><td>${_esc(x.m)}</td><td>${x.sc==='all'?'รวม (ยอดรวม '+f(x.tot)+')':'เฉพาะกลุ่ม'}</td><td class="n">${f(x.a)}</td><td>${_esc(x.note)}</td><td>${x.off?'<span class="bad">ยกเลิกแล้ว</span>':'<span class="ok">ใช้งาน</span>'}</td><td>${!x.off&&mo.includes(x.m)?`<button class="ab no" data-a="convoid" data-id="${_esc(x.id)}">ยกเลิก</button>`:''}</td></tr>`).join('')}</table></div>`:'<p class="sub">ยังไม่มีรายการของกลุ่มนี้</p>'}</div>`}
 
+  // [V18.6] เมนูเงินกู้ Co-founder — อ่านจาก cfState: loan = {on|enabled, sys:{tot,locked,free}, loans:[…30 ล่าสุด]} · ระดับระบบ ไม่แยกกลุ่ม
+  //   แสดงแบบ defensive (ชื่อ field สำรองหลายแบบ) · void ได้เฉพาะสัญญา state='reserved' · ปิดยอดค้าง: id (สัญญา) + a (USDT) + note
+  const lnOn=L=>!!(L&&(L.on!=null?L.on:L.enabled));
+  const lnSt=x=>String(x.state||x.st||x.status||'').toLowerCase();
+  const lnId=x=>String(x.id||x.loan_id||x.rid||'');
+  const lnArr=x=>+(x.arr!=null?x.arr:(x.arrears!=null?x.arrears:0))||0;   // CF view(): arr = ยอดค้างคงเหลือ (arrears − arrears_paid)
+  function loanCard(){
+    if(!LN)return'';
+    const on=lnOn(LN),sys=LN.sys||{},list=(LN.loans||[]).slice(0,30),n=v=>f(v);
+    const rows=list.map(x=>{const st=lnSt(x),id=lnId(x),ar=lnArr(x);
+      return`<tr><td>${_esc(id)}</td><td>${_esc(x.uid||x.u||'')}</td><td>${_esc(st||'—')}</td><td class="n">${n(x.a!=null?x.a:x.amount)}</td><td class="n">${n(x.loss)}</td><td class="n">${ar>0.005?'<span class="bad">'+n(ar)+'</span>':n(ar)}</td><td>${x.t?fd(x.t):''}</td><td>${st==='reserved'?`<button class="ab no" data-a="lnvoid" data-id="${_esc(id)}">void</button>`:''}${ar>0.005?`<button class="ab ok" data-a="lnarr" data-id="${_esc(id)}" data-ar="${ar}">ปิดยอดค้าง</button>`:''}</td></tr>`}).join('');
+    return`<div class="card"><h2>เงินกู้ Co-founder (ระดับระบบ)</h2>
+      <div class="fr"><span>สถานะ: <b class="${on?'ok':'bad'}">${on?'เปิดอยู่':'ปิดอยู่'}</b></span><button class="mb ${on?'':'pri'}" data-a="lnon" data-on="${on?'':'1'}">${on?'ปิดสวิตช์เงินกู้':'เปิดสวิตช์เงินกู้'}</button></div>
+      <div class="sx"><table><tr><th class="n">ทุนรวมทุกกลุ่ม</th><th class="n">ล็อกให้สัญญากู้</th><th class="n">คงว่าง</th></tr><tr><td class="n">${n(sys.tot)}</td><td class="n">${n(sys.locked)}</td><td class="n">${n(sys.free)}</td></tr></table></div>
+      ${LN.fund?`<h3>บัญชีกองทุนกลาง (รวมเงินทุน เงินกู้ เงินคืน ขาดทุน ยอดชดเชย)</h3><div class="sx"><table><tr><th class="n">เงินทุนรวม</th><th class="n">ขาดทุนสะสม</th><th class="n">ชดเชยส่งกลับกองทุน</th><th class="n">ยอดค้างคงเหลือ</th><th class="n">ปิดยอดค้างแล้ว</th><th class="n">ยอดกองทุนสุทธิ</th></tr><tr><td class="n">${n(LN.fund.capital)}</td><td class="n">${n(LN.fund.loss)}</td><td class="n">${n(LN.fund.recovered)}</td><td class="n">${n(LN.fund.arrearsOpen)}</td><td class="n">${n(LN.fund.arrearsPaid)}</td><td class="n"><b>${n(LN.fund.net)}</b></td></tr></table></div><p class="sub">ยอดสุทธิ = เงินทุนรวม − ขาดทุนสะสม + ชดเชย + ยอดค้างที่ปิดแล้ว · บันทึกบัญชีรวมที่กองทุนกลาง ไม่เพิ่ม/ลดเงินทุนรายคน จึงไม่กระทบสัดส่วนตามทุน</p>`:''}
+      <h3>สัญญากู้ ${list.length} รายการล่าสุด</h3>
+      ${rows?`<div class="sx"><table><tr><th>สัญญา</th><th>BNB_ID</th><th>สถานะ</th><th class="n">วงเงิน</th><th class="n">ขาดทุน</th><th class="n">ยอดค้าง</th><th>เวลา</th><th></th></tr>${rows}</table></div>`:'<p class="sub">ยังไม่มีสัญญากู้</p>'}
+      <h3>ปิดยอดค้าง (บันทึกว่าชำระ/ตัดหนี้แล้ว)</h3>
+      <div class="fr"><input type="text" id="cfa_lid" maxlength="80" placeholder="รหัสสัญญา (id)" aria-label="รหัสสัญญา"><input type="number" id="cfa_la" min="0" step="0.01" placeholder="ยอดที่ปิด (USDT)" aria-label="ยอดที่ปิด"><input type="text" id="cfa_ln" maxlength="120" placeholder="หมายเหตุ" aria-label="หมายเหตุปิดยอดค้าง"><button class="mb pri" data-a="lnarr">ปิดยอดค้าง</button></div>
+      <p class="sub">void ได้เฉพาะสัญญาที่ยังเป็น reserved (ยังไม่ activate) · ยอดค้างปิดได้ไม่เกินยอดค้างจริง (server ตรวจซ้ำ) · ทุกคำสั่งบันทึก AuditLog</p></div>`}
+
   function inboxCard(){
     if(!INBOX.length)return'';
     return`<div class="card"><h2>คำขอรออนุมัติ (${INBOX.length})</h2>${INBOX.map(r=>`<div class="fr rq"><span>${_esc(r.uid)} ${_esc(r.name)} · ${r.type==='new'?'สร้างกลุ่ม':'เข้ากลุ่ม'} ${_esc(r.gn)}</span>${r.type==='new'?`<input type="text" data-rg="${_esc(r.id)}" maxlength="12" placeholder="รหัสกลุ่ม" aria-label="รหัสกลุ่ม">`:''}<button class="ab ok" data-a="rqd" data-id="${_esc(r.id)}" data-v="1">อนุมัติ</button><button class="ab no" data-a="rqd" data-id="${_esc(r.id)}">ปฏิเสธ</button></div>`).join('')}</div>`}
@@ -6829,7 +6851,7 @@ window.CFA = (function () {
     const newGroup=`<div class="card"><h2>สร้างกลุ่มใหม่</h2><div class="fr"><input type="text" id="cfa_gid" placeholder="รหัสกลุ่ม เช่น A (ขึ้นต้นด้วยตัวอักษร)" aria-label="รหัสกลุ่ม" maxlength="12"><input type="text" id="cfa_gn" placeholder="ชื่อกลุ่ม" aria-label="ชื่อกลุ่ม"><button class="mb pri" data-a="grp">สร้าง</button></div></div>`;
     const sel=document.getElementById('cfaGroup');
     sel.innerHTML=Object.values(G).map(g=>`<option value="${_esc(g.gid)}"${g.gid===GID?' selected':''}>${_esc(g.group)}</option>`).join('');
-    if(!G[GID]){root().innerHTML=inboxCard()+'<div class="card"><p class="sub">ยังไม่มีกลุ่ม สร้างกลุ่มแรกได้ด้านล่าง</p></div>'+newGroup;return}
+    if(!G[GID]){root().innerHTML=inboxCard()+'<div class="card"><p class="sub">ยังไม่มีกลุ่ม สร้างกลุ่มแรกได้ด้านล่าง</p></div>'+newGroup+loanCard();return}
     S=G[GID];
     const k=calc(S),c=k.c,today=new Date(now()+TZ).toISOString().slice(0,10),cap=S.cap.slice().sort((a,b)=>b.t-a.t).slice(0,8);
     const mx=CFG.POS_MAX||0.2,m1=nm1(),DEFSTD={from:0,pct:0.1,pos:{chair:.05,vice:.04,member:.04,mkt:.04,fin:.03}},
@@ -6852,6 +6874,7 @@ window.CFA = (function () {
       <div class="fr"><select id="cfa_cpid" aria-label="สมาชิก">${act(S).map(p=>`<option value="${_esc(p.id)}">${_esc(p.n)} (${f(capOf(S,p.id))})</option>`).join('')}</select><input type="number" id="cfa_cpa" placeholder="USDT (ติดลบ = ถอน)" aria-label="จำนวนเงิน"><input type="text" id="cfa_cpn" placeholder="หมายเหตุ" aria-label="หมายเหตุ"><button class="mb pri" data-a="cap">บันทึก</button></div>
       <div class="sx"><table><tr><th>วันที่</th><th>สมาชิก</th><th>รายการ</th><th class="n">USDT</th></tr>${cap.map(x=>`<tr><td>${fdt(x.t)}</td><td>${_esc(pn(x.id))}</td><td>${_esc(x.note)}</td><td class="n">${x.a>0?'+':''}${f(x.a)}</td></tr>`).join('')}</table></div></div>
     ${conCard()}
+    ${loanCard()}
     <div class="card"><h2>ค่ามาตรฐานทุกกลุ่ม (ส่วนแบ่งจากก้อน 40%)</h2>
       <p class="sub">กลุ่มที่ไม่ได้ตั้งค่าเองใช้ค่านี้ · มาตรฐานเริ่มต้น: กลุ่ม 10% (แนะนำ 5–10%) · เงินประจำตำแหน่งรวมไม่เกิน ${pt(mx)} ของก้อนกลุ่ม · ที่เหลือแบ่งตามเงินทุน · ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · % กลุ่มนอก 5–10% ต้องกดยืนยัน</p>
       <div class="f2"><label>% กลุ่มจากก้อน 40%<input type="number" id="cfa_spct" min="0" max="100" step="0.01" value="${+(stdNow.pct*100).toFixed(2)}"></label>
@@ -6900,7 +6923,7 @@ window.CFA = (function () {
       if(j.status!=='ok')throw new Error(j.message||'ทำรายการไม่สำเร็จ');
       const x=j.data;
       if(x.now)skew=x.now-Date.now();
-      Object.assign(CFG,x.cfg||{});STDS=x.std||[];G=x.G||{};WARN=x.warn||[];AL=x.log||[];INBOX=(x.req&&x.req.inbox)||[];GID=x.gid||'';owner=_adminToken;
+      Object.assign(CFG,x.cfg||{});STDS=x.std||[];G=x.G||{};LN=x.loan?Object.assign({},x.loan,{loans:x.loans||[]}):null;WARN=x.warn||[];AL=x.log||[];INBOX=(x.req&&x.req.inbox)||[];GID=x.gid||'';owner=_adminToken;
       render();status('');return true;
     }catch(e){status('❌ '+e.message,'bad');toast('❌ '+e.message,'er');return false}
     finally{busy=false;root().inert=false}
@@ -6958,6 +6981,21 @@ window.CFA = (function () {
     else if(a==='convoid'){const x=(S.con||[]).find(c=>c.id===b.dataset.id);if(!x)return;
       if(!await ask('ยกเลิกเงินสมทบ?',x.sc==='all'?'สมทบรวม '+f(x.tot)+' USDT เดือน '+x.m+'\nจะยกเลิกของทุกกลุ่มในชุดนี้':f(x.a)+' USDT ของ '+S.group+' เดือน '+x.m,true))return;
       act_('admContribVoid',{id:x.id},'ยกเลิกเงินสมทบแล้ว')}
+    else if(a==='lnon'){const on=b.dataset.on==='1';
+      if(!await ask(on?'เปิดสวิตช์เงินกู้?':'ปิดสวิตช์เงินกู้?',on?'สมาชิกจะขอกู้ใหม่ได้ (สัญญาเดิมไม่กระทบ)':'ปิดการขอกู้ใหม่ทั้งระบบ (สัญญาเดิมยังดำเนินต่อ)',!on))return;
+      act_('admLoanOn',{on},on?'เปิดสวิตช์เงินกู้แล้ว':'ปิดสวิตช์เงินกู้แล้ว')}
+    else if(a==='lnvoid'){const id=b.dataset.id,x=((LN&&LN.loans)||[]).find(l=>lnId(l)===id);
+      if(!x||lnSt(x)!=='reserved')return warn('void ได้เฉพาะสัญญาที่เป็น reserved');
+      if(!await ask('Void สัญญากู้?',id+'\nคืนวงเงินที่ล็อกไว้ ยกเลิกไม่ได้',true))return;
+      act_('admLoanVoid',{id},'void สัญญาแล้ว')}
+    else if(a==='lnarr'){let id=b.dataset.id||val('#cfa_lid').trim(),amt=b.dataset.id?+b.dataset.ar:+val('#cfa_la'),note=val('#cfa_ln').trim();
+      if(b.dataset.id&&val('#cfa_la')!=='')amt=+val('#cfa_la');
+      if(!id)return warn('ใส่รหัสสัญญา');
+      const x=((LN&&LN.loans)||[]).find(l=>lnId(l)===id);
+      if(!(amt>0))return warn('ใส่ยอดที่ปิดให้มากกว่า 0');
+      if(x&&amt>lnArr(x)+0.005)return warn('ยอดที่ปิดเกินยอดค้างของสัญญา ('+f(lnArr(x))+' USDT)');
+      if(!await ask('ปิดยอดค้าง?',id+' · '+f(amt)+' USDT'+(note?'\n'+note:''),true))return;
+      act_('admLoanArrears',{id,a:amt,note},'ปิดยอดค้างแล้ว')}
     else if(a==='set'){const pos={};root().querySelectorAll('[data-sp]').forEach(i=>pos[i.dataset.sp]=i.value);
       const d={pct:val('#cfa_pct'),pos,from:val('#cfa_from')};
       const er=vSet(d.pct,pos,d.from);if(er)return warn(er);
@@ -6988,7 +7026,7 @@ window.CFA = (function () {
     // เปิดเมนู: ล้างข้อมูลค้างถ้าเปลี่ยนบัญชี แล้วโหลดใหม่
     open(){if(busy)return;if(owner!==_adminToken){G={};GID='';S=null;root().innerHTML='';document.getElementById('cfaGroup').innerHTML=''}send('cfState',{})},
     pick(id){if(busy)return;GID=id;send('cfState',{gid:id})},
-    reset(){G={};GID='';S=null;owner='';INBOX=[];AL=[];WARN=[];STDS=[];const r=root();if(r){r.innerHTML='';document.getElementById('cfaGroup').innerHTML='';status('')}},
+    reset(){G={};GID='';S=null;owner='';INBOX=[];AL=[];WARN=[];STDS=[];LN=null;const r=root();if(r){r.innerHTML='';document.getElementById('cfaGroup').innerHTML='';status('')}},
     onClick
   };
 })();

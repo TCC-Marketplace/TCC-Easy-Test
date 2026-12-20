@@ -3278,6 +3278,7 @@ const TCC_I18N = {
   'gerr_AUTH_UNAUTHORIZED':['เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่','Session expired, please log in again','Phiên đã hết hạn, vui lòng đăng nhập lại','សម័យអស់សុពលភាព សូមចូលប្រើប្រាស់ម្តងទៀត','စက်ရှင်ကုန်ဆုံးသွားပါပြီ ပြန်လည်ဝင်ရောက်ပါ','ເຊດຊັນໝົດອາຍຸ ກະລຸນາເຂົ້າສູ່ລະບົບໃໝ່','Sesi telah tamat, sila log masuk semula','Sesi telah berakhir, silakan login kembali','登录已过期，请重新登录'],
   'gerr_AUTH_FORBIDDEN':['คุณไม่มีสิทธิ์ทำรายการนี้','You do not have permission to perform this action','Bạn không có quyền thực hiện thao tác này','អ្នកគ្មានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ','ဤလုပ်ဆောင်ချက်ကို ပြုလုပ်ခွင့်မရှိပါ','ທ່ານບໍ່ມີສິດເຮັດລາຍການນີ້','Anda tidak mempunyai kebenaran untuk tindakan ini','Anda tidak memiliki izin untuk melakukan tindakan ini','您没有权限执行此操作'],
   'gerr_AUTH_LOCKED':['ยืนยันตัวตนผิดหลายครั้ง กรุณารอ 15 นาทีแล้วลองใหม่','Too many failed attempts, please wait 15 minutes and try again','Xác thực sai nhiều lần, vui lòng đợi 15 phút rồi thử lại','ផ្ទៀងផ្ទាត់ខុសច្រើនដង សូមរង់ចាំ 15 នាទីហើយសាកល្បងម្តងទៀត','အတည်ပြုမှု များစွာ မှားယွင်းပါသည် 15 မိနစ်စောင့်ပြီး ထပ်ကြိုးစားပါ','ຢືນຢັນຕົວຕົນຜິດຫຼາຍຄັ້ງ ກະລຸນາລໍຖ້າ 15 ນາທີແລ້ວລອງໃໝ່','Terlalu banyak percubaan gagal, sila tunggu 15 minit dan cuba lagi','Terlalu banyak percobaan gagal, tunggu 15 menit lalu coba lagi','验证失败次数过多，请等待 15 分钟后重试'],
+  'gerr_AUTH_UNAVAILABLE':['ระบบยืนยันตัวตนขัดข้องชั่วคราว กรุณาลองใหม่อีกครั้งในอีกสักครู่','Authentication service is temporarily unavailable. Please try again shortly.','Dịch vụ xác thực tạm thời gián đoạn. Vui lòng thử lại sau.','សេវាផ្ទៀងផ្ទាត់មានបញ្ហាបណ្តោះអាសន្ន សូមសាកល្បងម្តងទៀតបន្តិចក្រោយ','အတည်ပြုစနစ် ယာယီအခက်အခဲရှိနေပါသည် ခဏနောက်မှ ထပ်ကြိုးစားပါ','ລະບົບຢືນຢັນຕົວຕົນຂັດຂ້ອງຊົ່ວຄາວ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ','Perkhidmatan pengesahan terganggu sementara. Sila cuba lagi sebentar lagi.','Layanan verifikasi sedang gangguan sementara. Silakan coba lagi sebentar lagi.','身份验证服务暂时不可用，请稍后再试'],
   'gerr_AUTH_FAILED':['ยืนยันตัวตนไม่สำเร็จ','Authentication failed','Xác thực không thành công','ផ្ទៀងផ្ទាត់មិនបានសម្រេច','အတည်ပြုမှု မအောင်မြင်ပါ','ຢືນຢັນຕົວຕົນບໍ່ສຳເລັດ','Pengesahan identiti gagal','Verifikasi identitas gagal','身份验证失败'],
   'gerr_AUTH_BAD_REQUEST':['ข้อมูลยืนยันตัวตนไม่ถูกต้อง','Invalid authentication data','Dữ liệu xác thực không hợp lệ','ទិន្នន័យផ្ទៀងផ្ទាត់មិនត្រឹមត្រូវ','အတည်ပြုရေးဒေတာ မမှန်ကန်ပါ','ຂໍ້ມູນຢືນຢັນຕົວຕົນບໍ່ຖືກຕ້ອງ','Data pengesahan tidak sah','Data verifikasi tidak valid','身份验证数据无效'],
   'gerr_LOGIN_NEED_BNB':['กรุณากรอก BNB ID','Please enter BNB ID','Vui lòng nhập BNB ID','សូមបញ្ចូល BNB ID','BNB ID ထည့်ပါ','ກະລຸນາໃສ່ BNB ID','Sila masukkan BNB ID','Silakan masukkan BNB ID','请输入 BNB ID'],
@@ -34878,7 +34879,10 @@ async function lgS3go() {
   if (!_gasOk) {
     try { localStorage.removeItem(LG_SESSION_KEY); localStorage.removeItem('tcc_uid'); localStorage.removeItem(LG_REMEMBER_KEY); } catch (e) {}
     tcWkClear();
-    lgBarShow('error', '❌ ' + tccT('wk_gas_fail'));
+    // [FIX-AUTH-LOCK] แสดงสาเหตุจริง (ถูกล็อก / ระบบขัดข้อง) แทนข้อความรวมๆ
+    const _ie = _tccLastIssueErr;
+    if (_ie && (_ie.code === 'AUTH_LOCKED' || _ie.code === 'AUTH_UNAVAILABLE') && _ie.message) lgBarShow('error', '❌ ' + _ie.message);
+    else lgBarShow('error', '❌ ' + tccT('wk_gas_fail'));
     return;
   }
 
@@ -36538,11 +36542,16 @@ function _tccSessionLost() {
   try { _lgClearSession(); } catch (e) {}
 }
 let _tccEnsureP = null, _tccEnsureUid = '';
+// [FIX-AUTH-LOCK] กัน request เบื้องหลัง (dashboard/fee/offline engine) ยิง issueSession ซ้ำๆ ด้วย session เก่า จนตัวนับ fail ฝั่ง GAS เต็มก่อนผู้ใช้กรอกรหัส
+let _tccEnsureFailAt = 0, _tccEnsureFailUid = '', _tccEnsureFailMs = 30000, _tccLastIssueErr = null;
 // [PROXY v1] ยืนยันตัวตนให้ GAS ด้วย member token ของ Worker (workerToken) — GAS ถาม Worker แบบ server-to-server
 //            เซสชันเก่าที่ยังเก็บ passHash ใช้ทางเดิมต่อได้ (GAS ตรวจกับ Worker ด้วย hash เดิม)
 function _tccEnsureSession(force, workerToken) {
   if (!force && _tccGetToken()) return Promise.resolve(true);
-  { const _s0 = _tccSessRead(); if (_tccEnsureP && _tccEnsureUid === String((_s0 && _s0.uid) || '').trim().toLowerCase()) return _tccEnsureP; }   // [AUTH-BIND] ใช้ promise ร่วมเฉพาะ uid เดียวกัน (สลับบัญชีระหว่างรอ = ห้ามใช้ผลของบัญชีเก่า)
+  { const _sc = _tccSessRead(); const _cu = String((_sc && _sc.uid) || '').trim().toLowerCase();
+    // คำขอเบื้องหลัง (ไม่มี workerToken สดจากการล็อกอิน) เพิ่งล้มไป → ไม่ลองซ้ำช่วง cooldown; การล็อกอินจริง (ส่ง workerToken มา) ไม่ติด cooldown
+    if (!workerToken && _tccEnsureFailAt && _cu === _tccEnsureFailUid && Date.now() - _tccEnsureFailAt < _tccEnsureFailMs) return Promise.resolve(false); }
+  { const _s0 = _tccSessRead(); if (!workerToken && _tccEnsureP && _tccEnsureUid === String((_s0 && _s0.uid) || '').trim().toLowerCase()) return _tccEnsureP; }   // [AUTH-BIND] ใช้ promise ร่วมเฉพาะ uid เดียวกัน (สลับบัญชีระหว่างรอ = ห้ามใช้ผลของบัญชีเก่า)
   // request พร้อมกันตอน boot ใช้ promise เดียว
   const s = _tccSessRead();
   const wt = workerToken || (typeof tcWkToken === 'function' ? tcWkToken() : '');
@@ -36551,17 +36560,25 @@ function _tccEnsureSession(force, workerToken) {
   const _issueData = wt ? { uid: s.uid, workerToken: wt, remember } : { uid: s.uid, passHash: s.passHash, remember };
   _tccEnsureUid = String(s.uid).trim().toLowerCase();
   const _forUid = _tccEnsureUid;
+  if (workerToken) { _tccEnsureFailAt = 0; _tccLastIssueErr = null; }   // เริ่มล็อกอินใหม่ → ล้าง cooldown เดิม
   _tccEnsureP = _dbCallRawOnce('issueSession', _issueData)
     .then(r => {
-      if (!r || !r.token) return false;
+      if (!r || !r.token) { _tccEnsureFailAt = Date.now(); _tccEnsureFailUid = _forUid; return false; }
       const cur = _tccSessRead() || s;
       if (String(cur.uid || '').trim().toLowerCase() !== _forUid) { console.warn('[auth] ทิ้ง token ที่ออกให้บัญชีเก่า (สลับบัญชีระหว่างรอ)'); return false; }   // [AUTH-BIND]
       { const tu = _tccTokenUid(r.token); if (tu && tu.toLowerCase() !== _forUid) { console.warn('[auth] token ที่ได้ไม่ตรง uid ที่ขอ — ไม่บันทึก'); return false; } }
       cur.token = r.token; cur.tokenExp = r.exp_ms || 0;
       _tccSessWrite(cur);
+      _tccEnsureFailAt = 0; _tccLastIssueErr = null;
       return true;
     })
-    .catch(e => { console.warn('[auth] issueSession failed:', e && e.message); return false; })
+    .catch(e => {
+      console.warn('[auth] issueSession failed:', e && e.message);
+      _tccLastIssueErr = { code: e && e.code, message: e && e.message };
+      _tccEnsureFailAt = Date.now(); _tccEnsureFailUid = _forUid;
+      _tccEnsureFailMs = (e && e.code === 'AUTH_LOCKED') ? 120000 : 30000;
+      return false;
+    })
     .finally(() => { if (_tccEnsureUid === _forUid) _tccEnsureP = null; });
   return _tccEnsureP;
 }

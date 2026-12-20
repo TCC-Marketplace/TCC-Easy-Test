@@ -5488,7 +5488,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       </div>
       <span class="hm-qa-lbl">Earn</span>
     </div>
-    <div class="hm-qa" onclick="window.open('https://tcc-marketplace-th.tradercafeclub.workers.dev/','_blank')">
+    <div class="hm-qa" onclick="tccGoMarketplace()">
       <div class="hm-qa-ico">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
       </div>
@@ -10501,7 +10501,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
         <div class="prf-sc-ico">🤝</div>
         <span class="prf-sc-lbl">Co-founder</span>
       </div>
-      <div class="prf-sc-item" onclick="window.open('https://tcc-marketplace-th.tradercafeclub.workers.dev/','_blank')">
+      <div class="prf-sc-item" onclick="tccGoMarketplace()">
         <div class="prf-sc-ico">🛒</div>
         <span class="prf-sc-lbl">Shopping</span>
       </div>
@@ -36586,6 +36586,41 @@ function _tccEnsureSession(force, workerToken) {
 // [CAP-v1.6] เมนู Co-founder: ก่อนนำทางให้มี token ที่เหลืออายุพอ (>5 นาที) — หน้า Co-founder ไม่มีระบบล็อกอิน/ต่ออายุเอง อ่านแค่ token จาก tcc_login_session
 //   เดิมนำทางทันที → ถ้า token ใกล้หมด/ยังไม่มี คำขอ issueSession ที่กำลังบินอยู่ถูกเบราว์เซอร์ยกเลิก หน้า Co-founder เลยเห็นว่ายังไม่ล็อกอิน
 //   รอสูงสุด ~8 วินาที ถ้าต่ออายุไม่ได้ก็ไปต่อตามเดิม (หน้า Co-founder มีตัวรอ token ซ้ำอีกชั้น) · กดซ้ำระหว่างรอไม่ทำอะไรเพิ่ม
+// [SSO-MP v1] ปุ่ม Shopping → เปิด Marketplace พร้อมล็อกอินให้อัตโนมัติ
+//   · เปิดแท็บเปล่าก่อนทันที (ภายใน gesture ของการคลิก กัน popup blocker) → ขอ ticket อายุ 60 วินาทีจาก GAS → ใส่ใน #hash (hash ไม่ถูกส่งไปเซิร์ฟเวอร์)
+//   · ไม่ได้ล็อกอิน / ขอ ticket ไม่ได้ / ช้าเกิน 8 วินาที → เปิด Marketplace แบบเดิมทุกประการ (MP ให้ล็อกอินเอง) — ไม่ขวางการใช้งาน
+const TCC_MP_URL = 'https://tcc-marketplace-th.tradercafeclub.workers.dev/';
+let _tccMpGoing = false;
+async function tccGoMarketplace() {
+  if (_tccMpGoing) return;
+  _tccMpGoing = true;
+  let w = null;
+  try {
+    w = window.open('about:blank', '_blank');
+    if (w) {
+      try { w.opener = null; } catch (e) {}
+      try { w.document.write('<!doctype html><meta charset="utf-8"><title>TCC Marketplace</title><body style="margin:0;background:#0B0E11;color:#EAECEF;font:16px sans-serif;display:grid;place-items:center;height:100vh">Loading Marketplace…</body>'); } catch (e) {}
+    }
+  } catch (e) { w = null; }
+  let url = TCC_MP_URL;
+  try {
+    const s = _tccSessRead();
+    if (s && s.uid) {
+      let remember = false; try { remember = localStorage.getItem('tcc_remember_me') === '1'; } catch (e) {}
+      const r = await Promise.race([
+        _dbCallRawOnce('mpSsoTicket', { remember }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000)),
+      ]);
+      if (r && typeof r.ticket === 'string' && /^[A-Za-z0-9_.\-]{20,1500}$/.test(r.ticket)) url = TCC_MP_URL + '#sso=' + r.ticket;
+    }
+  } catch (e) { console.warn('[mp-sso] ใช้การเปิดแบบเดิม:', e && e.message); }
+  try {
+    if (w && !w.closed) w.location.replace(url);
+    else if (!window.open(url, '_blank')) window.location.href = url;   // popup ถูกบล็อกทั้งหมด → เปิดในแท็บนี้
+  } catch (e) { try { window.open(url, '_blank'); } catch (e2) {} }
+  setTimeout(() => { _tccMpGoing = false; }, 1500);
+}
+
 let _tccCfGoing = false;
 window.addEventListener('pageshow', () => { _tccCfGoing = false; });   // กลับมาจาก bfcache (ปุ่มย้อนกลับ) ต้องกดเมนูได้อีก
 async function tccGoCoFounder() {

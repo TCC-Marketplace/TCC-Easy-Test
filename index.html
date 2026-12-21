@@ -12125,7 +12125,7 @@ function drawChart() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.scale(dpr, dpr);
 
-  const PAD_R = 64, PAD_T = 12, PAD_B = 22, PAD_L = 2;
+  const PAD_R = 64, PAD_T = 12, PAD_B = 8, PAD_L = 2;
   const CW = W - PAD_R - PAD_L;
   const CH = H - PAD_T - PAD_B;
 
@@ -12178,7 +12178,7 @@ function drawChart() {
   const p95 = allCloses[Math.min(allCloses.length-1, Math.floor(allCloses.length * 0.95))];
   const spread = (p95 - p05) || p05 * 0.02 || 1;
   const yPad = (typeof CHART_PANELS !== 'undefined' ? (CHART_PANELS.fut.yPadFactor || 0.15) : 0.15);
-  const yOffset = (typeof CHART_PANELS !== 'undefined' ? (CHART_PANELS.fut.yOffset || 0) : 0);
+  let yOffset = (typeof CHART_PANELS !== 'undefined' ? (CHART_PANELS.fut.yOffset || 0) : 0);
   const pad = spread * yPad;
   let minP = p05 - pad;
   let maxP = p95 + pad;
@@ -12189,6 +12189,7 @@ function drawChart() {
     if (capH > maxP) maxP = capH;
     if (capL < minP) minP = capL;
   });
+  [minP, maxP] = chartFit(visCandles, all, CHART_PANELS.fut); yOffset = CHART_PANELS.fut.yOffset || 0;
   const range = maxP - minP || 1;
   // yOffset shifts the visible price window up/down by adjusting minP/maxP
   // yOffset > 0 → pan up (show lower prices), yOffset < 0 → pan down (show higher prices)
@@ -12340,7 +12341,8 @@ function drawChart() {
   // ── Current price dashed overlay ──
   const priceDiff = S.markPrice > 0 ? Math.abs(S.markPrice - lastC.c) / lastC.c : 1;
   const curP = (S.markPrice > 0 && priceDiff < 0.15) ? S.markPrice : lastC.c;
-  const cy   = scY(curP);
+  ctx.clearRect(0, PAD_T + CH + 1, W, H);   // ตัดแท่งที่ล้นกรอบราคา
+  const cy = Math.max(PAD_T, Math.min(PAD_T + CH, scY(curP)));
   ctx.save();
   ctx.strokeStyle = 'rgba(240,185,11,0.55)';
   ctx.lineWidth   = 0.8;
@@ -17047,7 +17049,7 @@ function _initCanvasPan(key) {
     isPanning = true;
     // Vertical pan init
     vPanStartY = y || 0;
-    vPanStartOffset = cfg.yOffset || 0;
+    vPanStartOffset = cfg.yOffset || 0; _vMode = null;
     wrap.classList.add('panning');
   }
 
@@ -17068,7 +17070,7 @@ function _initCanvasPan(key) {
     // Vertical pan: drag up = positive offset (view shifts up = see lower prices)
     if (y !== undefined) {
       const wrapH = wrap.clientHeight || 200;
-      const dy = (y - vPanStartY) / wrapH; // normalize to chart height
+      const dy = chartVDrag(y - vPanStartY, Math.abs(dCandles) >= 2) / wrapH; // normalize to chart height
       cfg.yOffset = Math.max(-0.6, Math.min(0.6, vPanStartOffset + dy));
     }
     cfg.drawFn();
@@ -17381,7 +17383,7 @@ function _initCanvasPan(key) {
     const visCandles = all.slice(realStart, realEnd);
     if (!visCandles.length) return;
     // Chart geometry (must match drawChart)
-    const PAD_R = 64, PAD_T = 12, PAD_B = key === 'sp' ? 8 : 22, PAD_L = 2;
+    const PAD_R = 64, PAD_T = 12, PAD_B = 8, PAD_L = 2;
     const CW = wrapW - PAD_R - PAD_L;
     const CH = wrapH - PAD_T - PAD_B;
     // Snap to candle using virtual slot width
@@ -17408,10 +17410,7 @@ function _initCanvasPan(key) {
       if (capH > maxP) maxP = capH;
       if (capL < minP) minP = capL;
     });
-    if (key === 'sp') {
-      visCandles.forEach(cd => { if (cd.h > maxP) maxP = cd.h; });
-      minP = Math.min(...visCandles.map(cd => cd.l)) - spread * (CHART_PANELS.sp.yPadFactor || 0.15) * 0.2;
-    }
+    [minP, maxP] = chartFit(visCandles, all, cfg);
     const range = maxP - minP || 1;
     // Apply same yOffset shift as drawChart
     const _yOff2 = (typeof CHART_PANELS !== 'undefined' ? (CHART_PANELS.fut.yOffset || 0) : 0);
@@ -17815,6 +17814,29 @@ async function fetchMoreSpCandlesBefore() {
   SP._loadingMore = false;
 }
 
+// [CHART-FIT] แบบแอปหลัก: สเกลพอดีกับสูง/ต่ำของแท่งที่เห็น · ดูแท่งล่าสุดอยู่ ราคาล่าสุดต้องไม่หลุดจอ
+function chartFit(vis, all, st) {
+  const hi = Math.max(...vis.map(c => +(c.h || c.high))), lo = Math.min(...vis.map(c => +(c.l || c.low)));
+  const r = (hi - lo) || hi * 0.002 || 1, f = st.yPadFactor || 0.15;
+  const min = lo - r * f * 0.2, max = hi + r * f * 0.6, range = max - min;
+  const last = all[all.length - 1];
+  if (vis[vis.length - 1] === last) {
+    const c = +(last.c || last.close);
+    st.yOffset = Math.max((c - max) / range, Math.min((c - min) / range, st.yOffset || 0));
+  }
+  return [min, max];
+}
+// ล็อกแกน: ลากซ้ายขวา = ไม่ขยับแนวตั้ง · ต้องลากขึ้นลงชัดเจน (>24px) จึงเลื่อนราคา
+let _vMode = null;
+function chartVDrag(dyPx, movedX) {
+  if (!_vMode) { if (movedX) _vMode = 'h'; else if (Math.abs(dyPx) > 24) _vMode = 'v'; }
+  return _vMode === 'v' ? dyPx - Math.sign(dyPx) * 24 : 0;
+}
+document.addEventListener('click', e => {   // ปุ่ม LIVE รีเซ็ตแนวตั้งด้วย
+  const id = e.target.closest && e.target.closest('#futLiveTag,#spLiveTag')?.id;
+  if (id) { const c = CHART_PANELS[id === 'spLiveTag' ? 'sp' : 'fut']; c.yOffset = 0; c.yPadFactor = 0.15; setTimeout(c.drawFn, 0); }
+}, true);
+
 function drawHiLoMarkers(ctx, all, from, to, xOf, yOf, right, top, bottom) {
   let hi = null, lo = null;
   for (let i = Math.max(0, from); i < Math.min(all.length, to); i++) {
@@ -17890,10 +17912,9 @@ function drawSpChart() {
   const yPadSp=(typeof CHART_PANELS!=='undefined'?(CHART_PANELS.sp.yPadFactor||0.15):0.15);
   const pad=sp2*yPadSp;
   let minP=p05-pad,maxP=p95+pad;
-  visCandles.forEach(c=>{if(c.h>maxP)maxP=c.h;});
-  minP=Math.min(...visCandles.map(c=>c.l))-pad*0.2;   // ให้แท่งต่ำสุดชิดแถบ Volume ไม่เหลือแถบดำ
+  [minP,maxP]=chartFit(visCandles,all,CHART_PANELS.sp);
   const _spShift=(CHART_PANELS.sp.yOffset||0)*(maxP-minP); minP+=_spShift; maxP+=_spShift;   // ลากกราฟขึ้น/ลง
-  const range=maxP-minP||1,scY=p=>PAD_T+(1-(Math.max(minP,Math.min(maxP,p))-minP)/range)*CH;
+  const range=maxP-minP||1,scY=p=>PAD_T+(1-(p-minP)/range)*CH;
 
   // slot width based on visCount (virtual)
   const slotW=CW/vis;
@@ -17939,11 +17960,12 @@ function drawSpChart() {
     spCtx.fillStyle=col;spCtx.fillRect(cx-bw/2,yT,bw,yH);
   }
 
-  drawHiLoMarkers(spCtx, all, realStart, realEnd, i=>PAD_L+(i-vs+0.5)*slotW, p=>PAD_T+(1-(p-minP)/range)*CH, W-PAD_R, PAD_T, PAD_T+CH);
+  drawHiLoMarkers(spCtx, all, realStart, realEnd, i=>PAD_L+(i-vs+0.5)*slotW, scY, W-PAD_R, PAD_T, PAD_T+CH);
 
   const lc=all[all.length-1];
   const curP=SP.mark>0&&Math.abs(SP.mark-lc.c)/lc.c<.15?SP.mark:lc.c;
-  const cy=scY(curP);
+  spCtx.clearRect(0, PAD_T + CH + 1, W, H);   // ตัดแท่งที่ล้นกรอบราคา
+  const cy = Math.max(PAD_T, Math.min(PAD_T + CH, scY(curP)));
   spCtx.save();spCtx.strokeStyle='rgba(240,185,11,.5)';spCtx.lineWidth=.8;spCtx.setLineDash([4,3]);
   spCtx.beginPath();spCtx.moveTo(PAD_L,cy);spCtx.lineTo(W-PAD_R,cy);spCtx.stroke();spCtx.restore();
   const line=document.getElementById('spCurLine');if(line)line.style.top=cy+'px';
@@ -50232,7 +50254,7 @@ function futdChartInit() {
         _materialiseVS();
         _panVisStart  = FUTD.chart.viewStart;
         _panStartVis  = FUTD.chart.visCount;               // [FIX-P1] เก็บ visCount ณ จุดเริ่ม pan
-        _panStartOff  = FUTD.chart.yOffset || 0;           // [FIX-P2] เก็บ yOffset ณ จุดเริ่ม pan
+        _panStartOff  = FUTD.chart.yOffset || 0; _vMode = null;           // [FIX-P2] เก็บ yOffset ณ จุดเริ่ม pan
       }
     });
     document.addEventListener('mousemove', e => {
@@ -50246,7 +50268,7 @@ function futdChartInit() {
         _clampVS();
         // [FIX-P2] Vertical pan บน chart area (เหมือน Contract movePan y component)
         const wrapH = FUTD.chart.wrapH || 200;
-        const dy    = (e.clientY - _panStartY) / wrapH;
+        const dy    = chartVDrag(e.clientY - _panStartY, Math.abs(dCandles) >= 2) / wrapH;
         FUTD.chart.yOffset = Math.max(-0.6, Math.min(0.6, _panStartOff + dy));
         futdChartDraw();
       }
@@ -50455,7 +50477,7 @@ function futdChartInit() {
             _materialiseVS();
             _panVisStart  = FUTD.chart.viewStart;
             _panStartVis  = FUTD.chart.visCount;           // [FIX-P1]
-            _panStartOff  = FUTD.chart.yOffset || 0;       // [FIX-P2]
+            _panStartOff  = FUTD.chart.yOffset || 0; _vMode = null;       // [FIX-P2]
           }
           return;
         }
@@ -50476,7 +50498,7 @@ function futdChartInit() {
           _clampVS();
           // [FIX-P2] Vertical pan บน chart area (เหมือน Contract movePan y component)
           const wrapH = FUTD.chart.wrapH || 200;
-          const dy    = (e.touches[0].clientY - _panStartY) / wrapH;
+          const dy    = chartVDrag(e.touches[0].clientY - _panStartY, Math.abs(dCandles) >= 2) / wrapH;
           FUTD.chart.yOffset = Math.max(-0.6, Math.min(0.6, _panStartOff + dy));
           futdChartDraw();
         }
@@ -50814,8 +50836,8 @@ function futdInitCrosshair() {
   const ARC_C = 94.2;
   const LONG_PRESS_MS = 320;
   const PAN_THRESHOLD = 6;
-  // [FIX-BUG8] PAD ให้ตรงกับ futdChartDraw (PAD_B=22, PAD_R=64)
-  const PAD_R = 64, PAD_T = 12, PAD_B = 22, PAD_L = 2;
+  // [FIX-BUG8] PAD ให้ตรงกับ futdChartDraw (PAD_B=8, PAD_R=64)
+  const PAD_R = 64, PAD_T = 12, PAD_B = 8, PAD_L = 2;
 
   let _lpTimer = null, _lpActive = false, _lpAnimFrame = null, _lpAnimStart = 0;
   let _touchMode = '', _touchCommitted = false;
@@ -51242,7 +51264,7 @@ function futdChartDraw() {
   const slice     = candles.slice(realStart, realEnd);
   if (!slice.length) return;
 
-  const PAD_L = 2, PAD_R = 64, PAD_T = 12, PAD_B = 22;
+  const PAD_L = 2, PAD_R = 64, PAD_T = 12, PAD_B = 8;
   const CW = W - PAD_L - PAD_R;
   const CH = H - PAD_T - PAD_B;
   const slotW = CW / vis; // [FIX-BUG6] slot width ใช้ vis ไม่ใช่ slice.length
@@ -51256,7 +51278,7 @@ function futdChartDraw() {
   const p95 = sorted_c[Math.min(sorted_c.length - 1, Math.floor(sorted_c.length * 0.95))];
   const spread = (p95 - p05) || p05 * 0.02 || 1;
   const yPad    = FUTD.chart.yPadFactor !== undefined ? FUTD.chart.yPadFactor : 0.15;
-  const yOffset = FUTD.chart.yOffset    !== undefined ? FUTD.chart.yOffset    : 0;
+  let yOffset = FUTD.chart.yOffset    !== undefined ? FUTD.chart.yOffset    : 0;
   const pad = spread * yPad;
   let minP = p05 - pad;
   let maxP = p95 + pad;
@@ -51267,7 +51289,9 @@ function futdChartDraw() {
     if (capH > maxP) maxP = capH;
     if (capL < minP) minP = capL;
   });
-  const range = maxP - minP || 1;
+  [minP, maxP] = chartFit(visCandles, all, FUTD.chart); yOffset = FUTD.chart.yOffset || 0;
+  [minP, maxP] = chartFit(visCandles, all, FUTD.chart);
+    const range = maxP - minP || 1;
   // yOffset shifts the visible price window up/down (เหมือน Contract)
   const _priceShift = yOffset * range;
   const _minPv = minP + _priceShift;
@@ -51367,7 +51391,8 @@ function futdChartDraw() {
   const lastClose = parseFloat(lastC_futd.c || lastC_futd.close);
   const _priceDiffFutd = FUTD.lastPrice > 0 ? Math.abs(FUTD.lastPrice - lastClose) / (lastClose || 1) : 1;
   const curP_futd = (FUTD.lastPrice > 0 && _priceDiffFutd < 0.15) ? FUTD.lastPrice : lastClose;
-  const curY = scY(curP_futd);
+  ctx.clearRect(0, PAD_T + CH + 1, W, H);   // ตัดแท่งที่ล้นกรอบราคา
+  const curY = Math.max(PAD_T, Math.min(PAD_T + CH, scY(curP_futd)));
   // dashed overlay บน canvas (เหมือน Contract)
   ctx.save();
   ctx.strokeStyle = 'rgba(240,185,11,0.55)';

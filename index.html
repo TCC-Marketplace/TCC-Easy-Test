@@ -17381,7 +17381,7 @@ function _initCanvasPan(key) {
     const visCandles = all.slice(realStart, realEnd);
     if (!visCandles.length) return;
     // Chart geometry (must match drawChart)
-    const PAD_R = 64, PAD_T = 12, PAD_B = 22, PAD_L = 2;
+    const PAD_R = 64, PAD_T = 12, PAD_B = key === 'sp' ? 8 : 22, PAD_L = 2;
     const CW = wrapW - PAD_R - PAD_L;
     const CH = wrapH - PAD_T - PAD_B;
     // Snap to candle using virtual slot width
@@ -17408,6 +17408,10 @@ function _initCanvasPan(key) {
       if (capH > maxP) maxP = capH;
       if (capL < minP) minP = capL;
     });
+    if (key === 'sp') {
+      visCandles.forEach(cd => { if (cd.h > maxP) maxP = cd.h; });
+      minP = Math.min(...visCandles.map(cd => cd.l)) - spread * (CHART_PANELS.sp.yPadFactor || 0.15) * 0.2;
+    }
     const range = maxP - minP || 1;
     // Apply same yOffset shift as drawChart
     const _yOff2 = (typeof CHART_PANELS !== 'undefined' ? (CHART_PANELS.fut.yOffset || 0) : 0);
@@ -17850,7 +17854,7 @@ function drawSpChart() {
   canvas.style.width=W+'px'; canvas.style.height=H+'px';
   canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
   spCtx.setTransform(1,0,0,1,0,0); spCtx.scale(dpr,dpr);
-  const PAD_R=64,PAD_T=12,PAD_B=22,PAD_L=2,CW=W-PAD_R-PAD_L,CH=H-PAD_T-PAD_B;
+  const PAD_R=64,PAD_T=12,PAD_B=8,PAD_L=2,CW=W-PAD_R-PAD_L,CH=H-PAD_T-PAD_B;
   spCtx.fillStyle='#0b0e11'; spCtx.fillRect(0,0,W,H);
 
   // ── Watermark Logo (spot chart) ──
@@ -17886,7 +17890,8 @@ function drawSpChart() {
   const yPadSp=(typeof CHART_PANELS!=='undefined'?(CHART_PANELS.sp.yPadFactor||0.15):0.15);
   const pad=sp2*yPadSp;
   let minP=p05-pad,maxP=p95+pad;
-  visCandles.forEach(c=>{if(c.h>maxP)maxP=c.h;if(c.l<minP)minP=c.l;});
+  visCandles.forEach(c=>{if(c.h>maxP)maxP=c.h;});
+  minP=Math.min(...visCandles.map(c=>c.l))-pad*0.2;   // ให้แท่งต่ำสุดชิดแถบ Volume ไม่เหลือแถบดำ
   const _spShift=(CHART_PANELS.sp.yOffset||0)*(maxP-minP); minP+=_spShift; maxP+=_spShift;   // ลากกราฟขึ้น/ลง
   const range=maxP-minP||1,scY=p=>PAD_T+(1-(Math.max(minP,Math.min(maxP,p))-minP)/range)*CH;
 

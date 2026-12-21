@@ -50916,7 +50916,7 @@ function futdInitCrosshair() {
     const p95 = sorted_c_ch[Math.min(sorted_c_ch.length - 1, Math.floor(sorted_c_ch.length * 0.95))];
     const spread_ch = (p95 - p05) || p05 * 0.02 || 1;
     const yPad     = FUTD.chart.yPadFactor !== undefined ? FUTD.chart.yPadFactor : 0.15;
-    const yOffset  = FUTD.chart.yOffset    !== undefined ? FUTD.chart.yOffset    : 0;
+    let yOffset  = FUTD.chart.yOffset    !== undefined ? FUTD.chart.yOffset    : 0;
     const pad_ch   = spread_ch * yPad;
     let minP_ch = p05 - pad_ch;
     let maxP_ch = p95 + pad_ch;
@@ -50927,6 +50927,7 @@ function futdInitCrosshair() {
       if (capH > maxP_ch) maxP_ch = capH;
       if (capL < minP_ch) minP_ch = capL;
     });
+    [minP_ch, maxP_ch] = chartFit(slice, candles, FUTD.chart); yOffset = FUTD.chart.yOffset || 0;
     const range_ch  = maxP_ch - minP_ch || 1;
     const _priceShift_ch = yOffset * range_ch;
     const _minPv = minP_ch + _priceShift_ch;
@@ -51289,8 +51290,7 @@ function futdChartDraw() {
     if (capH > maxP) maxP = capH;
     if (capL < minP) minP = capL;
   });
-  [minP, maxP] = chartFit(visCandles, all, FUTD.chart); yOffset = FUTD.chart.yOffset || 0;
-  [minP, maxP] = chartFit(visCandles, all, FUTD.chart);
+  [minP, maxP] = chartFit(slice, candles, FUTD.chart); yOffset = FUTD.chart.yOffset || 0;
     const range = maxP - minP || 1;
   // yOffset shifts the visible price window up/down (เหมือน Contract)
   const _priceShift = yOffset * range;

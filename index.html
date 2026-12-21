@@ -36592,36 +36592,65 @@ function _tccEnsureSession(force, workerToken) {
 // [SSO-MP v1] ปุ่ม Shopping → เปิด Marketplace พร้อมล็อกอินให้อัตโนมัติ
 //   · เปิดแท็บเปล่าก่อนทันที (ภายใน gesture ของการคลิก กัน popup blocker) → ขอ ticket อายุ 60 วินาทีจาก GAS → ใส่ใน #hash (hash ไม่ถูกส่งไปเซิร์ฟเวอร์)
 //   · ไม่ได้ล็อกอิน / ขอ ticket ไม่ได้ / ช้าเกิน 8 วินาที → เปิด Marketplace แบบเดิมทุกประการ (MP ให้ล็อกอินเอง) — ไม่ขวางการใช้งาน
-const TCC_MP_URL = 'https://tcc-marketplace-th.tradercafeclub.workers.dev/';
-let _tccMpGoing = false;
-async function tccGoMarketplace() {
-  if (_tccMpGoing) return;
-  _tccMpGoing = true;
-  let w = null;
+const TCC_MP_URL = 'shop.html';
+let _tccMpGoing = false, _tccShopBackPending = false;
+// ล้าง session ของร้านค้า เมื่อ Easy ออกจากระบบหรือเปลี่ยนบัญชี
+function tccShopClearSession() {
   try {
-    w = window.open('about:blank', '_blank');
-    if (w) {
-      try { w.opener = null; } catch (e) {}
-      try { w.document.write('<!doctype html><meta charset="utf-8"><title>TCC Marketplace</title><body style="margin:0;background:#0B0E11;color:#EAECEF;font:16px sans-serif;display:grid;place-items:center;height:100vh">Loading Marketplace…</body>'); } catch (e) {}
-    }
-  } catch (e) { w = null; }
-  let url = TCC_MP_URL;
+    ['mp_login_session', 'mp_remember_me', 'mp_uid', 'mp_sch_chat2'].forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+function tccShopClose(fromBack) {
+  const ov = document.getElementById('tcc-shop-ov');
+  if (!ov) return;
+  ov.remove();
+  _tccMpGoing = false;
+  if (fromBack !== true && history.state && history.state.tccShop) { _tccShopBackPending = true; history.back(); }
+}
+window.tccShopClose = tccShopClose;
+// ปุ่มย้อนกลับ: ปิดหน้าร้านค้าก่อน ไม่ให้ตัวจัดการหน้าหลักทำงานซ้อน (capture ทำงานก่อน)
+window.addEventListener('popstate', function (e) {
+  if (_tccShopBackPending) { _tccShopBackPending = false; e.stopImmediatePropagation(); return; }
+  if (document.getElementById('tcc-shop-ov') && !(e.state && e.state.tccShop)) { e.stopImmediatePropagation(); tccShopClose(true); }
+}, true);
+async function tccGoMarketplace() {
+  if (_tccMpGoing || document.getElementById('tcc-shop-ov')) return;
+  _tccMpGoing = true;
+  const ov = document.createElement('div');
+  ov.id = 'tcc-shop-ov';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:999985;background:#0B0E11;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)';
+  const back = document.createElement('button');
+  back.textContent = '← TCC Easy';
+  back.style.cssText = 'align-self:flex-start;background:none;border:0;color:#F0B90B;font:700 14px sans-serif;padding:10px 14px;cursor:pointer';
+  back.onclick = () => tccShopClose();
+  const wait = document.createElement('div');
+  wait.textContent = '⏳';
+  wait.style.cssText = 'flex:1;display:grid;place-items:center;color:#EAECEF;font-size:28px';
+  ov.appendChild(back); ov.appendChild(wait);
+  document.body.appendChild(ov);
+  history.pushState(Object.assign({}, history.state, { tccShop: 1 }), '');
+  let url = TCC_MP_URL + '?embed=1';
   try {
     const s = _tccSessRead();
+    let mp = null; try { mp = JSON.parse(localStorage.getItem('mp_login_session') || 'null'); } catch (e) {}
+    if (mp && (!s || String(mp.uid).toLowerCase() !== String(s.uid).toLowerCase())) tccShopClearSession();
     if (s && s.uid) {
       let remember = false; try { remember = localStorage.getItem('tcc_remember_me') === '1'; } catch (e) {}
       const r = await Promise.race([
         _dbCallRawOnce('mpSsoTicket', { remember }),
         new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000)),
       ]);
-      if (r && typeof r.ticket === 'string' && /^[A-Za-z0-9_.\-]{20,1500}$/.test(r.ticket)) url = TCC_MP_URL + '#sso=' + r.ticket;
+      if (r && typeof r.ticket === 'string' && /^[A-Za-z0-9_.\-]{20,1500}$/.test(r.ticket)) url += '#sso=' + r.ticket;
     }
-  } catch (e) { console.warn('[mp-sso] ใช้การเปิดแบบเดิม:', e && e.message); }
-  try {
-    if (w && !w.closed) w.location.replace(url);
-    else if (!window.open(url, '_blank')) window.location.href = url;   // popup ถูกบล็อกทั้งหมด → เปิดในแท็บนี้
-  } catch (e) { try { window.open(url, '_blank'); } catch (e2) {} }
-  setTimeout(() => { _tccMpGoing = false; }, 1500);
+  } catch (e) { console.warn('[mp-sso] เปิดแบบไม่มี SSO:', e && e.message); }
+  _tccMpGoing = false;
+  if (!ov.isConnected) return;   // ผู้ใช้กดกลับระหว่างรอ
+  const f = document.createElement('iframe');
+  f.title = 'TCC Marketplace';
+  f.allow = 'camera; geolocation; clipboard-write; web-share; fullscreen; autoplay; encrypted-media';
+  f.style.cssText = 'flex:1;width:100%;border:0';
+  f.src = url;
+  wait.replaceWith(f);
 }
 
 let _tccCfGoing = false;
@@ -41094,6 +41123,7 @@ td,th{border:1px solid #dde3ef;padding:6px 11px;font-size:.83rem;}
 
 // ── lgLogout — เรียกจากปุ่ม Log Out ในหน้า Profile ──────────────
 function lgLogout() {
+  tccShopClearSession();
   // ล้าง cache ของ member
   try {
     const uid = USER_PROFILE && USER_PROFILE.uid;

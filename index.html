@@ -56350,19 +56350,31 @@ render();
   var inApp = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
   if (!isIOS || standalone || inApp) return;
   try { if (localStorage.getItem('tcc_a2hs_closed') === '1') return; } catch (e) {}
+  // [I18N-APPINSTALL] 9 ภาษา ตามลำดับเดียวกับ LANG_IDX · ภาษาดึงจาก tccGetLang() (ตามระบบหลักของ index) และอัปเดตสดเมื่อกดเปลี่ยนภาษา
   var M = {
     th: 'ติดตั้งแอป TCC: เปิดด้วย Safari แล้วกด แชร์ → "เพิ่มไปยังหน้าจอโฮม"',
     en: 'Install TCC: open in Safari, tap Share → "Add to Home Screen"',
-    la: 'ຕິດຕັ້ງແອັບ TCC: ເປີດດ້ວຍ Safari ແລ້ວກົດ Share → "Add to Home Screen"'
+    vi: 'Cài đặt ứng dụng TCC: mở bằng Safari, nhấn Chia sẻ → "Thêm vào Màn hình chính"',
+    kh: 'ដំឡើងកម្មវិធី TCC៖ បើកដោយ Safari រួចចុច ចែករំលែក → "បន្ថែមទៅអេក្រង់ដើម"',
+    mm: 'TCC အက်ပ် ထည့်သွင်းရန် - Safari ဖြင့်ဖွင့်ပြီး မျှဝေရန် → "ပင်မစာမျက်နှာသို့ ထည့်ရန်" ကို နှိပ်ပါ',
+    la: 'ຕິດຕັ້ງແອັບ TCC: ເປີດດ້ວຍ Safari ແລ້ວກົດ ແບ່ງປັນ → "ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ"',
+    ms: 'Pasang aplikasi TCC: buka dengan Safari, ketik Kongsi → "Tambah ke Skrin Utama"',
+    id: 'Instal aplikasi TCC: buka dengan Safari, ketuk Bagikan → "Tambahkan ke Layar Utama"',
+    zh: '安装 TCC 应用：用 Safari 打开，点击“分享” → “添加到主屏幕”'
   };
+  function curLang() {
+    var l = 'th';
+    try { if (window.tccGetLang) l = String(window.tccGetLang()).toLowerCase(); } catch (e) {}
+    return M[l] ? l : 'en';
+  }
   window.addEventListener('load', function () {
-    var lang = 'th';
-    try { if (window.tccGetLang) lang = String(window.tccGetLang()).toLowerCase(); } catch (e) {}
+    var lang = curLang();
     var box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:999980;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:#171a21;border:1px solid #f0b90b;color:#eaecef;font-size:13px;line-height:1.5';
     var msg = document.createElement('div');
     msg.style.flex = '1';
-    msg.textContent = M[lang] || M.en;
+    msg.textContent = M[lang];
+    window.addEventListener('tcc_lang_changed', function () { msg.textContent = M[curLang()]; });
     var x = document.createElement('button');
     x.textContent = '✕';
     x.setAttribute('aria-label', 'Close');
@@ -56385,9 +56397,24 @@ render();
   if (/TCCTraderApp/.test(ua) || window.TCCAndroid || isIOS || standalone) return;
   var box = document.createElement('div');
   box.style.cssText = 'position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:999980;display:flex;align-items:center;border-radius:999px;background:#f0b90b;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+  var T = { // [I18N-APPINSTALL] ข้อความปุ่ม 9 ภาษา
+    th: 'ติดตั้งแอป', en: 'Install app', vi: 'Cài đặt ứng dụng', kh: 'ដំឡើងកម្មវិធី', mm: 'အက်ပ် ထည့်သွင်းရန်',
+    la: 'ຕິດຕັ້ງແອັບ', ms: 'Pasang aplikasi', id: 'Instal aplikasi', zh: '安装应用'
+  };
+  function curLang() {
+    var l = 'th';
+    try { if (window.tccGetLang) l = String(window.tccGetLang()).toLowerCase(); } catch (e) {}
+    return T[l] ? l : 'en';
+  }
   var a = document.createElement('a');
-  a.href = /\bLine\//i.test(ua) ? 'download.html?openExternalBrowser=1' : 'download.html';
-  a.textContent = '📲 ติดตั้งแอป';
+  function refresh() {
+    var l = curLang();
+    // ส่งภาษาที่ใช้อยู่ไปหน้า download.html เพื่อให้เปิดมาเป็นภาษาเดียวกัน
+    a.href = 'download.html?' + (/\bLine\//i.test(ua) ? 'openExternalBrowser=1&' : '') + 'lang=' + l;
+    a.textContent = '📲 ' + T[l];
+  }
+  refresh();
+  window.addEventListener('tcc_lang_changed', refresh);
   a.style.cssText = 'padding:11px 6px 11px 16px;color:#161616;font-weight:700;font-size:13px;text-decoration:none';
   var x = document.createElement('button');
   x.textContent = '✕';

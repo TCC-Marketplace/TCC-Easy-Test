@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="dl_title">ดาวน์โหลดแอป TCC Trader</title>
+<style>
+body{margin:0;background:#0b0e11;color:#eaecef;font:15px/1.6 system-ui,"Noto Sans Thai","Noto Sans Khmer","Noto Sans Myanmar","Noto Sans Lao","Noto Sans SC",sans-serif}
+main{max-width:420px;margin:0 auto;padding:24px 16px}
+h1{color:#f0b90b;font-size:22px;text-align:center}
+section{background:#171a21;border:1px solid #2b3139;border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+.btn{display:block;text-align:center;background:#f0b90b;color:#161616;font-weight:700;padding:13px;border-radius:10px;text-decoration:none}
+ol{padding-left:20px;margin:10px 0 0}
+[hidden]{display:none}
+.lang-title{font-size:14px;font-weight:600;margin-bottom:10px}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lang-opt{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;background:#0b0e11;border:1px solid #2b3139;border-radius:10px;font-size:13px;cursor:pointer;user-select:none;line-height:1.3}
+.lang-opt.active{border-color:#f0b90b;color:#f0b90b;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>TCC Trader</h1>
+
+
+<section id="line" hidden>
+<p data-i18n="dl_line_note">กรุณาเปิดหน้านี้ใน Chrome หรือ Safari ก่อนติดตั้ง</p>
+<a class="btn" id="lineBtn" href="?openExternalBrowser=1" data-i18n="dl_line_btn">เปิดในเบราว์เซอร์หลัก</a>
+</section>
+
+<section>
+<h2>Android</h2>
+<a class="btn" href="tcc-trader.apk" download data-i18n="dl_android_btn">ดาวน์โหลดแอป (TCC)</a>
+<ol>
+<li data-i18n="dl_a1">กดดาวน์โหลด แล้วเปิดไฟล์</li>
+<li data-i18n="dl_a2">ถ้าเครื่องถาม ให้อนุญาต “ติดตั้งแอปที่ไม่รู้จัก” สำหรับเบราว์เซอร์นี้</li>
+<li data-i18n="dl_a3">กด “ติดตั้ง”</li>
+</ol>
+</section>
+
+<section>
+<h2>iPhone / iPad</h2>
+<ol>
+<li data-i18n="dl_i1">เปิดปุ่มด้านล่างด้วย Safari</li>
+<li data-i18n="dl_i2">กดปุ่ม “แชร์”</li>
+<li data-i18n="dl_i3">เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วกด “เพิ่ม”</li>
+</ol>
+<p><a class="btn" id="webBtn" href="index.html" data-i18n="dl_open_web">เปิดเว็บ TCC</a></p>
+</section>
+<!-- ════ Language Selector (ตามโครงสร้าง TCC 3LG ของ index.html) ════ -->
+<section class="lang-section" style="opacity:.85">
+  <div class="lang-title" data-i18n="language_setting">ภาษา / Language</div>
+  <div class="lang-grid">
+    <div class="lang-opt active" data-lang="th" onclick="tccSetLang('th')"><span>🇹🇭</span>ไทย</div>
+    <div class="lang-opt" data-lang="en" onclick="tccSetLang('en')"><span>🇬🇧</span>EN</div>
+    <div class="lang-opt" data-lang="vi" onclick="tccSetLang('vi')"><span>🇻🇳</span>Việt</div>
+    <div class="lang-opt" data-lang="kh" onclick="tccSetLang('kh')"><span>🇰🇭</span>ខ្មែរ</div>
+    <div class="lang-opt" data-lang="mm" onclick="tccSetLang('mm')"><span>🇲🇲</span>မြန်မာ</div>
+    <div class="lang-opt" data-lang="la" onclick="tccSetLang('la')"><span>🇱🇦</span>ພາສາລາວ</div>
+    <div class="lang-opt" data-lang="ms" onclick="tccSetLang('ms')"><span>🇲🇾</span>Melayu</div>
+    <div class="lang-opt" data-lang="id" onclick="tccSetLang('id')"><span>🇮🇩</span>Indonesia</div>
+    <div class="lang-opt" data-lang="zh" onclick="tccSetLang('zh')"><span>🇨🇳</span>简体中文</div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ลำดับช่อง: th, en, vi, kh, mm, la, ms, id, zh  (เหมือน LANG_IDX ใน index.html) */
+const TCC_I18N = {
+  'language_setting':["ภาษา / Language","Language","Ngôn ngữ","ភាសា","ဘာသာစကား","ພາສາ","Bahasa","Bahasa","语言"],
+  'dl_title':["ดาวน์โหลดแอป TCC Trader","Download the TCC Trader app","Tải ứng dụng TCC Trader","ទាញយកកម្មវិធី TCC Trader","TCC Trader အက်ပ် ဒေါင်းလုဒ်လုပ်ရန်","ດາວໂຫຼດແອັບ TCC Trader","Muat turun aplikasi TCC Trader","Unduh aplikasi TCC Trader","下载 TCC Trader 应用"],
+  'dl_line_note':["กรุณาเปิดหน้านี้ใน Chrome หรือ Safari ก่อนติดตั้ง","Please open this page in Chrome or Safari before installing.","Vui lòng mở trang này bằng Chrome hoặc Safari trước khi cài đặt.","សូមបើកទំព័រនេះក្នុង Chrome ឬ Safari មុនពេលដំឡើង។","ထည့်သွင်းခြင်း မပြုမီ ဤစာမျက်နှာကို Chrome သို့မဟုတ် Safari တွင် ဖွင့်ပါ။","ກະລຸນາເປີດໜ້ານີ້ໃນ Chrome ຫຼື Safari ກ່ອນຕິດຕັ້ງ.","Sila buka halaman ini dalam Chrome atau Safari sebelum memasang.","Silakan buka halaman ini di Chrome atau Safari sebelum memasang.","安装前，请先在 Chrome 或 Safari 中打开此页面。"],
+  'dl_line_btn':["เปิดในเบราว์เซอร์หลัก","Open in your main browser","Mở bằng trình duyệt chính","បើកក្នុង browser ចម្បង","ပင်မ ဘရောက်ဇာတွင် ဖွင့်ရန်","ເປີດໃນບຣາວເຊີຫຼັກ","Buka dalam pelayar utama","Buka di browser utama","在主浏览器中打开"],
+  'dl_android_btn':["ดาวน์โหลดแอป (TCC)","Download the app (TCC)","Tải ứng dụng (TCC)","ទាញយកកម្មវិធី (TCC)","အက်ပ် ဒေါင်းလုဒ်လုပ်ရန် (TCC)","ດາວໂຫຼດແອັບ (TCC)","Muat turun aplikasi (TCC)","Unduh aplikasi (TCC)","下载应用 (TCC)"],
+  'dl_a1':["กดดาวน์โหลด แล้วเปิดไฟล์","Tap Download, then open the file.","Nhấn Tải xuống, sau đó mở tệp.","ចុចទាញយក រួចបើកឯកសារ។","ဒေါင်းလုဒ်ကို နှိပ်ပြီး ဖိုင်ကို ဖွင့်ပါ။","ກົດດາວໂຫຼດ ແລ້ວເປີດໄຟລ໌.","Ketik Muat turun, kemudian buka fail.","Ketuk Unduh, lalu buka berkasnya.","点击“下载”，然后打开文件。"],
+  'dl_a2':["ถ้าเครื่องถาม ให้อนุญาต “ติดตั้งแอปที่ไม่รู้จัก” สำหรับเบราว์เซอร์นี้","If your phone asks, allow “Install unknown apps” for this browser.","Nếu máy hỏi, hãy cho phép “Cài đặt ứng dụng không rõ nguồn gốc” cho trình duyệt này.","ប្រសិនបើឧបករណ៍សួរ សូមអនុញ្ញាត “ដំឡើងកម្មវិធីមិនស្គាល់ប្រភព” សម្រាប់ browser នេះ។","ဖုန်းမှ မေးလာပါက ဤဘရောက်ဇာအတွက် “မသိသော အက်ပ်များ ထည့်သွင်းခြင်း” ကို ခွင့်ပြုပါ။","ຖ້າເຄື່ອງຖາມ ໃຫ້ອະນຸຍາດ “ຕິດຕັ້ງແອັບທີ່ບໍ່ຮູ້ຈັກ” ສຳລັບບຣາວເຊີນີ້.","Jika telefon bertanya, benarkan “Pasang aplikasi tidak dikenali” untuk pelayar ini.","Jika ponsel bertanya, izinkan “Instal aplikasi tidak dikenal” untuk browser ini.","如果手机提示，请允许此浏览器“安装未知应用”。"],
+  'dl_a3':["กด “ติดตั้ง”","Tap “Install”.","Nhấn “Cài đặt”.","ចុច “ដំឡើង”។","“ထည့်သွင်းမည်” ကို နှိပ်ပါ။","ກົດ “ຕິດຕັ້ງ”.","Ketik “Pasang”.","Ketuk “Instal”.","点击“安装”。"],
+  'dl_i1':["เปิดปุ่มด้านล่างด้วย Safari","Open the button below in Safari.","Mở nút bên dưới bằng Safari.","បើកប៊ូតុងខាងក្រោមដោយ Safari។","အောက်ပါခလုတ်ကို Safari ဖြင့် ဖွင့်ပါ။","ເປີດປຸ່ມດ້ານລຸ່ມດ້ວຍ Safari.","Buka butang di bawah dengan Safari.","Buka tombol di bawah dengan Safari.","用 Safari 打开下方按钮。"],
+  'dl_i2':["กดปุ่ม “แชร์”","Tap the “Share” button.","Nhấn nút “Chia sẻ”.","ចុចប៊ូតុង “ចែករំលែក”។","“မျှဝေရန်” ခလုတ်ကို နှိပ်ပါ။","ກົດປຸ່ມ “ແບ່ງປັນ”.","Ketik butang “Kongsi”.","Ketuk tombol “Bagikan”.","点击“分享”按钮。"],
+  'dl_i3':["เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วกด “เพิ่ม”","Choose “Add to Home Screen”, then tap “Add”.","Chọn “Thêm vào Màn hình chính”, rồi nhấn “Thêm”.","ជ្រើសរើស “បន្ថែមទៅអេក្រង់ដើម” រួចចុច “បន្ថែម”។","“ပင်မစာမျက်နှာသို့ ထည့်ရန်” ကို ရွေးပြီး “ထည့်ရန်” ကို နှိပ်ပါ။","ເລືອກ “ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ” ແລ້ວກົດ “ເພີ່ມ”.","Pilih “Tambah ke Skrin Utama”, kemudian ketik “Tambah”.","Pilih “Tambahkan ke Layar Utama”, lalu ketuk “Tambah”.","选择“添加到主屏幕”，然后点击“添加”。"],
+  'dl_open_web':["เปิดเว็บ TCC","Open TCC web","Mở web TCC","បើកគេហទំព័រ TCC","TCC ဝဘ်ဆိုက်ကို ဖွင့်ရန်","ເປີດເວັບ TCC","Buka web TCC","Buka web TCC","打开 TCC 网页"]
+};
+const LANG_IDX={th:0,en:1,vi:2,kh:3,mm:4,la:5,ms:6,id:7,zh:8};
+const LANG_HTML={th:'th',en:'en',vi:'vi',kh:'km',mm:'my',la:'lo',ms:'ms',id:'id',zh:'zh-CN'};
+let _L='th';
+/* ภาษาอัตโนมัติจากเว็บหลัก: ?lang=xx ที่ส่งมากับลิงก์ชนะเสมอ > ภาษาที่จำไว้ (tcc_lang ร่วมกับเว็บหลัก) > th */
+try{_L=localStorage.getItem('tcc_lang')||'th';}catch(e){}
+try{
+  var _q=(new URLSearchParams(location.search).get('lang')||'').toLowerCase();
+  if(LANG_IDX.hasOwnProperty(_q)){_L=_q;try{localStorage.setItem('tcc_lang',_q);sessionStorage.setItem('tcc_lang_pick',_q);}catch(e){}}
+}catch(e){}
+if(!LANG_IDX.hasOwnProperty(_L))_L='th';
+
+window.tccT=function(k){const e=TCC_I18N[k];if(!e)return k;return e[LANG_IDX[_L]]||e[0]||k;};
+window.tccGetLang=function(){return _L;};
+
+/* ส่งต่อภาษาไปยังลิงก์ภายใน เพื่อให้หน้าถัดไปเป็นภาษาเดียวกัน */
+function syncLinks(){
+  const web=document.getElementById('webBtn');
+  if(web)web.setAttribute('href','index.html?lang='+_L);
+  const lb=document.getElementById('lineBtn');
+  if(lb)lb.setAttribute('href','?openExternalBrowser=1&lang='+_L);
+}
+window.tccSyncUrlLang=function(){try{const u=new URL(location.href);if(u.searchParams.get('lang')===_L)return;u.searchParams.set('lang',_L);history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(e){}};
+
+window.tccApplyLang=function(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=tccT(el.getAttribute('data-i18n'));});
+  document.documentElement.lang=LANG_HTML[_L]||'th';
+  document.title=tccT('dl_title');
+  document.querySelectorAll('.lang-opt').forEach(el=>{el.classList.toggle('active',el.dataset.lang===_L);});
+  syncLinks();
+};
+window.tccSetLang=function(lang){
+  if(!LANG_IDX.hasOwnProperty(lang))return;
+  _L=lang;
+  try{localStorage.setItem('tcc_lang',lang);}catch(e){}
+  try{sessionStorage.setItem('tcc_lang_pick',lang);}catch(e){}
+  tccSyncUrlLang();
+  tccApplyLang();
+};
+
+if (/\bLine\//i.test(navigator.userAgent)) document.getElementById('line').hidden = false;
+tccSyncUrlLang();
+tccApplyLang();
+</script>
+</body>
+</html>

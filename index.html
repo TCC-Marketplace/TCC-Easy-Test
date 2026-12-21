@@ -284,6 +284,9 @@ function fundingIntervalH() { var v = window._fundingH_; return (v > 0 && v <= 2
 <!-- Favicon -->
 <link rel="icon" href="https://i.ibb.co/7xc9KFL5/TCC-Small-1-Logo.png" type="image/png">
 <link rel="apple-touch-icon" href="https://i.ibb.co/7xc9KFL5/TCC-Small-1-Logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TCC Trader">
 
 <!-- Open Graph (สำคัญสำหรับ Line, Facebook, Telegram) -->
 <meta property="og:title" content="Trader Cafe Club - TCC Trader Agency">
@@ -56338,5 +56341,40 @@ render();
 })();
 </script>
 
+<!-- [v1.0-IOS-A2HS] แนะนำ "เพิ่มไปยังหน้าจอโฮม" บน iPhone/iPad -->
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var inApp = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  if (!isIOS || standalone || inApp) return;
+  try { if (localStorage.getItem('tcc_a2hs_closed') === '1') return; } catch (e) {}
+  var M = {
+    th: 'ติดตั้งแอป TCC: เปิดด้วย Safari แล้วกด แชร์ → "เพิ่มไปยังหน้าจอโฮม"',
+    en: 'Install TCC: open in Safari, tap Share → "Add to Home Screen"',
+    la: 'ຕິດຕັ້ງແອັບ TCC: ເປີດດ້ວຍ Safari ແລ້ວກົດ Share → "Add to Home Screen"'
+  };
+  window.addEventListener('load', function () {
+    var lang = 'th';
+    try { if (window.tccGetLang) lang = String(window.tccGetLang()).toLowerCase(); } catch (e) {}
+    var box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:999980;display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:#171a21;border:1px solid #f0b90b;color:#eaecef;font-size:13px;line-height:1.5';
+    var msg = document.createElement('div');
+    msg.style.flex = '1';
+    msg.textContent = M[lang] || M.en;
+    var x = document.createElement('button');
+    x.textContent = '✕';
+    x.setAttribute('aria-label', 'Close');
+    x.style.cssText = 'background:none;border:0;color:#848e9c;font-size:18px;padding:6px;cursor:pointer';
+    x.onclick = function () {
+      box.remove();
+      try { localStorage.setItem('tcc_a2hs_closed', '1'); } catch (e) {}
+    };
+    box.appendChild(msg); box.appendChild(x);
+    document.body.appendChild(box);
+  });
+})();
+</script>
 </body>
 </html>

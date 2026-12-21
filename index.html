@@ -36600,24 +36600,47 @@ function tccShopClearSession() {
     ['mp_login_session', 'mp_remember_me', 'mp_uid', 'mp_sch_chat2'].forEach(k => localStorage.removeItem(k));
   } catch (e) {}
 }
+// [SHOP-KEEP] กดกลับ = ซ่อนร้านค้าไว้ (ไม่ลบ) เปิดใหม่จึงอยู่หน้าเดิมทันที · โหลดใหม่เมื่อเปลี่ยนบัญชี/ภาษา หรือซ่อนนานเกินกำหนด
+const TCC_SHOP_KEEP_MS = 60 * 60 * 1000;
+function _tccShopUid() { const s = _tccSessRead(); return s && s.uid ? String(s.uid).toLowerCase() : ''; }
+function _tccShopLang() { try { return localStorage.getItem('tcc_lang') || 'th'; } catch (e) { return 'th'; } }
+function tccShopDestroy() { const ov = document.getElementById('tcc-shop-ov'); if (ov) ov.remove(); _tccMpGoing = false; }
 function tccShopClose(fromBack) {
   const ov = document.getElementById('tcc-shop-ov');
-  if (!ov) return;
-  ov.remove();
-  _tccMpGoing = false;
+  if (!ov || ov.style.display === 'none') return;
+  ov.style.display = 'none';
+  ov.dataset.closedAt = Date.now();
+  ov.dataset.lang = _tccShopLang();
   if (fromBack !== true && history.state && history.state.tccShop) { _tccShopBackPending = true; history.back(); }
 }
 window.tccShopClose = tccShopClose;
 // ปุ่มย้อนกลับ: ปิดหน้าร้านค้าก่อน ไม่ให้ตัวจัดการหน้าหลักทำงานซ้อน (capture ทำงานก่อน)
 window.addEventListener('popstate', function (e) {
   if (_tccShopBackPending) { _tccShopBackPending = false; e.stopImmediatePropagation(); return; }
-  if (document.getElementById('tcc-shop-ov') && !(e.state && e.state.tccShop)) { e.stopImmediatePropagation(); tccShopClose(true); }
+  const ov = document.getElementById('tcc-shop-ov');
+  if (ov && ov.style.display !== 'none' && !(e.state && e.state.tccShop)) { e.stopImmediatePropagation(); tccShopClose(true); }
 }, true);
 async function tccGoMarketplace() {
-  if (_tccMpGoing || document.getElementById('tcc-shop-ov')) return;
+  const old = document.getElementById('tcc-shop-ov');
+  if (old) {
+    if (old.style.display !== 'none') return;
+    const fresh = old.dataset.uid === _tccShopUid() && old.dataset.lang === _tccShopLang()
+      && Date.now() - Number(old.dataset.closedAt || 0) < TCC_SHOP_KEEP_MS
+      && !(old.dataset.uid && old.querySelector('iframe') && !localStorage.getItem('mp_login_session'));   // ร้านค้าหลุดล็อกอิน → โหลดใหม่เพื่อ SSO
+    if (fresh) {
+      old.style.display = 'flex';
+      history.pushState(Object.assign({}, history.state, { tccShop: 1 }), '');
+      // อัปเดตยอดเงินเบื้องหลัง โดยไม่โหลดหน้าใหม่
+      try { const w = old.querySelector('iframe').contentWindow; if (w.loadSession) w.loadSession(); } catch (e) {}
+      return;
+    }
+    tccShopDestroy();
+  }
+  if (_tccMpGoing) return;
   _tccMpGoing = true;
   const ov = document.createElement('div');
   ov.id = 'tcc-shop-ov';
+  ov.dataset.uid = _tccShopUid();
   ov.style.cssText = 'position:fixed;inset:0;z-index:999985;background:#0B0E11;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)';
   const back = document.createElement('button');
   back.textContent = '← TCC Easy';
@@ -36634,7 +36657,10 @@ async function tccGoMarketplace() {
     const s = _tccSessRead();
     let mp = null; try { mp = JSON.parse(localStorage.getItem('mp_login_session') || 'null'); } catch (e) {}
     if (mp && (!s || String(mp.uid).toLowerCase() !== String(s.uid).toLowerCase())) tccShopClearSession();
-    if (s && s.uid) {
+    // มี session ร้านค้าของบัญชีเดียวกันที่ยังไม่หมดอายุ → ไม่ต้องรอขอ ticket (เปิดได้เร็วขึ้น)
+    const mpFresh = !!(s && s.uid && mp && String(mp.uid).toLowerCase() === String(s.uid).toLowerCase()
+      && mp.member_token && Number(mp.member_token_exp || 0) - 60000 > Date.now());
+    if (s && s.uid && !mpFresh) {
       let remember = false; try { remember = localStorage.getItem('tcc_remember_me') === '1'; } catch (e) {}
       const r = await Promise.race([
         _dbCallRawOnce('mpSsoTicket', { remember }),
@@ -41123,6 +41149,7 @@ td,th{border:1px solid #dde3ef;padding:6px 11px;font-size:.83rem;}
 
 // ── lgLogout — เรียกจากปุ่ม Log Out ในหน้า Profile ──────────────
 function lgLogout() {
+  tccShopDestroy();
   tccShopClearSession();
   // ล้าง cache ของ member
   try {

@@ -5242,6 +5242,12 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   flex-direction:column;
 }
 #chartFullOverlay.active{display:flex}
+@media (orientation:landscape) and (max-height:540px){
+  #chartFullOverlay .cfo-header{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}
+  #chartFullOverlay #cfoDrawBar,#chartFullOverlay .cfo-tfbar{padding-top:2px!important;padding-bottom:2px!important}
+  #chartFullOverlay .cfo-ma,#chartFullOverlay .cfo-hint-bar{display:none!important}
+  #chartFullOverlay #cfoVolWrap{height:32px!important}
+}
 .cfo-header{
   display:flex;
   align-items:center;
@@ -16861,7 +16867,9 @@ function chartPanelRecalcPad(key) {
     const pg = document.getElementById('page-trade');
     // เผื่อที่เฉพาะตอนกราฟลอยทับหน้าจอ (มือถือ) · จอกว้างกราฟอยู่ในเนื้อหน้าอยู่แล้ว
     const floating = getComputedStyle(panel).position === 'fixed';
-    if (pg) pg.style.paddingBottom = floating ? (panel.offsetHeight + _bnavH() + 12) + 'px' : '';
+    const wrap = document.getElementById('spTradeWrap');   // มี padding ล่างของตัวเองอยู่แล้ว → หักออก ไม่ให้เกิดแถบว่าง
+    const inner = wrap ? parseFloat(getComputedStyle(wrap).paddingBottom) || 0 : 0;
+    if (pg) pg.style.paddingBottom = floating ? Math.max(0, panel.offsetHeight + _bnavH() + 8 - inner) + 'px' : '';
   }
 }
 
@@ -25188,6 +25196,27 @@ async function cfoLandscape() {
 window.addEventListener('resize', () => {
   if (document.getElementById('chartFullOverlay')?.classList.contains('active')) setTimeout(drawCfoChart, 150);
 });
+
+// [AUTO-LANDSCAPE] มือถือหมุนแนวนอนในหน้า Spot/Futures → เปิดกราฟเต็มจอเอง · หมุนกลับ → ปิด
+(function () {
+  const mq = window.matchMedia('(orientation: landscape) and (max-height: 540px) and (pointer: coarse)');
+  let opened = false;
+  const onChange = () => {
+    const ov = document.getElementById('chartFullOverlay');
+    if (!ov) return;
+    const isOpen = ov.classList.contains('active');
+    if (!mq.matches) { if (opened && isOpen) closeChartFull(); opened = false; return; }
+    if (isOpen || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) return;
+    const shop = document.getElementById('tcc-shop-ov');
+    if (shop && shop.style.display !== 'none') return;
+    const on = id => document.getElementById(id)?.classList.contains('active');
+    if (on('page-trade')) expandChart('spot');
+    else if (on('page-futures')) { if (on('fut-tab-direct')) futdExpandChart(); else expandChart('futures'); }
+    else return;
+    opened = true;
+  };
+  if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
+})();
 
 function closeChartFull() {
   if (_cfoTool) cfoTool('');

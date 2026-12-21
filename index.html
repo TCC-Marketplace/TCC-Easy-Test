@@ -6107,6 +6107,9 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <span class="tf-label" onclick="setSpTF(this,'30m')">30m</span>
           <span class="tf-label" onclick="setSpTF(this,'1h')">1h</span>
           <span class="tf-label" onclick="setSpTF(this,'2h')">2h</span>
+          <span class="tf-label" onclick="setSpTF(this,'4h')">4h</span>
+          <span class="tf-label" onclick="setSpTF(this,'1D')">1D</span>
+          <span class="tf-label" onclick="setSpTF(this,'1W')">1W</span>
           <!-- Countdown timer pill -->
           <span id="spCandleCountdown" style="
             font-size:10px;font-family:var(--mono);flex-shrink:0;
@@ -6168,6 +6171,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
           <span class="ind-toggle-btn" id="spIndBtnMACD" onclick="_indToggle('sp','MACD')">MACD</span>
           <span class="ind-toggle-btn" id="spIndBtnBB" onclick="_indToggle('sp','BB')">BB</span>
           <span class="ind-toggle-btn" id="spIndBtnEMA" onclick="_indToggle('sp','EMA')">EMA</span>
+          <span class="ind-toggle-btn" id="spIndBtnKDJ" onclick="_indToggle('sp','KDJ')">KDJ</span>
         </div>
         <!-- Indicator Canvas Panel (Spot) — hidden by default -->
         <div class="ind-panel-wrap" id="spIndPanel" style="display:none;">
@@ -6800,6 +6804,9 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <span class="tf-label" onclick="setTF(this,'30m')">30m</span>
       <span class="tf-label" onclick="setTF(this,'1h')">1h</span>
       <span class="tf-label" onclick="setTF(this,'2h')">2h</span>
+      <span class="tf-label" onclick="setTF(this,'4h')">4h</span>
+      <span class="tf-label" onclick="setTF(this,'1D')">1D</span>
+      <span class="tf-label" onclick="setTF(this,'1W')">1W</span>
       <!-- Countdown timer pill -->
       <span id="futCandleCountdown" style="
         font-size:10px;font-family:var(--mono);flex-shrink:0;
@@ -6864,6 +6871,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <span class="ind-toggle-btn" id="futIndBtnMACD" onclick="_indToggle('fut','MACD')">MACD</span>
       <span class="ind-toggle-btn" id="futIndBtnBB" onclick="_indToggle('fut','BB')">BB</span>
       <span class="ind-toggle-btn" id="futIndBtnEMA" onclick="_indToggle('fut','EMA')">EMA</span>
+      <span class="ind-toggle-btn" id="futIndBtnKDJ" onclick="_indToggle('fut','KDJ')">KDJ</span>
     </div>
     <!-- Indicator Canvas Panel (Futures) — hidden by default -->
     <div class="ind-panel-wrap" id="futIndPanel" style="display:none;">
@@ -9730,6 +9738,9 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <span class="futd-tf-label" onclick="futdSetTF(this,'30m')">30m</span>
       <span class="futd-tf-label" onclick="futdSetTF(this,'1h')">1h</span>
       <span class="futd-tf-label" onclick="futdSetTF(this,'2h')">2h</span>
+      <span class="futd-tf-label" onclick="futdSetTF(this,'4h')">4h</span>
+      <span class="futd-tf-label" onclick="futdSetTF(this,'1D')">1D</span>
+      <span class="futd-tf-label" onclick="futdSetTF(this,'1W')">1W</span>
       <!-- Countdown pill (wall-clock based เหมือน Contract tab) -->
       <span id="futdCandleCountdown" style="font-size:10px;font-family:var(--mono);flex-shrink:0;padding:2px 7px;margin:0 2px;border-radius:10px;white-space:nowrap;background:rgba(14,203,129,.18);color:#0ecb81;font-weight:700;border:1px solid rgba(14,203,129,.3);min-width:42px;text-align:center;letter-spacing:.5px;font-variant-numeric:tabular-nums">--:--</span>
       <!-- LIVE badge (shown when panned away) -->
@@ -11562,11 +11573,11 @@ function _parseCandles(raw) {
 }
 
 function _candleInterval(tf) {
-  return { '1s':'1m','1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1h':'1h','2h':'2h','4h':'4h' }[tf] || '5m';
+  return { '1s':'1m','1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1h':'1h','2h':'2h','4h':'4h','1D':'1d','1W':'1w' }[tf] || '5m';
 }
 
 function _candleMs(interval) {
-  return { '1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000 }[interval] || 300000;
+  return { '1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000,'1d':86400000,'1w':604800000 }[interval] || 300000;
 }
 
 // [MKT-NODATA] overlay "ไม่มีข้อมูล" ของกราฟหน้า Futures (Contract) — ใช้เมื่อ candleSnapshot ว่าง/โหลดไม่ได้
@@ -12646,7 +12657,7 @@ let _futCountdownTimer = null;
 let _spCountdownTimer  = null;
 
 function _tfToMs(tf) {
-  return {'1s':1000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000}[tf] || 300000;
+  return {'1s':1000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000,'1D':86400000,'1W':604800000}[tf] || 300000;
 }
 
 function _fmtCountdown(ms) {
@@ -16848,7 +16859,9 @@ function chartPanelRecalcPad(key) {
     if (sc) sc.style.paddingBottom = (ph + 68) + 'px';
   } else {
     const pg = document.getElementById('page-trade');
-    if (pg) pg.style.paddingBottom = (ph + _bnavH()) + 'px';
+    // เผื่อที่เฉพาะตอนกราฟลอยทับหน้าจอ (มือถือ) · จอกว้างกราฟอยู่ในเนื้อหน้าอยู่แล้ว
+    const floating = getComputedStyle(panel).position === 'fixed';
+    if (pg) pg.style.paddingBottom = floating ? (panel.offsetHeight + _bnavH() + 12) + 'px' : '';
   }
 }
 
@@ -17532,6 +17545,11 @@ function initChartPanels() {
     _initDragHandle(key);
     _initCanvasPan(key);
     chartPanelRecalcPad(key);
+    // [FIX-SP-SCROLL] ตอน init หน้ายังซ่อนอยู่ (สูง = 0) → คำนวณใหม่ทุกครั้งที่แผงกราฟเปลี่ยนความสูง
+    const panel = document.getElementById(cfg.panelId);
+    if (panel && window.ResizeObserver) {
+      new ResizeObserver(() => { if (panel.offsetHeight) chartPanelRecalcPad(key); }).observe(panel);
+    }
   });
 }
 
@@ -17747,11 +17765,7 @@ async function fetchSpCandles(tf) {
     if (d?.length) {
       const raw = _parseCandles(d);
       if (raw.length) {
-        // outlier filter (keep original median filter for spot)
-        const closes=[...raw.map(c=>c.c)].sort((a,b)=>a-b);
-        const med=closes[Math.floor(closes.length/2)];
-        const clean=raw.filter(c=>Math.abs(c.h-med)/med<.30&&Math.abs(c.l-med)/med<.30);
-        SP.candles = (clean.length?clean:raw).slice(-CANDLE_BATCH);
+        SP.candles = _spCleanCandles(raw, interval).slice(-CANDLE_BATCH);
         SP._candleTf       = tf;
         SP._candleInterval = interval;
         SP._candleMs       = ms;
@@ -17787,6 +17801,29 @@ async function fetchMoreSpCandlesBefore() {
     }
   } catch(e) { console.warn('fetchMoreSpCandlesBefore error:', e); }
   SP._loadingMore = false;
+}
+
+function drawHiLoMarkers(ctx, all, from, to, xOf, yOf, right, top, bottom) {
+  let hi = null, lo = null;
+  for (let i = Math.max(0, from); i < Math.min(all.length, to); i++) {
+    if (!all[i]) continue;
+    if (hi === null || all[i].h > all[hi].h) hi = i;
+    if (lo === null || all[i].l < all[lo].l) lo = i;
+  }
+  if (hi === null) return;
+  ctx.save();
+  ctx.font = 'bold 10px Roboto Mono, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  [[hi, all[hi].h], [lo, all[lo].l]].forEach(([i, price]) => {
+    const x = xOf(i), y = yOf(price);
+    if (x < 0 || x > right || y < top - 1 || y > bottom + 1) return;   // อยู่นอกจอ (ลากแกนราคา) → ไม่วาด
+    const text = fmtP(price), w = ctx.measureText(text).width, d = x > right * 0.55 ? -1 : 1;
+    ctx.strokeStyle = '#c7ccd4'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + d * 14, y); ctx.stroke();
+    const tx = d > 0 ? x + 16 : x - 16 - w;
+    ctx.fillStyle = 'rgba(30,34,40,0.82)'; ctx.fillRect(tx - 2, y - 7, w + 4, 14);
+    ctx.fillStyle = '#e0e0e0'; ctx.fillText(text, tx, y);
+  });
+  ctx.restore();
 }
 
 function drawSpChart() {
@@ -17841,7 +17878,8 @@ function drawSpChart() {
   const yPadSp=(typeof CHART_PANELS!=='undefined'?(CHART_PANELS.sp.yPadFactor||0.15):0.15);
   const pad=sp2*yPadSp;
   let minP=p05-pad,maxP=p95+pad;
-  visCandles.forEach(c=>{const cH=Math.min(c.h,maxP+sp2*.5),cL=Math.max(c.l,minP-sp2*.5);if(cH>maxP)maxP=cH;if(cL<minP)minP=cL;});
+  visCandles.forEach(c=>{if(c.h>maxP)maxP=c.h;if(c.l<minP)minP=c.l;});
+  const _spShift=(CHART_PANELS.sp.yOffset||0)*(maxP-minP); minP+=_spShift; maxP+=_spShift;   // ลากกราฟขึ้น/ลง
   const range=maxP-minP||1,scY=p=>PAD_T+(1-(Math.max(minP,Math.min(maxP,p))-minP)/range)*CH;
 
   // slot width based on visCount (virtual)
@@ -17887,6 +17925,8 @@ function drawSpChart() {
     const yT=Math.min(scY(c.o),scY(c.c)),yH=Math.max(1.5,Math.abs(scY(c.c)-scY(c.o)));
     spCtx.fillStyle=col;spCtx.fillRect(cx-bw/2,yT,bw,yH);
   }
+
+  drawHiLoMarkers(spCtx, all, realStart, realEnd, i=>PAD_L+(i-vs+0.5)*slotW, p=>PAD_T+(1-(p-minP)/range)*CH, W-PAD_R, PAD_T, PAD_T+CH);
 
   const lc=all[all.length-1];
   const curP=SP.mark>0&&Math.abs(SP.mark-lc.c)/lc.c<.15?SP.mark:lc.c;
@@ -23839,13 +23879,19 @@ function fetchCandlesFor(tf, cb) {
       if (cb) cb(candles.length ? candles : (S.candles || []));
     }).catch(() => { if (cb) cb(S.candles || []); });
 }
+// ตัดเฉพาะไส้เทียนผิดปกติเทียบกับตัวแท่งเอง (ไม่เทียบค่ากลางทั้งชุด เพราะจะตัดแท่งจริงใน 1D/1W ทิ้ง)
+function _spCleanCandles(raw, interval) {
+  if (interval === '1d' || interval === '1w') return raw;
+  const ok = raw.filter(c => c.h <= Math.max(c.o, c.c) * 1.3 && c.l >= Math.min(c.o, c.c) * 0.7);
+  return ok.length ? ok : raw;
+}
 function fetchSpCandlesFor(tf, cb) {
   const coin = _spHlCoin(SP ? (SP.coin || 'ETH') : 'ETH');
   const interval = _candleInterval(tf);
   const ms = _candleMs(interval);
   hlPost({ type:'candleSnapshot', req:{ coin, interval, startTime: Date.now() - ms * CANDLE_BATCH, endTime: Date.now() } })
     .then(data => {
-      const candles = _parseCandles(data);
+      const candles = _spCleanCandles(_parseCandles(data), interval);
       if (cb) cb(candles.length ? candles : (SP ? (SP.candles || []) : []));
     }).catch(() => { if (cb) cb(SP ? (SP.candles || []) : []); });
 }
@@ -24606,10 +24652,12 @@ setTimeout(() => updateOverviewBalances(), 500);
     <span class="cfo-sym" id="cfoSym">—</span>
     <span class="tb-chg" id="cfoChg"></span>
     <div style="width:7px;height:7px;border-radius:50%;background:var(--g);animation:lp 1.4s infinite;margin-left:2px"></div>
+    <div onclick="cfoLandscape()" title="แนวนอน / Landscape" style="margin-left:auto;margin-right:8px;cursor:pointer;font-size:18px;padding:2px 8px">⟳</div>
     <div class="cfo-close" onclick="closeChartFull()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </div>
   </div>
+  <div id="cfoDrawBar" style="display:flex;gap:6px;padding:4px 8px"><button type="button" data-t="h" onclick="cfoTool('h')" style="background:none;border:1px solid #2b3139;border-radius:4px;color:#c7ccd4;font-size:12px;padding:3px 10px;cursor:pointer">─ แนวนอน</button><button type="button" data-t="t" onclick="cfoTool('t')" style="background:none;border:1px solid #2b3139;border-radius:4px;color:#c7ccd4;font-size:12px;padding:3px 10px;cursor:pointer">╱ แนวโน้ม</button><button type="button" data-t="u" onclick="cfoUndo()" style="background:none;border:1px solid #2b3139;border-radius:4px;color:#c7ccd4;font-size:12px;padding:3px 10px;cursor:pointer">↶</button><button type="button" data-t="c" onclick="cfoUndo(true)" style="background:none;border:1px solid #2b3139;border-radius:4px;color:#c7ccd4;font-size:12px;padding:3px 10px;cursor:pointer">🗑</button><button type="button" data-t="log" onclick="cfoToggleLog(this)" style="background:none;border:1px solid #2b3139;border-radius:4px;color:#c7ccd4;font-size:12px;padding:3px 10px;cursor:pointer">LOG</button></div>
   <div class="cfo-tfbar" id="cfoTFBar">
     <span class="tf-time">Time</span>
     <span id="cfoCountdown" style="
@@ -24630,6 +24678,9 @@ setTimeout(() => updateOverviewBalances(), 500);
     <span class="cfo-tf" onclick="cfoSetTF(this,'30m')">30m</span>
     <span class="cfo-tf" onclick="cfoSetTF(this,'1h')">1h</span>
     <span class="cfo-tf" onclick="cfoSetTF(this,'2h')">2h</span>
+    <span class="cfo-tf" onclick="cfoSetTF(this,'4h')">4h</span>
+    <span class="cfo-tf" onclick="cfoSetTF(this,'1D')">1D</span>
+    <span class="cfo-tf" onclick="cfoSetTF(this,'1W')">1W</span>
   </div>
   <div class="cfo-ma">
     <div class="ma-item"><div class="ma-sq" style="background:#f0a500"></div><span style="color:#f0a500">MA(7):<span id="cfoma7"> —</span></span></div>
@@ -24669,6 +24720,7 @@ setTimeout(() => updateOverviewBalances(), 500);
     <span class="ind-toggle-btn" id="cfoIndBtnMACD" onclick="_indToggle('cfo','MACD')">MACD</span>
     <span class="ind-toggle-btn" id="cfoIndBtnBB" onclick="_indToggle('cfo','BB')">BB</span>
     <span class="ind-toggle-btn" id="cfoIndBtnEMA" onclick="_indToggle('cfo','EMA')">EMA</span>
+    <span class="ind-toggle-btn" id="cfoIndBtnKDJ" onclick="_indToggle('cfo','KDJ')">KDJ</span>
   </div>
   <!-- Indicator Canvas Panel (Fullscreen) — hidden by default -->
   <div class="ind-panel-wrap cfo-ind-panel-wrap" id="cfoIndPanel" style="display:none;">
@@ -24855,7 +24907,7 @@ function _initCfoPanZoom() {
     const rng = hi - lo + pad * 2 || 1;
     const chartH = H - PAD_T - PAD_B;
     const _xhPriceShift = (CFO.yOffset || 0) * rng;  // [FIX-VERTPAN] sync yOffset
-    const py = PAD_T + chartH - ((c.c - (lo - pad) - _xhPriceShift) / rng) * chartH;
+    const py = CFO._toY ? CFO._toY(c.c) : PAD_T + chartH - ((c.c - (lo - pad) - _xhPriceShift) / rng) * chartH;
 
     if (cfoCHT) {
       cfoCHT.style.top = Math.max(8, Math.min(H - 20, py - 9)) + 'px';
@@ -25120,7 +25172,26 @@ function expandChart(mode) {
   setTimeout(function(){ _initCfoPanZoom(); drawCfoChart(); _cfoStartRealtime(); }, 60);
 }
 
+// หมุนแนวนอน: Android ล็อกให้อัตโนมัติ · อุปกรณ์ที่ไม่รองรับ (เช่น iPhone) ให้หมุนเครื่องเอง กราฟจะวาดใหม่ตาม
+async function cfoLandscape() {
+  try {
+    if (document.fullscreenElement) { screen.orientation.unlock(); await document.exitFullscreen(); return; }
+    await document.getElementById('chartFullOverlay').requestFullscreen();
+    await screen.orientation.lock('landscape');
+  } catch (e) {
+    const sym = document.getElementById('cfoSym'), old = sym.textContent;
+    if (old.indexOf('↻') === 0) return;
+    sym.textContent = '↻ หมุนเครื่องเป็นแนวนอน';
+    setTimeout(() => { sym.textContent = old; }, 2500);
+  }
+}
+window.addEventListener('resize', () => {
+  if (document.getElementById('chartFullOverlay')?.classList.contains('active')) setTimeout(drawCfoChart, 150);
+});
+
 function closeChartFull() {
+  if (_cfoTool) cfoTool('');
+  try { if (document.fullscreenElement) { screen.orientation.unlock(); document.exitFullscreen(); } } catch (e) {}
   document.getElementById('chartFullOverlay').classList.remove('active');
   document.body.style.overflow = '';
   _cfoClearRealtime();
@@ -25155,6 +25226,55 @@ function cfoSetTF(el, tf) {
     drawCfoChart();
   }
 }
+
+// ══ เครื่องมือวาด: เก็บเป็น (เวลา, ราคา) จึงอยู่ตำแหน่งเดิมเมื่อเลื่อน ซูม หรือเปลี่ยนช่วงเวลา ══
+let _cfoTool = '', _cfoPending = null, _cfoGeo = null;
+function _cfoKey() { return 'tcc_draw_' + (CFO._sym || ''); }
+function _cfoShapes() { try { return JSON.parse(localStorage.getItem(_cfoKey()) || '[]'); } catch (e) { return []; } }
+function _cfoSave(a) { try { localStorage.setItem(_cfoKey(), JSON.stringify(a)); } catch (e) {} }
+function cfoDrawShapes(ctx, candles, vStart, slotW, cw, right, toY) {
+  const sym = document.getElementById('cfoSym').textContent;
+  if (sym.indexOf('↻') !== 0) CFO._sym = sym;
+  const t0 = candles[0].t, step = candles[1].t - t0;
+  _cfoGeo = { t0, step, vStart, slotW, cw };
+  const xOf = t => 4 + ((t - t0) / step - vStart) * slotW + cw / 2;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, right, ctx.canvas.height); ctx.clip();
+  ctx.strokeStyle = ctx.fillStyle = '#f0b90b'; ctx.lineWidth = 1.2;
+  _cfoShapes().forEach(d => {
+    ctx.beginPath();
+    if (d.type === 'h') { ctx.moveTo(0, toY(d.p)); ctx.lineTo(right, toY(d.p)); ctx.textAlign = 'left'; ctx.fillText(fmtP(d.p), 6, toY(d.p) - 7); }
+    else { ctx.moveTo(xOf(d.t1), toY(d.p1)); ctx.lineTo(xOf(d.t2), toY(d.p2)); }
+    ctx.stroke();
+  });
+  if (_cfoPending) { ctx.beginPath(); ctx.arc(xOf(_cfoPending.t), toY(_cfoPending.p), 4, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+}
+function _cfoLayer() {
+  let el = document.getElementById('cfoDrawLayer');
+  if (el) return el;
+  el = document.createElement('div'); el.id = 'cfoDrawLayer';
+  el.style.cssText = 'position:absolute;inset:0;z-index:30;cursor:crosshair;touch-action:none;display:none';
+  ['touchstart','touchmove','touchend','mousedown','mousemove','click','dblclick'].forEach(n => el.addEventListener(n, e => e.stopPropagation()));
+  el.addEventListener('pointerdown', e => {
+    const g = _cfoGeo; if (!g || !CFO._fromY) return;
+    const r = el.getBoundingClientRect();
+    const pt = { t: g.t0 + (g.vStart + (e.clientX - r.left - 4 - g.cw / 2) / g.slotW) * g.step, p: CFO._fromY(e.clientY - r.top) };
+    if (_cfoTool === 't' && !_cfoPending) { _cfoPending = pt; drawCfoChart(); return; }
+    const a = _cfoShapes();
+    a.push(_cfoTool === 'h' ? { type: 'h', p: pt.p } : { type: 't', t1: _cfoPending.t, p1: _cfoPending.p, t2: pt.t, p2: pt.p });
+    _cfoSave(a); cfoTool('');
+  });
+  document.getElementById('cfoCanvas').parentElement.appendChild(el);
+  return el;
+}
+function cfoTool(t) {
+  _cfoTool = _cfoTool === t ? '' : t; _cfoPending = null;
+  _cfoLayer().style.display = _cfoTool ? 'block' : 'none';
+  document.querySelectorAll('#cfoDrawBar [data-t="h"], #cfoDrawBar [data-t="t"]').forEach(b => b.style.borderColor = b.dataset.t === _cfoTool ? '#f0b90b' : '#2b3139');
+  drawCfoChart();
+}
+function cfoUndo(all) { const a = _cfoShapes(); if (all) a.length = 0; else a.pop(); _cfoSave(a); cfoTool(''); }
+function cfoToggleLog(b) { CFO.logScale = !CFO.logScale; b.style.borderColor = CFO.logScale ? '#f0b90b' : '#2b3139'; drawCfoChart(); }
 
 function drawCfoChart() {
   const canvas = document.getElementById('cfoCanvas');
@@ -25324,7 +25444,13 @@ function _drawCandlesGeneric(ctx, W, H, candles) {
   const loP = lo - pad;
   const _yOffset = CFO.yOffset || 0;                  // [FIX-VERTPAN]
   const _priceShift = _yOffset * rng;                 // [FIX-VERTPAN] shift price window up/down
-  const toY = v => PAD_T + chartH - ((v - loP - _priceShift) / rng) * chartH;
+  const _base = loP + _priceShift;
+  const _log = !!CFO.logScale && _base > 0;
+  const _f = v => _log ? Math.log(Math.max(v, _base * 0.01)) : v;
+  const _a = _f(_base), _span = _f(_base + rng) - _a;
+  const toY = v => PAD_T + chartH - ((_f(v) - _a) / _span) * chartH;
+  CFO._toY = toY;
+  CFO._fromY = y => { const u = _a + (PAD_T + chartH - y) / chartH * _span; return _log ? Math.exp(u) : u; };
 
   ctx.clearRect(0, 0, W, H);
 
@@ -25419,6 +25545,10 @@ function _drawCandlesGeneric(ctx, W, H, candles) {
     ctx.fillStyle = col;
     ctx.fillRect(x, bodyY, cw, bodyH);
   }
+
+  drawHiLoMarkers(ctx, candles, vStart, vStart + vis, i => PAD_L + (i - vStart) * slotW + cw / 2, toY, W - PAD_R, PAD_T, PAD_T + chartH);
+
+  cfoDrawShapes(ctx, candles, vStart, slotW, cw, W - PAD_R, toY);
 
   // ── Current price tag (สำหรับ candle ล่าสุด) ──
   const last = candles[total - 1];
@@ -34137,6 +34267,34 @@ function _drawEMAPanel(canvas, all, vs, vis) {
 }
 
 // ── Main render for a chart key ──
+function _drawKDJ(cv, all, vs, vis, padR) {
+  const box = cv.parentElement, W = box.clientWidth, H = box.clientHeight || 80, dpr = window.devicePixelRatio || 1;
+  if (W < 10) return null;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  let k = 50, d = 50;
+  const rows = all.map((c, i) => {
+    let hi = -Infinity, lo = Infinity;
+    for (let j = Math.max(0, i - 8); j <= i; j++) { hi = Math.max(hi, all[j].h); lo = Math.min(lo, all[j].l); }
+    const rsv = hi > lo ? (c.c - lo) / (hi - lo) * 100 : 50;
+    k = (2 * k + rsv) / 3; d = (2 * d + k) / 3;
+    return [k, d, 3 * k - 2 * d];
+  });
+  const from = Math.max(0, vs), to = Math.min(all.length, vs + vis), seen = rows.slice(from, to).flat();
+  if (!seen.length) return null;
+  const min = Math.min(0, ...seen), max = Math.max(100, ...seen), slot = (W - padR - 2) / vis;
+  ['#f0b90b', '#e040fb', '#26c6da'].forEach((col, n) => {
+    g.beginPath(); g.strokeStyle = col; g.lineWidth = 1;
+    for (let i = from; i < to; i++) {
+      const x = 2 + (i - vs + 0.5) * slot, y = 3 + (max - rows[i][n]) / (max - min) * (H - 6);
+      i === from ? g.moveTo(x, y) : g.lineTo(x, y);
+    }
+    g.stroke();
+  });
+  const l = rows[to - 1];
+  return 'K ' + l[0].toFixed(1) + '  D ' + l[1].toFixed(1) + '  J ' + l[2].toFixed(1);
+}
+
 function _indRender(key) {
   const ids = _indIds(key);
   const type = _indState[key];
@@ -34148,6 +34306,8 @@ function _indRender(key) {
   if (ids.btnMACD) ids.btnMACD.classList.toggle('active', type === 'MACD');
   if (ids.btnBB)   ids.btnBB.classList.toggle('active',   type === 'BB');
   if (ids.btnEMA)  ids.btnEMA.classList.toggle('active',  type === 'EMA');
+
+  document.getElementById(key + 'IndBtnKDJ')?.classList.toggle('active', type === 'KDJ');
 
   if (!type) {
     // Hide panel
@@ -34163,7 +34323,11 @@ function _indRender(key) {
   if (!all || all.length < 30) return;
   const { vs, vis } = _indViewport(key);
 
-  if (type === 'RSI') {
+  if (type === 'KDJ') {
+    if (ids.label) ids.label.textContent = 'KDJ(9,3,3)';
+    const r = _drawKDJ(ids.canvas, all, vs, vis, key === 'cfo' ? 58 : 64);
+    if (ids.val && r) { ids.val.textContent = r; ids.val.style.color = '#848e9c'; }
+  } else if (type === 'RSI') {
     if (ids.label) ids.label.textContent = 'RSI(14)';
     const val = _drawRSI(ids.canvas, all, vs, vis);
     if (ids.val && val !== null) {
@@ -50891,7 +51055,7 @@ function futdIndToggle(ind) {
 }
 
 async function futdChartLoad() {
-  const intervals = { '1s':3000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000 };
+  const intervals = { '1s':3000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000,'1D':86400000,'1W':604800000 };
   const ms = intervals[FUTD.chart.tf] || 300000;
   // [v2.69-CHART-STALE] snapshot coin ณ เวลาเริ่ม fetch — ใช้ guard ป้องกัน stale response
   // (user เปลี่ยนเหรียญระหว่าง fetch → async เดิมเสร็จแล้ว coin เปลี่ยนไปแล้ว → ทิ้งผลทันที)
@@ -51725,7 +51889,7 @@ function futdUpdateCandleCountdown() {
   // ไม่ใช้ lastCandle.t ซึ่งทำให้ countdown หยุดเดินข้ามแท่ง
   const el = document.getElementById('futdCandleCountdown');
   if (!el) return;
-  const tfMs = { '1s':1000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000 }[FUTD.chart.tf] || 300000;
+  const tfMs = { '1s':1000,'1m':60000,'3m':180000,'5m':300000,'15m':900000,'30m':1800000,'1h':3600000,'2h':7200000,'4h':14400000,'1D':86400000,'1W':604800000 }[FUTD.chart.tf] || 300000;
   if (typeof _barCloseTime === 'function' && typeof _fmtCountdown === 'function') {
     // ใช้ logic เหมือน Contract tab startFutCountdown → _updateCountdownEl
     const closeTime = _barCloseTime(tfMs);

@@ -56376,5 +56376,27 @@ render();
   });
 })();
 </script>
+<!-- [v1.0-APP-BTN] ปุ่มติดตั้งแอป → download.html (ซ่อนในแอป / เปิดจากหน้าจอโฮม / iOS ใช้แถบแนะนำ) -->
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var standalone = window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+  if (/TCCTraderApp/.test(ua) || window.TCCAndroid || isIOS || standalone) return;
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:999980;display:flex;align-items:center;border-radius:999px;background:#f0b90b;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+  var a = document.createElement('a');
+  a.href = /\bLine\//i.test(ua) ? 'download.html?openExternalBrowser=1' : 'download.html';
+  a.textContent = '📲 ติดตั้งแอป';
+  a.style.cssText = 'padding:11px 6px 11px 16px;color:#161616;font-weight:700;font-size:13px;text-decoration:none';
+  var x = document.createElement('button');
+  x.textContent = '✕';
+  x.setAttribute('aria-label', 'Hide');
+  x.style.cssText = 'background:none;border:0;color:#161616;padding:11px 14px 11px 8px;cursor:pointer';
+  x.onclick = function () { box.remove(); };
+  box.appendChild(a); box.appendChild(x);
+  document.body.appendChild(box);
+})();
+</script>
 </body>
 </html>

@@ -56889,5 +56889,143 @@ render();
   document.body.appendChild(box);
 })();
 </script>
+<!-- [v5-FIAT] แสดงยอดเป็นสกุลท้องถิ่นตามภาษา หรือ USDT — แปลงเฉพาะการแสดงผล ตัวเลข USDT เดิมใน DOM ไม่ถูกแก้ (ซ่อนไว้แล้วแสดงสำเนา) -->
+<style>
+.fx-hide{display:none!important}
+.fx-pick{cursor:pointer;user-select:none}
+.fx-arrow{font-size:11px;color:var(--t2);margin-left:4px}
+#fxMenu{position:fixed;z-index:9000;min-width:200px;background:#1e2026;border:1px solid #3a3b45;border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#eaecef;font-size:13px}
+#fxMenu button{display:flex;justify-content:space-between;width:100%;gap:16px;background:none;border:0;border-radius:6px;padding:10px;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#fxMenu button.active{color:#f0b90b;background:#2b2f36}
+#fxMenu div{font-size:10px;color:#848e9c;padding:6px 10px 2px}
+</style>
+<script>
+(function () {
+  const CUR = { th: 'THB', zh: 'CNY', vi: 'VND', kh: 'KHR', mm: 'MMK', la: 'LAK', ms: 'MYR', id: 'IDR', en: 'USD' };
+  const NO_DEC = { VND: 1, IDR: 1, KHR: 1, MMK: 1, LAK: 1 };
+  const MODE_KEY = 'tcc_fiat_mode', RATE_KEY = 'tcc_fiat_rates';
+  const $ = id => document.getElementById(id);
+  let mode = 'usdt', data = null;
+  try { mode = localStorage.getItem(MODE_KEY) === 'local' ? 'local' : 'usdt'; } catch (e) {}
+  try { data = JSON.parse(localStorage.getItem(RATE_KEY) || 'null'); } catch (e) {}
+
+  const local = () => CUR[(window.tccGetLang && window.tccGetLang()) || 'th'] || 'USD';
+  const rate = () => data && data.rates && Number(data.rates[local()]);
+  const active = () => mode === 'local' && rate() > 0;          // ไม่มีเรต → แสดง USDT ตามเดิม
+  const code = () => active() ? local() : 'USDT';
+  const fmt = (n, c) => n.toLocaleString('en', { minimumFractionDigits: NO_DEC[c] ? 0 : 2, maximumFractionDigits: NO_DEC[c] ? 0 : 2 });
+  const conv = (sign, s) => '≈ ' + sign + fmt(parseFloat(s.replace(/,/g, '')) * rate(), local());
+  const NUM = /\d[\d,]*(?:\.\d+)?/;
+
+  // kind: main = ยอดใหญ่ · sub = บรรทัด ≈ · pnl = "+x USDT (+y%)" · wallet = ยอดไม่มีหน่วย
+  const VIEW = {
+    main:   t => t.replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)/, (m, g, n) => conv(g, n)),
+    sub:    t => t.replace(/≈\s*\$?\s*/, '≈ ').replace(NUM, n => n + ' USDT'),
+    pnl:    t => t.replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)\s*USDT/g, (m, g, n) => conv(g, n) + ' ' + local()),
+    wallet: t => t.replace(/([+\-−]?)(\d[\d,]*(?:\.\d+)?)/, (m, g, n) => conv(g, n) + ' ' + local())
+  };
+  const items = [];
+
+  function paint(it) {
+    const { src, view, kind } = it, on = active();
+    if (src.classList.contains('fx-hide') !== on) src.classList.toggle('fx-hide', on);
+    view.className = src.className.replace(/\bfx-hide\b/g, '').trim();
+    view.classList.toggle('fx-hide', !on);
+    view.style.cssText = src.style.cssText;
+    if (!on) return;
+    view.textContent = VIEW[kind](src.textContent);
+    if (kind === 'main') view.style.fontSize = view.textContent.length > 15 ? '24px' : '';   // สกุลหลักพันล้าน (VND/IDR/LAK) ไม่ให้ล้น
+  }
+
+  function paintUnits() {
+    document.querySelectorAll('[data-fx-unit]').forEach(el => { el.textContent = code(); });
+  }
+  function paintAll() { paintUnits(); items.forEach(paint); }
+
+  function watch(el, kind) {
+    if (!el) return;
+    const view = document.createElement(el.tagName);
+    el.after(view);
+    const it = { src: el, view, kind };
+    items.push(it);
+    new MutationObserver(() => paint(it)).observe(el, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+
+  function makePicker(el) { el.classList.add('fx-pick'); el.dataset.fxPick = '1'; el.title = 'Currency'; }
+  function addUnit(unit) {
+    if (!unit) return;
+    unit.dataset.fxUnit = '1';
+    makePicker(unit);
+    let arrow = unit.nextElementSibling;
+    if (!arrow || !arrow.classList.contains('ast-arrow')) {
+      arrow = document.createElement('span'); arrow.className = 'fx-arrow'; arrow.textContent = '▼'; unit.after(arrow);
+    }
+    makePicker(arrow);
+  }
+
+  function closeMenu() { const m = $('fxMenu'); if (m) m.remove(); }
+  function openMenu(anchor) {
+    closeMenu();
+    const m = document.createElement('div'); m.id = 'fxMenu';
+    const opts = [['usdt', 'USDT'], ['local', local()]];
+    m.innerHTML = opts.map(([k, c]) => '<button type="button" data-fx-mode="' + k + '" class="' + ((k === 'local') === active() ? 'active' : '') + '"><span>' + c + '</span><span>' +
+      (k === 'usdt' ? '' : rate() ? '1 = ' + fmt(rate(), local()) : '—') + '</span></button>').join('') +
+      '<div>' + (rate() ? '≈ Reference rate ' + new Date(data.t).toLocaleDateString('en-GB') + ' · 1 USDT = 1 USD' : 'Exchange rate unavailable') + '</div>';
+    document.body.appendChild(m);
+    const r = anchor.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+    m.style.top = Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8) + 'px';
+  }
+
+  async function loadRates() {
+    if (data && Date.now() - data.t < 6 * 3600e3) return;
+    try {
+      const j = await (await fetch('https://open.er-api.com/v6/latest/USD')).json();
+      if (!j || !j.rates || !j.rates.THB) return;
+      data = { t: Date.now(), rates: j.rates };
+      try { localStorage.setItem(RATE_KEY, JSON.stringify(data)); } catch (e) {}
+      paintAll();
+    } catch (e) { console.warn('[fx] rate load failed:', e && e.message); }   // ใช้เรตล่าสุดที่เก็บไว้
+  }
+
+  function init() {
+    // Home: ป้าย "Est. Total Value (USDT)"
+    const lbl = document.querySelector('.hm-est-lbl');
+    const tn = lbl && [...lbl.childNodes].find(n => n.nodeType === 3 && n.textContent.includes('(USDT)'));
+    if (tn) {
+      const unit = document.createElement('span'); unit.textContent = 'USDT';
+      const [a, b] = tn.textContent.split('USDT');
+      tn.textContent = a; tn.after(unit, document.createTextNode(b.trimEnd() + ' '));
+      addUnit(unit);
+    }
+    ['#astTotalVal + .ast-unit', '#spotTotalVal + .ast-unit', '#aft-margin-bal + .unit', '#aftd-margin-bal + .unit',
+     '#earnTotalBal + .earn-total-unit', '#commTotalVal + .unit'].forEach(q => addUnit(document.querySelector(q)));
+
+    ['hm-total', 'astTotalVal', 'spotTotalVal', 'aft-margin-bal', 'aftd-margin-bal', 'earnTotalBal', 'commTotalVal'].forEach(id => watch($(id), 'main'));
+    ['hm-usd', 'spotTotalUsd', 'aft-margin-usd', 'aftd-margin-usd', 'commTotalUsd', 'commWalletUsd'].forEach(id => watch($(id), 'sub'));
+    const ov = $('astTotalUsd'); if (ov) watch(ov.parentElement, 'sub');
+    ['hm-pnl', 'astPnlVal', 'spotPnlRow', 'aft-today-pnl', 'aftd-today-pnl'].forEach(id => watch($(id), 'pnl'));
+    watch($('commWalletBal'), 'wallet');
+
+    // ดักที่ window ช่วง capture เพื่อไม่ให้ onclick ของการ์ดแม่ทำงานตอนกดเลือกสกุล
+    window.addEventListener('click', e => {
+      const opt = e.target.closest('[data-fx-mode]');
+      const pick = e.target.closest('[data-fx-pick]');
+      if (opt) {
+        mode = opt.dataset.fxMode;
+        try { localStorage.setItem(MODE_KEY, mode); } catch (err) {}
+        closeMenu(); paintAll(); loadRates();
+      } else if (pick) { openMenu(pick); loadRates(); }
+      else { closeMenu(); return; }
+      e.stopPropagation(); e.preventDefault();
+    }, true);
+    // ปิดเมื่อผู้ใช้เลื่อนเอง (ไม่ใช้ event scroll เพราะแถบที่เลื่อนอัตโนมัติจะปิดเมนูเอง)
+    ['wheel', 'touchmove'].forEach(ev => window.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest('#fxMenu')) closeMenu(); }, { capture: true, passive: true }));
+    window.addEventListener('tcc_lang_changed', () => { closeMenu(); paintAll(); });
+    paintAll(); loadRates();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>

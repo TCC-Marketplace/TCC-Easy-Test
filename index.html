@@ -29926,7 +29926,7 @@ function openContractPnlCard(contractId) {
   scGenQR('sccQr', SHARE_PROFILE.refUrl);
 
   _scCurrentTab = 'contract';
-  scSwitchTab('contract');
+  scSwitchTab('contract', true);
   document.getElementById('shareCardOverlay').classList.add('active');
 }
 
@@ -31532,7 +31532,9 @@ function scGenQR(containerId, url) {
 
 /* ── Tab switcher ── */
 let _scCurrentTab = 'trade';
-function scSwitchTab(tab) {
+let _scEntry = 'pnl';   // [v5-PNL-TABS] การ์ดที่เปิดเข้ามา (มีข้อมูล) — แสดงแค่การ์ดนี้ + PNL
+function scSwitchTab(tab, isOpen) {
+  if (isOpen) _scEntry = tab;
   _scCurrentTab = tab;
   ['trade','pnl','contract'].forEach(t => {
     const el = document.getElementById('scTab-' + t);
@@ -31544,7 +31546,11 @@ function scSwitchTab(tab) {
   if (cc) cc.style.display = tab === 'contract' ? '' : 'none';
   // [v4.14-DIRECT-SHARE] แท็บ "Contract" เป็นการ์ดสรุปสัญญา Earn — ไม่เกี่ยวกับ Direct → ซ่อนเมื่ออยู่โหมด Direct
   const ctTab = document.getElementById('scTab-contract');
-  if (ctTab) ctTab.style.display = (_shareCtx === 'direct' && tab !== 'contract') ? 'none' : '';
+  if (ctTab) ctTab.style.display = _scEntry === 'contract' ? '' : 'none';
+  const trTab = document.getElementById('scTab-trade');
+  if (trTab) trTab.style.display = _scEntry === 'trade' ? '' : 'none';
+  const tabBar = document.querySelector('#shareCardOverlay .sc-tab-bar');
+  if (tabBar) tabBar.style.display = _scEntry === 'pnl' ? 'none' : '';
   const pnlOpts = document.getElementById('scPnlOpts');   // [v5-PNL-SHARE-RANGE]
   if (pnlOpts) pnlOpts.style.display = tab === 'pnl' ? '' : 'none';
   if (tab === 'pnl') setTimeout(_scPnlLoad, 80);
@@ -31627,7 +31633,7 @@ function openShareCard(posId) {
   _scFillPnlCardDefaults();
 
   _scCurrentTab = 'trade';
-  scSwitchTab('trade');
+  scSwitchTab('trade', true);
   document.getElementById('shareCardOverlay').classList.add('active');
 }
 
@@ -31700,7 +31706,7 @@ function _fillAndOpenShareCard(p, ctx) {
 
   _scFillPnlCardDefaults();
   _scCurrentTab = 'trade';
-  scSwitchTab('trade');
+  scSwitchTab('trade', true);
   document.getElementById('shareCardOverlay').classList.add('active');
 }
 
@@ -31761,7 +31767,7 @@ async function openDirectShareCard(posId) {
 
   _scFillPnlCardDefaults();
   _scCurrentTab = 'trade';
-  scSwitchTab('trade');
+  scSwitchTab('trade', true);
   document.getElementById('shareCardOverlay').classList.add('active');
 }
 
@@ -31798,7 +31804,7 @@ const _scPnlShow = { usd: true, wr: true };
 function openPnlShareCard(mode, range) {
   _shareCtx = (mode === 'direct') ? 'direct' : 'contract';
   _scPnlRange = range || '1y';
-  scSwitchTab('pnl');
+  scSwitchTab('pnl', true);
   document.getElementById('shareCardOverlay').classList.add('active');
 }
 
@@ -52948,18 +52954,22 @@ function futdUpdateCandleCountdown() {
       const pk = _fpnlPick(fs);
       const startMs = _fpnlRangeStartMs();
       const hist = (typeof HIST === 'undefined') ? [] : ((mode === 'direct' ? HIST.futdTransactionHistory : HIST.transactionHistory) || []);
-      const txs = pk ? pk.detail : hist.filter(t => (t.ts || 0) >= startMs);
-      const vals = txs
-        .filter(t => /pnl/i.test(t.type || '') && (t.symbol || t.sym || '') !== 'Earn')
-        .map(t => parseFloat(String(t.amount || '0').replace(/[+,]/g, '')) || 0);
+      // [v5-PNL-WINRATE] GAS detail = รายการ Realized PNL ล้วน (type 'PERP'/'LIQ') ไม่ต้องกรอง type ซ้ำ ; กรองเฉพาะ HIST สำรอง
+      const types = mode === 'direct' ? ['Futures Direct PNL', 'Futures Direct Liquidation'] : ['Realized PNL', 'Contract PNL'];
+      const txs = pk ? pk.detail : hist.filter(t => (t.ts || 0) >= startMs && types.includes(t.type) && t.symbol !== 'Earn');
+      const vals = txs.map(t => parseFloat(String(t.amount || '0').replace(/[+,]/g, '')) || 0);
+      const st = (pk && fs.stat_ranges[range]) || null;
+      const exact = !!st && st.wins != null;   // GAS เวอร์ชันใหม่นับ wins จากทุกรายการ (ไม่ติดเพดาน detail 200)
+      const wins = exact ? st.wins : vals.filter(v => v > 0).length;
+      const total = exact ? st.count : vals.length;
       const days = d.series.days;
       return {
         usd: d.cumPnl.val,
         pct: d.marginBal > 0 ? d.cumPnl.val / d.marginBal * 100 : null,
-        winRate: vals.length ? vals.filter(v => v > 0).length / vals.length * 100 : null,
+        winRate: total ? wins / total * 100 : null,
         period: days[0] + ' - ' + days[days.length - 1],
         chart: [0].concat(d.series.cum),
-        partial: !pk || (!!fs.has_more && range === '1y')
+        partial: !st || (!exact && st.count > vals.length)
       };
     } finally {
       _fpnlRange = prev;

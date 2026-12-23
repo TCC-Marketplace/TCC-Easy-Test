@@ -3969,7 +3969,30 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
 .scp-opt{flex:1;padding:9px 6px;border-radius:8px;border:1.5px solid #3a3b45;background:#1e2026;color:#9395a8;font-size:12px;font-weight:600;cursor:pointer}
 .scp-opt.active{border-color:#f0b90b;color:#f0b90b}
 .scp-tog.active::after{content:' ✓'}
-#scpNote{font-size:11px;color:#f0b90b;text-align:center;min-height:14px}
+/* [v5-PNL-MONTH] */
+#scCalCard{background:#0d0e1a;color:#e4e5f0}
+.scm-body{padding:22px 20px 16px}
+.scm-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.scm-title{font-size:19px;font-weight:800}
+.scm-month{font-size:13px;font-weight:700;color:#f0b90b}
+.scm-lbl{font-size:11px;color:#9395a8}
+.scm-net{font-size:40px;font-weight:800;line-height:1.2}
+.scm-bar{display:flex;gap:3px;height:6px;margin:10px 0 8px;background:#1b1c2a;border-radius:3px;overflow:hidden}
+.scm-bar i{display:block;height:100%}
+#scmBarWin{background:#0ecb81}#scmBarLoss{background:#f6465d}
+.scm-sum{display:flex;justify-content:space-between;font-size:11px;color:#9395a8}
+.scm-sum b{display:block;font-size:16px}
+.scm-r{text-align:right}
+.scm-g{color:#0ecb81}.scm-d{color:#f6465d}
+.scm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:16px}
+.scm-dow{font-size:10px;color:#6b6d80;text-align:center}
+.scm-day{height:42px;border-radius:6px;background:#141522;text-align:center;font-size:10px;line-height:14px;color:#6b6d80;padding-top:6px}
+.scm-day.win{background:#0f3a2d;color:#cfeee0}
+.scm-day.loss{background:#45202b;color:#f6d3d8}
+.scm-day b{display:block;font-size:10px;white-space:nowrap}
+.scm-day.win b{color:#2ee59d}.scm-day.loss b{color:#ff6b7d}
+.scm-empty{visibility:hidden}
+#scmNote,#scpNote{font-size:11px;color:#f0b90b;text-align:center;min-height:14px}
 .sc-close-btn{
   position:fixed;top:14px;right:14px;z-index:10001;
   background:rgba(30,30,30,.85);border:1.5px solid rgba(255,255,255,.25);
@@ -31330,6 +31353,11 @@ function tccFallbackSVG(){
       <div id="scpNote"></div>
     </div>
 
+    <div id="scCalOpts" style="display:none">
+      <div class="scp-opt-row"><button type="button" class="scp-opt scp-tog" id="scmOptUsd" onclick="scCalToggleUsd()">แสดงยอด USD</button></div>
+      <div id="scmNote"></div>
+    </div>
+
     <!-- TRADE CARD -->
     <div id="scTradeCard" class="sc-card-wrap">
       <div class="sct-body">
@@ -31409,6 +31437,31 @@ function tccFallbackSVG(){
             <div class="sct-ref-code" id="scpRefCode">—</div>
           </div>
           <div class="sct-qr-wrap" id="scpQr"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [v5-PNL-MONTH] การ์ดสรุปรายเดือน + ปฏิทิน -->
+    <div id="scCalCard" class="sc-card-wrap" style="display:none">
+      <div class="scm-body">
+        <div class="scm-head"><div class="scm-title">My Futures PnL</div><div class="scm-month" id="scmMonth">—</div></div>
+        <div class="scm-lbl" id="scmHeroLbl">Net profit/loss (USD)</div>
+        <div class="scm-net" id="scmNet">—</div>
+        <div class="scm-bar"><i id="scmBarWin"></i><i id="scmBarLoss"></i></div>
+        <div class="scm-sum">
+          <div><span id="scmWinDays">—</span><b class="scm-g" id="scmProfit">—</b></div>
+          <div class="scm-r"><span id="scmLossDays">—</span><b class="scm-d" id="scmLoss">—</b></div>
+        </div>
+        <div class="scm-grid" id="scmGrid"></div>
+      </div>
+      <div class="scp-footer">
+        <div class="sct-brand"><div>
+          <div class="sct-brand-name" id="scmBrandName">TRADER CAFE CLUB</div>
+          <div class="sct-brand-sub" id="scmBrandSub"></div>
+        </div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="sct-ref"><div class="sct-ref-lbl">Referral Code</div><div class="sct-ref-code" id="scmRefCode">—</div></div>
+          <div class="sct-qr-wrap" id="scmQr"></div>
         </div>
       </div>
     </div>
@@ -31550,10 +31603,11 @@ function scSwitchTab(tab, isOpen) {
   const trTab = document.getElementById('scTab-trade');
   if (trTab) trTab.style.display = _scEntry === 'trade' ? '' : 'none';
   const tabBar = document.querySelector('#shareCardOverlay .sc-tab-bar');
-  if (tabBar) tabBar.style.display = _scEntry === 'pnl' ? 'none' : '';
+  if (tabBar) tabBar.style.display = (_scEntry === 'pnl' || _scEntry === 'cal') ? 'none' : '';
   const pnlOpts = document.getElementById('scPnlOpts');   // [v5-PNL-SHARE-RANGE]
   if (pnlOpts) pnlOpts.style.display = tab === 'pnl' ? '' : 'none';
   if (tab === 'pnl') setTimeout(_scPnlLoad, 80);
+  ['scCalCard', 'scCalOpts'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = tab === 'cal' ? '' : 'none'; });
   if (tab === 'contract') setTimeout(scDrawContractChart, 80);
 }
 
@@ -31795,6 +31849,75 @@ function openFutdLiqShareCard(posId) {
   }, 'direct');
   const lbl = document.getElementById('sctPriceLbl');
   if (lbl) lbl.textContent = 'Liq. Price';
+}
+
+/* ── [v5-PNL-MONTH] การ์ดรายเดือน ── */
+let _scCal = null, _scCalSeq = 0, _scCalLoading = false, _scCalShowUsd = true;
+function _scCardId() { return { trade: 'scTradeCard', contract: 'scContractCard', cal: 'scCalCard' }[_scCurrentTab] || 'scPnlCard'; }
+
+function openMonthShareCard(mode, year, mon) {
+  _shareCtx = mode === 'direct' ? 'direct' : 'contract';
+  _scCal = { mode: _shareCtx, year, mon, days: null };
+  scSwitchTab('cal', true);
+  document.getElementById('shareCardOverlay').classList.add('active');
+  _scCalLoad();
+}
+
+function scCalToggleUsd() { _scCalShowUsd = !_scCalShowUsd; _scCalRender(); }
+
+async function _scCalLoad() {
+  const seq = ++_scCalSeq, c = _scCal, note = document.getElementById('scmNote');
+  _scCalLoading = true;
+  note.textContent = '⏳';
+  _scCalRender();
+  let e = null;
+  try { e = await fdpLoadMonth(c.mode, c.year, c.mon); } catch (err) {}
+  const stale = !e;
+  if (stale) e = fdpGetMonth(c.mode, c.year, c.mon);
+  if (seq !== _scCalSeq) return;
+  if (!e) { note.textContent = '⚠️ โหลดข้อมูลไม่สำเร็จ'; return; }
+  c.days = e.days;
+  note.textContent = stale ? '⚠️ แสดงข้อมูลที่บันทึกไว้ล่าสุด' : '';
+  _scCalRender();
+  _scCalLoading = false;
+}
+
+function _scCalRender() {
+  const c = _scCal, $ = id => document.getElementById(id);
+  const f = v => Math.abs(v).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const short = v => (v < 0 ? '-' : '+') + (Math.abs(v) >= 10000 ? (Math.abs(v) / 1000).toFixed(1) + 'k' : Math.abs(v) >= 1000 ? Math.abs(v).toFixed(0) : f(v));
+  const days = c.days || {};
+  const vals = Object.values(days).map(Number).filter(v => Math.abs(v) >= 0.005);
+  const profit = vals.filter(v => v > 0).reduce((a, b) => a + b, 0);
+  const loss = -vals.filter(v => v < 0).reduce((a, b) => a + b, 0);
+  const net = profit - loss, wd = vals.filter(v => v > 0).length, ld = vals.length - wd, show = _scCalShowUsd, ok = !!c.days;
+
+  $('scmMonth').textContent = new Date(c.year, c.mon - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+  $('scmHeroLbl').textContent = show ? 'Net profit/loss (USD)' : 'Profitable days';
+  $('scmNet').textContent = !ok ? '—' : show ? (net < 0 ? '-' : '+') + f(net) : wd + ' / ' + vals.length;
+  $('scmNet').className = 'scm-net ' + (net < 0 ? 'scm-d' : 'scm-g');
+  $('scmBarWin').style.width = (profit + loss ? profit / (profit + loss) * 100 : 0) + '%';
+  $('scmBarLoss').style.width = (profit + loss ? loss / (profit + loss) * 100 : 0) + '%';
+  $('scmWinDays').textContent = wd + ' profit day' + (wd === 1 ? '' : 's');
+  $('scmLossDays').textContent = ld + ' loss day' + (ld === 1 ? '' : 's');
+  $('scmProfit').textContent = show ? '+' + f(profit) : '';
+  $('scmLoss').textContent = show ? '-' + f(loss) : '';
+
+  let html = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => '<div class="scm-dow">' + d + '</div>').join('');
+  html += '<div class="scm-empty"></div>'.repeat(new Date(c.year, c.mon - 1, 1).getDay());
+  for (let d = 1, n = new Date(c.year, c.mon, 0).getDate(); d <= n; d++) {
+    const v = Number(days[d]) || 0, has = Math.abs(v) >= 0.005;
+    html += '<div class="scm-day' + (has ? (v > 0 ? ' win' : ' loss') : '') + '">' + d + (has && show ? '<b>' + short(v) + '</b>' : '') + '</div>';
+  }
+  $('scmGrid').innerHTML = html;
+
+  const btn = $('scmOptUsd');
+  btn.classList.toggle('active', show);
+  btn.setAttribute('aria-pressed', show);
+  $('scmBrandName').textContent = SHARE_PROFILE.brandName;
+  $('scmBrandSub').textContent = _shareBrandSub();
+  $('scmRefCode').textContent = SHARE_PROFILE.refCode;
+  scGenQR('scmQr', SHARE_PROFILE.refUrl);
 }
 
 /* ── Open PNL Share Card (standalone) ── [v5-PNL-SHARE-RANGE] */
@@ -32043,6 +32166,7 @@ async function _scCapture(card) {
     'scTradeCard':    '#0a0a12',
     'scPnlCard':      '#0d0e1a',
     'scContractCard': '#0a0a14',
+    'scCalCard':      '#0d0e1a',
   };
   const cardBg = bgMap[card.id] || '#0d0e1a';
 
@@ -32055,7 +32179,8 @@ async function _scCapture(card) {
 
   // Force ขนาดมาตรฐาน
   card.style.width      = SC_CARD_W + 'px';
-  card.style.minHeight  = SC_CARD_H + 'px';
+  const autoH = card.id === 'scCalCard';   // [v5-PNL-MONTH] สูงตามจำนวนสัปดาห์
+  card.style.minHeight  = autoH ? '0' : SC_CARD_H + 'px';
   card.style.maxWidth   = SC_CARD_W + 'px';
   card.style.flex       = 'none';
   card.style.borderRadius = '20px';
@@ -32068,7 +32193,7 @@ async function _scCapture(card) {
     cvs = await html2canvas(card, {
       scale: 3,
       width: SC_CARD_W,
-      height: SC_CARD_H,
+      height: autoH ? card.offsetHeight : SC_CARD_H,
       useCORS: true,
       allowTaint: true,
       backgroundColor: cardBg,
@@ -32304,7 +32429,8 @@ function _scLineOverlayDownload() {
 /* ── Download ── */
 async function scDownload() {
   if (_scCurrentTab === 'pnl' && _scPnlLoading) return;   // [v5-PNL-SHARE-RANGE] ยังโหลดตัวเลขไม่เสร็จ
-  const cardId = _scCurrentTab === 'trade' ? 'scTradeCard' : _scCurrentTab === 'contract' ? 'scContractCard' : 'scPnlCard';
+  if (_scCurrentTab === 'cal' && _scCalLoading) return;
+  const cardId = _scCardId();
   const card   = document.getElementById(cardId);
   if (!card || typeof html2canvas === 'undefined') {
     _scShowActionBar(tccT('sys_html2canvas_not_ready'), 'error'); return;
@@ -32341,7 +32467,8 @@ async function scDownload() {
 /* ── Native Share / Clipboard ── */
 async function scShareNative() {
   if (_scCurrentTab === 'pnl' && _scPnlLoading) return;   // [v5-PNL-SHARE-RANGE] ยังโหลดตัวเลขไม่เสร็จ
-  const cardId = _scCurrentTab === 'trade' ? 'scTradeCard' : _scCurrentTab === 'contract' ? 'scContractCard' : 'scPnlCard';
+  if (_scCurrentTab === 'cal' && _scCalLoading) return;
+  const cardId = _scCardId();
   const card   = document.getElementById(cardId);
   if (!card || typeof html2canvas === 'undefined') {
     _scShowActionBar(tccT('sys_unavailable'), 'error'); return;
@@ -52270,7 +52397,10 @@ function futdUpdateCandleCountdown() {
             <button class="fpnl-cal-nav-btn" id="fpnl-cal-next">&#9654;</button>
           </div>
           <div style="display:flex;gap:8px;color:var(--fpnl-dim);cursor:pointer">
-            <span>&#9776;</span><span>&#128197;</span>
+            <span onclick="shareFuturesPnlMonth()" title="Share month" style="color:#f0b90b;display:flex;align-items:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+      </span>
+      <span>&#9776;</span><span>&#128197;</span>
           </div>
         </div>
         <div class="fpnl-cal-grid" id="fpnl-cal-grid">
@@ -52976,6 +53106,7 @@ function futdUpdateCandleCountdown() {
     }
   };
 
+  window.shareFuturesPnlMonth = function () { openMonthShareCard(_fpnlMode, _fpnlCalYear, _fpnlCalMon); };
   window.shareFuturesPnlPanel = function () { openPnlShareCard(_fpnlMode, _fpnlRange); };
 
   window.openFuturesPnlPanel = function (mode) {

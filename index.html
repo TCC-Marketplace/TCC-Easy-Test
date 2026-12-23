@@ -3962,6 +3962,14 @@ body{background:var(--bg);color:var(--t1);font-family:var(--sans);font-size:13px
   -webkit-overflow-scrolling:touch;
 }
 #shareCardOverlay.active{display:flex}
+/* [v5-PNL-SHARE-RANGE] */
+#shareCardOverlay{justify-content:safe center}
+#scPnlOpts{width:100%;max-width:360px;flex-shrink:0}
+.scp-opt-row{display:flex;gap:8px;margin-bottom:8px}
+.scp-opt{flex:1;padding:9px 6px;border-radius:8px;border:1.5px solid #3a3b45;background:#1e2026;color:#9395a8;font-size:12px;font-weight:600;cursor:pointer}
+.scp-opt.active{border-color:#f0b90b;color:#f0b90b}
+.scp-tog.active::after{content:' ✓'}
+#scpNote{font-size:11px;color:#f0b90b;text-align:center;min-height:14px}
 .sc-close-btn{
   position:fixed;top:14px;right:14px;z-index:10001;
   background:rgba(30,30,30,.85);border:1.5px solid rgba(255,255,255,.25);
@@ -29807,78 +29815,9 @@ function _aftStatusTh(status) {
   return { active: tccT('js_0064'), frozen: tccT('js_0063'), expired: tccT('js_0062') }[status] || status || '—';
 }
 
-// ── Share My Futures PnL (from Assets Futures tab header) ──
-function _aftOpenPnlShare() {
-  _shareCtx = 'contract'; // [v4.13-LABEL]
-  // คำนวณ cumulative PNL จาก HIST
-  let totalPnl = 0, wins = 0, total = 0;
-  const chartData = [];
-  if (typeof HIST !== 'undefined' && HIST.positionHistory) {
-    let running = 0;
-    HIST.positionHistory.forEach(h => {
-      const pnl = parseFloat(h.realizedPnl || 0);
-      totalPnl += pnl;
-      running += pnl;
-      chartData.push(running);
-      total++;
-      if (pnl > 0) wins++;
-    });
-  }
-  // หา wallet balance รวมทุกสัญญา
-  const walletBal = (typeof earnContracts !== 'undefined')
-    ? earnContracts.reduce((s,c) => s + (c.stakedAmount || 0), 0) : 1000;
-  const pct = walletBal > 0 ? (totalPnl / walletBal * 100) : 0;
-  const winRate = total > 0 ? (wins / total * 100) : 0;
-
-  // หาช่วงวันที่
-  let period = '—';
-  if (typeof HIST !== 'undefined' && HIST.positionHistory && HIST.positionHistory.length > 0) {
-    const dates = HIST.positionHistory.map(h => h.opened || h.closed || '').filter(Boolean).sort();
-    if (dates.length > 0) {
-      const d1 = dates[0].substring(0,10);
-      const d2 = dates[dates.length-1].substring(0,10);
-      period = d1 + (d1 !== d2 ? ' - ' + d2 : '');
-    }
-  }
-
-  openPnlShareCard({ pct, usd: totalPnl, winRate: total > 0 ? winRate : null, period, chartData });
-}
-
-// ── Share PNL สำหรับ Futures-Direct (ใช้ HIST.futdPositionHistory) ──
-function _aftdOpenPnlShare() {
-  _shareCtx = 'direct'; // [v4.13-LABEL]
-  let totalPnl = 0, wins = 0, total = 0;
-  const chartData = [];
-  if (typeof HIST !== 'undefined' && HIST.futdPositionHistory) {
-    let running = 0;
-    HIST.futdPositionHistory.forEach(h => {
-      const pnl = parseFloat(h.realizedPnl || 0);
-      totalPnl += pnl;
-      running += pnl;
-      chartData.push(running);
-      total++;
-      if (pnl > 0) wins++;
-    });
-  }
-  // Wallet Balance ≈ futures_balance จาก FUTD.status (ถ้า sync แล้ว) หรือ fallback 1000
-  const walletBal = (typeof FUTD !== 'undefined' && FUTD.status && FUTD.status.futures_balance)
-    ? parseFloat(FUTD.status.futures_balance) || 1000 : 1000;
-  const pct = walletBal > 0 ? (totalPnl / walletBal * 100) : 0;
-  const winRate = total > 0 ? (wins / total * 100) : 0;
-
-  // หาช่วงวันที่
-  let period = '—';
-  if (typeof HIST !== 'undefined' && HIST.futdPositionHistory && HIST.futdPositionHistory.length > 0) {
-    const dates = HIST.futdPositionHistory.map(h => h.opened || h.closed || '').filter(Boolean).sort();
-    if (dates.length > 0) {
-      const d1 = dates[0].substring(0,10);
-      const d2 = dates[dates.length-1].substring(0,10);
-      period = d1 + (d1 !== d2 ? ' - ' + d2 : '');
-    }
-  }
-
-  openPnlShareCard({ pct, usd: totalPnl, winRate: total > 0 ? winRate : null, period, chartData });
-}
+// ── Share My Futures PnL — [v5-PNL-SHARE-RANGE] เลือกช่วงเวลาได้ · ข้อมูลชุดเดียวกับหน้า Futures PNL Analysis ──
+function _aftOpenPnlShare()  { openPnlShareCard('contract'); }
+function _aftdOpenPnlShare() { openPnlShareCard('direct'); }
 
 // ── Share PNL ของสัญญาเฉพาะ (จากปุ่ม share บน contract header) ──
 function _aftShareContract(contractId) {
@@ -31376,6 +31315,21 @@ function tccFallbackSVG(){
       <button class="sc-tab" id="scTab-contract" onclick="scSwitchTab('contract')">📋 Contract</button>
     </div>
 
+    <!-- [v5-PNL-SHARE-RANGE] ตัวเลือกของการ์ด PNL (อยู่นอกการ์ด จึงไม่ติดไปในภาพ) -->
+    <div id="scPnlOpts" style="display:none">
+      <div class="scp-opt-row">
+        <button type="button" class="scp-opt" data-scp-range="7d" onclick="scPnlSetRange('7d')">7D</button>
+        <button type="button" class="scp-opt" data-scp-range="1m" onclick="scPnlSetRange('1m')">1M</button>
+        <button type="button" class="scp-opt" data-scp-range="3m" onclick="scPnlSetRange('3m')">3M</button>
+        <button type="button" class="scp-opt" data-scp-range="1y" onclick="scPnlSetRange('1y')">1Y</button>
+      </div>
+      <div class="scp-opt-row">
+        <button type="button" class="scp-opt scp-tog" id="scpOpt-usd" onclick="scPnlToggle('usd')">Cumulative PNL (USD)</button>
+        <button type="button" class="scp-opt scp-tog" id="scpOpt-wr" onclick="scPnlToggle('wr')">Win Rate%</button>
+      </div>
+      <div id="scpNote"></div>
+    </div>
+
     <!-- TRADE CARD -->
     <div id="scTradeCard" class="sc-card-wrap">
       <div class="sct-body">
@@ -31432,11 +31386,11 @@ function tccFallbackSVG(){
         <div class="scp-pct neg" id="scpPct">0.00%</div>
         <div class="scp-chart-wrap"><canvas id="scpChartCanvas"></canvas></div>
         <div class="scp-stats">
-          <div>
-            <div class="scp-stat-lbl">Cumulative<br>PNL (USDT)</div>
+          <div id="scpUsdBox">
+            <div class="scp-stat-lbl">Cumulative<br>PNL (USD)</div>
             <div class="scp-stat-val neg" id="scpPnlUsd">0.00</div>
           </div>
-          <div>
+          <div id="scpWrBox">
             <div class="scp-stat-lbl">Win Rate</div>
             <div class="scp-stat-val neutral" id="scpWinRate">—%</div>
           </div>
@@ -31591,7 +31545,9 @@ function scSwitchTab(tab) {
   // [v4.14-DIRECT-SHARE] แท็บ "Contract" เป็นการ์ดสรุปสัญญา Earn — ไม่เกี่ยวกับ Direct → ซ่อนเมื่ออยู่โหมด Direct
   const ctTab = document.getElementById('scTab-contract');
   if (ctTab) ctTab.style.display = (_shareCtx === 'direct' && tab !== 'contract') ? 'none' : '';
-  if (tab === 'pnl') setTimeout(scDrawPnlChart, 80);
+  const pnlOpts = document.getElementById('scPnlOpts');   // [v5-PNL-SHARE-RANGE]
+  if (pnlOpts) pnlOpts.style.display = tab === 'pnl' ? '' : 'none';
+  if (tab === 'pnl') setTimeout(_scPnlLoad, 80);
   if (tab === 'contract') setTimeout(scDrawContractChart, 80);
 }
 
@@ -31614,7 +31570,7 @@ function scDrawPnlChart() {
     x: pad + (i / (data.length - 1)) * (W - pad * 2),
     y: (H - pad) - ((d - mn) / rng) * (H - pad * 2)
   }));
-  const isNeg = data[data.length - 1] <= data[0];
+  const isNeg = data[data.length - 1] < data[0];
   const lineColor = isNeg ? '#f6465d' : '#f0b90b';
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, isNeg ? 'rgba(246,70,93,.22)' : 'rgba(240,185,11,.22)');
@@ -31835,34 +31791,68 @@ function openFutdLiqShareCard(posId) {
   if (lbl) lbl.textContent = 'Liq. Price';
 }
 
-/* ── Open PNL Share Card (standalone) ── */
-function openPnlShareCard(opts) {
-  opts = opts || {};
-  _scPnlData = opts.chartData || [];
+/* ── Open PNL Share Card (standalone) ── [v5-PNL-SHARE-RANGE] */
+let _scPnlRange = '1y', _scPnlSeq = 0, _scPnlLoading = false;
+const _scPnlShow = { usd: true, wr: true };
 
-  const pct = (opts.pct != null) ? opts.pct : 0;
-  const usd = (opts.usd != null) ? opts.usd : 0;
-  const wr  = (opts.winRate != null) ? opts.winRate : null;
-  const period = opts.period || '—';
+function openPnlShareCard(mode, range) {
+  _shareCtx = (mode === 'direct') ? 'direct' : 'contract';
+  _scPnlRange = range || '1y';
+  scSwitchTab('pnl');
+  document.getElementById('shareCardOverlay').classList.add('active');
+}
 
+function scPnlSetRange(range) { _scPnlRange = range; _scPnlLoad(); }
+
+function scPnlToggle(key) { _scPnlShow[key] = !_scPnlShow[key]; _scPnlApplyOptions(); }
+
+function _scPnlApplyOptions() {
+  [['usd', 'scpUsdBox'], ['wr', 'scpWrBox']].forEach(([key, boxId]) => {
+    const box = document.getElementById(boxId);
+    if (box) box.style.display = _scPnlShow[key] ? '' : 'none';
+    const btn = document.getElementById('scpOpt-' + key);
+    if (btn) { btn.classList.toggle('active', _scPnlShow[key]); btn.setAttribute('aria-pressed', _scPnlShow[key]); }
+  });
+}
+
+function _scPnlFill(d) {
   const pctEl = document.getElementById('scpPct');
-  pctEl.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
-  pctEl.className   = 'scp-pct ' + (pct >= 0 ? 'pos' : 'neg');
-
   const usdEl = document.getElementById('scpPnlUsd');
-  usdEl.textContent = (usd >= 0 ? '+' : '') + fmtM(usd);
-  usdEl.className   = 'scp-stat-val ' + (usd >= 0 ? 'pos' : 'neg');
+  const wrEl  = document.getElementById('scpWinRate');
+  const sign  = v => v >= 0 ? '+' : '-';
+  pctEl.textContent = d && d.pct != null ? sign(d.pct) + Math.abs(d.pct).toFixed(2) + '%' : '—%';
+  pctEl.className   = 'scp-pct ' + (!d || d.usd >= 0 ? 'pos' : 'neg');
+  usdEl.textContent = d ? sign(d.usd) + Math.abs(d.usd).toLocaleString('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+  usdEl.className   = 'scp-stat-val ' + (!d || d.usd >= 0 ? 'pos' : 'neg');
+  wrEl.textContent  = d && d.winRate != null ? d.winRate.toFixed(2) + '%' : '—%';
+  document.getElementById('scpPeriod').textContent = 'Period: ' + (d ? d.period : '—');
+  _scPnlData = d ? d.chart : [];
+  scDrawPnlChart();
+}
 
-  document.getElementById('scpPeriod').textContent  = 'Period: ' + period;
-  document.getElementById('scpWinRate').textContent = wr != null ? wr.toFixed(2) + '%' : '—%';
+async function _scPnlLoad() {
+  const seq = ++_scPnlSeq, mode = _shareCtx === 'direct' ? 'direct' : 'contract', range = _scPnlRange;
+  _scPnlLoading = true;
+  document.querySelectorAll('[data-scp-range]').forEach(b => b.classList.toggle('active', b.dataset.scpRange === range));
+  _scPnlApplyOptions();
   document.getElementById('scpBrandName').textContent = SHARE_PROFILE.brandName;
   document.getElementById('scpBrandSub').textContent  = _shareBrandSub();
   document.getElementById('scpRefCode').textContent   = SHARE_PROFILE.refCode;
   scGenQR('scpQr', SHARE_PROFILE.refUrl);
-
-  _scCurrentTab = 'pnl';
-  scSwitchTab('pnl');
-  document.getElementById('shareCardOverlay').classList.add('active');
+  const note = document.getElementById('scpNote');
+  note.textContent = '⏳';
+  _scPnlFill(null);
+  try { if (typeof fstatLoad === 'function') await fstatLoad(mode); } catch (e) {}
+  if (seq !== _scPnlSeq) return;   // กดเปลี่ยนช่วงใหม่แล้ว → ทิ้งผลเก่า
+  try {
+    const d = window._fpnlShareData(mode, range);
+    _scPnlFill(d);
+    note.textContent = d.partial ? '⚠️ ข้อมูลในช่วงนี้อาจไม่ครบ' : '';
+    _scPnlLoading = false;
+  } catch (e) {
+    console.warn('[scPnlLoad]', e);
+    note.textContent = '⚠️ โหลดข้อมูลไม่สำเร็จ';
+  }
 }
 
 function _scFillPnlCardDefaults() {
@@ -32307,6 +32297,7 @@ function _scLineOverlayDownload() {
 
 /* ── Download ── */
 async function scDownload() {
+  if (_scCurrentTab === 'pnl' && _scPnlLoading) return;   // [v5-PNL-SHARE-RANGE] ยังโหลดตัวเลขไม่เสร็จ
   const cardId = _scCurrentTab === 'trade' ? 'scTradeCard' : _scCurrentTab === 'contract' ? 'scContractCard' : 'scPnlCard';
   const card   = document.getElementById(cardId);
   if (!card || typeof html2canvas === 'undefined') {
@@ -32343,6 +32334,7 @@ async function scDownload() {
 
 /* ── Native Share / Clipboard ── */
 async function scShareNative() {
+  if (_scCurrentTab === 'pnl' && _scPnlLoading) return;   // [v5-PNL-SHARE-RANGE] ยังโหลดตัวเลขไม่เสร็จ
   const cardId = _scCurrentTab === 'trade' ? 'scTradeCard' : _scCurrentTab === 'contract' ? 'scContractCard' : 'scPnlCard';
   const card   = document.getElementById(cardId);
   if (!card || typeof html2canvas === 'undefined') {
@@ -52191,7 +52183,9 @@ function futdUpdateCandleCountdown() {
       Futures PNL Analysis
       <span id="fpnl-mode-badge" class="fpnl-mode-badge">USD$-M</span>
     </div>
-    <span style="width:28px"></span>
+    <span style="width:28px;cursor:pointer;color:#f0b90b;text-align:center" title="Share PNL" onclick="shareFuturesPnlPanel()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.500l-6.8 4"/></svg>
+    </span>
   </div>
 
   <!-- Mode Toggle -->
@@ -52685,7 +52679,7 @@ function futdUpdateCandleCountdown() {
     const set = (id, v, isUsd) => { const el=_fEl(id); if(el){ el.textContent=isUsd?_fFmtS(v)+' USD':(v>=0?'+':'')+v.toFixed(2)+'%'; el.className='fpnl-cell-pct '+_fCol(v); } };
     set('fpnl-7d-pct',  d.pnl7d.pct);  const u7  = _fEl('fpnl-7d-usd');  if(u7)  u7.textContent  = _fFmtS(d.pnl7d.usd)+' USD';
     set('fpnl-30d-pct', d.pnl30d.pct); const u30 = _fEl('fpnl-30d-usd'); if(u30) u30.textContent = _fFmtS(d.pnl30d.usd)+' USD';
-    const ltEl = _fEl('fpnl-lt-pct'); if(ltEl){ ltEl.textContent=(d.lifetime.val>=0?'+':'')+_fFmt2(Math.abs(d.lifetime.val)); ltEl.className='fpnl-cell-pct '+_fCol(d.lifetime.val); }
+    const ltEl = _fEl('fpnl-lt-pct'); if(ltEl){ ltEl.textContent=(d.lifetime.val>=0?'+':'-')+_fFmt2(Math.abs(d.lifetime.val)); ltEl.className='fpnl-cell-pct '+_fCol(d.lifetime.val); }
     const ltU = _fEl('fpnl-lt-usd'); if(ltU) ltU.textContent = 'USD';
 
     const pEl = _fEl('fpnl-sum-profit'); if(pEl) pEl.textContent = _fFmt2(d.summary.profit)+' USD';
@@ -52943,6 +52937,36 @@ function futdUpdateCandleCountdown() {
     _fpnlRenderFunding(d);
     requestAnimationFrame(() => _fpnlDrawCharts(d));
   }
+
+  /* [v5-PNL-SHARE-RANGE] ข้อมูลการ์ดแชร์ = สูตรเดียวกับหน้า Analysis ตามช่วงที่ขอ */
+  window._fpnlShareData = function (mode, range) {
+    const prev = _fpnlRange;
+    _fpnlRange = range;
+    try {
+      const d = _fpnlExtract(mode);
+      const fs = (typeof FSTAT !== 'undefined') ? FSTAT[mode] : null;
+      const pk = _fpnlPick(fs);
+      const startMs = _fpnlRangeStartMs();
+      const hist = (typeof HIST === 'undefined') ? [] : ((mode === 'direct' ? HIST.futdTransactionHistory : HIST.transactionHistory) || []);
+      const txs = pk ? pk.detail : hist.filter(t => (t.ts || 0) >= startMs);
+      const vals = txs
+        .filter(t => /pnl/i.test(t.type || '') && (t.symbol || t.sym || '') !== 'Earn')
+        .map(t => parseFloat(String(t.amount || '0').replace(/[+,]/g, '')) || 0);
+      const days = d.series.days;
+      return {
+        usd: d.cumPnl.val,
+        pct: d.marginBal > 0 ? d.cumPnl.val / d.marginBal * 100 : null,
+        winRate: vals.length ? vals.filter(v => v > 0).length / vals.length * 100 : null,
+        period: days[0] + ' - ' + days[days.length - 1],
+        chart: [0].concat(d.series.cum),
+        partial: !pk || (!!fs.has_more && range === '1y')
+      };
+    } finally {
+      _fpnlRange = prev;
+    }
+  };
+
+  window.shareFuturesPnlPanel = function () { openPnlShareCard(_fpnlMode, _fpnlRange); };
 
   window.openFuturesPnlPanel = function (mode) {
     _fpnlMode = (mode === 'direct') ? 'direct' : 'contract';

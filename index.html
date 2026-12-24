@@ -23885,6 +23885,7 @@ function submitRedeemPrincipal(contractId) {
   if (typeof saveEarnRedeem === 'function') {
     saveEarnRedeem({ contractId, stakedAmount: c.cfLoan ? 0 : principal });
   }
+  if (c.cfLoan) { try { cfLoanClearView(); } catch (_cf) {} } // [CF-LOAN v4] โหลดใหม่เมื่อ GAS ตอบ (cfLoanAfterClient)
 }
 
 // ── checkAutoLiquidate — เรียกจาก tickDailyYield (background tick) ──
@@ -42478,12 +42479,36 @@ function _cfLoanRenderOvwRow(hold, prin) {
   if (b) b.textContent = prin > 0 ? tccTF('cfl_ovw_note', { amt: fmtNum(prin, 2) + ' USDT' }) : '';
 }
 
+// [CF-LOAN v4] เลขลำดับคำขอ — แสดงเฉพาะผลของคำขอล่าสุด (คำตอบเก่าที่มาช้าจะถูกทิ้ง)
+let _cflSeq = 0;
+function _cflLoadingHtml() {
+  return '<div style="color:var(--t2);text-align:center;padding:40px 0">' + tccT('cfl_loading') + '</div>';
+}
+// ล้างหน้าเป็น "กำลังโหลด" และยกเลิกคำขอที่ค้างอยู่ — ใช้หลังสร้าง/ปิดสัญญา
+function cfLoanClearView() {
+  _cflSeq++;
+  const body = document.getElementById('cfl-body');
+  if (body) body.innerHTML = _cflLoadingHtml();
+}
+// มีข้อมูลเดิมอยู่ → ขึ้น "กำลังอัปเดต…" และปิดปุ่มไว้จนกว่าข้อมูลใหม่จะมา (render จะเขียนทับทั้งหมด)
+function _cflMarkUpdating(body) {
+  if (!_cflState || !body.querySelector('button')) { body.innerHTML = _cflLoadingHtml(); return; }
+  body.querySelectorAll('button').forEach(b => { b.disabled = true; b.style.opacity = '.5'; });
+  if (!body.querySelector('[data-cflupd]')) {
+    body.insertAdjacentHTML('afterbegin', '<div data-cflupd style="text-align:center;color:var(--y);font-size:12px;padding:6px 0">⏳ '
+      + _cflTx('กำลังอัปเดต…', 'ກຳລັງອັບເດດ…', 'Updating…') + '</div>');
+  }
+}
 async function cfLoanLoad(check) {
   const body = document.getElementById('cfl-body'); if (!body) return;
   const uid = _cflUid();
   if (!uid) { showToast(tccT('toast_login_required_x')); return; }
+  const seq = ++_cflSeq;
+  _cflMarkUpdating(body);
   try {
-    const st = await dbCallRaw('cfLoanStatus', { uid: uid, check: !!check });
+    // โหลดสถานะแบบเร็วก่อน (check:false ไม่ต้องเรียกกองทุน)
+    const st = await dbCallRaw('cfLoanStatus', { uid: uid, check: false });
+    if (seq !== _cflSeq) return;
     _cflState = st;
     if (st && st.holdBalance !== undefined) {
       loanHoldBalance = parseFloat(st.holdBalance) || 0;
@@ -42491,8 +42516,21 @@ async function cfLoanLoad(check) {
     }
     cfLoanRender(st);
   } catch (e) {
+    if (seq !== _cflSeq) return;
     body.innerHTML = '<div style="color:var(--r);padding:24px 0;text-align:center;font-size:13px">' + _cflEsc(e && e.message ? e.message : tccT('err_generic')) + '</div>';
+    return;
   }
+  // วงเงินว่างของกองทุน — ดึงตามหลัง เติมเฉพาะช่องนี้ (ไม่ render ซ้ำ กันติ๊ก/ยอดที่เลือกไว้หาย)
+  if (!check || !_cflState || !_cflState.enabled || !_cflState.canRequest) return;
+  try {
+    const st2 = await dbCallRaw('cfLoanStatus', { uid: uid, check: true });
+    if (seq !== _cflSeq) return;
+    const el = document.getElementById('cfl-free');
+    if (el && st2 && st2.cf && typeof st2.cf.free === 'number') {
+      _cflState.cf = st2.cf;
+      el.textContent = tccT('cfl_free') + ': ' + fmtNum(st2.cf.free, 2) + ' USDT';
+    }
+  } catch (e) { console.warn('[cfLoan] check fund fail:', e && e.message); }
 }
 
 function cfLoanRender(st) {
@@ -42543,8 +42581,8 @@ function cfLoanRender(st) {
        + '</div>';
     // ปุ่มขอกู้ (เมื่อเปิดใช้ได้และยังไม่มีสัญญาเปิด)
     if (st.enabled && st.canRequest) {
-      let freeTxt = '';
-      if (st.cf && typeof st.cf.free === 'number') freeTxt = '<div style="' + lbl + ';margin-bottom:8px">' + tccT('cfl_free') + ': ' + num(st.cf.free) + ' USDT</div>';
+      const freeTxt = '<div id="cfl-free" style="' + lbl + ';margin-bottom:8px">'
+        + (st.cf && typeof st.cf.free === 'number' ? tccT('cfl_free') + ': ' + num(st.cf.free) + ' USDT' : '') + '</div>';
       h += '<div style="' + card + '">' + freeTxt
          + '<select id="cfl-amt" style="width:100%;margin-bottom:10px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--t1)"><option value="200">200 USDT</option><option value="300">300 USDT</option><option value="500">500 USDT</option></select>'
          + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" id="cfl-ack" style="margin-top:2px"><span>' + tccT('cfl_ack') + '</span></label>'
@@ -42613,6 +42651,7 @@ async function cfLoanSubmitFromModal() {
   const _goEarn = (cid) => {
     // สำเร็จ → เต็มแถบ → ปิด modal → พาไปหน้า Earn ทันที (ไม่รอโหลดสถานะซ้ำ) แล้วรีเฟรชสัญญาเบื้องหลัง
     _progStop();
+    try { cfLoanClearView(); cfLoanLoad(false); } catch (_cf) {} // [CF-LOAN v4]
     if (bar) bar.style.width = '100%';
     if (ptxt) ptxt.textContent = tccT('cfl_prog_done');
     setTimeout(() => {
@@ -42627,7 +42666,7 @@ async function cfLoanSubmitFromModal() {
     const r = await dbCallRaw('cfLoanCreate', { uid: uid, amount: _cflAmt }); // GAS บังคับ 200/90/100%/standard เอง — client ส่งแค่ uid
     _goEarn(r && r.contractId);
     // [V9_7] GAS ไม่ activate ในคำขอสร้างแล้ว → สั่งเบื้องหลัง (ไม่รอ/ไม่แจ้ง error — maintenance รายชั่วโมงสำรองให้)
-    try { dbCallRaw('cfLoanActivate', { uid: uid }).catch(function () {}); } catch (_a) {}
+    try { dbCallRaw('cfLoanActivate', { uid: uid }).then(function () { cfLoanLoad(false); }).catch(function () {}); } catch (_a) {}
   } catch (e) {
     _progStop();
     // [V9_6] ถ้าเชื่อมต่อช้า (Timeout) สัญญาอาจถูกสร้างไปแล้ว → โหลดสถานะจริงก่อนแจ้งว่าไม่สำเร็จ
@@ -42680,6 +42719,7 @@ async function cfLoanCheckRelease(btn) {
     const r = await dbCallRaw('cfLoanCheckRelease', { uid: uid });
     const amt = (r && r.release && parseFloat(r.release.released)) || 0;
     if (amt > 0) { try { _invalidateDashCache(); if (typeof loadDashboard === 'function') loadDashboard(); } catch (e) {} }
+    _cflSeq++; // [CF-LOAN v4]
     _cflState = r; if (r && r.holdBalance !== undefined) { loanHoldBalance = parseFloat(r.holdBalance) || 0; try { updateOverviewBalances(); } catch (e) {} }
     cfLoanRender(r);
     const head = amt > 0 ? tccTF('cfl_toast_released', { amt: fmtNum(amt, 4) }) : tccT('cfl_toast_none');
@@ -42717,7 +42757,7 @@ function cfLoanConfirmClose(contractId) {
 function cfLoanAfterClient() {
   try { _invalidateDashCache(); } catch (e) {}
   try { if (typeof loadDashboard === 'function') loadDashboard(); } catch (e) {}
-  try { if (typeof currentPage !== 'undefined' && currentPage === 'cfloan') cfLoanLoad(false); } catch (e) {}
+  try { cfLoanLoad(false); } catch (e) {} // [CF-LOAN v4] โหลดแม้อยู่หน้าอื่น
 }
 
 

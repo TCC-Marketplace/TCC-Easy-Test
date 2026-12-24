@@ -36072,6 +36072,7 @@ async function _secChangePassword() {
       body: JSON.stringify({ oldPassword: p0.value, newPassword: p1.value }),
     });
     p0.value = ''; p1.value = ''; p2.value = '';
+    p1.dispatchEvent(new Event('input', { bubbles: true })); // [PW-METER v1] ซ่อนแถบ
     say(tccT('thx_pwok'), true);
     showToast(tccT('thx_pwok'), 'success');
   } catch (e) {
@@ -56830,6 +56831,54 @@ render();
   x.onclick = function () { box.remove(); };
   box.appendChild(a); box.appendChild(x);
   document.body.appendChild(box);
+})();
+</script>
+<script>
+// [PW-METER v1] แถบวัดความแข็งแรงรหัสผ่าน (แนะนำเท่านั้น — ไม่เปลี่ยนเกณฑ์ขั้นต่ำเดิม)
+(function () {
+  // ช่องตั้งรหัสใหม่ · lg/tc แสดงเฉพาะตอนตั้งรหัส (มีช่องยืนยัน) ไม่แสดงตอนล็อกอิน
+  const FIELDS = { 'lg-pass': 'lg-pass2', 'tc-pass': 'tc-pass2', 'sec-pw1': null, 'wlt-imp-pwd': null, 'hm-imp-pwd': null };
+  const KEYS = ['', 'sys_pw_weak', 'sys_pw_fair', 'sys_pw_good', 'sys_pw_strong'];
+  const COLORS = ['', 'var(--r)', 'var(--r)', 'var(--y)', 'var(--g)'];
+  const RULES = [['8+', v => v.length >= 8], ['0-9', v => /[0-9]/.test(v)], ['A-Z', v => /[A-Z]/.test(v)], ['!@#', v => /[^a-zA-Z0-9]/.test(v)]];
+
+  function score(v) {
+    if (!v) return 0;
+    let n = RULES.filter(r => r[1](v)).length;
+    // รหัสเดาง่าย: ตัวเดียวซ้ำ / ลำดับยอดนิยม / คำยอดนิยม → อ่อน
+    if (/^(.)\1+$/.test(v) || /^(123456|12345678|qwerty|password|passw0rd|abc123|iloveyou|111111)[0-9!@#.]*$/i.test(v)) n = 1;
+    if (v.length < 8) n = Math.min(n, 2); // สั้นกว่า 8 ไม่เกิน "พอใช้"
+    return Math.max(n, 1);
+  }
+
+  function render(input) {
+    const anchor = input.closest('.lg-pw-wrap') || input;
+    let box = anchor.nextElementSibling;
+    if (!box || !box.classList.contains('pwm')) {
+      box = document.createElement('div');
+      box.className = 'pwm';
+      box.style.marginTop = '6px';
+      box.innerHTML = '<div class="wlt-strength-bar" style="margin-top:0">' + '<div class="wlt-seg"></div>'.repeat(4) + '</div>'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-top:4px;color:var(--t3)">'
+        + '<span class="pwm-lbl" aria-live="polite"></span><span class="pwm-rules"></span></div>';
+      anchor.insertAdjacentElement('afterend', box);
+    }
+    const v = input.value, n = score(v);
+    box.style.display = v ? '' : 'none';
+    box.querySelectorAll('.wlt-seg').forEach((s, i) => { s.style.background = i < n ? COLORS[n] : ''; });
+    const lbl = box.querySelector('.pwm-lbl');
+    if (n) { lbl.setAttribute('data-i18n', KEYS[n]); lbl.textContent = tccT(KEYS[n]); lbl.style.color = COLORS[n]; }
+    box.querySelector('.pwm-rules').innerHTML = RULES.map(r =>
+      '<span style="margin-left:8px;color:' + (r[1](v) ? 'var(--g)' : 'var(--t3)') + '">' + (r[1](v) ? '✓ ' : '○ ') + r[0] + '</span>').join('');
+  }
+
+  document.addEventListener('input', function (e) {
+    const el = e.target;
+    if (!el || !(el.id in FIELDS)) return;
+    const confirmId = FIELDS[el.id];
+    if (confirmId && !document.getElementById(confirmId)) return;
+    render(el);
+  });
 })();
 </script>
 </body>

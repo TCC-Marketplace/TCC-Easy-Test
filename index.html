@@ -42646,7 +42646,7 @@ function cfLoanRender(st) {
   const num = v => fmtNum(parseFloat(v) || 0, 2);
   const req = st.requiredReferees || 5;
   const contracts = Array.isArray(st.contracts) ? st.contracts : [];
-  const open = contracts.filter(c => String(c.status || '').toLowerCase() !== 'closed')[0] || null;
+  const opens = contracts.filter(c => String(c.status || '').toLowerCase() !== 'closed');
   const closed = contracts.filter(c => String(c.status || '').toLowerCase() === 'closed');
   let h = '';
 
@@ -42657,8 +42657,8 @@ function cfLoanRender(st) {
      + '</div>';
 
   // สัญญาที่เปิดอยู่
-  if (open) {
-    const ref = st.referees || {};
+  for (const open of opens) {
+    const ref = {};
     const n = ref.count || open.refCount || 0;
     const pct = Math.max(0, Math.min(100, (n / req) * 100));
     const endTxt = open.endTimeMs ? new Date(open.endTimeMs).toLocaleDateString() : '-';
@@ -42675,22 +42675,23 @@ function cfLoanRender(st) {
   }
 
   // คำเตือน + เกณฑ์ (แสดงเสมอเมื่อมีสิทธิ์ใช้/มีสัญญา)
-  const canUse = !!st.enabled || !!open || contracts.length > 0;
+  const canUse = !!st.enabled || opens.length > 0 || contracts.length > 0;
   if (!canUse) {
     h += '<div style="' + card + ';color:var(--t2);font-size:13px;text-align:center">' + tccT('cfl_off') + '</div>';
   } else {
     h += '<div style="' + card + ';border-color:var(--y)">'
-       + '<div style="font-size:12px;line-height:1.6">' + tccTF('cfl_terms', { amt: st.amount || 200, days: st.planDays || 90 }) + '</div>'
-       + '<div style="font-size:12px;line-height:1.6;color:var(--y);margin-top:8px">⚠️ ' + tccTF('cfl_warn', { req: req }) + '</div>'
+       + '<div style="font-size:12px;line-height:1.6">' + tccTF('cfl_terms', { amt: '200 / 300 / 500', days: st.planDays || 90 }).split(' · ').slice(0, -1).join(' · ') + '</div>'
+       + '<div style="font-size:12px;line-height:1.6;color:var(--y);margin-top:8px">⚠️ ' + tccTF('cfl_warn', { req: '3 (50%) / 5 (100%)' }) + '</div>'
        + '<div style="font-size:11px;line-height:1.6;color:var(--t2);margin-top:8px">' + tccT('cfl_rule') + '</div>'
        + '</div>';
     // ปุ่มขอกู้ (เมื่อเปิดใช้ได้และยังไม่มีสัญญาเปิด)
-    if (st.enabled && !st.hasOpen) {
+    if (st.enabled && st.canRequest) {
       let freeTxt = '';
       if (st.cf && typeof st.cf.free === 'number') freeTxt = '<div style="' + lbl + ';margin-bottom:8px">' + tccT('cfl_free') + ': ' + num(st.cf.free) + ' USDT</div>';
       h += '<div style="' + card + '">' + freeTxt
+         + '<select id="cfl-amt" style="width:100%;margin-bottom:10px;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--t1)"><option value="200">200 USDT</option><option value="300">300 USDT</option><option value="500">500 USDT</option></select>'
          + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer"><input type="checkbox" id="cfl-ack" style="margin-top:2px"><span>' + tccT('cfl_ack') + '</span></label>'
-         + '<button id="cfl-req-btn" onclick="cfLoanRequest()" style="width:100%;margin-top:12px;padding:12px;border-radius:8px;border:none;background:var(--g);color:#000;font-weight:700;font-size:14px">' + tccTF('cfl_btn_request', { amt: st.amount || 200 }) + '</button>'
+         + '<button id="cfl-req-btn" onclick="cfLoanRequest()" style="width:100%;margin-top:12px;padding:12px;border-radius:8px;border:none;background:var(--g);color:#000;font-weight:700;font-size:14px">' + tccTF('cfl_btn_request', { amt: '' }) + '</button>'
          + '</div>';
     }
   }
@@ -42719,10 +42720,14 @@ function cfLoanRequest() {
   const ack = document.getElementById('cfl-ack');
   if (!ack || !ack.checked) { showToast(tccT('cfl_ack_need')); return; }
   if (!_cflUid()) { showToast(tccT('toast_login_required_x')); return; }
-  openCreateEarn({ cfLoan: true, amount: (_cflState && _cflState.amount) || 200 });
+  _cflAmt = Number((document.getElementById('cfl-amt') || {}).value) || 200;
+  openCreateEarn({ cfLoan: true, amount: _cflAmt });
 }
 
+let _cflAmt = 200;
+function _cflOpenN() { return ((_cflState && _cflState.contracts) || []).filter(c => String(c.status || '').toLowerCase() !== 'closed').length; }
 async function cfLoanSubmitFromModal() {
+  const _n0 = _cflOpenN();
   if (_cflBusy) return;
   const uid = _cflUid(); if (!uid) { showToast(tccT('toast_login_required_x')); return; }
   const warn = document.getElementById('earnCflWarn');
@@ -42762,14 +42767,14 @@ async function cfLoanSubmitFromModal() {
     }, 350);
   };
   try {
-    const r = await dbCallRaw('cfLoanCreate', { uid: uid }); // GAS บังคับ 200/90/100%/standard เอง — client ส่งแค่ uid
+    const r = await dbCallRaw('cfLoanCreate', { uid: uid, amount: _cflAmt }); // GAS บังคับ 200/90/100%/standard เอง — client ส่งแค่ uid
     _goEarn(r && r.contractId);
     // [V9_7] GAS ไม่ activate ในคำขอสร้างแล้ว → สั่งเบื้องหลัง (ไม่รอ/ไม่แจ้ง error — maintenance รายชั่วโมงสำรองให้)
     try { dbCallRaw('cfLoanActivate', { uid: uid }).catch(function () {}); } catch (_a) {}
   } catch (e) {
     _progStop();
     // [V9_6] ถ้าเชื่อมต่อช้า (Timeout) สัญญาอาจถูกสร้างไปแล้ว → โหลดสถานะจริงก่อนแจ้งว่าไม่สำเร็จ
-    try { if (e && e.message && e.message.indexOf('[Timeout]') > -1) { await cfLoanLoad(false); if (_cflState && _cflState.hasOpen) { _goEarn(_cflState.openContractId); return; } } } catch (_re) {}
+    try { if (e && e.message && e.message.indexOf('[Timeout]') > -1) { await cfLoanLoad(false); if (_cflState && _cflOpenN() > _n0) { _goEarn(_cflState.openContractId); return; } } } catch (_re) {}
     _cflCreating = false;
     if (prog) prog.style.display = 'none';
     showToast('❌ ' + ((e && e.message) || tccT('err_generic')));

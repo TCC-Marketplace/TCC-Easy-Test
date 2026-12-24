@@ -42670,7 +42670,8 @@ function cfLoanRender(st) {
        + (ref.error ? '<div style="margin-top:6px;font-size:11px;color:var(--r)">' + _cflEsc(ref.error) + '</div>' : '')
 + (ref.pending ? '<div style="margin-top:6px;font-size:11px;color:var(--t3)">' + tccT('cfl_loading') + '</div>' : '')
        + '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--t2)"><span>' + tccT('cfl_released') + '</span><span>' + num(open.released) + ' USDT</span></div>'
-       + '<button onclick="cfLoanCheckRelease()" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700;font-size:13px">' + tccT('cfl_btn_check') + '</button>'
+       + '<button data-cflchk onclick="cfLoanCheckRelease(this)" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700;font-size:13px">' + tccT('cfl_btn_check') + '</button>'
+        + '<div style="margin-top:6px;font-size:11px;line-height:1.5;color:var(--t2)">' + _cflTx('กดเพื่อตรวจจำนวนทีมและปล่อยยอดพักที่ถึงเกณฑ์ (3 คน = 50% · 5 คน = 100%)','ກົດເພື່ອກວດຈຳນວນທີມ ແລະ ປ່ອຍຍອດພັກທີ່ຮອດເກນ (3 ຄົນ = 50% · 5 ຄົນ = 100%)','Tap to check your team and release eligible held income (3 referees = 50% · 5 = 100%)') + '</div>'
        + '</div>';
   }
 
@@ -42785,20 +42786,57 @@ async function cfLoanSubmitFromModal() {
   }
 }
 
-async function cfLoanCheckRelease() {
-  if (_cflBusy) return;
+// ข้อความ th / lo / en (ภาษาอื่นใช้ en)
+function _cflTx(th, lo, en) {
+  const p = tccT('cfl_btn_check');
+  return /[\u0E00-\u0E7F]/.test(p) ? th : (/[\u0E80-\u0EFF]/.test(p) ? lo : en);
+}
+function _cflExplain(st) {
+  const lines = [];
+  ((st && st.contracts) || []).forEach(c => {
+    const hold = (parseFloat(c.holdTrade) || 0) + (parseFloat(c.holdOther) || 0);
+    const closed = String(c.status || '').toLowerCase() === 'closed';
+    if (closed && !(hold > 0)) return;
+    const n = parseInt(c.refCount, 10) || 0;
+    let m;
+    if (!(hold > 0)) m = _cflTx('ยังไม่มียอดพัก เมื่อรับรายได้จากสัญญากู้แล้ว ยอดจะมาพักที่นี่', 'ຍັງບໍ່ມີຍອດພັກ ເມື່ອຮັບລາຍໄດ້ຈາກສັນຍາກູ້ແລ້ວ ຍອດຈະມາພັກທີ່ນີ້', 'No held income yet. Income you claim from the loan contract is held here.');
+    else if (n < 3) m = _cflTx('ทีมผ่านเกณฑ์ ' + n + ' คน ต้องเพิ่มอีก ' + (3 - n) + ' คน จึงปล่อยได้ 50%', 'ທີມຜ່ານເກນ ' + n + ' ຄົນ ຕ້ອງເພີ່ມອີກ ' + (3 - n) + ' ຄົນ ຈຶ່ງປ່ອຍໄດ້ 50%', n + ' qualified. ' + (3 - n) + ' more needed to release 50%.');
+    else if (n < 5) m = _cflTx('ปล่อยได้สูงสุด 50% ต้องเพิ่มอีก ' + (5 - n) + ' คน จึงปล่อยได้ 100% (ระหว่างสัญญาปล่อยเฉพาะกำไรเทรด)', 'ປ່ອຍໄດ້ສູງສຸດ 50% ຕ້ອງເພີ່ມອີກ ' + (5 - n) + ' ຄົນ ຈຶ່ງປ່ອຍໄດ້ 100% (ລະຫວ່າງສັນຍາປ່ອຍສະເພາະກຳໄລເທຣດ)', 'Up to 50% can be released; ' + (5 - n) + ' more for 100%. During the term only trade profit is released.');
+    else m = _cflTx('ทีมครบแล้ว ยอดที่ยังพักอยู่จะปล่อยได้หลังปิดบัญชีสัญญา', 'ທີມຄົບແລ້ວ ຍອດທີ່ຍັງພັກຈະປ່ອຍໄດ້ຫຼັງປິດບັນຊີສັນຍາ', 'Team complete. The remaining held income is released after the contract is settled.');
+    lines.push('<div style="margin-top:6px"><b>' + _cflEsc(c.contractId) + '</b><br>' + m + '</div>');
+  });
+  return lines.join('');
+}
+function _cflResult(idx, html, color) {
+  const btns = document.querySelectorAll('#cfl-body [data-cflchk]');
+  const at = btns[idx] || document.getElementById('cfl-body').firstElementChild;
+  if (!at) return;
+  at.insertAdjacentHTML('afterend', '<div role="status" style="margin:8px 0;padding:10px;border-radius:8px;border:1px solid ' + color + ';font-size:12px;line-height:1.6">' + html + '</div>');
+}
+async function cfLoanCheckRelease(btn) {
+  if (_cflBusy) { showToast(_cflTx('กำลังดำเนินการ กรุณารอสักครู่', 'ກຳລັງດຳເນີນການ ກະລຸນາລໍຖ້າ', 'Still working, please wait')); return; }
   const uid = _cflUid(); if (!uid) { showToast(tccT('toast_login_required_x')); return; }
+  const idx = Math.max(0, Array.from(document.querySelectorAll('#cfl-body [data-cflchk]')).indexOf(btn));
+  const label = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.style.opacity = '.6'; btn.textContent = '⏳ ' + _cflTx('กำลังตรวจสอบ… อาจใช้เวลาถึง 1 นาที', 'ກຳລັງກວດສອບ… ອາດໃຊ້ເວລາເຖິງ 1 ນາທີ', 'Checking… this can take up to 1 minute'); }
   _cflBusy = true;
   try {
     const r = await dbCallRaw('cfLoanCheckRelease', { uid: uid });
     const amt = (r && r.release && parseFloat(r.release.released)) || 0;
-    showToast(amt > 0 ? tccTF('cfl_toast_released', { amt: fmtNum(amt, 4) }) : tccT('cfl_toast_none'));
     if (amt > 0) { try { _invalidateDashCache(); if (typeof loadDashboard === 'function') loadDashboard(); } catch (e) {} }
     _cflState = r; if (r && r.holdBalance !== undefined) { loanHoldBalance = parseFloat(r.holdBalance) || 0; try { updateOverviewBalances(); } catch (e) {} }
     cfLoanRender(r);
+    const head = amt > 0 ? tccTF('cfl_toast_released', { amt: fmtNum(amt, 4) }) : tccT('cfl_toast_none');
+    showToast(head);
+    _cflResult(idx, '<b>' + head + '</b>' + _cflExplain(r), amt > 0 ? 'var(--g)' : 'var(--y)');
   } catch (e) {
-    showToast('❌ ' + ((e && e.message) || tccT('err_generic')));
-  } finally { _cflBusy = false; }
+    const msg = _cflEsc((e && e.message) || tccT('err_generic'));
+    showToast('❌ ' + msg);
+    _cflResult(idx, '❌ ' + msg + '<br>' + _cflTx('ตรวจสอบอินเทอร์เน็ตแล้วลองกดใหม่ หากยังไม่ได้ให้ติดต่อแอดมิน', 'ກວດອິນເຕີເນັດແລ້ວລອງກົດໃໝ່ ຖ້າຍັງບໍ່ໄດ້ໃຫ້ຕິດຕໍ່ແອດມິນ', 'Check your connection and try again. If it still fails, contact an admin.'), 'var(--r)');
+  } finally {
+    _cflBusy = false;
+    if (btn && btn.isConnected) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = label; }
+  }
 }
 
 /** กล่องยืนยันปิดสัญญากู้ (แทน openRedeemModal) — แจ้งว่าเงินต้นไม่คืน main + ลำดับหักชดเชย */

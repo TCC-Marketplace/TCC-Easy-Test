@@ -5478,11 +5478,11 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
 
   <!-- QUICK ACTIONS -->
   <div class="hm-quick-grid">
-    <div class="hm-qa" onclick="navTo('assets')">
+    <div class="hm-qa" onclick="navTo('news')">
       <div class="hm-qa-ico">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--t1)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v13a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.5h7M7 16h4"/></svg>
       </div>
-      <span class="hm-qa-lbl">Add Funds</span>
+      <span class="hm-qa-lbl">News</span>
     </div>
     <div class="hm-qa" onclick="_hmGoStocks()">
       <div class="hm-qa-ico" style="position:relative;">
@@ -16103,11 +16103,11 @@ function confirmTpsl(tab) {
 //  NAVIGATION SYSTEM
 // ═══════════════════════════════════════════════
 let currentPage = 'trade';
-const PAGE_IDS = { home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', security:'security', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible', cfloan:'cfloan' };
+const PAGE_IDS = { news:'news', home:'home', whale:'whale', markets:'markets', trade:'trade', futures:'futures', assets:'assets', profile:'profile', 'account-info':'account-info', verification:'verification', security:'security', termcondition:'termcondition', loan:'loan', 'loan-flexible':'loan-flexible', cfloan:'cfloan' };
 // [v2.49-TAB] 'futures-direct' ถูกรวมเป็น sub-tab ของ page-futures แล้ว — ไม่ต้องอยู่ใน PAGE_IDS อีก
 
 // ── Sub-pages that don't appear in bottom nav (no ni-xxx) ──
-const PAGE_NAV_KEY = { 'account-info':'home', 'verification':'home', 'security':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home', 'cfloan':'home' };
+const PAGE_NAV_KEY = { 'news':'home', 'account-info':'home', 'verification':'home', 'security':'home', 'profile':'home', 'termcondition':'home', 'loan':'home', 'loan-flexible':'home', 'cfloan':'home' };
 // [v2.49-TAB] 'futures-direct':'assets' ถูกลบออก — futures-direct เป็น sub-tab ของ page-futures
 
 function navTo(page) {
@@ -16139,6 +16139,7 @@ function navTo(page) {
   document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.remove('active'));
   const pg = document.getElementById('page-' + target);
   if (pg) pg.classList.add('active');
+  if (target === 'news') tccNewsOpen(); else if (typeof tccNewsCall === 'function') tccNewsCall('tccNewsLeave'); // [NEWS-EMBED]
   document.querySelectorAll('.ni').forEach(n => {
     n.classList.remove('active');
     const dot = n.querySelector('.ni-dot');
@@ -41526,6 +41527,15 @@ function handleBackButton() {
   }
 
   // [FIX-BACK-DIRECT] Assets → Futures → Futures-Direct: back = กลับ Futures-Contract ก่อน (ยังอยู่หน้า Assets)
+  // [NEWS-EMBED] ปิดหน้าต่างในหน้าข่าวก่อน ค่อยย้อนหน้า
+  if (currentPage === 'news') {
+    if (tccNewsCall('tccNewsBack')) {
+      try { history.pushState({ tccPage: 'news' }, '', '#news'); } catch(e) {}
+      return;
+    }
+    if (!pageHistory.length) { navTo('home'); return; }
+  }
+
   if (currentPage === 'assets' && typeof astCurrentTab !== 'undefined' && astCurrentTab === 'futures-a' &&
       typeof AFTD !== 'undefined' && AFTD.mode === 'direct' && typeof aftSetMode === 'function') {
     aftSetMode('contract');
@@ -41804,6 +41814,33 @@ async function softRefreshCurrentPage() {
      PAGE: TCC Loan — Main
 ══════════════════════════════════════════════════════ -->
 <!-- [CF-LOAN v1 · S4] หน้าเงินกู้ Co-founder: ขอกู้ / สถานะ / ผู้ถูกแนะนำ x/5 / ตรวจ-ปล่อยยอดพัก -->
+<div class="page" id="page-news">
+  <div class="loan-header">
+    <button class="loan-back-btn" onclick="navTo('home')" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="loan-header-title">TCC News</span>
+    <span style="width:36px"></span>
+  </div>
+  <iframe id="tccNewsFrame" title="TCC News" allow="clipboard-write; web-share; fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+<style>
+/* [NEWS-EMBED] */
+#page-news.page.active{display:flex!important;flex-direction:column;overflow:hidden;height:calc(100vh - 56px - env(safe-area-inset-bottom,0px));height:calc(100dvh - 56px - env(safe-area-inset-bottom,0px))}
+#tccNewsFrame{flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
+@media (min-width:1200px){#page-news.page.active{height:calc(100vh - var(--nav-h,60px));height:calc(100dvh - var(--nav-h,60px))}}
+body:has(#page-news.active) .fab-refresh{display:none!important}
+</style>
+
+<script>
+/* [NEWS-EMBED] โหลด news.html เฉพาะตอนเปิดครั้งแรก + เชื่อมภาษา/ปุ่ม Back */
+function _tccNewsWin(){ const f=document.getElementById('tccNewsFrame'); return f && f.getAttribute('src') ? f.contentWindow : null; }
+function tccNewsOpen(){ const f=document.getElementById('tccNewsFrame'); if(f && !f.getAttribute('src')) f.src='news.html?embed=1'; }
+function tccNewsCall(name,arg){ try{ const w=_tccNewsWin(); return (w && typeof w[name]==='function') ? w[name](arg) : false; }catch(e){ return false; } }
+window.addEventListener('tcc_lang_changed',function(e){ tccNewsCall('setLang',e.detail&&e.detail.lang); });
+</script>
+
 <div class="page" id="page-cfloan">
   <div class="loan-header">
     <button class="loan-back-btn" onclick="navTo('profile')">

@@ -5503,7 +5503,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       </div>
       <span class="hm-qa-lbl">Shopping</span>
     </div>
-    <div class="hm-qa" onclick="showToast('More')">
+    <div class="hm-qa" onclick="hmMore(true)">
       <div class="hm-qa-ico">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="var(--t1)"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
       </div>
@@ -5837,8 +5837,8 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
   <!-- TOP NAV (Convert | Spot | Stocks | P2P | Alpha | ≡) -->
   <div class="spot-nav-bn">
     <div class="snt-bn" onclick="showToast('Convert')">Convert</div>
-    <div class="snt-bn active">Spot</div>
-    <div class="snt-bn" onclick="showToast('Stocks')">Stocks</div>
+    <div class="snt-bn active" id="snt-spot" onclick="spotStocks(false)">Spot</div>
+    <div class="snt-bn" id="snt-stocks" onclick="spotStocks(true)">Stocks</div>
     <div class="snt-bn" onclick="showToast('P2P')">P2P</div>
     <div class="snt-bn" onclick="showToast('Alpha')">Alpha</div>
     <div class="snt-bn-menu" onclick="showToast('Menu')">
@@ -17590,6 +17590,7 @@ function sortMkt(field) {
   renderMarket();
 }
 function openFromMkt(coin, sub) {
+  spotStocks(false);
   if (sub === 'spot') {
     selectSpotCoin(coin, 'USDT');
     navTo('trade');
@@ -56880,6 +56881,110 @@ render();
     render(el);
   });
 })();
+</script>
+<style>
+.stk-hide{display:none!important}
+#spot-stk{padding:8px 12px 90px}
+#spot-stk input{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--t1);margin-bottom:6px}
+.stk-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.stk-av{width:30px;height:30px;border-radius:50%;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:var(--bg3);font-size:10px;font-weight:700}
+.stk-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+<script>
+// [SPOT-STOCKS] แถบ Stocks ในหน้า Spot — หุ้น/ETF จาก mktData (perp ของ xyz) · แตะแล้วเปิดหน้า Futures
+var _stkTimer = null;
+function spotStocks(on) {
+  const nav = document.querySelector('.spot-nav-bn'), page = document.getElementById('page-trade');
+  if (!nav || !page) return;
+  let box = document.getElementById('spot-stk');
+  if (!on && !box) return;
+  if (!box) {
+    box = document.createElement('div'); box.id = 'spot-stk';
+    box.innerHTML = '<input id="spot-stk-q" type="search" oninput="spotStocksRender()"><div id="spot-stk-list"></div>';
+    nav.after(box);
+  }
+  for (let el = nav; el && el !== page; el = el.parentElement) {
+    for (let x = el.nextElementSibling; x; x = x.nextElementSibling) if (x !== box) x.classList.toggle('stk-hide', on);
+  }
+  box.classList.toggle('stk-hide', !on);
+  document.getElementById('snt-stocks').classList.toggle('active', on);
+  document.getElementById('snt-spot').classList.toggle('active', !on);
+  clearInterval(_stkTimer);
+  if (!on) return;
+  document.getElementById('spot-stk-q').placeholder = _cflTx('ค้นหาหุ้น', 'ຄົ້ນຫາຫຸ້ນ', 'Search stocks');
+  const refresh = () => Promise.resolve(loadMarketData()).finally(spotStocksRender);
+  spotStocksRender(); refresh();
+  _stkTimer = setInterval(() => { if (box.offsetParent && !document.hidden) refresh(); }, 15000);
+}
+function spotStocksRender() {
+  const list = document.getElementById('spot-stk-list');
+  if (!list) return;
+  const q = (document.getElementById('spot-stk-q').value || '').trim().toLowerCase();
+  const all = mktData.filter(_hmIsStockRow);
+  const rows = all.filter(r => (r.coin + ' ' + (_MKT_NAMES[r.coin] || '')).toLowerCase().includes(q)).sort((a, b) => (b.vol || 0) - (a.vol || 0));
+  if (!rows.length) {
+    list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--t2)">' + (all.length
+      ? _cflTx('ไม่พบหุ้นที่ค้นหา', 'ບໍ່ພົບຫຸ້ນ', 'No matching stocks')
+      : _cflTx('กำลังโหลด… หากนานเกินไปให้กดแถบ Stocks อีกครั้ง', 'ກຳລັງໂຫຼດ… ຖ້ານານໃຫ້ກົດ Stocks ອີກຄັ້ງ', 'Loading… tap Stocks again if it takes too long')) + '</div>';
+    return;
+  }
+  list.innerHTML = rows.map(r => '<div class="stk-row" onclick="openFromMkt(\'' + r.coin + '\',\'futures\')">'
+    + '<div class="stk-av">' + r.coin.slice(0, 3) + _logoImg(r.coin, 'stock') + '</div>'
+    + '<div style="flex:1;min-width:0"><b>' + r.coin + 'USDT</b><div style="font-size:11px;color:var(--t2)">' + (_MKT_NAMES[r.coin] || r.coin) + ' · ' + _mktFmtVol(r.vol) + ' USDT</div></div>'
+    + '<div style="text-align:right"><div>' + _mktFmtPx(r.price) + '</div><div style="font-size:12px;color:var(' + (r.chg >= 0 ? '--g' : '--r') + ')">' + (r.chg >= 0 ? '+' : '') + r.chg.toFixed(2) + '%</div></div></div>').join('');
+}
+</script>
+<style>
+#hm-more{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#hm-more .box{width:100%;max-width:480px;max-height:80vh;overflow:auto;background:var(--bg2,#181a20);color:var(--t1);border-radius:16px 16px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px))}
+#hm-more .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:12px}
+#hm-more button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#hm-more .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}
+#hm-more .it{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+#hm-more .it i{font-style:normal;font-size:20px;width:46px;height:46px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center}
+#hm-more .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+#hm-more .lg button{padding:8px 4px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+</style>
+<script>
+// [HOME-MORE] ป๊อปอัปเมนูจากหน้าโปรไฟล์ — กดแล้วเรียกปุ่มเดิมใน #page-profile
+function _hmProfileEl(prefix) {
+  return Array.from(document.querySelectorAll('#page-profile [onclick]')).find(e => e.getAttribute('onclick').trim().startsWith(prefix));
+}
+function hmMore(open) {
+  const old = document.getElementById('hm-more');
+  if (old) old.remove();
+  if (!open) return;
+  const items = [
+    ['👤', "navTo('account-info')", _cflTx('ข้อมูลบัญชี', 'ຂໍ້ມູນບັນຊີ', 'Account')],
+    ['✏️', '_showEditUsernameDialog', _cflTx('แก้ชื่อผู้ใช้', 'ແກ້ຊື່ຜູ້ໃຊ້', 'Edit name')],
+    ['💰', "navTo('assets')"], ['🏦', "navTo('loan')"], ['🤝', "navTo('cfloan')"],
+    ['👥', "window.location.href='member.html"], ['📜', "navTo('termcondition')"],
+    ['🤝', 'tccGoCoFounder'], ['🛒', 'tccGoMarketplace']
+  ];
+  const m = document.createElement('div');
+  m.id = 'hm-more';
+  m.innerHTML = '<div class="box" role="dialog" aria-modal="true"><div class="hd"><span>' + _cflTx('เมนูเพิ่มเติม', 'ເມນູເພີ່ມເຕີມ', 'More') + '</span><button type="button" data-x aria-label="Close" style="font-size:20px">✕</button></div><div class="grid"></div><div class="lg"></div></div>';
+  m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) hmMore(false); };
+  const add = (parent, cls, html, src) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.innerHTML = html;
+    b.onclick = () => { hmMore(false); src.click(); };
+    parent.appendChild(b);
+  };
+  items.forEach(([ico, prefix, label]) => {
+    const src = _hmProfileEl(prefix);
+    if (!src) return;
+    const lbl = src.querySelector('.prf-sc-lbl');
+    add(m.querySelector('.grid'), 'it', '<i>' + ico + '</i><span></span>', src);
+    m.querySelector('.grid').lastChild.querySelector('span').textContent = label || (lbl ? lbl.textContent.trim() : '');
+  });
+  ['th', 'en', 'vi', 'kh', 'mm', 'la', 'ms', 'id', 'zh'].forEach(code => {
+    const src = _hmProfileEl("tccSetLang('" + code + "')");
+    if (src) add(m.querySelector('.lg'), '', src.innerHTML, src);
+  });
+  document.body.appendChild(m);
+}
+window.addEventListener('hashchange', () => hmMore(false));
 </script>
 </body>
 </html>

@@ -1841,6 +1841,7 @@ function go(id) {
     positions:()=>{rpos();updatePosHead()},earncontracts:rec,
     revenue:rrv,fundingfee:rff,team:rteam,system:rsystem,futures:()=>rfx(true),admins:radmins,cofounder:()=>CFA.open(),ledger:()=>rledger(true),reqlog:()=>rreqlog(true),kyc:()=>rkyc()};
   if (rmap[id]) rmap[id]();
+  if (window.innerWidth <= 860) closeSb();   // มือถือ: เลือกเมนูแล้วซ่อนแถบเมนู
 }
 
 function toggleSb() {

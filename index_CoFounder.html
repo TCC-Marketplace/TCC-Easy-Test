@@ -202,6 +202,53 @@ body:has(#demo[hidden]){padding-bottom:48px}
  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#363c46;border-radius:3px}
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap">
+<style id="fund-theme">
+:root{--bg:#050d1c;--pn:#0c1a33;--ln:#1d3157;--tx:#eaf1fb;--mu:#93a4c0;--gd:#f2b84b;--ok:#4fd1c5}
+html,body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif}
+.card,.kp div,.pf{border:1px solid var(--ln);border-radius:16px}
+.pf{background:#10264a}
+.card h2{font-size:15px}
+nav{background:var(--pn);border:0;border-radius:12px;padding:4px;gap:4px}
+nav button{flex:1;min-height:44px;border:0!important;border-radius:9px;color:var(--mu)}
+nav button.on,nav button[aria-selected="true"]{background:var(--gd);color:#1a1204}
+.kp{gap:10px}
+.kp b{font-size:22px;overflow-wrap:anywhere}
+#ov .kp>div:first-child{grid-column:1/-1;background:#10264a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='110' fill='%230c1a33' stroke='%238fd3ff' stroke-opacity='.5'%3E%3Cpath d='M75 55L20 20M75 55L130 25M75 55L120 95M75 55L30 90'/%3E%3Ccircle cx='20' cy='20' r='8'/%3E%3Ccircle cx='130' cy='25' r='11'/%3E%3Ccircle cx='120' cy='95' r='7'/%3E%3Ccircle cx='30' cy='90' r='6'/%3E%3Ccircle cx='75' cy='55' r='12' fill='%23f2b84b'/%3E%3C/svg%3E") right top no-repeat;padding:56px 20px 20px}
+#ov .kp>div:first-child b{font-size:40px;color:var(--gd)}
+.cd{gap:8px}
+.cd>*{flex:1;background:#071227;border-radius:12px;padding:10px 4px;text-align:center}
+.cd b{color:var(--gd)}
+.rw{border-bottom:1px solid var(--ln);padding:10px 0;gap:12px}
+.rw:last-child{border-bottom:0}
+.rw b{text-align:right}
+button{min-height:40px;border-radius:10px}
+@media(max-width:599px){
+ #ov .kp{grid-template-columns:1fr 1fr}
+ .st{display:block}
+ .st>div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0!important;padding:8px 0 8px 24px;text-align:left}
+ .st>div::before{content:"";position:absolute;left:0;width:12px;height:12px;border-radius:50%;background:#2b4470}
+ .st>div.on::before{background:var(--gd)}
+ input,select,textarea{font-size:16px!important}
+ table.mc,table.mc tbody{display:block;width:100%;min-width:0}
+ table.mc thead,table.mc tr.mc-h{display:none}
+ table.mc tr{display:block;background:#071227;border:1px solid var(--ln);border-radius:12px;padding:6px 12px;margin:8px 0}
+ table.mc td{display:flex;justify-content:space-between;gap:12px;border:0;padding:6px 0;text-align:right;white-space:normal}
+ table.mc td[data-l]::before{content:attr(data-l);color:var(--mu);text-align:left}
+}
+</style>
+<script>
+// มือถือ: ตารางแสดงเป็นการ์ด
+document.addEventListener('DOMContentLoaded',()=>{
+  const run=()=>document.querySelectorAll('table').forEach(t=>{
+    const rows=[...t.rows], h=rows.find(r=>r.querySelector('th')); if(!h) return;
+    const names=[...h.cells].map(c=>c.textContent.trim());
+    t.classList.add('mc'); h.classList.add('mc-h');
+    rows.forEach(r=>r!==h&&[...r.cells].forEach((c,i)=>{ if(c.colSpan<2&&names[i]&&c.dataset.l!==names[i]) c.dataset.l=names[i]; }));
+  });
+  new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); run();
+});
+</script>
 </head>
 <body>
 <div class="w">

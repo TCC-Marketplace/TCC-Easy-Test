@@ -253,7 +253,7 @@ tr:hover td{background:var(--bgh)}
 .src.ndb{background:rgba(201,162,39,.1);color:var(--gold);border:1px solid var(--goldbr)}
 
 /* ── MOBILE ── */
-@media(max-width:680px){
+@media(max-width:860px){
   /* Sidebar: overlay เมื่อ collapse */
   #sb{position:fixed;z-index:900;height:100%;box-shadow:4px 0 20px rgba(0,0,0,.5)}
   #sb.col{width:0;border-right:none;overflow:hidden}
@@ -1845,7 +1845,7 @@ function go(id) {
 
 function toggleSb() {
   const sb  = document.getElementById('sb');
-  const mob = window.innerWidth <= 680;
+  const mob = window.innerWidth <= 860;
   if (mob) {
     // บนมือถือ: toggle open/close — collapsed = hidden
     const isOpen = !sb.classList.contains('col');
@@ -5900,7 +5900,7 @@ function startAuto() {
 
 // Mobile
 function initMobile() {
-  const mob = window.innerWidth <= 680;
+  const mob = window.innerWidth <= 860;
   const sb  = document.getElementById('sb');
   const mm  = document.getElementById('mobMenu');
   if (mob) {
@@ -7066,6 +7066,41 @@ window.CFA = (function () {
   };
 })();
 document.getElementById('cfaBody').addEventListener('click', CFA.onClick);
+</script>
+<style id="mcard-css">
+@media(max-width:860px){
+input,select,textarea{font-size:16px!important}
+button,.btn{min-height:36px}
+table.mcard,table.mcard>tbody,table.mcard>tfoot{display:block;width:100%;min-width:0!important}
+table.mcard>thead{display:none}
+table.mcard>*>tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:8px;padding:12px;border:1px solid var(--border);border-radius:var(--rlg);background:var(--bg2)}
+table.mcard>*>tr>td{display:block;min-width:0!important;max-width:none!important;width:auto!important;padding:0!important;border:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
+table.mcard>*>tr>td[data-label]::before{content:attr(data-label);display:block;font-size:10px;color:var(--t3)}
+table.mcard>*>tr>td[colspan],table.mcard>*>tr>td.mc-full{grid-column:1/-1}
+table.mcard>*>tr>td.mc-full>div{flex-wrap:wrap!important;justify-content:flex-start!important}
+.tw:has(table.mcard){overflow:visible;background:none;border:0}
+#mOv .modal,#mOv>div{width:calc(100vw - 16px)!important;max-width:none!important}
+}
+</style>
+<script>
+// มือถือ: ใส่ชื่อคอลัมน์ให้ทุกช่อง เพื่อแสดงตารางเป็นการ์ด (รวมตารางที่สร้างภายหลัง/ในโมดัล)
+(function(){
+  function label(){
+    document.querySelectorAll('table').forEach(t=>{
+      const hr = t.querySelector(':scope>thead>tr:last-child'); if (!hr) return;
+      const heads = [...hr.children].map(h=>h.textContent.trim());
+      t.classList.add('mcard');
+      t.querySelectorAll(':scope>tbody>tr,:scope>tfoot>tr').forEach(tr=>[...tr.children].forEach((td,i)=>{
+        if (td.colSpan>1) return;
+        if (heads[i] && td.dataset.label!==heads[i]) td.dataset.label = heads[i];
+        td.classList.toggle('mc-full', td.querySelectorAll('button').length>1);
+      }));
+    });
+  }
+  let queued = false;
+  new MutationObserver(()=>{ if (queued) return; queued = true; requestAnimationFrame(()=>{ queued=false; label(); }); }).observe(document.body,{childList:true,subtree:true});
+  label();
+})();
 </script>
 </body>
 </html>

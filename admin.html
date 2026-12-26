@@ -947,12 +947,12 @@ tr:hover td{background:var(--bgh)}
           </div>
         </div>
         <div class="fb">
-          <input class="fi" id="memQ" placeholder="🔍 BNB ID / ชื่อ / Team / Phone..." oninput="rmem()">
-          <select class="fs" id="memSt" onchange="rmem()">
+          <input class="fi" id="memQ" placeholder="🔍 BNB ID / ชื่อ / Team / Phone..." oninput="memPg=1;rmem()">
+          <select class="fs" id="memSt" onchange="memPg=1;rmem()">
             <option value="all">ทุกสถานะ</option>
             <!-- populated dynamically by populateDynamicFilters() after data load -->
           </select>
-          <select class="fs" id="memTm" onchange="rmem()"><option value="all">ทุก Team</option></select>
+          <select class="fs" id="memTm" onchange="memPg=1;rmem()"><option value="all">ทุก Team</option></select>
         </div>
         <div class="fb-act">
           <button class="fb-btn" onclick="exportCSV('members')">⬇ Export CSV</button>
@@ -1575,7 +1575,7 @@ function can(action){ return _perms.indexOf('*')>-1 || _perms.indexOf(action)>-1
 function _clearSession(){
   _adminToken=''; _role=''; _perms=[];
   if (window.CFA) CFA.reset();
-  ['tcc_admin_token','tcc_admin_role','tcc_admin_email'].forEach(k=>sessionStorage.removeItem(k));
+  ['tcc_admin_token','tcc_admin_role','tcc_admin_email','tcc_admin_perms'].forEach(k=>sessionStorage.removeItem(k));
 }
 function _sessionExpired(msg){
   if (_expiredShown) return; _expiredShown = true;
@@ -1625,10 +1625,13 @@ function _afterLoginSuccess(email, sess) {
   _role  = (sess && sess.role)  || _role  || 'support';
   _perms = (sess && sess.perms) || _perms || [];
   sessionStorage.setItem('tcc_admin_role', _role);
+  sessionStorage.setItem('tcc_admin_perms', JSON.stringify(_perms));
   document.getElementById('lock').style.display = 'none';
   document.getElementById('app').classList.add('on');
   document.getElementById('loginAt').textContent = new Date().toLocaleString('th-TH') + ' · ' + (_ROLE_LABEL[_role]||_role);
   applyRoleUI();
+  const pg = sessionStorage.getItem('tcc_admin_page'), allow = _menusFor(_role);
+  if (pg && document.getElementById('p-'+pg) && (!allow || allow.indexOf(pg)>-1)) go(pg);
   if (sess && sess.bootstrap) toast('⚠️ ยังไม่มี owner ที่กำหนดชัดเจน — ทุกบัญชีที่อนุมัติแล้วเป็น owner ชั่วคราว · ไปที่เมนู "จัดการแอดมิน" แล้วกด "กำหนดฉันเป็น owner" (หรือรัน setupFirstOwner() ใน GAS Editor)','er');
   document.getElementById('cfg-gas').textContent = ADMIN_SCRIPT_URL.slice(0,60)+'...';
   sessionStorage.setItem('tcc_admin_email', email);
@@ -1770,6 +1773,7 @@ async function doUnlock() {
 }
 
 function logout() {
+  cm();
   document.getElementById('app').classList.remove('on');
   document.getElementById('lock').style.display = 'flex';
   showLockState('login');
@@ -1824,6 +1828,7 @@ const pgTitles = {
 };
 
 function go(id) {
+  sessionStorage.setItem('tcc_admin_page', id);
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.si').forEach(s=>s.classList.remove('on'));
   document.getElementById('p-'+id)?.classList.add('on');
@@ -1875,10 +1880,10 @@ function closeSb() {
 //       เบราว์เซอร์เลยรายงานเป็น "blocked by CORS policy / ERR_FAILED 200") — จึงจำกัดจำนวนที่ยิงพร้อมกัน + ลองใหม่อัตโนมัติเฉพาะคำขออ่าน (GET)
 //       การเขียน (gasWrite) ไม่ลองซ้ำ เพื่อกันทำรายการซ้ำ
 const _GAS_MAX_PAR = 4; let _gasActive = 0; const _gasWait = [];
-function _gasAcquire() { return new Promise(res => { if (_gasActive < _GAS_MAX_PAR) { _gasActive++; res(); } else _gasWait.push(res); }); }
+function _gasAcquire(urgent) { return new Promise(res => { if (_gasActive < _GAS_MAX_PAR) { _gasActive++; res(); } else if (urgent) _gasWait.unshift(res); else _gasWait.push(res); }); }
 function _gasRelease() { const n = _gasWait.shift(); if (n) n(); else _gasActive--; }
 async function gasAdminCall(action, params={}) {
-  await _gasAcquire();
+  await _gasAcquire(action==='adminGetMemberDetail' || action==='adminWhoAmI');
   try {
     const u = new URL(ADMIN_SCRIPT_URL);
     u.searchParams.set('action', action);
@@ -2004,9 +2009,7 @@ async function loadAll(silent) {
     const settled = (ps) => Promise.allSettled(ps);
 
     // ───────── เฟส 1: แกนหลัก ─────────
-    const [memRes, deps, wds, txs, pos, ords, ec, sysStats, fPos, fOrd] = await settled(p1);
-    let ch = false;
-    ch = _loadUpd('members', memRes, (d) => {
+    const fillMem = (d) => {
       const memRows = d.rows || [];
       const memTotal = d.total;
       if (memTotal > memRows.length) toast('⚠️ โหลดสมาชิกได้ '+fnumInt(memRows.length)+' จาก '+fnumInt(memTotal)+' — ตัวเลขสรุปอาจไม่ครบ','er');
@@ -2037,7 +2040,12 @@ async function loadAll(silent) {
       _legalName: m.legal_name||'', _dob: m.dob||'', _country: m.country||'', _idType: m.id_type||'', _idNumber: m.id_number||'', _address: m.address||'', _kycStatus: m.kyc_status||'none',   // [KYC v1]
       _hasUsersRow:     m._has_users_row,
     }));
-    }) || ch;
+    };
+    let memCh = false;
+    p1[0].then(v => { if (_loadUpd('members', { value:v }, fillMem)) { memCh = true; populateDynamicFilters(); rmem(); } });
+    const [memRes, deps, wds, txs, pos, ords, ec, sysStats, fPos, fOrd] = await settled(p1);
+    let ch = false;
+    ch = memCh;
     ch = _loadUpd('deposits', deps, d => { D.deposits = (d||[]).map(x=>({...(x), _src: x._source || 'manual'})); }) || ch;
     ch = _loadUpd('withdrawals', wds, d => { D.withdrawals = (d||[]).map(x=>({_src:'gas',...x})); }) || ch;
     if (wds.value && typeof wds.value.bot_auto_run === 'boolean') BOT_AUTO_RUN = wds.value.bot_auto_run; // [W7]
@@ -2912,15 +2920,23 @@ function rmem() {
       </td>
     </tr>`;
   }).join('')
-  : '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--t3)">ไม่มีข้อมูล</td></tr>';
+  : `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--t3)">${D.members.length?'ไม่พบสมาชิกตามเงื่อนไข':(_loadBusy?'⏳ กำลังโหลดรายชื่อสมาชิก...':'ยังไม่มีข้อมูล — กด Refresh เพื่อโหลดใหม่')}</td></tr>`;
   paginate('memPg',total,memPg,p=>{memPg=p;rmem()});
 }
 
 async function vMem(bid) {
   const m=D.members.find(x=>String(x.BNB_ID)===String(bid)); if(!m) return;
-  // ดึงรายละเอียดล่าสุดจาก GAS โดยตรง (รวม earn/deposit/withdraw/referral ของสมาชิกนี้)
+  // เปิดทันทีจากข้อมูลที่มี แล้วเติมรายละเอียดล่าสุดจาก GAS ทีหลัง
+  _drawMem(bid, m, null);
+  const seq = _mSeq;
   const detRes = await gasAdminCall('adminGetMemberDetail', { uid: bid }).catch(()=>null);
+  if (seq !== _mSeq || !document.getElementById('mOv').classList.contains('on')) return;   // ผู้ใช้ไปหน้าต่างอื่นแล้ว
   const det = detRes?.data && !detRes.data.error ? detRes.data : null;
+  _drawMem(bid, m, det);
+  if (!det) toast('⚠️ โหลดรายละเอียดล่าสุดไม่สำเร็จ — แสดงข้อมูลจากรายการ','er');
+  loadMemberMessages(bid);
+}
+function _drawMem(bid, m, det) {
 
   const rev=D.revenue.find(r=>String(r.BNB_ID)===String(bid))||{};
   const depCount = det ? det.deposits.filter(d=>['approved','credited'].includes(String(d.status||'').toLowerCase())).length
@@ -2984,7 +3000,6 @@ async function vMem(bid) {
     ...(can('adminSetMemberWithdrawBlock') ? [{l:(m._wdBlock&&m._wdBlock!=='none')?'🚫 ระงับถอนอยู่ — แก้ไข':'🚫 ระงับการถอน',c:'no',fn:`cm();openMemberWdBlock('${bid}')`}] : []), // [WD-SUSP]
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
-  loadMemberMessages(bid);
 }
 
 // โหลดประวัติข้อความที่แอดมินส่งถึงสมาชิกคนนี้ (personal + broadcast รวม) แสดงใน vMem modal
@@ -3031,6 +3046,10 @@ async function recallMessage(messageId, bid, isBroadcast) {
 }
 
 // ── ส่งข้อความหาสมาชิก 1 คน ──
+const _draftKey = bid => 'tcc_msgdraft_' + bid;
+function _saveDraft(bid) {
+  try { sessionStorage.setItem(_draftKey(bid), JSON.stringify([document.getElementById('msg-title').value, document.getElementById('msg-body').value])); } catch(e){}
+}
 function openSendMessage(bid, name) {
   modal(`📨 ส่งข้อความถึง ${name||bid}`,`
     <div class="mf"><label>หัวข้อ</label><input id="msg-title" placeholder="หัวข้อข้อความ"></div>
@@ -3039,6 +3058,9 @@ function openSendMessage(bid, name) {
     {l:'ส่งข้อความ',c:'pri',fn:`doSendMessage('${bid}')`},
     {l:'ยกเลิก',c:'can',fn:'cm()'}
   ]);
+  const t = document.getElementById('msg-title'), b = document.getElementById('msg-body');
+  try { const d = JSON.parse(sessionStorage.getItem(_draftKey(bid))); if (d) { t.value = d[0]; b.value = d[1]; } } catch(e){}
+  t.oninput = b.oninput = () => _saveDraft(bid);
 }
 
 // [MSG-H3] กันกดส่งซ้ำระหว่างรอ GAS (เดิมกดรัวได้ → ข้อความซ้ำหลายใบในกล่องข้อความสมาชิก)
@@ -3050,10 +3072,12 @@ async function doSendMessage(bid) {
   if (!title && !body) { toast('⚠️ กรุณาระบุหัวข้อหรือเนื้อหาข้อความ','er'); return; }
   _msgSendBusy = true;
   try {
+    const seq = _mSeq;
     const res = await gasWrite('adminSendMessage', { uid: bid, title, body });
     if (res?.status==='ok') {
       toast('✅ ส่งข้อความสำเร็จ','ok');
-      cm();
+      sessionStorage.removeItem(_draftKey(bid));
+      if (seq === _mSeq) cm();
     } else if (res && res.code!=='FORBIDDEN') {
       toast('⚠️ GAS: '+(res?.message||'เกิดข้อผิดพลาด'),'er');
     }
@@ -5793,14 +5817,20 @@ const fDur = ms => {
 };
 
 // Modal
+let _mSeq = 0;   // เปลี่ยนทุกครั้งที่เปิด/ปิดโมดัล ใช้กันคำตอบที่มาช้าเขียนทับ
+const _mIsForm = () => !!document.querySelector('#mBdy input, #mBdy textarea, #mBdy select');
 function modal(title,body,actions=[]) {
+  _mSeq++;
   document.getElementById('mTit').textContent=title;
   document.getElementById('mBdy').innerHTML=body;
   document.getElementById('mAct').innerHTML=actions.map(a=>`<button class="mb ${a.c}" onclick="${a.fn}">${a.l}</button>`).join('');
   document.getElementById('mOv').classList.add('on');
 }
-function cm() { document.getElementById('mOv').classList.remove('on'); clearInterval(_ecTimer); }
-document.getElementById('mOv').addEventListener('click',e=>{if(e.target===e.currentTarget)cm();});
+function cm() { _mSeq++; document.getElementById('mOv').classList.remove('on'); clearInterval(_ecTimer); }
+// ฟอร์ม: ปิดได้จากปุ่มเท่านั้น · หน้าดูข้อมูล: ต้องกดและปล่อยบนพื้นหลังทั้งคู่
+let _mDownBg = false;
+document.getElementById('mOv').addEventListener('pointerdown',e=>{ _mDownBg = e.target===e.currentTarget; });
+document.getElementById('mOv').addEventListener('click',e=>{ if(e.target===e.currentTarget && _mDownBg && !_mIsForm()) cm(); });
 
 // Toast
 let _tT;
@@ -5890,19 +5920,24 @@ initMobile();
 //  email+password+OTP ซ้ำตอนกด Refresh — ปิดแท็บ/เบราว์เซอร์แล้วเปิดใหม่ยังคงต้อง login ตามปกติ
 //  (sessionStorage จะถูกล้างอัตโนมัติเมื่อปิดแท็บ ตรงตามพฤติกรรม "session" ที่ตั้งใจไว้)
 // ══════════════════════════════════════════
-(function restoreSession(){
-  // [v4.0] ไม่เชื่อ email ใน sessionStorage อีกต่อไป — ต้องมี token และให้ GAS ยืนยัน (adminWhoAmI) ก่อนเข้าระบบ
+document.addEventListener('DOMContentLoaded', async function restoreSession(){
+  // รีเฟรช: เข้าระบบทันทีด้วย session เดิม แล้วให้ GAS ยืนยันเบื้องหลัง · ล้าง session เฉพาะเมื่อ GAS ปฏิเสธจริง
   const savedEmail = sessionStorage.getItem('tcc_admin_email');
   if (!savedEmail || !_adminToken) { _clearSession(); return; }
-  gasAdminCall('adminWhoAmI').then(r=>{
-    if (r && r.status==='ok') _afterLoginSuccess(savedEmail, { role:r.role, perms:r.perms, bootstrap:r.bootstrap });
-    else _clearSession();
-  });
-})();
+  let perms = null; try { perms = JSON.parse(sessionStorage.getItem('tcc_admin_perms')); } catch(e){}
+  if (perms) _afterLoginSuccess(savedEmail, { role:_role, perms });
+  const token = _adminToken;
+  const r = await gasAdminCall('adminWhoAmI');   // UNAUTHORIZED → _sessionExpired() ทำงานในตัว
+  if (token !== _adminToken) return;
+  if (r && r.status==='ok') {
+    if (!perms) _afterLoginSuccess(savedEmail, { role:r.role, perms:r.perms, bootstrap:r.bootstrap });
+    else { _role = r.role; _perms = r.perms || []; sessionStorage.setItem('tcc_admin_role', _role); sessionStorage.setItem('tcc_admin_perms', JSON.stringify(_perms)); applyRoleUI(); }
+  } else if (!perms) toast('⚠️ เชื่อมต่อ GAS ไม่ได้ — กดรีเฟรชอีกครั้ง (session ยังอยู่)','er');
+});
 window.addEventListener('resize', initMobile);
 
 // Keyboard
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') cm(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !_mIsForm()) cm(); });
 document.getElementById('lkPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
 document.getElementById('lkEmail').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('lkPass').focus(); });
 document.getElementById('suPass2').addEventListener('keydown',e=>{ if(e.key==='Enter') doSignup(); });

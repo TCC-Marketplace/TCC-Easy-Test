@@ -587,6 +587,20 @@ async function rawPost(path, body) {
   if (!r.ok) throw new Error(r.status === 401 ? T("authFail") : (d.error || "HTTP " + r.status));
   return d;
 }
+// [PUSH ADMIN v1] ทำงานเฉพาะในแอป TCC Admin
+function regAdminPush(bearer) {
+  const app = window.TCCAndroid;
+  if (!app || !app.requestPushToken || !bearer) return;
+  app.requestPushToken();
+  let n = 0;
+  const timer = setInterval(() => {
+    const token = app.getPushToken();
+    if (!token && ++n < 30) return;
+    clearInterval(timer);
+    if (token) fetch(API + "/api/admin/push/register", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + bearer }, body: JSON.stringify({ token }) }).catch(() => { });
+  }, 1000);
+}
+
 function login() {
   if (loginP) return loginP;
   loginP = (async () => {
@@ -601,6 +615,7 @@ function login() {
       const key = adminKey || sessionStorage.getItem("sc_ak") || "";
       if (!key) throw new Error("no-key");
       d = await rawPost("/api/admin/session", { key });
+      regAdminPush(d.token);   // [PUSH ADMIN v1]
     } else {
       const init = bootInit || await getInit(); bootInit = null;
       if (init.visitor) { try { parent.postMessage({ type: "sc-reset" }, "*"); } catch (_) { } throw new Error(T("authFail")); }   // เซสชันสมาชิกหมดอายุกลางทาง → ให้แอปโหลดห้องใหม่เป็น Visitor

@@ -1575,6 +1575,13 @@ function _coinBalHtml(rows, cols){
 function can(action){ return _perms.indexOf('*')>-1 || _perms.indexOf(action)>-1 || action==='adminWhoAmI'; }
 function _clearSession(){
   _adminToken=''; _role=''; _perms=[];
+  // [PUSH ADMIN v1] ออกจากระบบ → ลบ token เครื่องนี้ และปิดเซสชันแชท
+  if (window.TCCAndroid && TCCAndroid.clearPushToken) {
+    TCCAndroid.clearPushToken();
+    sessionStorage.removeItem('sc_ak');
+    const f = document.querySelector('#p-supportchat iframe');
+    if (f) { f.removeAttribute('src'); f.removeAttribute('data-sch'); }
+  }
   if (window.CFA) CFA.reset();
   ['tcc_admin_token','tcc_admin_role','tcc_admin_email','tcc_admin_perms'].forEach(k=>sessionStorage.removeItem(k));
 }
@@ -7149,6 +7156,12 @@ table.mcard>*>tr>td.mc-full>div{flex-wrap:wrap!important;justify-content:flex-st
   toast('🔔 '+msg,'ok'); if(window.TCCAndroid&&TCCAndroid.notify)TCCAndroid.notify('TCC Admin',msg);
  },10000);
 })();
+</script>
+<script>
+/* [PUSH ADMIN v1] แตะการแจ้งเตือน → เปิดแชท */
+window.tccOpenFromPush = function (route) {
+  if (route === 'chat' && _adminToken) { go('supportchat'); schAdminInit(); }
+};
 </script>
 </body>
 </html>

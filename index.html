@@ -57124,5 +57124,75 @@ window.addEventListener('hashchange', () => hmMore(false));
   } catch (e) {}
 })();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════
+  [FIX-KB-CHART] มือถือ: ตอนแป้นพิมพ์ขึ้น ซ่อนกราฟลอย (Spot / Contract / Direct) + เมนูล่างชั่วคราว
+  ใช้ visibility (ไม่ใช่ display) → สถานะเปิด/ปิด ความสูงกราฟ และ padding คงเดิม
+  ═══════════════════════════════════════════════════════════════════ -->
+<style>
+html.tcc-kb-open #spChartArea, html.tcc-kb-open #spChartArea *,
+html.tcc-kb-open #futuresChartPanel, html.tcc-kb-open #futuresChartPanel *,
+html.tcc-kb-open #futdChartPanel, html.tcc-kb-open #futdChartPanel *,
+html.tcc-kb-open body > .bnav, html.tcc-kb-open body > .bnav *{visibility:hidden!important;pointer-events:none!important}
+</style>
+<script>
+(function tccKeyboardGuard() {
+  var root = document.documentElement, CLS = 'tcc-kb-open', KB_MIN = 150;
+  var vv = window.visualViewport;
+  var baseW = window.innerWidth, baseH = 0, sawKb = false, showT = 0, scrollT = 0;
+
+  function isMobile() {
+    var narrow = !window.TCC_LAYOUT || window.TCC_LAYOUT.get() === 'mobile';
+    return narrow && window.matchMedia('(pointer: coarse)').matches;
+  }
+  function isTyping(el) {
+    if (!el || el.readOnly || el.disabled) return false;
+    if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true;
+    return el.tagName === 'INPUT' && /^(text|number|tel|search|email|password|url)$/.test(el.type);
+  }
+  function height() { return vv ? vv.height * vv.scale : window.innerHeight; }
+  function kbUp() { return baseH - height() > KB_MIN; }
+
+  function scrollToField() {
+    clearTimeout(scrollT);
+    scrollT = setTimeout(function () {
+      var el = document.activeElement;
+      if (root.classList.contains(CLS) && isTyping(el)) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 300);
+  }
+  function hide() { clearTimeout(showT); root.classList.add(CLS); scrollToField(); }
+  function show() { clearTimeout(showT); clearTimeout(scrollT); sawKb = false; root.classList.remove(CLS); }
+  // หน่วงก่อนแสดงกลับ: กันกะพริบตอนสลับช่อง และกันกราฟเด้งมาบังตอนกดปุ่ม
+  function showLater() {
+    clearTimeout(showT);
+    showT = setTimeout(function () { if (!isTyping(document.activeElement)) show(); }, 250);
+  }
+
+  function onResize() {
+    if (window.innerWidth !== baseW) { baseW = window.innerWidth; baseH = 0; }   // หมุนจอ
+    var typing = isTyping(document.activeElement);
+    if (!typing) baseH = Math.max(baseH, height());
+    if (!isMobile()) { show(); return; }
+    if (typing && kbUp()) { sawKb = true; hide(); }
+    else if (sawKb) show();   // ปิดแป้นด้วยปุ่ม Back ของ Android (เคอร์เซอร์ยังอยู่ในช่อง)
+  }
+
+  baseH = height();
+  document.addEventListener('focusin', function (e) {
+    if (!isTyping(e.target)) return;
+    if (!root.classList.contains(CLS)) baseH = Math.max(baseH, height());
+    if (isMobile()) hide();
+  });
+  document.addEventListener('focusout', showLater);
+  // ช่องถูกซ่อน/ปิด popup โดยไม่มี focusout → คืนกราฟ
+  document.addEventListener('click', function () {
+    setTimeout(function () {
+      var el = document.activeElement;
+      if (root.classList.contains(CLS) && (!isTyping(el) || !el.getClientRects().length)) show();
+    }, 300);
+  }, true);
+  window.addEventListener('resize', onResize);
+  if (vv) vv.addEventListener('resize', onResize);
+})();
+</script>
 </body>
 </html>

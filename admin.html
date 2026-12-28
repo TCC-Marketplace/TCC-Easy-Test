@@ -19,6 +19,7 @@
 <meta name="theme-color" content="#0a0c0f">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* ══════════════════════════════════════════
    CSS TOKENS
@@ -7101,6 +7102,52 @@ table.mcard>*>tr>td.mc-full>div{flex-wrap:wrap!important;justify-content:flex-st
   let queued = false;
   new MutationObserver(()=>{ if (queued) return; queued = true; requestAnimationFrame(()=>{ queued=false; label(); }); }).observe(document.body,{childList:true,subtree:true});
   label();
+})();
+</script>
+<script>
+/* [APP-EXPORT + NOTIFY v1] */
+(function(){
+ var box=document.createElement('div');
+ box.style.cssText='position:fixed;right:10px;bottom:12px;z-index:50;display:none;gap:6px';
+ ['PDF','รูป'].forEach(function(t){var b=document.createElement('button');b.textContent='⬇ '+t;
+  b.style.cssText='padding:9px 13px;border-radius:20px;border:1px solid #c9a227;background:#14171c;color:#f0c940';
+  b.onclick=function(){doExport(t==='PDF')};box.appendChild(b)});
+ document.body.appendChild(box);
+ async function doExport(pdf){
+  var p=document.querySelector('.panel.on'); if(!p||p.id==='p-supportchat'){toast('หน้านี้ส่งออกไม่ได้','er');return}
+  if(pdf&&!window.jspdf){toast('ตัวสร้าง PDF ยังโหลดไม่เสร็จ','er');return}
+  toast('⏳ กำลังสร้างไฟล์...','');
+  try{
+   var w=Math.max(p.scrollWidth,...[...p.querySelectorAll('table')].map(x=>x.scrollWidth+40));
+   var h=p.scrollHeight, sc=Math.min(2,Math.sqrt(12e6/(w*h)));
+   var c=await html2canvas(p,{backgroundColor:'#0a0c0f',scale:sc,useCORS:true,windowWidth:Math.max(w+300,innerWidth),
+     onclone:function(d){var q=d.getElementById(p.id);q.style.width=w+'px';q.style.height=q.style.maxHeight='none';q.style.overflow='visible';
+       q.querySelectorAll('*').forEach(e=>{if(e.querySelector(':scope>table')){e.style.overflow='visible';e.style.maxHeight='none'}})}});
+   var a=document.createElement('a'), name='TCC_'+p.id.slice(2)+'_'+new Date().toISOString().slice(0,10);
+   if(pdf){
+    var doc=new jspdf.jsPDF({orientation:c.width>c.height?'l':'p',unit:'mm',format:'a4'});
+    var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),step=Math.floor(c.width*H/W);
+    for(var y=0;y<c.height;y+=step){var s=document.createElement('canvas');s.width=c.width;s.height=Math.min(step,c.height-y);
+     s.getContext('2d').drawImage(c,0,-y); if(y)doc.addPage();
+     doc.addImage(s.toDataURL('image/jpeg',.9),'JPEG',0,0,W,s.height*W/s.width)}
+    a.href=doc.output('datauristring').replace(/;filename=[^;]*/,'');a.download=name+'.pdf';
+   }else{a.href=c.toDataURL('image/png');a.download=name+'.png'}
+   a.click();toast('✅ ส่งออกแล้ว','ok');
+  }catch(e){toast('❌ ส่งออกไม่สำเร็จ: '+e.message,'er')}
+ }
+ var seen=null;
+ function ids(){return [].concat(
+   D.deposits.filter(d=>d._src==='manual'&&(d.status||'').toLowerCase()==='pending').map(d=>'ฝาก:'+d.deposit_id),
+   D.withdrawals.filter(wdNeedsAdmin).map(d=>'ถอน:'+d.withdraw_id))}
+ setInterval(function(){
+  if(!_adminToken){seen=null;box.style.display='none';return}
+  box.style.display=(_role==='support'||_role==='l1')?'none':'flex';
+  if(!D.members.length)return;
+  var now=ids(); if(!seen){seen=new Set(now);return}
+  var add=now.filter(x=>!seen.has(x)); add.forEach(x=>seen.add(x)); if(!add.length)return;
+  var msg='คำขอใหม่: '+['ฝาก','ถอน'].map(k=>{var n=add.filter(x=>x.startsWith(k)).length;return n?k+' '+n:''}).filter(Boolean).join(', ');
+  toast('🔔 '+msg,'ok'); if(window.TCCAndroid&&TCCAndroid.notify)TCCAndroid.notify('TCC Admin',msg);
+ },10000);
 })();
 </script>
 </body>

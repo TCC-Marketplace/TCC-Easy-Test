@@ -55196,13 +55196,14 @@ function fit(){
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.token },
         body: JSON.stringify({ token: tk, lang: pushLang() })
       });
-      if (r.ok) pushKey = key;
+      if (r.ok) { pushKey = key; try { if (A.setPushLang) A.setPushLang(pushLang()); } catch (e2) {} }   // สมัครรับประกาศ (Broadcast) ตามภาษา
     } catch (e) { /* เงียบ — ลองใหม่รอบ poll หน้า */ } finally { pushBusy = false; }
   }
   window.__tccOnPushToken = function () { pushKey = ''; ensureChat(false).then(pushSync).catch(function () {}); };
   window.tccPushUnregister = function () {
     try {
       var A = window.TCCAndroid, tk = A && A.getPushToken ? String(A.getPushToken() || '') : '';
+      try { if (A && A.clearPushTopics) A.clearPushTopics(); } catch (e2) {}
       if (tk && chat && chat.token) fetch(SCH_API_URL + '/api/push/unregister', {
         method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + chat.token },
         body: JSON.stringify({ token: tk })
@@ -57022,6 +57023,61 @@ function hmMore(open) {
   document.body.appendChild(m);
 }
 window.addEventListener('hashchange', () => hmMore(false));
+</script>
+<!-- [PTR-GUARD v1] กันรีเฟรชหน้าจอ (ดึงลง) ตอนอ่านข้อความ/แชท — แอป TCC Trader เรียก window.__tccCanPullRefresh([x, y]) ตอนแตะนิ้ว
+     ล็อก property ไว้ ไม่ให้สคริปต์ที่แอปฝังทับ · true = รีเฟรชได้ · false = ห้าม -->
+<script>
+(function () {
+  var scrolled = new Set();   // ตัวเลื่อนที่เลื่อนลงมาจากบนสุดแล้ว
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (!t || t.nodeType !== 1) return;
+    if (t.scrollTop > 2) scrolled.add(t); else scrolled.delete(t);
+  }, { capture: true, passive: true });
+
+  function visible(el) { return !!(el && el.isConnected && el.getClientRects().length); }
+  function bigIframeVisible() {
+    var fr = document.querySelectorAll('iframe');
+    for (var i = 0; i < fr.length; i++) {
+      var r = fr[i].getBoundingClientRect();
+      if (r.width > innerWidth * 0.5 && r.height > innerHeight * 0.5 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && visible(fr[i])) return true;
+    }
+    return false;
+  }
+  function scrolledAncestor(el) {
+    for (; el && el !== document.documentElement; el = el.parentElement) {
+      if (el.nodeType === 1 && el.scrollTop > 2 && /(auto|scroll|overlay)/.test(getComputedStyle(el).overflowY)) return true;
+    }
+    return false;
+  }
+  function canPull(x, y) {
+    try {
+      var sch = document.getElementById('sch-ov');
+      if (sch && sch.classList.contains('on')) return false;                  // แชทซัพพอร์ต (อยู่ใน iframe)
+      if (document.getElementById('tcc-shop-ov')) return false;                // ร้านค้า (อยู่ใน iframe)
+      if (visible(document.getElementById('msg-list'))) return false;          // กล่องข้อความ
+      var hash = (location.hash || '').toLowerCase();
+      if (hash.indexOf('trade') >= 0 || hash.indexOf('futures') >= 0) return false;
+      var se = document.scrollingElement || document.documentElement;
+      if (se && se.scrollTop > 4) return false;
+      if (document.querySelectorAll('.modal.open,.sheet.open,.ov.open,.modal.show,[class*="overlay"].open').length) return false;
+      if (bigIframeVisible()) return false;
+      if (typeof x === 'number' && typeof y === 'number') {                    // แอป v1.0.3+: รู้ตำแหน่งนิ้ว
+        var t = document.elementFromPoint(x, y);
+        if (t && (t.tagName === 'IFRAME' || scrolledAncestor(t))) return false;
+      }
+      var it = scrolled.values(), n;
+      while (!(n = it.next()).done) {                                          // มีรายการไหนเลื่อนลงมาอยู่ที่มองเห็น = ห้าม
+        if (!visible(n.value)) scrolled.delete(n.value);
+        else if (n.value.scrollTop > 2) return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  try {
+    Object.defineProperty(window, '__tccCanPullRefresh', { configurable: true, get: function () { return canPull; }, set: function () {} });
+  } catch (e) {}
+})();
 </script>
 </body>
 </html>

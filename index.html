@@ -16707,7 +16707,7 @@ function renderSpHoldings() {
       : r.bal.toFixed(8).replace(/\.?0+$/, '');
     const usdStr = '≈ $' + r.usd.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const initial = r.coin.charAt(0);
-    return `<div class="sp-hold-row" onclick="selectSpotCoin('${r.coin}','USDT');closeSpotCoinSearch && closeSpotCoinSearch()">
+    return `<div class="sp-hold-row" ${r.coin === 'USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`}>
       <div class="sp-hold-icon" style="background:${color};overflow:hidden">${tccCoinImg(r.coin, initial)}</div>
       <div class="sp-hold-info">
         <div class="sp-hold-coin">${r.coin}</div>
@@ -19925,8 +19925,31 @@ function updateSpotTodayPnl(totalUsdt) {
 
 // ── Render spot balance list ──
 // [ASSET-DETAIL] หน้ารายละเอียดเหรียญ Spot
-function openSpotAsset(coin) {
-  const d = spotWallet[coin] || {}, bal = d.bal || 0, lock = d.locked || 0, avg = d.avg || 0;
+// ต้นทุนสำรองจากประวัติซื้อขาย (ใช้ได้ทันทีโดยไม่ต้องรอ GAS)
+function _spotAvgFromHist(coin) {
+  const n = v => parseFloat(String(v).replace(/,/g, '')) || 0;
+  let q = 0, c = 0;
+  (HIST.spotTradeHistory || []).filter(t => String(t.coin || '').split('/')[0] === coin)
+    .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(t => {
+      const f = n(t.filled), p = n(t.price);
+      if (!(f > 0 && p > 0)) return;
+      if (t.dir === 'Buy') { c = (q * c + f * p + n(t.fee)) / (q + f); q += f; }
+      else q = Math.max(0, q - f);
+    });
+  return c;
+}
+// ดึงเฉพาะยอดเหรียญ (เบากว่า getDashboard) แล้ววาดหน้าใหม่
+async function _spotAssetRefresh(coin) {
+  try {
+    const rows = await dbCallRaw('getSpotCoinBalances', { uid: USER_PROFILE.uid });
+    const r = (rows || []).find(x => String(x.coin).toUpperCase() === coin);
+    if (!r) return;
+    spotWallet[coin] = Object.assign(spotWallet[coin] || { locked: 0 }, { bal: parseFloat(r.balance) || 0, avg: parseFloat(r.avg_cost) || 0 });
+    renderSpotBalanceList();
+  } catch (e) { console.warn('[spotAsset] refresh:', e.message); }
+}
+function openSpotAsset(coin, redraw) {
+  const d = spotWallet[coin] || {}, bal = d.bal || 0, lock = d.locked || 0, avg = d.avg || _spotAvgFromHist(coin);
   const px = parseFloat(S?.coinPrices?.[coin]) || 0;
   const pnl = (px - avg) * bal, none = '---- ไม่มีข้อมูล';
   const sign = pnl >= 0 ? '+' : '';
@@ -19934,6 +19957,8 @@ function openSpotAsset(coin) {
   const hist = (HIST.spotTradeHistory || []).filter(t => String(t.coin || '').split('/')[0] === coin);
   let el = document.getElementById('spotAssetPage');
   if (!el) { el = document.createElement('div'); el.id = 'spotAssetPage'; document.body.appendChild(el); }
+  el.dataset.coin = coin;
+  if (!redraw) _spotAssetRefresh(coin);
   el.style.cssText = 'position:fixed;inset:0;z-index:900;overflow:auto;background:var(--bg,#0b0e11);padding:16px 16px 90px';
   const go = fn => `document.getElementById('spotAssetPage').style.display='none';${fn}`;
   el.innerHTML = `
@@ -19946,7 +19971,7 @@ function openSpotAsset(coin) {
       ${cell('Unrealized PNL', avg && px ? `${sign}${pnl.toFixed(2)} USDT (${sign}${((px / avg - 1) * 100).toFixed(2)}%)` : none, avg && px ? (pnl >= 0 ? '#0ecb81' : '#f6465d') : '')}
     </div>
     <h3 style="margin:24px 0 8px">Trading</h3>
-    <div onclick="${go(`openCoinDetail('${coin}')`)}" style="border:1px solid var(--border);border-radius:10px;padding:12px">${coin}/USDT<br><b>${px ? fmtP(px) : '--'}</b></div>
+    <div onclick="${go(currentPage === 'trade' ? `selectSpotCoin('${coin}','USDT')` : `openCoinDetail('${coin}')`)}" style="border:1px solid var(--border);border-radius:10px;padding:12px">${coin}/USDT<br><b>${px ? fmtP(px) : '--'}</b></div>
     <h3 style="margin:24px 0 8px">History</h3>
     ${hist.map(t => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${t.dir} · ${t.time}</span><span>${t.filled} @ ${t.price}</span></div>`).join('') || '<div style="color:var(--t2)">ไม่มีรายการ</div>'}
     <div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px;background:var(--bg,#0b0e11)">
@@ -19957,6 +19982,8 @@ function openSpotAsset(coin) {
 }
 
 function renderSpotBalanceList() {
+  const _ap = document.getElementById('spotAssetPage');
+  if (_ap && _ap.style.display !== 'none') openSpotAsset(_ap.dataset.coin, true);
   const listEl = document.getElementById('spotBalanceList');
   if (!listEl) return;
 

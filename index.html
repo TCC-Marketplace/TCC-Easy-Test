@@ -16704,7 +16704,7 @@ function renderSpHoldings() {
     const name   = _COIN_NAMES[r.coin]  || r.coin;
     const balStr = r.coin === 'USDT'
       ? r.bal.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 })
-      : r.bal.toLocaleString('en-US', { maximumFractionDigits: 8 });
+      : fmtNum(r.bal, 8);
     const usdStr = '≈ $' + r.usd.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const initial = r.coin.charAt(0);
     return `<div class="sp-hold-row" ${r.coin === 'USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`}>
@@ -18632,12 +18632,11 @@ function _astStartBalancePolling() {
   _astStopBalancePolling();
   _astBalancePoller = setInterval(() => {
     if (typeof currentPage !== 'undefined' && currentPage === 'assets') {
-      if (document.hidden) return;
       _astRefreshBalanceIfStale();
     } else {
       _astStopBalancePolling();
     }
-  }, 90000);
+  }, 30000);
 }
 function _astStopBalancePolling() {
   if (_astBalancePoller) { clearInterval(_astBalancePoller); _astBalancePoller = null; }
@@ -18830,14 +18829,6 @@ function astCloseCommissionDashboard() {
 // [NEW v4] รับสัญญาณจาก member2.html (postMessage) เวลากด "←" หรือปุ่ม "ไปหน้าโอนเงิน" ภายใน iframe
 window.addEventListener('message', function(ev) {
   if (!ev.data || ev.data.source !== 'tcc_member2') return;
-  if (ev.data.type === 'need_session') { // [SEC-S5] ต่ออายุ token ให้ member2
-    if (ev.origin !== location.origin) return;
-    const src = ev.source;
-    Promise.resolve(_tccGetToken() && !ev.data.force ? true : _tccEnsureSession(!!ev.data.force))
-      .catch(() => false)
-      .then(ok => { try { src.postMessage({ source: 'tcc_index_ast', type: 'session_ready', ok: !!ok }, location.origin); } catch (e) {} });
-    return;
-  }
   if (ev.data.type === 'close_dashboard') {
     astCloseCommissionDashboard();
   } else if (ev.data.type === 'open_commission_transfer') {
@@ -18867,7 +18858,8 @@ async function _commFetchWithRetry(action, data, cacheKey, ttl) {
   try {
     return await dbRead(action, data, cacheKey, ttl);
   } catch (e1) {
-    console.warn('[astRenderCommissionTab] ' + action + ' ล้มเหลวรอบแรก กำลัง retry...', e1 && e1.message);
+    if (String(e1 && e1.message).indexOf('[Timeout]') > -1) { const s0 = cacheKey ? LS.get(cacheKey) : null; if (s0 && s0.data) return s0.data; throw e1; } // [FIX-STACK]
+console.warn('[astRenderCommissionTab] ' + action + ' ล้มเหลวรอบแรก กำลัง retry...', e1 && e1.message);
     await new Promise(r => setTimeout(r, 1500));
     try {
       return await dbRead(action, data, cacheKey, ttl);
@@ -19888,6 +19880,24 @@ async function _saveSpotCoinDelta(coin, delta) {
   }
 }
 
+// [FIX-ASOF] แสดงเวลาของยอด USDT (⚠ = ยังเป็นข้อมูลจากแคช)
+function _balAsOfRefresh() {
+  try {
+    const uid = String(USER_PROFILE.uid || ''), live = window._usdtLive;
+    const ok = !!(live && live.uid === uid);
+    const ts = ok ? live.ts : ((LS.get('bal_fallback_' + uid) || {})._ts || 0);
+    const p = n => String(n).padStart(2, '0'), d = new Date(ts);
+    const txt = (ok ? '' : '⚠ ') + 'USDT · ' + (ts ? p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) : '—');
+    ['spotTotalUsd', 'astTotalUsd'].forEach(id => {
+      let a = document.getElementById(id); if (!a) return;
+      if (id === 'astTotalUsd') a = a.parentNode;
+      let n = document.getElementById(id + 'AsOf');
+      if (!n) { n = document.createElement('div'); n.id = id + 'AsOf'; n.style.cssText = 'font-size:11px;margin-top:2px'; a.insertAdjacentElement('afterend', n); }
+      n.style.color = ok ? 'var(--t2)' : 'var(--gold)';
+      n.textContent = txt;
+    });
+  } catch (e) {}
+}
 function getSpotUSDT() {
   return mainWalletBalance;
 }
@@ -20045,6 +20055,7 @@ function renderSpotBalanceList() {
 
   if (tu) tu.textContent = '≈ $' + fmtM(totalUsdt);
   updateSpotTodayPnl(totalUsdt); // [SPOT-PNL]
+  _balAsOfRefresh();
 
   // Build rows
   const rows = [];
@@ -20084,9 +20095,9 @@ function renderSpotBalanceList() {
         </div>
       </div>
       <div style="text-align:right" class="ast-hideable">
-        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : r.bal.toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</div>
+        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : fmtNum(r.bal, 8)}</div>
         <div style="font-size:12px;color:var(--t2);margin-top:2px">≈ $${fmtM(r.usd)}</div>
-        ${r.locked > 0 ? `<div style="font-size:10px;color:var(--y)">Locked: ${r.locked.toFixed(4)}</div>` : ''}
+        ${r.locked > 0 ? `<div style="font-size:10px;color:var(--y)">Locked: ${fmtNum(r.locked, 4)}</div>` : ''}
       </div>
     </div>
   `).join('');
@@ -20117,6 +20128,7 @@ function _perfMark(name) {
 }
 
 function updateOverviewBalances() {
+  _balAsOfRefresh();
   // [FIX-3] ถ้า loadDashboard ยังไม่เสร็จ → แสดง loading indicator แทน 0.00
   // ป้องกันผู้ใช้เห็น "0.00 USDT" ก่อนข้อมูลจริงมา
   if (!window._dashboardReady) {
@@ -20781,7 +20793,7 @@ function renderSndCoinList(q) {
     const bal = parseFloat(c.bal) || 0;
     const price = parseFloat(S?.coinPrices?.[c.coin]) || (c.coin === 'USDT' ? 1 : 0);
     const usdVal = bal * price;
-    const balDisplay = c.coin === 'USDT' ? fmtM(bal) : bal.toFixed(8);
+    const balDisplay = c.coin === 'USDT' ? fmtM(bal) : fmtNum(bal, 8);
     const usdDisplay = fmtM(usdVal);
     const hasBalance = bal > 0;
     return `
@@ -36468,10 +36480,6 @@ const QUEUE = {
   _flushing: false,
 
   push(op) {
-    // [P1] เฉพาะรายการเงิน 4 ชนิดที่มี request_id ของตัวเอง (รายการอื่นรวมทับกันแบบเดิม): ไม่ทับกันในคิว และลองใหม่ได้โดยไม่ซ้ำ
-    if (op.data && !op.data.request_id && ['logSpotTrade', 'logTrade', 'logFunding', 'logTransaction'].indexOf(op.action) > -1) {
-      op = { ...op, data: { ...op.data, request_id: _reqNewId() } };
-    }
     // [v4.10-REQID] op ที่มี request_id: 1 request_id = 1 รายการในคิว (เดิมเทียบด้วย data.id ซึ่ง action เงินไม่มี → undefined===undefined
     //   ทำให้ logTransfer/Claim ตัวที่ 2 ที่เข้าคิวไป "ทับ" ตัวที่ 1 ที่ยังไม่ถูกส่ง = หายเงียบๆ) · op ที่ไม่มี request_id = พฤติกรรมเดิมทุกประการ
     const existing = this._q.findIndex(
@@ -36692,6 +36700,7 @@ const _DB_READ_ACTIONS = new Set(['getWithdrawPolicy','getDashboard','getDashboa
   'getOpenPositions','getOpenPositionsWithDD','getContractStatus','getContractStatusBatch',
   'getFuturesPositionRealized']); // [v8.4-RZPNL] read-only
 const _DB_INFLIGHT = new Map();
+['getMemberDashboard','getReferralDashboard','getSpotCoinBalances'].forEach(a => _DB_READ_ACTIONS.add(a)); // [FIX-STACK] กันยิงซ้อน
 
 // ══════════════════════════════════════════════════════════════════
 // [v4.10-REQID] request_id — idempotency คงทนสำหรับ action เงินของสมาชิก (คู่กับ GAS v4.10 ชีต RequestLog)
@@ -36800,7 +36809,7 @@ function dbCallRaw(action, data = {}) {
     return (async () => {
       try { return await _dbCallRawOnce(action, _d); }
       catch (e) {
-        if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, _d);
+        // [FIX-STACK] Timeout ไม่ยิงซ้ำ เพราะ GAS ยังทำคำขอเดิมอยู่
         if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, _d); }   // [v4.23-NETRETRY]
         throw e;
       }
@@ -36811,7 +36820,7 @@ function dbCallRaw(action, data = {}) {
   const p = (async () => {
     try { return await _dbCallRawOnce(action, data); }
     catch (e) {
-      if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, data);
+      // [FIX-STACK] Timeout ไม่ยิงซ้ำ เพราะ GAS ยังทำคำขอเดิมอยู่
       if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, data); }   // [v4.23-NETRETRY]
       throw e;
     }
@@ -37038,7 +37047,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = /^(cfLoanCreate|cfLoanCheckRelease|getDashboard|getMemberDashboard|getContractStatusBatch)$/.test(action) ? 90000 : 45000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
+  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : (_DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -37072,7 +37081,8 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
     }
     if (!json.ok) throw tccMkGasError(json, 'GAS error: ' + action);
     // [vx6-DAILY-PNL] sync FDP: getDashboard → เก็บ today; action ที่เปลี่ยน realized PNL → ล้าง cache (ใช้ HIST fallback จนกว่าจะ sync ใหม่)
-    try { if (action === 'getDashboard') _fdpApplyDash(json.data); else if (_FDP_INVALIDATE_ACTIONS.test(action)) fdpInvalidate(); } catch (_e) {}
+    if (/^getDashboard(Lite)?$/.test(action) && data && data.uid) { window._usdtLive = { uid: String(data.uid), ts: Date.now() }; setTimeout(_balAsOfRefresh, 0); } // [FIX-ASOF]
+try { if (action === 'getDashboard') _fdpApplyDash(json.data); else if (_FDP_INVALIDATE_ACTIONS.test(action)) fdpInvalidate(); } catch (_e) {}
     // [vx10-AFTD-CACHE] เขียนสำเร็จ → cache Assets→Direct หมดอายุ; ถ้าผู้ใช้กำลังดูหน้านั้นอยู่ให้ refresh ทันที
     try {
       if (_AFTD_INVALIDATE_ACTIONS.test(action) && typeof aftdInvalidate === 'function') {
@@ -37720,21 +37730,6 @@ async function loadDashboard(opts) {
       if (_c0 && _c0.data && _c0.data.user) _cd = _c0.data;
     } catch (_e) { _cd = null; }
     if (_cd) { try { await _loadDashboardImpl(_cd); } catch (_e) { console.warn('[loadDashboard] cache render error:', _e && _e.message); } }
-    else if (_liteUid && !window._dashboardReady) { // [FIX-REFRESH] ไม่มีแคชแดชบอร์ด → แสดงยอดที่จำไว้ล่าสุดทันที (แสดงผลเท่านั้น ข้อมูลสดมาทับภายหลัง)
-      try {
-        const _bf = LS.get('bal_fallback_' + _liteUid);
-        if (_bf) {
-          const _m = parseFloat(_bf.main_balance), _f = parseFloat(_bf.funding_balance);
-          if (!isNaN(_m)) mainWalletBalance = _m;
-          if (!isNaN(_f)) fundingWalletBalance = _f;
-          _spotApplyRows(JSON.parse(localStorage.getItem('spot_fallback_' + _liteUid) || '[]'));
-          window._dashboardReady = true;
-          updateOverviewBalances();
-          renderSpotBalanceList();
-          showToast('กำลังแสดงยอดล่าสุดที่บันทึกไว้ รอข้อมูลใหม่จากเซิร์ฟเวอร์');
-        }
-      } catch (_e) { console.warn('[FIX-REFRESH]', _e && _e.message); }
-    }
     // [PERF-LITE] ไม่มีแคช (ล็อกอินครั้งแรก/ล้างแคชแล้ว) → ขอชุดเบา getDashboardLite ไปก่อน 1 คำขอ (4 ชีต) เพื่อให้ยอด/Earn/Spot ขึ้นเร็ว
     //   แล้วค่อยปล่อย getDashboard เต็มตามไปทันที · ผลเบาถูกใช้เฉพาะถ้าตัวเต็มยังไม่เสร็จ (ไม่มีทางทับข้อมูลสด) · GAS เก่าที่ไม่มี action นี้ = error ที่ถูกกลืน
     if (!_cd && _liteUid && !_dashFullP && typeof dbCallRaw === 'function') {
@@ -39662,23 +39657,29 @@ async function _loadOfflineStateCore() {
         //   แต่ละ request อ่านชีตเต็มซ้ำๆ + fetchAllPrices พร้อมกันหลายตัว (cache stampede) + ต้องรอครบทุกตัวก่อน render Earn/Orders
         //   ใหม่: 1 request (getContractStatusBatch) อ่านชีตครั้งเดียวคำนวณทุกสัญญา — ถ้า GAS ยังไม่ได้ deploy action ใหม่
         //   หรือ batch ล้มเหลว → fallback กลับไปวิธีเดิมอัตโนมัติ (ผลลัพธ์รูปแบบเดียวกัน ส่วนประมวลผลด้านล่างไม่ต้องแก้)
-        let _csResults = [];
-      // [FIX-STORM] แบ่งชุดละ 8 สัญญา ยิงทีละชุด — ห้าม fallback ยิงรายสัญญาพร้อมกัน (ชนเพดาน execution ของ GAS)
-      for (let _i = 0; _i < _activeCids.length; _i += 8) {
-        const _ids = _activeCids.slice(_i, _i + 8);
-        let _bmap = {};
+        let _csResults;
         try {
-          const _batch = await dbCallRaw('getContractStatusBatch', { uid, contract_ids: _ids });
-          _bmap = (_batch && _batch.statuses) || {};
+          const _batch = await dbCallRaw('getContractStatusBatch', { uid, contract_ids: _activeCids });
+          const _bmap = _batch && _batch.statuses;
+          if (!_bmap || typeof _bmap !== 'object') throw new Error('invalid batch response');
+          _csResults = _activeCids.map(cid => {
+            const v = _bmap[cid] || _bmap[String(cid).trim()];
+            return v ? { status: 'fulfilled', value: v }
+                     : { status: 'rejected', reason: new Error('no status for ' + cid) };
+          });
+          // [PERF-BATCH-2] batch ตอบกลับมาแต่ไม่มีสถานะใช้ได้เลยสักสัญญา (เช่น key ไม่ตรง/ทุกสัญญา error ฝั่ง GAS)
+          //   → ถือว่า batch ใช้ไม่ได้ ถอยไปวิธีเดิมรายสัญญา แทนที่จะปล่อยให้ DD/Liq/Frozen ไม่ถูก sync เงียบๆ
+          if (_csResults.every(r => r.status !== 'fulfilled')) throw new Error('batch returned no usable status');
         } catch (_batchErr) {
-          console.warn('[OfflineEngine] getContractStatusBatch failed, skip until next sync:', _batchErr.message);
+          console.warn('[OfflineEngine] getContractStatusBatch unavailable → fallback per-contract:', _batchErr.message);
+          _csResults = await Promise.allSettled(
+            _activeCids.map(cid => dbCallRaw('getContractStatus', { contract_id: cid, uid }))
+          );
         }
-        _ids.forEach(cid => {
-          const v = _bmap[cid] || _bmap[String(cid).trim()];
-          _csResults.push(v ? { status: 'fulfilled', value: v } : { status: 'rejected', reason: new Error('no status for ' + cid) });
-        });
-      }
-      const _mergedLiqMap = {};
+        // รวม liq_price_map + อัปเดต _contractDDMap จาก getContractStatus ทุก contract
+        // [v12 FIX A] _contractDDMap ต้องถูก populate หลัง refresh ทันที
+        // ป้องกัน DD badge ว่างใน buildPosCard หลัง softRefresh
+        const _mergedLiqMap = {};
         window._contractDDMap = window._contractDDMap || {};
         _csResults.forEach((r, i) => {
           // [BUGFIX] dbCallRaw() unwrap แล้ว return json.data ตรงๆ — r.value คือ status object
@@ -40199,7 +40200,9 @@ document.addEventListener('DOMContentLoaded', () => {
       '| offline:', _offlineSettled.status);
     // [PERF-COMM 2026-11-13] preload ข้อมูล Commission เบื้องหลังหลัง boot เสร็จ — ผู้ใช้เปิดแท็บ Commission แล้วเห็นข้อมูลทันที
     // (silent = ไม่ขึ้น toast ถ้าล้มเหลว · มี guard _commTabLoading/throttle ในฟังก์ชันอยู่แล้ว)
-    
+    setTimeout(() => {
+      try { if (typeof currentPage !== 'undefined' && currentPage === 'assets' && astCurrentTab === 'commission') astRenderCommissionTab({ silent: true }); } catch (_e) {} // [FIX-COMM-LAZY]
+    }, 1500);
   })();
 
   setTimeout(snapshotPortfolio, 5000);
@@ -42402,7 +42405,7 @@ function loanOpenCoinPicker() {
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:13px;font-weight:600;color:var(--t1);">${bal > 0 ? bal.toFixed(6) : '0.000000'}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--t1);">${bal > 0 ? fmtNum(bal, 6) : '0.000000'}</div>
           <div style="font-size:11px;color:var(--t3);">${price > 0 && bal > 0 ? '≈ $' + balUSDT.toFixed(2) : 'Spot Balance'}</div>
         </div>
         ${isActive ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--y)" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}

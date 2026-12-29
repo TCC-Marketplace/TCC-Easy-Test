@@ -2073,8 +2073,8 @@ async function loadAll(silent) {
     const [memRes, deps, wds, txs, pos, ords, ec, sysStats, fPos, fOrd] = await settled(p1);
     let ch = false;
     ch = memCh;
-    ch = _loadUpd('deposits', deps, d => { D.deposits = (d||[]).map(x=>({...(x), _src: x._source || 'manual'})); }) || ch;
-    ch = _loadUpd('withdrawals', wds, d => { D.withdrawals = (d||[]).map(x=>({_src:'gas',...x})); }) || ch;
+    ch = _loadUpd('deposits', deps, d => { window._depOk = true; D.deposits = (d||[]).map(x=>({...(x), _src: x._source || 'manual'})); }) || ch;
+    ch = _loadUpd('withdrawals', wds, d => { window._wdOk = true; D.withdrawals = (d||[]).map(x=>({_src:'gas',...x})); }) || ch;
     if (wds.value && typeof wds.value.bot_auto_run === 'boolean') BOT_AUTO_RUN = wds.value.bot_auto_run; // [W7]
     ch = _loadUpd('txlog', txs, d => { D.txlog = d; }) || ch;
     ch = _loadUpd('positions', pos, d => { D.positions = d; }) || ch;
@@ -2211,7 +2211,7 @@ function populateDynamicFilters() {
   };
   const wdStatusesFromData = [...new Set(D.withdrawals.map(d => (d.status||'').toLowerCase()).filter(Boolean))];
   const mergedWdStatuses = [...new Set([...GAS_WD_STATUSES, ...wdStatusesFromData])];
-  fillSelect('wdSt', mergedWdStatuses, v => wdStatusLabels[v] || v);
+  fillSelect('wdSt', ['action', ...mergedWdStatuses], v => v==='action' ? '🔔 ต้องดำเนินการ' : (wdStatusLabels[v] || v));   // [NOTIFY v2]
 }
 
 function buildRevenue() {
@@ -2574,7 +2574,7 @@ function rwd(resetPage=false) {
       || (d.coin||'').toLowerCase().includes(q)
       || (d.note||'').toLowerCase().includes(q)
       || String(d.amount||'').includes(q);
-    return matchQ&&(st==='all'||s===st);
+    return matchQ&&(st==='all'||(st==='action'?wdNeedsAdmin(d):s===st));
   });
   const pw = D.withdrawals.filter(wdNeedsAdmin).length;
   const tw2 = D.withdrawals.filter(d=>isToday(d.updated_at||d.created_at)&&(d.status||'').toLowerCase()==='completed');
@@ -7167,9 +7167,13 @@ table.mcard>*>tr>td.mc-full>div{flex-wrap:wrap!important;justify-content:flex-st
  setInterval(function(){
   if(!_adminToken){seen=null;box.style.display='none';return}
   box.style.display=(_role==='support'||_role==='l1')?'none':'flex';
-  if(!D.members.length)return;
-  var now=ids(); if(!seen){seen=new Set(now);return}
-  var add=now.filter(x=>!seen.has(x)); add.forEach(x=>seen.add(x)); if(!add.length)return;
+  // [NOTIFY v2] เริ่มเทียบหลังฝาก/ถอนโหลดจริงแล้ว · จำรายการที่แจ้งแล้วข้ามการเปิดแอป
+  if((can('adminGetDeposits')&&!window._depOk)||(can('adminGetWithdrawals')&&!window._wdOk))return;
+  var now=ids();
+  if(!seen){var old=null;try{old=JSON.parse(localStorage.getItem('tcc_app_notified'))}catch(e){} seen=new Set(Array.isArray(old)?old:now)}
+  var add=now.filter(x=>!seen.has(x)); add.forEach(x=>seen.add(x));
+  try{localStorage.setItem('tcc_app_notified',JSON.stringify([...seen].slice(-500)))}catch(e){}
+  if(!add.length)return;
   var msg='คำขอใหม่: '+['ฝาก','ถอน'].map(k=>{var n=add.filter(x=>x.startsWith(k)).length;return n?k+' '+n:''}).filter(Boolean).join(', ');
   toast('🔔 '+msg,'ok'); if(window.TCCAndroid&&TCCAndroid.notify)TCCAndroid.notify('TCC Admin',msg);
  },10000);

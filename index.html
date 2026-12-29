@@ -15433,8 +15433,14 @@ function _checkLimitOrderFill() {
     if (window._filledOrderIds.has(o.id)) return false; // [v9 FIX] กัน fill ซ้ำ
     const mark = parseFloat(S.coinPrices[o.coin]) || (o.coin === S.coin ? S.markPrice : 0);
     if (!mark) return false;
-    return (o.side === 'long'  && mark <= o.limitPrice) ||
-           (o.side === 'short' && mark >= o.limitPrice);
+    const hit = (o.side === 'long'  && mark <= o.limitPrice) ||
+                (o.side === 'short' && mark >= o.limitPrice);
+    // [DWELL-5S] ต้องผ่าน Limit ต่อเนื่อง 5 วินาที · หลุด หรือขาดช่วงเกิน 10 วินาที = นับใหม่
+    const m = window._limitDwell || (window._limitDwell = {}), now = Date.now();
+    if (!hit) { delete m[o.id]; return false; }
+    if (!m[o.id] || now - m[o.id].seen > 10000) m[o.id] = { since: now, seen: now };
+    m[o.id].seen = now;
+    return now - m[o.id].since >= 5000;
   });
   if (!toFill.length) return;
 
@@ -18305,6 +18311,8 @@ function placeSpot(){
   if (!tot || tot <= 0) { showToast(tccT('toast_enter_total')); return; }
   if (!execPrice || execPrice <= 0) { showToast(tccT('toast_no_price_fetch')); return; }
 
+  if (SP.ot !== 'Market' && (SP.side === 'buy' ? SP.mark > execPrice : SP.mark < execPrice)) { showToast('ราคายังไม่ถึง Limit'); return; }
+
   const qty = tot / execPrice;
   const fee = +(qty * execPrice * spotFeeRate()).toFixed(6); // ประมาณการ — GAS (logSpotTrade) คิดค่าจริงจาก fee_spot_taker แล้วหัก/เครดิตระบบเอง
   const col = SP.side === 'buy' ? '🟢' : '🔴';
@@ -18324,12 +18332,12 @@ function placeSpot(){
     mainWalletBalance = Math.max(0, mainWalletBalance - tot - fee);
     if (!spotWallet[SP.coin]) spotWallet[SP.coin] = { bal: 0, locked: 0 };
     spotWallet[SP.coin].bal = (spotWallet[SP.coin].bal || 0) + qty;
-    _saveSpotCoinDelta(SP.coin, qty);  // save coin balance ไป GAS
+    /* GAS logSpotTrade อัปเดตเหรียญเอง */  // save coin balance ไป GAS
   } else {
     if (!spotWallet[SP.coin]) spotWallet[SP.coin] = { bal: 0, locked: 0 };
     spotWallet[SP.coin].bal = Math.max(0, (spotWallet[SP.coin].bal || 0) - qty);
     mainWalletBalance += tot - fee;
-    _saveSpotCoinDelta(SP.coin, -qty);  // save coin balance ไป GAS
+    /* GAS logSpotTrade อัปเดตเหรียญเอง */  // save coin balance ไป GAS
   }
   if (typeof updateSysWalletDisplay === 'function') updateSysWalletDisplay();
   if (typeof renderSpotBalanceList === 'function') renderSpotBalanceList();
@@ -19916,6 +19924,38 @@ function updateSpotTodayPnl(totalUsdt) {
 }
 
 // ── Render spot balance list ──
+// [ASSET-DETAIL] หน้ารายละเอียดเหรียญ Spot
+function openSpotAsset(coin) {
+  const d = spotWallet[coin] || {}, bal = d.bal || 0, lock = d.locked || 0, avg = d.avg || 0;
+  const px = parseFloat(S?.coinPrices?.[coin]) || 0;
+  const pnl = (px - avg) * bal, none = '---- ไม่มีข้อมูล';
+  const sign = pnl >= 0 ? '+' : '';
+  const cell = (k, v, c) => `<div><div style="color:var(--t2);font-size:12px">${k}</div><div style="font-size:15px;margin-top:4px;color:${c || 'inherit'}">${v}</div></div>`;
+  const hist = (HIST.spotTradeHistory || []).filter(t => String(t.coin || '').split('/')[0] === coin);
+  let el = document.getElementById('spotAssetPage');
+  if (!el) { el = document.createElement('div'); el.id = 'spotAssetPage'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;inset:0;z-index:900;overflow:auto;background:var(--bg,#0b0e11);padding:16px 16px 90px';
+  const go = fn => `document.getElementById('spotAssetPage').style.display='none';${fn}`;
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700"><span onclick="${go('')}">←</span>${coin}</div>
+    <div class="ast-hideable" style="margin:20px 0"><div style="color:var(--t2)">Spot Balance</div>
+      <div style="font-size:30px;font-weight:700">${bal.toFixed(8)}</div><div style="color:var(--t2)">≈ $${fmtM(bal * px)}</div></div>
+    <div class="ast-hideable" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      ${cell('Available', Math.max(0, bal - lock).toFixed(8))}${cell('Unavailable', lock.toFixed(8))}
+      ${cell('Cost Price', avg ? fmtP(avg) : none)}
+      ${cell('Unrealized PNL', avg && px ? `${sign}${pnl.toFixed(2)} USDT (${sign}${((px / avg - 1) * 100).toFixed(2)}%)` : none, avg && px ? (pnl >= 0 ? '#0ecb81' : '#f6465d') : '')}
+    </div>
+    <h3 style="margin:24px 0 8px">Trading</h3>
+    <div onclick="${go(`openCoinDetail('${coin}')`)}" style="border:1px solid var(--border);border-radius:10px;padding:12px">${coin}/USDT<br><b>${px ? fmtP(px) : '--'}</b></div>
+    <h3 style="margin:24px 0 8px">History</h3>
+    ${hist.map(t => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${t.dir} · ${t.time}</span><span>${t.filled} @ ${t.price}</span></div>`).join('') || '<div style="color:var(--t2)">ไม่มีรายการ</div>'}
+    <div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px;background:var(--bg,#0b0e11)">
+      <button class="ast-btn-primary" style="flex:1" onclick="${go('astOpenDepositSheet()')}">Add Funds</button>
+      <button class="ast-btn-secondary" style="flex:1" onclick="${go('astOpenWithdrawSheet()')}">Send</button>
+      <button class="ast-btn-secondary" style="flex:1" onclick="${go('openTransfer()')}">Transfer</button>
+    </div>`;
+}
+
 function renderSpotBalanceList() {
   const listEl = document.getElementById('spotBalanceList');
   if (!listEl) return;
@@ -19968,7 +20008,7 @@ function renderSpotBalanceList() {
   }
 
   listEl.innerHTML = rows.map(r => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
+    <div ${r.coin==='USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`} style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="ast-coin-icon" style="background:${r.bg};color:${r.color};width:36px;height:36px;font-size:14px;overflow:hidden">${tccCoinImg(r.coin, r.icon)}</div>
         <div>
@@ -37739,6 +37779,7 @@ async function _loadDashboardImpl(_injected) {
         const bal = parseFloat(entry.balance) || 0;
         if (!spotWallet[coin]) spotWallet[coin] = { bal: 0, locked: 0 };
         spotWallet[coin].bal = bal;
+        spotWallet[coin].avg = parseFloat(entry.avg_cost) || 0;
       });
     }
 

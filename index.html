@@ -18831,6 +18831,7 @@ window.addEventListener('message', function(ev) {
   if (!ev.data || ev.data.source !== 'tcc_member2') return;
   if (ev.data.type === 'close_dashboard') {
     astCloseCommissionDashboard();
+    _commSeedFromMember2();
   } else if (ev.data.type === 'open_commission_transfer') {
     astCloseCommissionDashboard();
     if (typeof astOpenCommissionTransfer === 'function') astOpenCommissionTransfer();
@@ -18917,6 +18918,23 @@ function _astApplyCommData(dash, ref) {
 }
 
 // opts.silent = true → โหลดเบื้องหลัง (preload ตอนเข้าแอป): ไม่ขึ้น toast / ไม่ตั้งสถานะ "ลองใหม่" ถ้าล้มเหลว
+// [FIX-COMM-SEED] หน้านอกยังไม่มีข้อมูล → ใช้ cache ชุดเดียวกับ member2 (sessionStorage แท็บเดียวกัน) พร้อมบอกเวลา
+let _commSeedTs = 0;
+function _commSeedFromMember2() {
+  try {
+    const uid = String((typeof USER_PROFILE !== 'undefined' && USER_PROFILE && USER_PROFILE.uid) || '').trim();
+    if (_commissionLoaded || !uid) return;
+    const read = k => { try { return JSON.parse(sessionStorage.getItem(k + uid) || 'null'); } catch (e) { return null; } };
+    const d = read('tcc2_dash_'), r = read('tcc2_ref_');
+    if (!d || !d.d || !d.d.member) return;
+    _astApplyCommData(d.d, r && r.d);
+    _commissionLoaded = true;
+    _commSeedTs = d.t || 0;
+    astUpdateCommissionDisplay();
+    astCommRenderWidget();
+  } catch (e) { console.warn('[commSeed]', e && e.message); }
+}
+
 async function astRenderCommissionTab(opts) {
   const _silent = !!(opts && opts.silent === true);
   // [v3 PERF] ถ้ามีข้อมูล cache อยู่แล้ว → render ทันทีก่อน (instant display, no flicker)
@@ -18951,6 +18969,7 @@ async function astRenderCommissionTab(opts) {
   }
 
   // [v3 PERF] Throttle: ถ้าโหลด uid เดิมภายใน 30 วินาที ให้ใช้ cache — ไม่ยิง GAS ซ้ำ
+  _commSeedFromMember2();
   const now = Date.now();
   if (_commTabLoading) return; // กัน concurrent calls
   if (_commissionLoaded && uid === _commTabLastUid && (now - _commTabLastMs) < 30000) {
@@ -18979,6 +18998,7 @@ async function astRenderCommissionTab(opts) {
     ]);
     _commTabLastUid = uid;
     _commTabLastMs  = Date.now();
+    _commSeedTs = 0;
     _astApplyCommData(dash, ref); // [PERF-COMM] logic เดิมย้ายไปฟังก์ชันกลาง
     _commissionLoaded = true;
     _commAutoRetryUid = '';
@@ -19020,6 +19040,7 @@ function astUpdateCommissionDisplay() {
   if (valEl)  valEl.textContent  = shown;
   if (usdEl)  { usdEl.textContent = usdMsg; usdEl.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usdEl.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usdEl.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
   if (balEl)  balEl.textContent  = shown;
+  if (usdEl && _commSeedTs) usdEl.textContent += ' · ⚠ ' + new Date(_commSeedTs).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   if (usd2El) { usd2El.textContent = usdMsg; usd2El.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usd2El.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usd2El.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
 
   // ปุ่ม Transfer to Spot — disable ขณะกำลังโหลด, enable หลังโหลดเสร็จ

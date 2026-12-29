@@ -725,37 +725,14 @@ window.addEventListener('message', function(ev) {
 // ⚠️ แทนที่ด้วย GAS Web App URL เดียวกับที่ index.html ใช้ (SCRIPT_URL)
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwocCEr-mQu6esBJBRRElo68Y2GLPJryhAShi9FSm__G9mD0TV5oa9IAa8cFxBn_GlILw/exec';
 
-// [SEC-S5] แนบ session token ของหน้า Easy (origin เดียวกัน)
-function _m2Token(){
-  try{ const s=JSON.parse(localStorage.getItem('tcc_login_session'));
-    if(!s||!s.token||(s.tokenExp&&Date.now()>=s.tokenExp-60000)) return '';
-    return s.token;
-  }catch(e){ return ''; }
-}
-function _m2Refresh(force){
-  if(!_EMBEDDED) return Promise.resolve(false);
-  return new Promise(res=>{
-    const done=ok=>{ clearTimeout(t); window.removeEventListener('message',on); res(ok); };
-    const on=ev=>{ if(ev.source===window.parent && ev.data && ev.data.type==='session_ready') done(!!ev.data.ok); };
-    const t=setTimeout(()=>done(false),25000);
-    window.addEventListener('message',on);
-    window.parent.postMessage({source:'tcc_member2',type:'need_session',force},location.origin);
-  });
-}
-async function dbCallRaw(action, data = {}, retried = false) {
-  if(!_m2Token()) await _m2Refresh(false);
+async function dbCallRaw(action, data = {}) {
   const res = await fetch(SCRIPT_URL, {
     method:   'POST',
     headers:  { 'Content-Type': 'text/plain' },
-    body:     JSON.stringify({ action, data, token: _m2Token() }),
+    body:     JSON.stringify({ action, data }),
     redirect: 'follow',
-    signal:   AbortSignal.timeout(60000), // [FIX] ไม่ค้างหน้า Loading ตลอดไป
   });
   const json = await res.json();
-  if (!json.ok && /\[AUTH\] UNAUTHORIZED/.test(json.error || '')) {
-    if (!retried && await _m2Refresh(true)) return dbCallRaw(action, data, true);
-    throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
-  }
   if (!json.ok) throw new Error(json.error || 'GAS error: ' + action);
   return json.data;
 }
@@ -1171,7 +1148,7 @@ function tcS5Team(teamName){
   const { breakdown, memberCount, topContributors } = TEAM_SUMMARY;
 
   if(breakdown.total <= 0 && !memberCount){
-    return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m2.teamEmpty')} <b>${_escHtml(String(teamName))}</b></div>`;
+    return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m2.teamEmpty')} <b>${teamName}</b></div>`;
   }
 
   // ── Team Info Header ──────────────────────────────────────────
@@ -1180,7 +1157,7 @@ function tcS5Team(teamName){
       display:flex;align-items:center;gap:12px;">
     <div style="font-size:2rem;">🏆</div>
     <div style="flex:1;">
-      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${_escHtml(String(teamName))}</div>
+      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${teamName}</div>
       <div style="font-size:.72rem;color:var(--text-dim);margin-top:3px;">YT: ${fmtD(breakdown.yourTeam.amount)} · LA: ${fmtD(breakdown.levelA.amount)} · LB: ${fmtD(breakdown.levelB.amount)}</div>
     </div>
     <div style="text-align:right;">
@@ -1217,7 +1194,7 @@ function tcS5Team(teamName){
   const medals=['🥇','🥈','🥉'];
   const rankRows=(topContributors||[]).map((r,i)=>`<tr style="border-bottom:1px solid rgba(255,255,255,.04);">
     <td style="padding:8px 4px;text-align:center;font-size:${i<3?'1.1rem':'.8rem'};">${i<3?medals[i]:i+1}</td>
-    <td style="padding:8px 4px;font-weight:700;font-size:.82rem;${i<3?'color:var(--gold);':''}">${_escHtml(String(r.name))}</td>
+    <td style="padding:8px 4px;font-weight:700;font-size:.82rem;${i<3?'color:var(--gold);':''}">${r.name}</td>
     <td style="padding:8px 4px;font-family:'Orbitron',monospace;font-size:.75rem;color:var(--gold);">${fmtD(r.profit)}</td>
     <td style="padding:8px 4px;font-family:'Orbitron',monospace;font-size:.75rem;color:var(--green);">${tccT('m2.nTimes',{n:r.count})}</td>
   </tr>`).join('');
@@ -1292,7 +1269,7 @@ function tcS5Members(teamName){
         display:flex;align-items:center;gap:12px;">
       <div style="font-size:1.8rem;">👥</div>
       <div style="flex:1;">
-        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${_escHtml(String(teamName))}</div>
+        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${teamName}</div>
         <div style="font-size:.7rem;color:var(--text-dim);margin-top:2px;">${tccT('m2.allMembersSub')}</div>
       </div>
       <div style="text-align:right;">
@@ -1358,8 +1335,8 @@ function tcS5Members(teamName){
             border-radius:50%;display:flex;align-items:center;justify-content:center;
             font-size:.85rem;font-weight:900;color:${isApprove?'var(--green)':'var(--gold)'};flex-shrink:0;">${globalIdx}</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHtml(String(m.name||'—'))}</div>
-          <div style="font-size:.68rem;color:var(--muted);margin-top:1px;font-family:monospace;">UID: ${_escHtml(String(m.uid))}</div>
+          <div style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.name||'—'}</div>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:1px;font-family:monospace;">UID: ${m.uid}</div>
         </div>
         <span style="font-size:.65rem;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;
             background:${isApprove?'rgba(34,197,94,.12)':'rgba(240,185,11,.1)'};
@@ -1573,8 +1550,8 @@ function tcS5Referral(myId){
           <div style="width:28px;height:28px;border-radius:50%;background:${numBg};display:flex;align-items:center;justify-content:center;
             font-size:.73rem;font-weight:900;color:${numColor};flex-shrink:0;">${globalIdx+1}</div>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escHtml(String(m.name||'—'))}</div>
-            <div style="font-size:.63rem;color:var(--muted);font-family:monospace;margin-top:1px;">${_escHtml(String(m.uid))}</div>
+            <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${m.name||'—'}</div>
+            <div style="font-size:.63rem;color:var(--muted);font-family:monospace;margin-top:1px;">${m.uid}</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
             ${stLabel}
@@ -1801,7 +1778,7 @@ let _currentStep = 1;
 
   // ค่า default คือ dashboard เสมอ (view=dashboard หรือไม่ระบุ view มา)
   const activeUid = uid || (() => { try { return sessionStorage.getItem('tcc_uid') || ''; } catch(e){ return ''; } })();
-  if (activeUid && /^[A-Za-z0-9_.-]+$/.test(activeUid)) {
+  if (activeUid) {
     try { sessionStorage.setItem('tcc_uid', activeUid); } catch(e) {}
     // [NEW] เปิดแท็บย่อยตาม ?tab= ที่ index.html แนบมา (เช่น กดปุ่ม "ทีมของฉัน" → tab=team)
     // เดิม param นี้ถูกส่งมาแต่ไม่เคยถูกอ่าน — เพิ่มตอนนี้เพื่อให้ปุ่มนำทาง 3 ปุ่มใน

@@ -36468,8 +36468,8 @@ const QUEUE = {
   _flushing: false,
 
   push(op) {
-    // [P1] ให้รายการที่ไม่มี id / รายการเงิน มี request_id ของตัวเอง: ไม่ทับกันในคิว และลองใหม่ได้โดยไม่ซ้ำ
-    if (op.data && !op.data.request_id && (!op.data.id || ['logSpotTrade', 'logTrade', 'logFunding', 'logTransaction'].indexOf(op.action) > -1)) {
+    // [P1] เฉพาะรายการเงิน 4 ชนิดที่มี request_id ของตัวเอง (รายการอื่นรวมทับกันแบบเดิม): ไม่ทับกันในคิว และลองใหม่ได้โดยไม่ซ้ำ
+    if (op.data && !op.data.request_id && ['logSpotTrade', 'logTrade', 'logFunding', 'logTransaction'].indexOf(op.action) > -1) {
       op = { ...op, data: { ...op.data, request_id: _reqNewId() } };
     }
     // [v4.10-REQID] op ที่มี request_id: 1 request_id = 1 รายการในคิว (เดิมเทียบด้วย data.id ซึ่ง action เงินไม่มี → undefined===undefined
@@ -37720,6 +37720,21 @@ async function loadDashboard(opts) {
       if (_c0 && _c0.data && _c0.data.user) _cd = _c0.data;
     } catch (_e) { _cd = null; }
     if (_cd) { try { await _loadDashboardImpl(_cd); } catch (_e) { console.warn('[loadDashboard] cache render error:', _e && _e.message); } }
+    else if (_liteUid && !window._dashboardReady) { // [FIX-REFRESH] ไม่มีแคชแดชบอร์ด → แสดงยอดที่จำไว้ล่าสุดทันที (แสดงผลเท่านั้น ข้อมูลสดมาทับภายหลัง)
+      try {
+        const _bf = LS.get('bal_fallback_' + _liteUid);
+        if (_bf) {
+          const _m = parseFloat(_bf.main_balance), _f = parseFloat(_bf.funding_balance);
+          if (!isNaN(_m)) mainWalletBalance = _m;
+          if (!isNaN(_f)) fundingWalletBalance = _f;
+          _spotApplyRows(JSON.parse(localStorage.getItem('spot_fallback_' + _liteUid) || '[]'));
+          window._dashboardReady = true;
+          updateOverviewBalances();
+          renderSpotBalanceList();
+          showToast('กำลังแสดงยอดล่าสุดที่บันทึกไว้ รอข้อมูลใหม่จากเซิร์ฟเวอร์');
+        }
+      } catch (_e) { console.warn('[FIX-REFRESH]', _e && _e.message); }
+    }
     // [PERF-LITE] ไม่มีแคช (ล็อกอินครั้งแรก/ล้างแคชแล้ว) → ขอชุดเบา getDashboardLite ไปก่อน 1 คำขอ (4 ชีต) เพื่อให้ยอด/Earn/Spot ขึ้นเร็ว
     //   แล้วค่อยปล่อย getDashboard เต็มตามไปทันที · ผลเบาถูกใช้เฉพาะถ้าตัวเต็มยังไม่เสร็จ (ไม่มีทางทับข้อมูลสด) · GAS เก่าที่ไม่มี action นี้ = error ที่ถูกกลืน
     if (!_cd && _liteUid && !_dashFullP && typeof dbCallRaw === 'function') {

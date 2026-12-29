@@ -601,6 +601,12 @@ function regAdminPush(bearer) {
   }, 1000);
 }
 
+let appChatUsed = false;
+function appChat() {
+  if (!window.TCCAndroid) return null;
+  try { const d = JSON.parse(localStorage.getItem("tcc_app_chat") || "null"); return d && d.token && d.me && d.exp_ms > Date.now() + 60000 ? d : null; } catch (_) { return null; }
+}
+
 function login() {
   if (loginP) return loginP;
   loginP = (async () => {
@@ -612,9 +618,16 @@ function login() {
       if (!(hc && hc.token && hc.me && hc.exp_ms > Date.now() + 60000)) { try { parent.postMessage({ type: "sc-reset" }, "*"); } catch (_) { } throw new Error(T("authFail")); }   // แอปแลก token แอดมินไม่ได้ (session หมด/ไม่ใช่ root) → ให้แอปโหลดใหม่เป็นโหมดอื่น
       d = hc;
     } else if (IS_ADMIN) {
-      const key = adminKey || sessionStorage.getItem("sc_ak") || "";
-      if (!key) throw new Error("no-key");
-      d = await rawPost("/api/admin/session", { key });
+      // [APP-SESSION v1] ในแอป: ใช้ session token เดิมที่ยังไม่หมดอายุ · ไม่เก็บ ADMIN_KEY ถาวร
+      const saved = appChatUsed ? null : appChat();
+      appChatUsed = true;
+      if (saved) d = saved;
+      else {
+        const key = adminKey || sessionStorage.getItem("sc_ak") || "";
+        if (!key) throw new Error("no-key");
+        d = await rawPost("/api/admin/session", { key });
+        if (window.TCCAndroid) try { localStorage.setItem("tcc_app_chat", JSON.stringify(d)); } catch (_) { }
+      }
       regAdminPush(d.token);   // [PUSH ADMIN v1]
     } else {
       const init = bootInit || await getInit(); bootInit = null;
@@ -1992,7 +2005,7 @@ $("#lgKey").addEventListener("keydown", e => { if (e.key === "Enter") $("#lgBtn"
   if (IS_ADMIN && EMBED_ADMIN) {
     getInit().then(init => { bootInit = init; return login(); }).then(() => startAdmin()).catch(e => fatal(e.message));
   } else if (IS_ADMIN) {
-    if (sessionStorage.getItem("sc_ak")) {
+    if (sessionStorage.getItem("sc_ak") || appChat()) {
       try { await login(); startAdmin(); return; } catch (_) { sessionStorage.removeItem("sc_ak"); }
     }
     show("login");

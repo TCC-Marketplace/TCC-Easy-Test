@@ -1446,6 +1446,21 @@ let _ecTimer = null; // Earn Contract modal countdown timer
 let _pendingEmail = ''; // อีเมลที่กำลังรอ OTP (login flow)
 
 // ── [v4.0] ROLE / SESSION TOKEN — คีย์กลางถูกถอดออกจากหน้านี้แล้ว · สิทธิ์ตัวจริงบังคับที่ GAS (ที่นี่แค่ซ่อนเมนู/แจ้งผู้ใช้) ──
+// [APP-SESSION v1] เฉพาะในแอป: จำเซสชันข้ามการปิดแอป (server ยังตรวจ token ทุกครั้ง · ออกจากระบบ = ลบ)
+if (window.TCCAndroid) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('tcc_app_sess') || '{}');
+    if (!sessionStorage.getItem('tcc_admin_token')) Object.keys(saved).forEach(k => sessionStorage.setItem(k, saved[k]));
+  } catch (e) {}
+  const keep = () => {
+    if (!sessionStorage.getItem('tcc_admin_token')) return;
+    const o = {};
+    ['token','role','email','perms','page'].forEach(n => { const v = sessionStorage.getItem('tcc_admin_' + n); if (v !== null) o['tcc_admin_' + n] = v; });
+    try { localStorage.setItem('tcc_app_sess', JSON.stringify(o)); } catch (e) {}
+  };
+  setInterval(keep, 2000);
+  document.addEventListener('visibilitychange', keep);
+}
 let _adminToken = sessionStorage.getItem('tcc_admin_token') || '';
 let _role  = sessionStorage.getItem('tcc_admin_role') || '';
 // [FIX-DASH v1] action ที่ role นี้ไม่มีสิทธิ์โหลด → การ์ดบน Dashboard แสดง "—" แทน 0 / cache mark price ใช้ร่วมกันทุกหน้า
@@ -1583,6 +1598,7 @@ function _clearSession(){
     if (f) { f.removeAttribute('src'); f.removeAttribute('data-sch'); }
   }
   if (window.CFA) CFA.reset();
+  try { localStorage.removeItem('tcc_app_sess'); localStorage.removeItem('tcc_app_chat'); } catch (e) {}
   ['tcc_admin_token','tcc_admin_role','tcc_admin_email','tcc_admin_perms'].forEach(k=>sessionStorage.removeItem(k));
 }
 function _sessionExpired(msg){

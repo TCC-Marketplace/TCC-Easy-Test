@@ -16704,7 +16704,7 @@ function renderSpHoldings() {
     const name   = _COIN_NAMES[r.coin]  || r.coin;
     const balStr = r.coin === 'USDT'
       ? r.bal.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 })
-      : r.bal.toFixed(8).replace(/\.?0+$/, '');
+      : r.bal.toLocaleString('en-US', { maximumFractionDigits: 8 });
     const usdStr = '≈ $' + r.usd.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const initial = r.coin.charAt(0);
     return `<div class="sp-hold-row" ${r.coin === 'USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`}>
@@ -18632,11 +18632,12 @@ function _astStartBalancePolling() {
   _astStopBalancePolling();
   _astBalancePoller = setInterval(() => {
     if (typeof currentPage !== 'undefined' && currentPage === 'assets') {
+      if (document.hidden) return;
       _astRefreshBalanceIfStale();
     } else {
       _astStopBalancePolling();
     }
-  }, 30000);
+  }, 90000);
 }
 function _astStopBalancePolling() {
   if (_astBalancePoller) { clearInterval(_astBalancePoller); _astBalancePoller = null; }
@@ -18829,6 +18830,14 @@ function astCloseCommissionDashboard() {
 // [NEW v4] รับสัญญาณจาก member2.html (postMessage) เวลากด "←" หรือปุ่ม "ไปหน้าโอนเงิน" ภายใน iframe
 window.addEventListener('message', function(ev) {
   if (!ev.data || ev.data.source !== 'tcc_member2') return;
+  if (ev.data.type === 'need_session') { // [SEC-S5] ต่ออายุ token ให้ member2
+    if (ev.origin !== location.origin) return;
+    const src = ev.source;
+    Promise.resolve(_tccGetToken() && !ev.data.force ? true : _tccEnsureSession(!!ev.data.force))
+      .catch(() => false)
+      .then(ok => { try { src.postMessage({ source: 'tcc_index_ast', type: 'session_ready', ok: !!ok }, location.origin); } catch (e) {} });
+    return;
+  }
   if (ev.data.type === 'close_dashboard') {
     astCloseCommissionDashboard();
   } else if (ev.data.type === 'open_commission_transfer') {
@@ -20075,7 +20084,7 @@ function renderSpotBalanceList() {
         </div>
       </div>
       <div style="text-align:right" class="ast-hideable">
-        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : r.bal.toFixed(8)}</div>
+        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : r.bal.toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 })}</div>
         <div style="font-size:12px;color:var(--t2);margin-top:2px">≈ $${fmtM(r.usd)}</div>
         ${r.locked > 0 ? `<div style="font-size:10px;color:var(--y)">Locked: ${r.locked.toFixed(4)}</div>` : ''}
       </div>
@@ -36459,6 +36468,10 @@ const QUEUE = {
   _flushing: false,
 
   push(op) {
+    // [P1] ให้รายการที่ไม่มี id / รายการเงิน มี request_id ของตัวเอง: ไม่ทับกันในคิว และลองใหม่ได้โดยไม่ซ้ำ
+    if (op.data && !op.data.request_id && (!op.data.id || ['logSpotTrade', 'logTrade', 'logFunding', 'logTransaction'].indexOf(op.action) > -1)) {
+      op = { ...op, data: { ...op.data, request_id: _reqNewId() } };
+    }
     // [v4.10-REQID] op ที่มี request_id: 1 request_id = 1 รายการในคิว (เดิมเทียบด้วย data.id ซึ่ง action เงินไม่มี → undefined===undefined
     //   ทำให้ logTransfer/Claim ตัวที่ 2 ที่เข้าคิวไป "ทับ" ตัวที่ 1 ที่ยังไม่ถูกส่ง = หายเงียบๆ) · op ที่ไม่มี request_id = พฤติกรรมเดิมทุกประการ
     const existing = this._q.findIndex(
@@ -40177,9 +40190,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '| offline:', _offlineSettled.status);
     // [PERF-COMM 2026-11-13] preload ข้อมูล Commission เบื้องหลังหลัง boot เสร็จ — ผู้ใช้เปิดแท็บ Commission แล้วเห็นข้อมูลทันที
     // (silent = ไม่ขึ้น toast ถ้าล้มเหลว · มี guard _commTabLoading/throttle ในฟังก์ชันอยู่แล้ว)
-    setTimeout(() => {
-      try { if (typeof astRenderCommissionTab === 'function') astRenderCommissionTab({ silent: true }); } catch (_e) {}
-    }, 1500);
+    
   })();
 
   setTimeout(snapshotPortfolio, 5000);

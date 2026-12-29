@@ -18834,6 +18834,11 @@ window.addEventListener('message', function(ev) {
   } else if (ev.data.type === 'open_commission_transfer') {
     astCloseCommissionDashboard();
     if (typeof astOpenCommissionTransfer === 'function') astOpenCommissionTransfer();
+  } else if (ev.data.type === 'need_session') {   // [FIX-M2-SESSION] member2 ขอต่ออายุ session
+    const src = ev.source;
+    if (!src || ev.origin !== location.origin) return;
+    const reply = ok => { try { src.postMessage({ type: 'session_ready', ok: !!ok }, location.origin); } catch (e) {} };
+    Promise.resolve().then(() => _tccEnsureSession(!!ev.data.force)).then(reply, () => reply(false));
   }
 });
 
@@ -18846,6 +18851,7 @@ window.addEventListener('message', function(ev) {
 // ══════════════════════════════════════════════════════════════
 // [v3] Commission tab load tracker — กัน double-fire (เช่น user สลับแท็บเร็ว)
 let _commTabLoading = false;
+let _commAutoRetryUid = '';   // [FIX-COMM-RETRY] ลองใหม่อัตโนมัติได้ 1 ครั้งต่อการโหลดที่ล้มเหลว
 let _commTabLastUid = '';
 let _commTabLastMs  = 0;
 
@@ -18975,10 +18981,20 @@ async function astRenderCommissionTab(opts) {
     _commTabLastMs  = Date.now();
     _astApplyCommData(dash, ref); // [PERF-COMM] logic เดิมย้ายไปฟังก์ชันกลาง
     _commissionLoaded = true;
-    _commTabFailed = false; // [FIX] โหลดสำเร็จ → เคลียร์สถานะ error เดิม (ถ้ามี)
+    _commAutoRetryUid = '';
+      _commTabFailed = false; // [FIX] โหลดสำเร็จ → เคลียร์สถานะ error เดิม (ถ้ามี)
   } catch (e) {
     console.warn('[astRenderCommissionTab]', e);
-    if (!_commissionLoaded && !_silent) { _commTabFailed = true; showToast(tccT('toast_commission_load_fail')); } // [PERF-COMM] preload เบื้องหลังไม่ขึ้น toast
+    if (!_commissionLoaded) {
+      _commTabFailed = true;
+      if (!_silent) showToast(tccT('toast_commission_load_fail'));
+      if (_commAutoRetryUid !== uid) {   // [FIX-COMM-RETRY]
+        _commAutoRetryUid = uid;
+        setTimeout(() => {
+          if (!_commissionLoaded && typeof currentPage !== 'undefined' && currentPage === 'assets' && astCurrentTab === 'commission') astRenderCommissionTab({ silent: true });
+        }, 8000);
+      }
+    }
   } finally {
     _commTabLoading = false; // ปลดล็อคเสมอ ไม่ว่า success หรือ error
   }
@@ -37047,7 +37063,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : (_DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
+  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {

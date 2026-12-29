@@ -37038,7 +37038,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : /^(getContractStatusBatch|getMemberDashboard)$/.test(action) ? 45000 : 20000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
+  const _timeoutMs = /^(cfLoanCreate|cfLoanCheckRelease|getDashboard|getMemberDashboard|getContractStatusBatch)$/.test(action) ? 90000 : 45000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {

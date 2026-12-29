@@ -37038,7 +37038,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : 20000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
+  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : /^(getContractStatusBatch|getMemberDashboard)$/.test(action) ? 45000 : 20000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -39647,29 +39647,23 @@ async function _loadOfflineStateCore() {
         //   แต่ละ request อ่านชีตเต็มซ้ำๆ + fetchAllPrices พร้อมกันหลายตัว (cache stampede) + ต้องรอครบทุกตัวก่อน render Earn/Orders
         //   ใหม่: 1 request (getContractStatusBatch) อ่านชีตครั้งเดียวคำนวณทุกสัญญา — ถ้า GAS ยังไม่ได้ deploy action ใหม่
         //   หรือ batch ล้มเหลว → fallback กลับไปวิธีเดิมอัตโนมัติ (ผลลัพธ์รูปแบบเดียวกัน ส่วนประมวลผลด้านล่างไม่ต้องแก้)
-        let _csResults;
+        let _csResults = [];
+      // [FIX-STORM] แบ่งชุดละ 8 สัญญา ยิงทีละชุด — ห้าม fallback ยิงรายสัญญาพร้อมกัน (ชนเพดาน execution ของ GAS)
+      for (let _i = 0; _i < _activeCids.length; _i += 8) {
+        const _ids = _activeCids.slice(_i, _i + 8);
+        let _bmap = {};
         try {
-          const _batch = await dbCallRaw('getContractStatusBatch', { uid, contract_ids: _activeCids });
-          const _bmap = _batch && _batch.statuses;
-          if (!_bmap || typeof _bmap !== 'object') throw new Error('invalid batch response');
-          _csResults = _activeCids.map(cid => {
-            const v = _bmap[cid] || _bmap[String(cid).trim()];
-            return v ? { status: 'fulfilled', value: v }
-                     : { status: 'rejected', reason: new Error('no status for ' + cid) };
-          });
-          // [PERF-BATCH-2] batch ตอบกลับมาแต่ไม่มีสถานะใช้ได้เลยสักสัญญา (เช่น key ไม่ตรง/ทุกสัญญา error ฝั่ง GAS)
-          //   → ถือว่า batch ใช้ไม่ได้ ถอยไปวิธีเดิมรายสัญญา แทนที่จะปล่อยให้ DD/Liq/Frozen ไม่ถูก sync เงียบๆ
-          if (_csResults.every(r => r.status !== 'fulfilled')) throw new Error('batch returned no usable status');
+          const _batch = await dbCallRaw('getContractStatusBatch', { uid, contract_ids: _ids });
+          _bmap = (_batch && _batch.statuses) || {};
         } catch (_batchErr) {
-          console.warn('[OfflineEngine] getContractStatusBatch unavailable → fallback per-contract:', _batchErr.message);
-          _csResults = await Promise.allSettled(
-            _activeCids.map(cid => dbCallRaw('getContractStatus', { contract_id: cid, uid }))
-          );
+          console.warn('[OfflineEngine] getContractStatusBatch failed, skip until next sync:', _batchErr.message);
         }
-        // รวม liq_price_map + อัปเดต _contractDDMap จาก getContractStatus ทุก contract
-        // [v12 FIX A] _contractDDMap ต้องถูก populate หลัง refresh ทันที
-        // ป้องกัน DD badge ว่างใน buildPosCard หลัง softRefresh
-        const _mergedLiqMap = {};
+        _ids.forEach(cid => {
+          const v = _bmap[cid] || _bmap[String(cid).trim()];
+          _csResults.push(v ? { status: 'fulfilled', value: v } : { status: 'rejected', reason: new Error('no status for ' + cid) });
+        });
+      }
+      const _mergedLiqMap = {};
         window._contractDDMap = window._contractDDMap || {};
         _csResults.forEach((r, i) => {
           // [BUGFIX] dbCallRaw() unwrap แล้ว return json.data ตรงๆ — r.value คือ status object

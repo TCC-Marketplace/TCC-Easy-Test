@@ -42696,6 +42696,9 @@ function _cflLoadingHtml() {
 // ล้างหน้าเป็น "กำลังโหลด" และยกเลิกคำขอที่ค้างอยู่ — ใช้หลังสร้าง/ปิดสัญญา
 function cfLoanClearView() {
   _cflSeq++;
+  // [CFL-PERF] สัญญาเพิ่งเปลี่ยน → ทิ้งคำขอค้างและข้อมูลที่จำไว้
+  _cflPending = null; _cflState = null;
+  try { localStorage.removeItem('tcc_cfl_' + _cflUid()); } catch (e) {}
   const body = document.getElementById('cfl-body');
   if (body) body.innerHTML = _cflLoadingHtml();
 }
@@ -42708,17 +42711,33 @@ function _cflMarkUpdating(body) {
       + _cflTx('กำลังอัปเดต…', 'ກຳລັງອັບເດດ…', 'Updating…') + '</div>');
   }
 }
+// [CFL-PERF] เปิดแท็บซ้ำระหว่างรอ = ใช้คำขอเดิม ไม่ยิงซ้อนใส่ GAS
+let _cflPending = null;
+function _cflFetchStatus(uid) {
+  if (_cflPending && _cflPending.uid === uid) return _cflPending.p;
+  const item = { uid: uid };
+  item.p = dbCallRaw('cfLoanStatus', { uid: uid, check: false })
+    .finally(() => { if (_cflPending === item) _cflPending = null; });
+  _cflPending = item;
+  return item.p;
+}
 async function cfLoanLoad(check) {
   const body = document.getElementById('cfl-body'); if (!body) return;
   const uid = _cflUid();
   if (!uid) { showToast(tccT('toast_login_required_x')); return; }
   const seq = ++_cflSeq;
+  // [CFL-PERF] แสดงข้อมูลครั้งก่อนทันที (ปุ่มปิดไว้จนกว่าข้อมูลใหม่จะมา)
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('tcc_cfl_' + uid) || 'null'); } catch (e) {}
+  if (saved) { _cflState = saved; cfLoanRender(saved); }
+  else _cflState = null;
   _cflMarkUpdating(body);
   try {
     // โหลดสถานะแบบเร็วก่อน (check:false ไม่ต้องเรียกกองทุน)
-    const st = await dbCallRaw('cfLoanStatus', { uid: uid, check: false });
+    const st = await _cflFetchStatus(uid);
     if (seq !== _cflSeq) return;
     _cflState = st;
+    try { localStorage.setItem('tcc_cfl_' + uid, JSON.stringify(st)); } catch (e) {}
     if (st && st.holdBalance !== undefined) {
       loanHoldBalance = parseFloat(st.holdBalance) || 0;
       try { updateOverviewBalances(); } catch (e) {}
@@ -42726,7 +42745,11 @@ async function cfLoanLoad(check) {
     cfLoanRender(st);
   } catch (e) {
     if (seq !== _cflSeq) return;
-    body.innerHTML = '<div style="color:var(--r);padding:24px 0;text-align:center;font-size:13px">' + _cflEsc(e && e.message ? e.message : tccT('err_generic')) + '</div>';
+    const errHtml = '<div data-cflerr style="color:var(--r);padding:16px 0;text-align:center;font-size:13px">' + _cflEsc(e && e.message ? e.message : tccT('err_generic'))
+      + '<br><button onclick="cfLoanLoad(true)" style="margin-top:10px;padding:8px 18px;border-radius:8px;border:none;background:var(--y);color:#000;font-weight:700">'
+      + _cflTx('ลองใหม่', 'ລອງໃໝ່', 'Retry') + '</button></div>';
+    if (saved) { const u = body.querySelector('[data-cflupd]'); if (u) u.remove(); body.insertAdjacentHTML('afterbegin', errHtml); }
+    else body.innerHTML = errHtml;
     return;
   }
   // วงเงินว่างของกองทุน — ดึงตามหลัง เติมเฉพาะช่องนี้ (ไม่ render ซ้ำ กันติ๊ก/ยอดที่เลือกไว้หาย)

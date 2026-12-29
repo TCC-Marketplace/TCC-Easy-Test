@@ -15433,14 +15433,8 @@ function _checkLimitOrderFill() {
     if (window._filledOrderIds.has(o.id)) return false; // [v9 FIX] กัน fill ซ้ำ
     const mark = parseFloat(S.coinPrices[o.coin]) || (o.coin === S.coin ? S.markPrice : 0);
     if (!mark) return false;
-    const hit = (o.side === 'long'  && mark <= o.limitPrice) ||
-                (o.side === 'short' && mark >= o.limitPrice);
-    // [DWELL-5S] ต้องผ่าน Limit ต่อเนื่อง 5 วินาที · หลุด หรือขาดช่วงเกิน 10 วินาที = นับใหม่
-    const m = window._limitDwell || (window._limitDwell = {}), now = Date.now();
-    if (!hit) { delete m[o.id]; return false; }
-    if (!m[o.id] || now - m[o.id].seen > 10000) m[o.id] = { since: now, seen: now };
-    m[o.id].seen = now;
-    return now - m[o.id].since >= 5000;
+    return (o.side === 'long'  && mark <= o.limitPrice) ||
+           (o.side === 'short' && mark >= o.limitPrice);
   });
   if (!toFill.length) return;
 
@@ -16704,10 +16698,10 @@ function renderSpHoldings() {
     const name   = _COIN_NAMES[r.coin]  || r.coin;
     const balStr = r.coin === 'USDT'
       ? r.bal.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 })
-      : fmtNum(r.bal, 8);
+      : r.bal.toFixed(8).replace(/\.?0+$/, '');
     const usdStr = '≈ $' + r.usd.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
     const initial = r.coin.charAt(0);
-    return `<div class="sp-hold-row" ${r.coin === 'USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`}>
+    return `<div class="sp-hold-row" onclick="selectSpotCoin('${r.coin}','USDT');closeSpotCoinSearch && closeSpotCoinSearch()">
       <div class="sp-hold-icon" style="background:${color};overflow:hidden">${tccCoinImg(r.coin, initial)}</div>
       <div class="sp-hold-info">
         <div class="sp-hold-coin">${r.coin}</div>
@@ -18311,8 +18305,6 @@ function placeSpot(){
   if (!tot || tot <= 0) { showToast(tccT('toast_enter_total')); return; }
   if (!execPrice || execPrice <= 0) { showToast(tccT('toast_no_price_fetch')); return; }
 
-  if (SP.ot !== 'Market' && (SP.side === 'buy' ? SP.mark > execPrice : SP.mark < execPrice)) { showToast('ราคายังไม่ถึง Limit'); return; }
-
   const qty = tot / execPrice;
   const fee = +(qty * execPrice * spotFeeRate()).toFixed(6); // ประมาณการ — GAS (logSpotTrade) คิดค่าจริงจาก fee_spot_taker แล้วหัก/เครดิตระบบเอง
   const col = SP.side === 'buy' ? '🟢' : '🔴';
@@ -18332,12 +18324,12 @@ function placeSpot(){
     mainWalletBalance = Math.max(0, mainWalletBalance - tot - fee);
     if (!spotWallet[SP.coin]) spotWallet[SP.coin] = { bal: 0, locked: 0 };
     spotWallet[SP.coin].bal = (spotWallet[SP.coin].bal || 0) + qty;
-    /* GAS logSpotTrade อัปเดตเหรียญเอง */  // save coin balance ไป GAS
+    _saveSpotCoinDelta(SP.coin, qty);  // save coin balance ไป GAS
   } else {
     if (!spotWallet[SP.coin]) spotWallet[SP.coin] = { bal: 0, locked: 0 };
     spotWallet[SP.coin].bal = Math.max(0, (spotWallet[SP.coin].bal || 0) - qty);
     mainWalletBalance += tot - fee;
-    /* GAS logSpotTrade อัปเดตเหรียญเอง */  // save coin balance ไป GAS
+    _saveSpotCoinDelta(SP.coin, -qty);  // save coin balance ไป GAS
   }
   if (typeof updateSysWalletDisplay === 'function') updateSysWalletDisplay();
   if (typeof renderSpotBalanceList === 'function') renderSpotBalanceList();
@@ -18831,15 +18823,9 @@ window.addEventListener('message', function(ev) {
   if (!ev.data || ev.data.source !== 'tcc_member2') return;
   if (ev.data.type === 'close_dashboard') {
     astCloseCommissionDashboard();
-    _commSeedFromMember2();
   } else if (ev.data.type === 'open_commission_transfer') {
     astCloseCommissionDashboard();
     if (typeof astOpenCommissionTransfer === 'function') astOpenCommissionTransfer();
-  } else if (ev.data.type === 'need_session') {   // [FIX-M2-SESSION] member2 ขอต่ออายุ session
-    const src = ev.source;
-    if (!src || ev.origin !== location.origin) return;
-    const reply = ok => { try { src.postMessage({ type: 'session_ready', ok: !!ok }, location.origin); } catch (e) {} };
-    Promise.resolve().then(() => _tccEnsureSession(!!ev.data.force)).then(reply, () => reply(false));
   }
 });
 
@@ -18852,7 +18838,6 @@ window.addEventListener('message', function(ev) {
 // ══════════════════════════════════════════════════════════════
 // [v3] Commission tab load tracker — กัน double-fire (เช่น user สลับแท็บเร็ว)
 let _commTabLoading = false;
-let _commAutoRetryUid = '';   // [FIX-COMM-RETRY] ลองใหม่อัตโนมัติได้ 1 ครั้งต่อการโหลดที่ล้มเหลว
 let _commTabLastUid = '';
 let _commTabLastMs  = 0;
 
@@ -18865,8 +18850,7 @@ async function _commFetchWithRetry(action, data, cacheKey, ttl) {
   try {
     return await dbRead(action, data, cacheKey, ttl);
   } catch (e1) {
-    if (String(e1 && e1.message).indexOf('[Timeout]') > -1) { const s0 = cacheKey ? LS.get(cacheKey) : null; if (s0 && s0.data) return s0.data; throw e1; } // [FIX-STACK]
-console.warn('[astRenderCommissionTab] ' + action + ' ล้มเหลวรอบแรก กำลัง retry...', e1 && e1.message);
+    console.warn('[astRenderCommissionTab] ' + action + ' ล้มเหลวรอบแรก กำลัง retry...', e1 && e1.message);
     await new Promise(r => setTimeout(r, 1500));
     try {
       return await dbRead(action, data, cacheKey, ttl);
@@ -18918,23 +18902,6 @@ function _astApplyCommData(dash, ref) {
 }
 
 // opts.silent = true → โหลดเบื้องหลัง (preload ตอนเข้าแอป): ไม่ขึ้น toast / ไม่ตั้งสถานะ "ลองใหม่" ถ้าล้มเหลว
-// [FIX-COMM-SEED] หน้านอกยังไม่มีข้อมูล → ใช้ cache ชุดเดียวกับ member2 (sessionStorage แท็บเดียวกัน) พร้อมบอกเวลา
-let _commSeedTs = 0;
-function _commSeedFromMember2() {
-  try {
-    const uid = String((typeof USER_PROFILE !== 'undefined' && USER_PROFILE && USER_PROFILE.uid) || '').trim();
-    if (_commissionLoaded || !uid) return;
-    const read = k => { try { return JSON.parse(sessionStorage.getItem(k + uid) || 'null'); } catch (e) { return null; } };
-    const d = read('tcc2_dash_'), r = read('tcc2_ref_');
-    if (!d || !d.d || !d.d.member) return;
-    _astApplyCommData(d.d, r && r.d);
-    _commissionLoaded = true;
-    _commSeedTs = d.t || 0;
-    astUpdateCommissionDisplay();
-    astCommRenderWidget();
-  } catch (e) { console.warn('[commSeed]', e && e.message); }
-}
-
 async function astRenderCommissionTab(opts) {
   const _silent = !!(opts && opts.silent === true);
   // [v3 PERF] ถ้ามีข้อมูล cache อยู่แล้ว → render ทันทีก่อน (instant display, no flicker)
@@ -18969,7 +18936,6 @@ async function astRenderCommissionTab(opts) {
   }
 
   // [v3 PERF] Throttle: ถ้าโหลด uid เดิมภายใน 30 วินาที ให้ใช้ cache — ไม่ยิง GAS ซ้ำ
-  _commSeedFromMember2();
   const now = Date.now();
   if (_commTabLoading) return; // กัน concurrent calls
   if (_commissionLoaded && uid === _commTabLastUid && (now - _commTabLastMs) < 30000) {
@@ -18998,23 +18964,12 @@ async function astRenderCommissionTab(opts) {
     ]);
     _commTabLastUid = uid;
     _commTabLastMs  = Date.now();
-    _commSeedTs = 0;
     _astApplyCommData(dash, ref); // [PERF-COMM] logic เดิมย้ายไปฟังก์ชันกลาง
     _commissionLoaded = true;
-    _commAutoRetryUid = '';
-      _commTabFailed = false; // [FIX] โหลดสำเร็จ → เคลียร์สถานะ error เดิม (ถ้ามี)
+    _commTabFailed = false; // [FIX] โหลดสำเร็จ → เคลียร์สถานะ error เดิม (ถ้ามี)
   } catch (e) {
     console.warn('[astRenderCommissionTab]', e);
-    if (!_commissionLoaded) {
-      _commTabFailed = true;
-      if (!_silent) showToast(tccT('toast_commission_load_fail'));
-      if (_commAutoRetryUid !== uid) {   // [FIX-COMM-RETRY]
-        _commAutoRetryUid = uid;
-        setTimeout(() => {
-          if (!_commissionLoaded && typeof currentPage !== 'undefined' && currentPage === 'assets' && astCurrentTab === 'commission') astRenderCommissionTab({ silent: true });
-        }, 8000);
-      }
-    }
+    if (!_commissionLoaded && !_silent) { _commTabFailed = true; showToast(tccT('toast_commission_load_fail')); } // [PERF-COMM] preload เบื้องหลังไม่ขึ้น toast
   } finally {
     _commTabLoading = false; // ปลดล็อคเสมอ ไม่ว่า success หรือ error
   }
@@ -19040,7 +18995,6 @@ function astUpdateCommissionDisplay() {
   if (valEl)  valEl.textContent  = shown;
   if (usdEl)  { usdEl.textContent = usdMsg; usdEl.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usdEl.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usdEl.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
   if (balEl)  balEl.textContent  = shown;
-  if (usdEl && _commSeedTs) usdEl.textContent += ' · ⚠ ' + new Date(_commSeedTs).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   if (usd2El) { usd2El.textContent = usdMsg; usd2El.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usd2El.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usd2El.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
 
   // ปุ่ม Transfer to Spot — disable ขณะกำลังโหลด, enable หลังโหลดเสร็จ
@@ -19917,24 +19871,6 @@ async function _saveSpotCoinDelta(coin, delta) {
   }
 }
 
-// [FIX-ASOF] แสดงเวลาของยอด USDT (⚠ = ยังเป็นข้อมูลจากแคช)
-function _balAsOfRefresh() {
-  try {
-    const uid = String(USER_PROFILE.uid || ''), live = window._usdtLive;
-    const ok = !!(live && live.uid === uid);
-    const ts = ok ? live.ts : ((LS.get('bal_fallback_' + uid) || {})._ts || 0);
-    const p = n => String(n).padStart(2, '0'), d = new Date(ts);
-    const txt = (ok ? '' : '⚠ ') + 'USDT · ' + (ts ? p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) : '—');
-    ['spotTotalUsd', 'astTotalUsd'].forEach(id => {
-      let a = document.getElementById(id); if (!a) return;
-      if (id === 'astTotalUsd') a = a.parentNode;
-      let n = document.getElementById(id + 'AsOf');
-      if (!n) { n = document.createElement('div'); n.id = id + 'AsOf'; n.style.cssText = 'font-size:11px;margin-top:2px'; a.insertAdjacentElement('afterend', n); }
-      n.style.color = ok ? 'var(--t2)' : 'var(--gold)';
-      n.textContent = txt;
-    });
-  } catch (e) {}
-}
 function getSpotUSDT() {
   return mainWalletBalance;
 }
@@ -19980,97 +19916,7 @@ function updateSpotTodayPnl(totalUsdt) {
 }
 
 // ── Render spot balance list ──
-// [ASSET-DETAIL] หน้ารายละเอียดเหรียญ Spot
-// ต้นทุนสำรองจากประวัติซื้อขาย (ใช้ได้ทันทีโดยไม่ต้องรอ GAS)
-function _spotAvgFromHist(coin) {
-  const n = v => parseFloat(String(v).replace(/,/g, '')) || 0;
-  let q = 0, c = 0;
-  (HIST.spotTradeHistory || []).filter(t => String(t.coin || '').split('/')[0] === coin)
-    .sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach(t => {
-      const f = n(t.filled), p = n(t.price);
-      if (!(f > 0 && p > 0)) return;
-      if (t.dir === 'Buy') { c = (q * c + f * p + n(t.fee)) / (q + f); q += f; }
-      else q = Math.max(0, q - f);
-    });
-  return c;
-}
-// ดึงเฉพาะยอดเหรียญ (เบากว่า getDashboard) แล้ววาดหน้าใหม่
-async function _spotAssetRefresh(coin) {
-  try {
-    const rows = await dbCallRaw('getSpotCoinBalances', { uid: USER_PROFILE.uid });
-    const r = (rows || []).find(x => String(x.coin).toUpperCase() === coin);
-    if (!r) return;
-    spotWallet[coin] = Object.assign(spotWallet[coin] || { locked: 0 }, { bal: parseFloat(r.balance) || 0, avg: parseFloat(r.avg_cost) || 0 });
-    renderSpotBalanceList();
-  } catch (e) { console.warn('[spotAsset] refresh:', e.message); }
-}
-function openSpotAsset(coin, redraw) {
-  const d = spotWallet[coin] || {}, bal = d.bal || 0, lock = d.locked || 0, avg = d.avg || _spotAvgFromHist(coin);
-  const px = parseFloat(S?.coinPrices?.[coin]) || 0;
-  const pnl = (px - avg) * bal, none = '---- ไม่มีข้อมูล';
-  const sign = pnl >= 0 ? '+' : '-';
-  const q8 = v => (parseFloat(String(v).replace(/,/g, '')) || 0).toLocaleString('en-US', { minimumFractionDigits: 8, maximumFractionDigits: 8 });
-  const cell = (k, v, c) => `<div><div style="color:var(--t2);font-size:12px">${k}</div><div style="font-size:15px;margin-top:4px;color:${c || 'inherit'}">${v}</div></div>`;
-  const hist = (HIST.spotTradeHistory || []).filter(t => String(t.coin || '').split('/')[0] === coin);
-  let el = document.getElementById('spotAssetPage');
-  if (!el) { el = document.createElement('div'); el.id = 'spotAssetPage'; document.body.appendChild(el); }
-  el.dataset.coin = coin;
-  if (!redraw) _spotAssetRefresh(coin);
-  el.style.cssText = 'position:fixed;inset:0;z-index:900;overflow:auto;background:var(--bg,#0b0e11);padding:16px 16px 90px';
-  const go = fn => `document.getElementById('spotAssetPage').style.display='none';${fn}`;
-  el.innerHTML = `
-    <div style="display:flex;align-items:center;gap:12px;font-size:18px;font-weight:700"><span onclick="${go('')}">←</span>${coin}</div>
-    <div class="ast-hideable" style="margin:20px 0"><div style="color:var(--t2)">Spot Balance</div>
-      <div style="font-size:30px;font-weight:700">${q8(bal)}</div><div style="color:var(--t2)">≈ $${fmtM(bal * px)}</div></div>
-    <div class="ast-hideable" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-      ${cell('Available', q8(Math.max(0, bal - lock)))}${cell('Unavailable', q8(lock))}
-      ${cell('Cost Price', avg ? fmtP(avg) : none)}
-      ${cell('Unrealized PNL', avg && px ? `${sign}${Math.abs(pnl).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT (${sign}${Math.abs((px / avg - 1) * 100).toFixed(2)}%)` : none, avg && px ? (pnl >= 0 ? '#0ecb81' : '#f6465d') : '')}
-    </div>
-    <h3 style="margin:24px 0 8px">Trading</h3>
-    <div onclick="${go(currentPage === 'trade' ? `selectSpotCoin('${coin}','USDT')` : `openCoinDetail('${coin}')`)}" style="border:1px solid var(--border);border-radius:10px;padding:12px">${coin}/USDT<br><b>${px ? fmtP(px) : '--'}</b></div>
-    <h3 style="margin:24px 0 8px">History</h3>
-    ${hist.map(t => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${t.dir} · ${t.time}</span><span>${String(t.filled).replace(/^\d+/, m => Number(m).toLocaleString('en-US'))} @ ${t.price}</span></div>`).join('') || '<div style="color:var(--t2)">ไม่มีรายการ</div>'}
-    <div style="position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px;background:var(--bg,#0b0e11)">
-      <button class="ast-btn-primary" style="flex:1" onclick="${go('astOpenDepositSheet()')}">Add Funds</button>
-      <button class="ast-btn-secondary" style="flex:1" onclick="${go('astOpenWithdrawSheet()')}">Send</button>
-      <button class="ast-btn-secondary" style="flex:1" onclick="${go('openTransfer()')}">Transfer</button>
-    </div>`;
-}
-
-// [SPOT-FALLBACK] เก็บยอดเหรียญล่าสุดไว้ในเครื่อง ใช้เมื่อ GAS timeout
-function _spotApplyRows(rows) {
-  (rows || []).forEach(r => {
-    const coin = String(r.coin || '').toUpperCase();
-    if (!coin || coin === 'USDT') return;
-    spotWallet[coin] = Object.assign(spotWallet[coin] || { locked: 0 }, { bal: parseFloat(r.balance) || 0, avg: parseFloat(r.avg_cost) || 0 });
-  });
-}
-function _spotSaveFallback(uid, rows) {
-  try { localStorage.setItem('spot_fallback_' + uid, JSON.stringify(rows)); } catch (e) {}
-}
-function _spotFallbackLoad(uid) {
-  if (!uid) return;
-  try { _spotApplyRows(JSON.parse(localStorage.getItem('spot_fallback_' + uid) || '[]')); } catch (e) {}
-  // ดึงเฉพาะยอดเหรียญต่อเบื้องหลัง ลองไม่เกิน 2 ครั้ง
-  const pull = async left => {
-    if (USER_PROFILE.uid !== uid) return;
-    try {
-      const rows = await dbCallRaw('getSpotCoinBalances', { uid });
-      if (USER_PROFILE.uid !== uid || !Array.isArray(rows)) return;
-      _spotApplyRows(rows); _spotSaveFallback(uid, rows); renderSpotBalanceList();
-    } catch (e) {
-      console.warn('[spotFallback]', e.message);
-      if (left > 1) setTimeout(() => pull(left - 1), 15000);
-    }
-  };
-  pull(2);
-  setTimeout(() => { renderSpotBalanceList(); showToast('เซิร์ฟเวอร์ช้า ยอดที่แสดงอาจไม่เป็นปัจจุบัน'); }, 0);
-}
-
 function renderSpotBalanceList() {
-  const _ap = document.getElementById('spotAssetPage');
-  if (_ap && _ap.style.display !== 'none') openSpotAsset(_ap.dataset.coin, true);
   const listEl = document.getElementById('spotBalanceList');
   if (!listEl) return;
 
@@ -20092,7 +19938,6 @@ function renderSpotBalanceList() {
 
   if (tu) tu.textContent = '≈ $' + fmtM(totalUsdt);
   updateSpotTodayPnl(totalUsdt); // [SPOT-PNL]
-  _balAsOfRefresh();
 
   // Build rows
   const rows = [];
@@ -20123,7 +19968,7 @@ function renderSpotBalanceList() {
   }
 
   listEl.innerHTML = rows.map(r => `
-    <div ${r.coin==='USDT' ? '' : `onclick="openSpotAsset('${r.coin}')"`} style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="ast-coin-icon" style="background:${r.bg};color:${r.color};width:36px;height:36px;font-size:14px;overflow:hidden">${tccCoinImg(r.coin, r.icon)}</div>
         <div>
@@ -20132,9 +19977,9 @@ function renderSpotBalanceList() {
         </div>
       </div>
       <div style="text-align:right" class="ast-hideable">
-        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : fmtNum(r.bal, 8)}</div>
+        <div style="font-size:15px;font-weight:600;font-family:var(--mono)">${r.coin==='USDT' ? fmtM(r.bal) : r.bal.toFixed(8)}</div>
         <div style="font-size:12px;color:var(--t2);margin-top:2px">≈ $${fmtM(r.usd)}</div>
-        ${r.locked > 0 ? `<div style="font-size:10px;color:var(--y)">Locked: ${fmtNum(r.locked, 4)}</div>` : ''}
+        ${r.locked > 0 ? `<div style="font-size:10px;color:var(--y)">Locked: ${r.locked.toFixed(4)}</div>` : ''}
       </div>
     </div>
   `).join('');
@@ -20165,7 +20010,6 @@ function _perfMark(name) {
 }
 
 function updateOverviewBalances() {
-  _balAsOfRefresh();
   // [FIX-3] ถ้า loadDashboard ยังไม่เสร็จ → แสดง loading indicator แทน 0.00
   // ป้องกันผู้ใช้เห็น "0.00 USDT" ก่อนข้อมูลจริงมา
   if (!window._dashboardReady) {
@@ -20830,7 +20674,7 @@ function renderSndCoinList(q) {
     const bal = parseFloat(c.bal) || 0;
     const price = parseFloat(S?.coinPrices?.[c.coin]) || (c.coin === 'USDT' ? 1 : 0);
     const usdVal = bal * price;
-    const balDisplay = c.coin === 'USDT' ? fmtM(bal) : fmtNum(bal, 8);
+    const balDisplay = c.coin === 'USDT' ? fmtM(bal) : bal.toFixed(8);
     const usdDisplay = fmtM(usdVal);
     const hasBalance = bal > 0;
     return `
@@ -36737,7 +36581,6 @@ const _DB_READ_ACTIONS = new Set(['getWithdrawPolicy','getDashboard','getDashboa
   'getOpenPositions','getOpenPositionsWithDD','getContractStatus','getContractStatusBatch',
   'getFuturesPositionRealized']); // [v8.4-RZPNL] read-only
 const _DB_INFLIGHT = new Map();
-['getMemberDashboard','getReferralDashboard','getSpotCoinBalances'].forEach(a => _DB_READ_ACTIONS.add(a)); // [FIX-STACK] กันยิงซ้อน
 
 // ══════════════════════════════════════════════════════════════════
 // [v4.10-REQID] request_id — idempotency คงทนสำหรับ action เงินของสมาชิก (คู่กับ GAS v4.10 ชีต RequestLog)
@@ -36846,7 +36689,7 @@ function dbCallRaw(action, data = {}) {
     return (async () => {
       try { return await _dbCallRawOnce(action, _d); }
       catch (e) {
-        // [FIX-STACK] Timeout ไม่ยิงซ้ำ เพราะ GAS ยังทำคำขอเดิมอยู่
+        if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, _d);
         if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, _d); }   // [v4.23-NETRETRY]
         throw e;
       }
@@ -36857,7 +36700,7 @@ function dbCallRaw(action, data = {}) {
   const p = (async () => {
     try { return await _dbCallRawOnce(action, data); }
     catch (e) {
-      // [FIX-STACK] Timeout ไม่ยิงซ้ำ เพราะ GAS ยังทำคำขอเดิมอยู่
+      if (e && e.message && e.message.indexOf('[Timeout]') > -1) return await _dbCallRawOnce(action, data);
       if (_dbIsNetErr(e)) { await _dbNetRetryWait(); return await _dbCallRawOnce(action, data); }   // [v4.23-NETRETRY]
       throw e;
     }
@@ -37084,7 +36927,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   // ดูเหมือนผ่านครั้งที่ 2) แก้: ใส่ AbortController timeout 20s + error message ชัดเจน
   if (action === 'getDashboard' && data && data.tzOffsetMin === undefined) data = Object.assign({}, data, { tzOffsetMin: _fdpTz() }); // [vx6-DAILY-PNL]
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
+  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : 20000; // [V9_6] ขอกู้ต้องเรียก CF หลายรอบ ใช้เวลาเกิน 20 วิ
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -37118,8 +36961,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
     }
     if (!json.ok) throw tccMkGasError(json, 'GAS error: ' + action);
     // [vx6-DAILY-PNL] sync FDP: getDashboard → เก็บ today; action ที่เปลี่ยน realized PNL → ล้าง cache (ใช้ HIST fallback จนกว่าจะ sync ใหม่)
-    if (/^getDashboard(Lite)?$/.test(action) && data && data.uid) { window._usdtLive = { uid: String(data.uid), ts: Date.now() }; setTimeout(_balAsOfRefresh, 0); } // [FIX-ASOF]
-try { if (action === 'getDashboard') _fdpApplyDash(json.data); else if (_FDP_INVALIDATE_ACTIONS.test(action)) fdpInvalidate(); } catch (_e) {}
+    try { if (action === 'getDashboard') _fdpApplyDash(json.data); else if (_FDP_INVALIDATE_ACTIONS.test(action)) fdpInvalidate(); } catch (_e) {}
     // [vx10-AFTD-CACHE] เขียนสำเร็จ → cache Assets→Direct หมดอายุ; ถ้าผู้ใช้กำลังดูหน้านั้นอยู่ให้ refresh ทันที
     try {
       if (_AFTD_INVALIDATE_ACTIONS.test(action) && typeof aftdInvalidate === 'function') {
@@ -37836,8 +37678,7 @@ async function _loadDashboardImpl(_injected) {
   // [v2.47-FD FIX-BAL-4] ถ้า dash ยังเป็น null (ไม่มี cache เลย) — ลองใช้ balance_fallback
   // ซึ่งจะ set mainWalletBalance เป็นค่าล่าสุดที่เคย load มาได้สำเร็จ ป้องกัน 0.00 แสดงทับ
   if (!dash) {
-    _spotFallbackLoad(uid);
-      const _bfKey = 'bal_fallback_' + uid;
+    const _bfKey = 'bal_fallback_' + uid;
     const _bf = LS.get(_bfKey);
     if (_bf) {
       if (_bf.main_balance !== undefined) {
@@ -37892,14 +37733,12 @@ async function _loadDashboardImpl(_injected) {
 
     // [SPOT-FIX] โหลด per-coin spot balances จาก GAS เข้า spotWallet
     if (dash.spotCoins && Array.isArray(dash.spotCoins)) {
-      if (_dashFresh) _spotSaveFallback(uid, dash.spotCoins);
       dash.spotCoins.forEach(function(entry) {
         const coin = String(entry.coin || '').toUpperCase();
         if (!coin || coin === 'USDT') return; // USDT = mainWalletBalance เสมอ
         const bal = parseFloat(entry.balance) || 0;
         if (!spotWallet[coin]) spotWallet[coin] = { bal: 0, locked: 0 };
         spotWallet[coin].bal = bal;
-        spotWallet[coin].avg = parseFloat(entry.avg_cost) || 0;
       });
     }
 
@@ -40238,7 +40077,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // [PERF-COMM 2026-11-13] preload ข้อมูล Commission เบื้องหลังหลัง boot เสร็จ — ผู้ใช้เปิดแท็บ Commission แล้วเห็นข้อมูลทันที
     // (silent = ไม่ขึ้น toast ถ้าล้มเหลว · มี guard _commTabLoading/throttle ในฟังก์ชันอยู่แล้ว)
     setTimeout(() => {
-      try { if (typeof currentPage !== 'undefined' && currentPage === 'assets' && astCurrentTab === 'commission') astRenderCommissionTab({ silent: true }); } catch (_e) {} // [FIX-COMM-LAZY]
+      try { if (typeof astRenderCommissionTab === 'function') astRenderCommissionTab({ silent: true }); } catch (_e) {}
     }, 1500);
   })();
 
@@ -42442,7 +42281,7 @@ function loanOpenCoinPicker() {
           </div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:13px;font-weight:600;color:var(--t1);">${bal > 0 ? fmtNum(bal, 6) : '0.000000'}</div>
+          <div style="font-size:13px;font-weight:600;color:var(--t1);">${bal > 0 ? bal.toFixed(6) : '0.000000'}</div>
           <div style="font-size:11px;color:var(--t3);">${price > 0 && bal > 0 ? '≈ $' + balUSDT.toFixed(2) : 'Spot Balance'}</div>
         </div>
         ${isActive ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--y)" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}

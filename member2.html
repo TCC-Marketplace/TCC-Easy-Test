@@ -749,7 +749,7 @@ async function dbCallRaw(action, data = {}, retried = false) {
     headers:  { 'Content-Type': 'text/plain' },
     body:     JSON.stringify({ action, data, token: _m2Token() }),
     redirect: 'follow',
-    signal:   AbortSignal.timeout(60000), // [FIX] ไม่ค้างหน้า Loading ตลอดไป
+    signal:   AbortSignal.timeout(90000), // [FIX] ไม่ค้างหน้า Loading ตลอดไป
   });
   const json = await res.json();
   if (!json.ok && /\[AUTH\] UNAUTHORIZED/.test(json.error || '')) {

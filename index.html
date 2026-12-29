@@ -19982,6 +19982,36 @@ function openSpotAsset(coin, redraw) {
     </div>`;
 }
 
+// [SPOT-FALLBACK] เก็บยอดเหรียญล่าสุดไว้ในเครื่อง ใช้เมื่อ GAS timeout
+function _spotApplyRows(rows) {
+  (rows || []).forEach(r => {
+    const coin = String(r.coin || '').toUpperCase();
+    if (!coin || coin === 'USDT') return;
+    spotWallet[coin] = Object.assign(spotWallet[coin] || { locked: 0 }, { bal: parseFloat(r.balance) || 0, avg: parseFloat(r.avg_cost) || 0 });
+  });
+}
+function _spotSaveFallback(uid, rows) {
+  try { localStorage.setItem('spot_fallback_' + uid, JSON.stringify(rows)); } catch (e) {}
+}
+function _spotFallbackLoad(uid) {
+  if (!uid) return;
+  try { _spotApplyRows(JSON.parse(localStorage.getItem('spot_fallback_' + uid) || '[]')); } catch (e) {}
+  // ดึงเฉพาะยอดเหรียญต่อเบื้องหลัง ลองไม่เกิน 2 ครั้ง
+  const pull = async left => {
+    if (USER_PROFILE.uid !== uid) return;
+    try {
+      const rows = await dbCallRaw('getSpotCoinBalances', { uid });
+      if (USER_PROFILE.uid !== uid || !Array.isArray(rows)) return;
+      _spotApplyRows(rows); _spotSaveFallback(uid, rows); renderSpotBalanceList();
+    } catch (e) {
+      console.warn('[spotFallback]', e.message);
+      if (left > 1) setTimeout(() => pull(left - 1), 15000);
+    }
+  };
+  pull(2);
+  setTimeout(() => { renderSpotBalanceList(); showToast('เซิร์ฟเวอร์ช้า ยอดที่แสดงอาจไม่เป็นปัจจุบัน'); }, 0);
+}
+
 function renderSpotBalanceList() {
   const _ap = document.getElementById('spotAssetPage');
   if (_ap && _ap.style.display !== 'none') openSpotAsset(_ap.dataset.coin, true);
@@ -37746,7 +37776,8 @@ async function _loadDashboardImpl(_injected) {
   // [v2.47-FD FIX-BAL-4] ถ้า dash ยังเป็น null (ไม่มี cache เลย) — ลองใช้ balance_fallback
   // ซึ่งจะ set mainWalletBalance เป็นค่าล่าสุดที่เคย load มาได้สำเร็จ ป้องกัน 0.00 แสดงทับ
   if (!dash) {
-    const _bfKey = 'bal_fallback_' + uid;
+    _spotFallbackLoad(uid);
+      const _bfKey = 'bal_fallback_' + uid;
     const _bf = LS.get(_bfKey);
     if (_bf) {
       if (_bf.main_balance !== undefined) {
@@ -37801,6 +37832,7 @@ async function _loadDashboardImpl(_injected) {
 
     // [SPOT-FIX] โหลด per-coin spot balances จาก GAS เข้า spotWallet
     if (dash.spotCoins && Array.isArray(dash.spotCoins)) {
+      if (_dashFresh) _spotSaveFallback(uid, dash.spotCoins);
       dash.spotCoins.forEach(function(entry) {
         const coin = String(entry.coin || '').toUpperCase();
         if (!coin || coin === 'USDT') return; // USDT = mainWalletBalance เสมอ

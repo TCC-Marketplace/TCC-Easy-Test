@@ -37092,7 +37092,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   if (_held) await _tccSlot();
   const _free = () => { if (_held) { _held = false; _tccSlotFree(); } };
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
+  const _timeoutMs = /^cfLoan(Create|CheckRelease|Status)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {

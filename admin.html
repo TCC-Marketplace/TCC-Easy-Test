@@ -6405,6 +6405,35 @@ function baLookup() {
   const el=document.getElementById('ba-info');
   if(el) el.textContent = m ? `✅ ${m.Name} | Team: ${m.Team||'—'} | Main Balance: ${fnum(m._bal||0)} USDT` : uid?'⚠️ ไม่พบสมาชิก':'';
 }
+// [NOTIFY-ADJ] ข้อความแจ้งปรับยอด — หน้าสมาชิกเลือกภาษาเอง
+const _ADJ_WALLET = {
+  main_balance:       { th:'บัญชีหลัก', en:'main account', vi:'tài khoản chính', kh:'គណនីមេ', mm:'အဓိကအကောင့်', la:'ບັນຊີຫຼັກ', ms:'akaun utama', id:'akun utama', zh:'主账户' },
+  spot_balance:       { th:'กระเป๋าเหรียญ (Spot)', en:'Spot coin wallet', vi:'ví coin Spot', kh:'កាបូបកាក់ (Spot)', mm:'Spot ဒင်္ဂါးပိုက်ဆံအိတ်', la:'ກະເປົາຫຼຽນ (Spot)', ms:'dompet syiling Spot', id:'dompet koin Spot', zh:'现货币种钱包' },
+  futures_balance:    { th:'บัญชี Futures', en:'Futures account', vi:'tài khoản Futures', kh:'គណនី Futures', mm:'Futures အကောင့်', la:'ບັນຊີ Futures', ms:'akaun Futures', id:'akun Futures', zh:'合约账户' },
+  funding_balance:    { th:'บัญชี Funding', en:'Funding account', vi:'tài khoản Funding', kh:'គណនី Funding', mm:'Funding အကောင့်', la:'ບັນຊີ Funding', ms:'akaun Funding', id:'akun Funding', zh:'资金账户' },
+  commission_balance: { th:'บัญชีค่าคอมมิชชัน', en:'commission account', vi:'tài khoản hoa hồng', kh:'គណនីកម្រៃជើងសារ', mm:'ကော်မရှင်အကောင့်', la:'ບັນຊີຄ່ານາຍໜ້າ', ms:'akaun komisen', id:'akun komisi', zh:'佣金账户' },
+};
+const _ADJ_TITLE = { th:'💰 ปรับยอดบัญชี', en:'💰 Balance adjustment', vi:'💰 Điều chỉnh số dư', kh:'💰 ការកែសម្រួលសមតុល្យ', mm:'💰 လက်ကျန်ငွေ ပြင်ဆင်ချက်', la:'💰 ປັບຍອດບັນຊີ', ms:'💰 Pelarasan baki', id:'💰 Penyesuaian saldo', zh:'💰 账户余额调整' };
+const _ADJ_ADD = {
+  th:'เพิ่มยอด {a} USDT เข้า{w} · ยอดใหม่ {b} USDT', en:'{a} USDT added to your {w}. New balance: {b} USDT.',
+  vi:'Đã cộng {a} USDT vào {w}. Số dư mới: {b} USDT.', kh:'បានបន្ថែម {a} USDT ចូល {w}។ សមតុល្យថ្មី៖ {b} USDT។',
+  mm:'သင်၏ {w} သို့ {a} USDT ထည့်ပေါင်းပြီးပါပြီ။ လက်ကျန်အသစ်: {b} USDT။', la:'ເພີ່ມ {a} USDT ເຂົ້າ {w} ແລ້ວ. ຍອດໃໝ່: {b} USDT',
+  ms:'{a} USDT telah ditambah ke {w} anda. Baki baharu: {b} USDT.', id:'{a} USDT telah ditambahkan ke {w} Anda. Saldo baru: {b} USDT.', zh:'{a} USDT 已存入您的{w}。最新余额：{b} USDT。' };
+const _ADJ_SUB = {
+  th:'หักยอด {a} USDT จาก{w} · ยอดใหม่ {b} USDT', en:'{a} USDT deducted from your {w}. New balance: {b} USDT.',
+  vi:'Đã trừ {a} USDT khỏi {w}. Số dư mới: {b} USDT.', kh:'បានកាត់ {a} USDT ពី {w}។ សមតុល្យថ្មី៖ {b} USDT។',
+  mm:'သင်၏ {w} မှ {a} USDT နုတ်ယူပြီးပါပြီ။ လက်ကျန်အသစ်: {b} USDT။', la:'ຫັກ {a} USDT ຈາກ {w} ແລ້ວ. ຍອດໃໝ່: {b} USDT',
+  ms:'{a} USDT telah ditolak daripada {w} anda. Baki baharu: {b} USDT.', id:'{a} USDT telah dikurangi dari {w} Anda. Saldo baru: {b} USDT.', zh:'已从您的{w}扣除 {a} USDT。最新余额：{b} USDT。' };
+function _adjNotice(field, delta, after) {
+  const tpl = delta > 0 ? _ADJ_ADD : _ADJ_SUB, t = {}, m = {};
+  Object.keys(_ADJ_TITLE).forEach(l => {
+    const w = (_ADJ_WALLET[field] || {})[l] || field;
+    t[l] = _ADJ_TITLE[l];
+    m[l] = tpl[l].replace('{a}', fnum(Math.abs(delta))).replace('{w}', w).replace('{b}', fnum(after));
+  });
+  return { title: JSON.stringify({ _i18n:1, src:'th', t }), body: JSON.stringify({ _i18n:1, src:'th', t:m }) };
+}
+
 async function doAdjBalance() {
   const uid   = document.getElementById('ba-uid')?.value?.trim()||'';
   const field = document.getElementById('ba-field')?.value||'main_balance';
@@ -6426,6 +6455,9 @@ async function doAdjBalance() {
     // sync ค่าใน cache local
     const fieldMap = { main_balance:'_bal', spot_balance:'_spotBal', futures_balance:'_futBal', funding_balance:'_fundingBal', commission_balance:'_commissionBal' };
     if (fieldMap[field]) m[fieldMap[field]] = res.after;
+    // [NOTIFY-ADJ] แจ้งสมาชิกหลังปรับยอดสำเร็จ 9 ภาษา (รูปแบบเดียวกับ Easy GAS _niPack_ · ไม่ส่งเหตุผลภายใน)
+    const sent = await gasWrite('adminSendMessage', { uid, ..._adjNotice(field, delta, res.after) });
+    if (sent?.status !== 'ok') toast('⚠️ ปรับยอดแล้ว แต่ส่งข้อความแจ้งไม่สำเร็จ — อย่าปรับยอดซ้ำ ให้ส่งข้อความเอง','er');
   } else {
     toast('⚠️ GAS: '+(res?.message||'เกิดข้อผิดพลาด'),'er');
   }

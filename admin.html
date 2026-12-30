@@ -5849,14 +5849,32 @@ const fDur = ms => {
 // Modal
 let _mSeq = 0;   // เปลี่ยนทุกครั้งที่เปิด/ปิดโมดัล ใช้กันคำตอบที่มาช้าเขียนทับ
 const _mIsForm = () => !!document.querySelector('#mBdy input, #mBdy textarea, #mBdy select');
+// [LOADING-BTN] ปุ่มในป๊อปอัปที่ส่งข้อมูล: หมุนค้างและกดซ้ำไม่ได้จนทำงานเสร็จ แล้วจึงปิด
+let _mHold = false, _mClose = false;
+function _mRun(btn, fn) {
+  if (btn.disabled) return;
+  let res;
+  _mHold = true; _mClose = false;
+  try { res = (0, eval)(fn); } finally { _mHold = false; }
+  const close = _mClose, seq = _mSeq;
+  _mClose = false;
+  if (!res || typeof res.then !== 'function') { if (close) cm(); return; }
+  if (close || _gwN > 0) {
+    document.querySelectorAll('#mAct button').forEach(b => { b.disabled = true; b.style.opacity = b === btn ? '1' : '.5'; b.style.cursor = 'wait'; });
+    btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = '<span style="display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite"></span>กำลังดำเนินการ…';
+  }
+  res.finally(() => { if (close && seq === _mSeq) cm(); });
+}
 function modal(title,body,actions=[]) {
-  _mSeq++;
+  _mSeq++; _mClose = false;
   document.getElementById('mTit').textContent=title;
   document.getElementById('mBdy').innerHTML=body;
-  document.getElementById('mAct').innerHTML=actions.map(a=>`<button class="mb ${_esc(a.c)}" onclick="${_esc(a.fn)}">${_esc(a.l)}</button>`).join('');
+  document.getElementById('mAct').innerHTML=actions.map(a=>`<button class="mb ${_esc(a.c)}" >${_esc(a.l)}</button>`).join('');
+  document.querySelectorAll('#mAct button').forEach((b,i) => { b.onclick = () => _mRun(b, actions[i].fn); });
   document.getElementById('mOv').classList.add('on');
 }
-function cm() { _mSeq++; document.getElementById('mOv').classList.remove('on'); clearInterval(_ecTimer); }
+function cm() { if (_mHold) { _mClose = true; return; } _mSeq++; document.getElementById('mOv').classList.remove('on'); clearInterval(_ecTimer); }
 // ฟอร์ม: ปิดได้จากปุ่มเท่านั้น · หน้าดูข้อมูล: ต้องกดและปล่อยบนพื้นหลังทั้งคู่
 let _mDownBg = false;
 document.getElementById('mOv').addEventListener('pointerdown',e=>{ _mDownBg = e.target===e.currentTarget; });

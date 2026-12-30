@@ -37108,7 +37108,7 @@ async function _dbCallRawOnce(action, data = {}, _authRetry = false) {
   if (_held) await _tccSlot();
   const _free = () => { if (_held) { _held = false; _tccSlotFree(); } };
   const _ctrl = new AbortController();
-  const _timeoutMs = /^cfLoan(Create|CheckRelease|Status)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 20000); // [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
+  const _timeoutMs = /^cfLoan(Create|CheckRelease|Status)$/.test(action) ? 90000 : /^(getMemberDashboard|getReferralDashboard)$/.test(action) ? 120000 : (action === 'upsertUser' || _DB_READ_ACTIONS.has(action) ? 60000 : 60000); // [LOAD-FIX] เดิมเขียน 20 วิ · [FIX-STACK] อ่าน 60 วิ, เขียน 20 วิ เท่าเดิม
   const _timer = setTimeout(() => _ctrl.abort(), _timeoutMs);
   try {
     const res = await fetch(SCRIPT_URL, {
@@ -37261,6 +37261,7 @@ function _feeRateOk(v) { return typeof v === 'number' && isFinite(v) && v >= 0 &
 function feeRatesEnsure(force) {
   try {
     if (FEE_RATES._inflight) return FEE_RATES._inflight;
+    if (!force && FEE_RATES._failTs && Date.now() - FEE_RATES._failTs < 60000) return Promise.resolve(FEE_RATES); // [LOAD-FIX]
     if (!force && FEE_RATES.direct && FEE_RATES.contract && (Date.now() - FEE_RATES._ts) < 600000) return Promise.resolve(FEE_RATES);
     FEE_RATES._inflight = Promise.resolve(dbCallRaw('getFeeRates', {})).then(function (r) {
       const g = function (a, k) { const v = parseFloat(r && r[a] && r[a][k]); return _feeRateOk(v) ? v : null; };
@@ -37273,7 +37274,7 @@ function feeRatesEnsure(force) {
         try { feeRatesRefreshUI(); } catch (_) {}
       }
       return FEE_RATES;
-    }).catch(function (e) { console.warn('[FEE] getFeeRates ล้มเหลว:', e && e.message); return FEE_RATES; })
+    }).catch(function (e) { FEE_RATES._failTs = Date.now(); console.warn('[FEE] getFeeRates ล้มเหลว:', e && e.message); return FEE_RATES; })
       .then(function (x) { FEE_RATES._inflight = null; return x; });
     return FEE_RATES._inflight;
   } catch (e) { FEE_RATES._inflight = null; return Promise.resolve(FEE_RATES); }
@@ -39733,10 +39734,15 @@ async function _loadOfflineStateCore() {
           //   → ถือว่า batch ใช้ไม่ได้ ถอยไปวิธีเดิมรายสัญญา แทนที่จะปล่อยให้ DD/Liq/Frozen ไม่ถูก sync เงียบๆ
           if (_csResults.every(r => r.status !== 'fulfilled')) throw new Error('batch returned no usable status');
         } catch (_batchErr) {
+      // [LOAD-FIX] เซิร์ฟเวอร์ช้า/คำขอล้น → ไม่ยิงซ้ำรายสัญญา รอรอบถัดไป
+      if (/\[Timeout\]|too many|simultaneous|พร้อมกันมากเกินไป/i.test(String(_batchErr.message || ''))) {
+        _csResults = _activeCids.map(() => ({ status: 'rejected', reason: _batchErr }));
+      } else {
           console.warn('[OfflineEngine] getContractStatusBatch unavailable → fallback per-contract:', _batchErr.message);
           _csResults = await Promise.allSettled(
             _activeCids.map(cid => dbCallRaw('getContractStatus', { contract_id: cid, uid }))
           );
+      }
         }
         // รวม liq_price_map + อัปเดต _contractDDMap จาก getContractStatus ทุก contract
         // [v12 FIX A] _contractDDMap ต้องถูก populate หลัง refresh ทันที

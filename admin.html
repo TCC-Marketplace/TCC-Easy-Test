@@ -6393,6 +6393,7 @@ function openBalAdj() {
     </div>
     <div class="mf"><label>จำนวน (USDT)</label><input id="ba-amt" type="number" placeholder="0.00" step="0.01" min="0"></div>
     <div class="mf"><label>เหตุผล (บังคับ)</label><input id="ba-note" placeholder="ปรับ balance เนื่องจาก..."></div>
+    <div class="mf"><label>หมายเหตุถึงสมาชิก <small style="color:var(--t3);font-weight:400">ไม่บังคับ · สมาชิกเห็น ต่อท้ายข้อความอัตโนมัติ (ระบบแปลให้)</small></label><textarea id="ba-msg" rows="3" maxlength="500" placeholder="เว้นว่างได้" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rmd);color:var(--t1);padding:8px;font-family:inherit;resize:vertical"></textarea></div>
   `,[{l:'ยืนยันปรับ Balance',c:'pri',fn:'doAdjBalance()'},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 function adjBalance(bid) {
@@ -6440,6 +6441,7 @@ async function doAdjBalance() {
   const type  = document.getElementById('ba-type')?.value||'add';
   const amt   = parseFloat(document.getElementById('ba-amt')?.value||0);
   const note  = document.getElementById('ba-note')?.value?.trim()||'';
+  const memberNote = document.getElementById('ba-msg')?.value?.trim()||'';
   if(!uid)           { toast('กรุณาระบุ BNB ID','er'); return; }
   if(!amt||amt<=0)   { toast('กรุณาระบุจำนวนที่ถูกต้อง','er'); return; }
   if(!note)          { toast('กรุณาระบุเหตุผล','er'); return; }
@@ -6456,7 +6458,7 @@ async function doAdjBalance() {
     const fieldMap = { main_balance:'_bal', spot_balance:'_spotBal', futures_balance:'_futBal', funding_balance:'_fundingBal', commission_balance:'_commissionBal' };
     if (fieldMap[field]) m[fieldMap[field]] = res.after;
     // [NOTIFY-ADJ] แจ้งสมาชิกหลังปรับยอดสำเร็จ 9 ภาษา (รูปแบบเดียวกับ Easy GAS _niPack_ · ไม่ส่งเหตุผลภายใน)
-    const sent = await gasWrite('adminSendMessage', { uid, ..._adjNotice(field, delta, res.after) });
+    const sent = await gasWrite('adminSendMessage', { uid, ..._adjNotice(field, delta, res.after), note: memberNote });
     if (sent?.status !== 'ok') toast('⚠️ ปรับยอดแล้ว แต่ส่งข้อความแจ้งไม่สำเร็จ — อย่าปรับยอดซ้ำ ให้ส่งข้อความเอง','er');
   } else {
     toast('⚠️ GAS: '+(res?.message||'เกิดข้อผิดพลาด'),'er');

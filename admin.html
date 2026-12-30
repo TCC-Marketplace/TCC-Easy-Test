@@ -1483,6 +1483,8 @@ const _ROLE_MENUS = {
 const _AUTH_NOTOKEN = ['adminSignup','adminLogin','adminVerifyOtp','adminRequestUnlock','adminUnlock','adminChangePassword','ping'];
 let _expiredShown = false;
 function _esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function _escJs(v){ return String(v==null?'':v).replace(/[\\'"`<>&\r\n\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')); }
+function _safeUrl(v){ const s=String(v==null?'':v).trim(); return /^(https?:|data:image\/|blob:)/i.test(s)?_esc(s):''; }
 // [SPOT-COINS-UI 2026-11-16] ยอดเหรียญรายตัว (SpotCoinBalances: SOL/BNB/TRX/...) — Users.spot_balance เป็นคอลัมน์ legacy ว่างเสมอ จึงต้องแสดงจากชีตนี้
 // [COIN-USDT-LIVE 2026-11-16] แสดงมูลค่าเป็น USDT (สีเขียว) ตามราคาตลาด Binance Spot แบบเรียลไทม์
 //   WebSocket miniTicker (~1 วินาที) · ถ้า WS ต่อไม่ได้ → โพลล์ REST ทุก 3 วินาที แล้วลองต่อ WS ใหม่ทุก 15 วินาที
@@ -2296,8 +2298,8 @@ function renderActFeed() {
   ].slice(0,8);
   document.getElementById('actFeed').innerHTML = items.length ? items.map(i=>`
     <div class="af-item">
-      <div class="af-dot ${i.t}"></div>
-      <div><div class="af-title">${i.ttl}</div><div class="af-meta">${i.meta}</div></div>
+      <div class="af-dot ${_esc(i.t)}"></div>
+      <div><div class="af-title">${_esc(i.ttl)}</div><div class="af-meta">${_esc(i.meta)}</div></div>
     </div>`).join('') : '<p style="color:var(--t3);font-size:12px;padding:12px 0">ยังไม่มีกิจกรรม</p>';
 }
 
@@ -2325,9 +2327,9 @@ function renderDsDep() {
     const absIdx = (window._depData||D.deposits).indexOf(d);
     return `
     <tr style="cursor:pointer" onclick="go('deposits')">
-      <td><span class="mono" style="color:var(--gold)">${d.uid||'—'}</span><br><span style="font-size:11px;color:var(--t2)">${d.username||'—'}</span></td>
+      <td><span class="mono" style="color:var(--gold)">${_esc(d.uid||'—')}</span><br><span style="font-size:11px;color:var(--t2)">${_esc(d.username||'—')}</span></td>
       <td class="mono" style="color:var(--g)">+${fnum(d.amount)}</td>
-      <td>${d.coin||'USDT'} / ${d.network||'BSC'}</td>
+      <td>${_esc(d.coin||'USDT')} / ${_esc(d.network||'BSC')}</td>
       <td style="font-size:11px;color:var(--t2)">${fdt(d.created_at)}</td>
       <td><span class="src ndb">Manual</span></td>
       <td onclick="event.stopPropagation()"><button class="ab vi" onclick="go('deposits')">ไปที่หน้าฝากเงิน</button></td>
@@ -2419,18 +2421,18 @@ function rdep(resetPage=false) {
     return `<tr style="cursor:pointer" onclick="vDep(${absIdx})">
       <td class="mono" style="color:var(--t3);width:40px">${start+i+1}</td>
       <td>
-        <span class="mono" style="color:var(--gold);font-size:12px">${d.uid||'—'}</span>
-        <div style="font-size:11px;color:var(--t2);margin-top:1px">${d.username||'—'}</div>
+        <span class="mono" style="color:var(--gold);font-size:12px">${_esc(d.uid||'—')}</span>
+        <div style="font-size:11px;color:var(--t2);margin-top:1px">${_esc(d.username||'—')}</div>
       </td>
       <td style="text-align:right">
         <span class="mono" style="color:${amtColor};font-size:14px;font-weight:700">+${fnum(d.amount)}</span>
-        <div style="font-size:10px;color:var(--t3);font-family:var(--mono)">${d.coin||'USDT'}</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--mono)">${_esc(d.coin||'USDT')}</div>
       </td>
       <td>
-        <span style="font-size:11px;font-family:var(--mono);color:var(--t2)">${d.network||'BSC'}</span>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--t2)">${_esc(d.network||'BSC')}</span>
       </td>
       <td>
-        <span class="mono" style="font-size:10px;color:var(--t3)" title="${d.txid||''}">${d.txid?String(d.txid).slice(0,12)+'…':'—'}</span>
+        <span class="mono" style="font-size:10px;color:var(--t3)" title="${_esc(d.txid||'')}">${_esc(d.txid?String(d.txid).slice(0,12)+'…':'—')}</span>
       </td>
       <td style="font-size:11px;color:var(--t2);white-space:nowrap">${fdt(d.created_at)}</td>
       <td>
@@ -2452,7 +2454,7 @@ function appDep(idx) {
   const d=(window._depData||[])[idx]; if(!d) return;
   if (d._src==='auto') { toast('On-chain deposit เป็น read-only — credit อัตโนมัติไปแล้ว ไม่ต้อง approve','er'); return; }
   modal('✅ ยืนยันอนุมัติฝากเงิน (Manual)',
-    `<p style="margin-bottom:12px">อนุมัติรายการนี้ใช่หรือไม่? — จะเพิ่ม <strong style="color:var(--g)">+${fnum(d.amount)} ${d.coin||'USDT'}</strong> เข้า main_balance ของ ${d.uid}</p>
+    `<p style="margin-bottom:12px">อนุมัติรายการนี้ใช่หรือไม่? — จะเพิ่ม <strong style="color:var(--g)">+${fnum(d.amount)} ${_esc(d.coin||'USDT')}</strong> เข้า main_balance ของ ${_esc(d.uid)}</p>
     <div class="mf"><label>หมายเหตุ (ถ้ามี)</label><input id="dn" placeholder="หมายเหตุ..."></div>`,
     [{l:'Approve',c:'ok',fn:`doAppDep(${idx})`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
@@ -2475,9 +2477,9 @@ function resolveDep(idx) {
   const d=(window._depData||[])[idx]; if(!d) return;
   if (d._src!=='auto' || (d.status||'').toLowerCase()!=='unmatched') { toast('Resolve ได้เฉพาะ On-chain ที่เป็น Unmatched','er'); return; }
   modal('🔗 Resolve Unmatched Deposit',
-    `<p style="margin-bottom:10px">ระบุ BNB ID (uid) เจ้าของที่ถูกต้อง — ระบบจะเครดิต <strong style="color:var(--g)">+${fnum(d.amount)} ${d.coin||'USDT'}</strong> (${d.network||''}) ให้ uid นี้ ผ่านเส้นทางเดียวกับ auto-credit</p>
-     <div class="dr"><div class="dk">To address</div><div class="dv" style="font-size:10px;word-break:break-all">${d.to_address||'—'}</div></div>
-     <div class="dr"><div class="dk">Tx ID</div><div class="dv" style="font-size:10px;word-break:break-all">${d.txid||'—'}</div></div>
+    `<p style="margin-bottom:10px">ระบุ BNB ID (uid) เจ้าของที่ถูกต้อง — ระบบจะเครดิต <strong style="color:var(--g)">+${fnum(d.amount)} ${_esc(d.coin||'USDT')}</strong> (${_esc(d.network||'')}) ให้ uid นี้ ผ่านเส้นทางเดียวกับ auto-credit</p>
+     <div class="dr"><div class="dk">To address</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.to_address||'—')}</div></div>
+     <div class="dr"><div class="dk">Tx ID</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.txid||'—')}</div></div>
      <div class="mf"><label>uid ปลายทาง</label><input id="rsUid" placeholder="เช่น BNB ID ของสมาชิก"></div>
      <div style="font-size:11px;color:var(--r);margin-top:6px">⚠️ ตรวจสอบ uid และธุรกรรมบน chain ให้แน่ใจก่อน — เครดิตแล้วย้อนไม่ได้ (กดซ้ำจะไม่เครดิตซ้ำ)</div>`,
     [{l:'Resolve & Credit',c:'ok',fn:`doResolveDep(${idx})`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
@@ -2518,24 +2520,24 @@ function vDep(idx) {
   const d=(window._depData||[])[idx]; if(!d) return;
   const isAuto = d._src==='auto';
   const extraOnchainRows = isAuto ? `
-    <div class="dr"><div class="dk">From Address</div><div class="dv" style="font-size:10px;word-break:break-all">${d.from_address||'—'}</div></div>
-    <div class="dr"><div class="dk">To Address (Wallet ที่เลือก)</div><div class="dv" style="font-size:10px;word-break:break-all">${d.to_address||'—'}</div></div>
-    <div class="dr"><div class="dk">Confirmations</div><div class="dv mono">${d.confirmations??'—'}</div></div>
-    <div class="dr"><div class="dk">Block Number</div><div class="dv mono">${d.block_number||'—'}</div></div>
+    <div class="dr"><div class="dk">From Address</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.from_address||'—')}</div></div>
+    <div class="dr"><div class="dk">To Address (Wallet ที่เลือก)</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.to_address||'—')}</div></div>
+    <div class="dr"><div class="dk">Confirmations</div><div class="dv mono">${_esc(d.confirmations??'—')}</div></div>
+    <div class="dr"><div class="dk">Block Number</div><div class="dv mono">${_esc(d.block_number||'—')}</div></div>
   ` : '';
   modal(`📋 รายละเอียดการฝากเงิน ${isAuto?'(On-chain — read-only)':'(Manual)'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${d.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${d.username||'—'}</div></div>
-    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:var(--g)">+${d.amount} ${d.coin||'USDT'}</div></div>
-    <div class="dr"><div class="dk">Network</div><div class="dv">${d.network||'BSC'}</div></div>
-    <div class="dr"><div class="dk">Tx ID</div><div class="dv" style="font-size:10px;word-break:break-all">${d.txid||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(d.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(d.username||'—')}</div></div>
+    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:var(--g)">+${_esc(d.amount)} ${_esc(d.coin||'USDT')}</div></div>
+    <div class="dr"><div class="dk">Network</div><div class="dv">${_esc(d.network||'BSC')}</div></div>
+    <div class="dr"><div class="dk">Tx ID</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.txid||'—')}</div></div>
     <div class="dr"><div class="dk">วันที่ตรวจพบ</div><div class="dv">${fdt(d.created_at)}</div></div>
     ${isAuto?`<div class="dr"><div class="dk">วันที่ Process</div><div class="dv">${fdt(d.updated_at)}</div></div>`:''}
     ${extraOnchainRows}
-    ${!isAuto?`<div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${d.note||'—'}</div></div>
-    <div class="dr"><div class="dk">Admin Note</div><div class="dv">${d.admin_note||'—'}</div></div>`:''}
+    ${!isAuto?`<div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${_esc(d.note||'—')}</div></div>
+    <div class="dr"><div class="dk">Admin Note</div><div class="dv">${_esc(d.admin_note||'—')}</div></div>`:''}
     ${isAuto&&d.status==='unmatched'?`<div style="background:var(--rbg);border:1px solid rgba(246,70,93,.3);border-radius:var(--rmd);padding:10px;margin-top:8px;font-size:11px;color:var(--r)">⚠️ ระบบหา wallet เจ้าของไม่เจอ (ไม่มี DepositWallets ที่ assigned ตรงกับ address นี้) — เงินยังไม่ถูก credit ให้ใคร ใช้ปุ่ม 🔗 Resolve ที่ตารางเพื่อระบุ uid เจ้าของแล้วเครดิตย้อนหลัง</div>`:''}
-    ${isAuto&&['below_min','unsupported_coin','credit_review','crediting'].includes((d.status||'').toLowerCase())?`<div style="background:var(--rbg);border:1px solid rgba(246,70,93,.3);border-radius:var(--rmd);padding:10px;margin-top:8px;font-size:11px;color:var(--r)">สถานะ <b>${d.status}</b> — ระบบไม่เครดิตอัตโนมัติ: below_min=ต่ำกว่าขั้นต่ำ · unsupported_coin=เหรียญ/เครือข่ายที่ไม่รองรับ · crediting=รอ retry อัตโนมัติ · credit_review=ต้องตรวจยอดมือ</div>`:''}
+    ${isAuto&&['below_min','unsupported_coin','credit_review','crediting'].includes((d.status||'').toLowerCase())?`<div style="background:var(--rbg);border:1px solid rgba(246,70,93,.3);border-radius:var(--rmd);padding:10px;margin-top:8px;font-size:11px;color:var(--r)">สถานะ <b>${_esc(d.status)}</b> — ระบบไม่เครดิตอัตโนมัติ: below_min=ต่ำกว่าขั้นต่ำ · unsupported_coin=เหรียญ/เครือข่ายที่ไม่รองรับ · crediting=รอ retry อัตโนมัติ · credit_review=ต้องตรวจยอดมือ</div>`:''}
   `,[{l:'ปิด',c:'can',fn:'cm()'}]);
 }
 
@@ -2623,23 +2625,23 @@ function rwd(resetPage=false) {
     return `<tr style="cursor:pointer" onclick="vWd(${absIdx})">
       <td class="mono" style="color:var(--t3);width:40px">${start+i+1}</td>
       <td>
-        <span class="mono" style="color:var(--gold);font-size:12px">${d.uid||'—'}</span>
-        <div style="font-size:11px;color:var(--t2);margin-top:1px">${d.username||'—'}</div>
+        <span class="mono" style="color:var(--gold);font-size:12px">${_esc(d.uid||'—')}</span>
+        <div style="font-size:11px;color:var(--t2);margin-top:1px">${_esc(d.username||'—')}</div>
       </td>
       <td style="text-align:right">
         <span class="mono" style="color:var(--r);font-size:14px;font-weight:700">-${fnum(d.amount)}</span>
-        <div style="font-size:10px;color:var(--t3);font-family:var(--mono)">${d.coin||'USDT'}</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--mono)">${_esc(d.coin||'USDT')}</div>
       </td>
       <td>
-        <span style="font-size:11px;font-family:var(--mono);color:var(--t2)">${d.network||'BSC'}</span>
+        <span style="font-size:11px;font-family:var(--mono);color:var(--t2)">${_esc(d.network||'BSC')}</span>
       </td>
       <td>
-        <span class="mono" style="font-size:10px;color:var(--t3)" title="${d.to_address||''}">${d.to_address?(String(d.to_address).slice(0,6)+'…'+String(d.to_address).slice(-4)):'—'}</span>
+        <span class="mono" style="font-size:10px;color:var(--t3)" title="${_esc(d.to_address||'')}">${_esc(d.to_address?(String(d.to_address).slice(0,6)+'…'+String(d.to_address).slice(-4)):'—')}</span>
       </td>
       <td class="mono" style="font-size:11px;color:var(--t3)">${fnum(d.fee,4)}</td>
-      <td><span class="pill ${d.type==='onchain'?'p-pend':'p-act'}" style="font-size:10px">${d.type||'onchain'}</span></td>
+      <td><span class="pill ${d.type==='onchain'?'p-pend':'p-act'}" style="font-size:10px">${_esc(d.type||'onchain')}</span></td>
       <td style="font-size:11px;color:var(--t2);white-space:nowrap">${fdt(d.created_at)}</td>
-      <td><span class="pill ${meta.pill}">${meta.label}</span></td>
+      <td><span class="pill ${_esc(meta.pill)}">${_esc(meta.label)}</span></td>
       <td onclick="event.stopPropagation()" style="white-space:nowrap">${needsAdmin
         ?`<button class="ab ok" style="margin-right:4px" onclick="appWd(${absIdx})">✓ Approve</button><button class="ab no" onclick="rejWd(${absIdx})">✕</button>`
         :`<button class="ab vi" onclick="vWd(${absIdx})">รายละเอียด</button>`}</td>
@@ -2668,10 +2670,10 @@ function appWd(idx) {
     ? 'การกด Approve จะส่งสถานะกลับเป็น "pending" ให้ Bot หยิบไปโอนต่อ — Admin ไม่ได้โอนเงินเอง'
     : 'เงินของสมาชิกถูกหักไปแล้วตอนส่งคำขอ — โอนจริงนอกระบบก่อน แล้วกรอก TxID เพื่อปิดรายการ ⚠️ ต้องปิด AUTO_RUN ของ Bot หรือมั่นใจว่า Bot ยังไม่หยิบรายการนี้ ไม่งั้นอาจโอนซ้ำ';
   modal(k==='legacy'?'✅ ปลดล็อกรายการถอนเงิน':(k==='review'?'🔍 ยืนยันหลังตรวจ on-chain':'✅ ยืนยันการถอนเงิน On-chain'),
-    `<p style="margin-bottom:8px"><strong style="color:var(--r)">-${fnum(d.amount)} ${d.coin||'USDT'}</strong> (${d.network||''}) ไปยัง</p>
-    <p class="mono" style="font-size:10px;color:var(--t2);margin-bottom:12px;word-break:break-all">${d.to_address||'—'}</p>
+    `<p style="margin-bottom:8px"><strong style="color:var(--r)">-${fnum(d.amount)} ${_esc(d.coin||'USDT')}</strong> (${_esc(d.network||'')}) ไปยัง</p>
+    <p class="mono" style="font-size:10px;color:var(--t2);margin-bottom:12px;word-break:break-all">${_esc(d.to_address||'—')}</p>
     <div style="background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.25);border-radius:var(--rmd);padding:10px;margin-bottom:12px;font-size:11px;color:var(--y)">⚠️ ${warn}</div>
-    ${(k==='pending'||k==='review')?`<div class="mf"><label>TxID (บังคับ)</label><input id="wtx" value="${k==='review'?String(d.txid||'').replace(/"/g,''):''}" placeholder="0x... / hash การโอนจริง"></div>`:''}
+    ${(k==='pending'||k==='review')?`<div class="mf"><label>TxID (บังคับ)</label><input id="wtx" value="${_esc(k==='review'?String(d.txid||'').replace(/"/g,''):'')}" placeholder="0x... / hash การโอนจริง"></div>`:''}
     <div class="mf"><label>หมายเหตุ (ถ้ามี)</label><input id="wn" placeholder="หมายเหตุ..."></div>`,
     [{l:'ยืนยัน',c:'ok',fn:`doAppWd(${idx})`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
@@ -2745,20 +2747,20 @@ function vWd(idx) {
     <div class="dr"><div class="dk">Balance หลังถอน</div><div class="dv mono">${d.balance_after!==''&&d.balance_after!==null?fnum(d.balance_after):'—'}</div></div>
   ` : '';
   modal('📋 รายละเอียดถอนเงิน',`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${d.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ประเภท</div><div class="dv"><span class="pill ${d.type==='onchain'?'p-pend':'p-act'}">${d.type||'onchain'}</span></div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${d.username||'—'}</div></div>
-    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:var(--r)">-${d.amount} ${d.coin||'USDT'}</div></div>
-    <div class="dr"><div class="dk">Network</div><div class="dv">${d.network||'BSC'}</div></div>
-    <div class="dr"><div class="dk">Wallet Address</div><div class="dv" style="font-size:10px;word-break:break-all">${addr||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(d.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ประเภท</div><div class="dv"><span class="pill ${d.type==='onchain'?'p-pend':'p-act'}">${_esc(d.type||'onchain')}</span></div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(d.username||'—')}</div></div>
+    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:var(--r)">-${_esc(d.amount)} ${_esc(d.coin||'USDT')}</div></div>
+    <div class="dr"><div class="dk">Network</div><div class="dv">${_esc(d.network||'BSC')}</div></div>
+    <div class="dr"><div class="dk">Wallet Address</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(addr||'—')}</div></div>
     ${qrRow}
-    <div class="dr"><div class="dk">Fee</div><div class="dv">${d.fee||'0'}</div></div>
-    <div class="dr"><div class="dk">สถานะ</div><div class="dv"><span class="pill ${(WD_STATUS_LABEL[st]||{}).pill||'p-pend'}">${(WD_STATUS_LABEL[st]||{}).label||st}</span></div></div>
+    <div class="dr"><div class="dk">Fee</div><div class="dv">${_esc(d.fee||'0')}</div></div>
+    <div class="dr"><div class="dk">สถานะ</div><div class="dv"><span class="pill ${_esc((WD_STATUS_LABEL[st]||{}).pill||'p-pend')}">${_esc((WD_STATUS_LABEL[st]||{}).label)||st}</span></div></div>
     <div class="dr"><div class="dk">วันที่สร้าง</div><div class="dv">${fdt(d.created_at)}</div></div>
     <div class="dr"><div class="dk">อัปเดตล่าสุด</div><div class="dv">${fdt(d.updated_at)}</div></div>
-    <div class="dr"><div class="dk">Tx Hash</div><div class="dv" style="font-size:10px;word-break:break-all">${d.txid||'—'}</div></div>
+    <div class="dr"><div class="dk">Tx Hash</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(d.txid||'—')}</div></div>
     ${balanceBlock}
-    <div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${d.note||'—'}</div></div>
+    <div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${_esc(d.note||'—')}</div></div>
     ${needsAdmin?`<div style="background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.25);border-radius:var(--rmd);padding:10px;margin-top:8px;font-size:11px;color:var(--y)">${adminNote}</div>`:''}
   `,needsAdmin
     ?[{l:approveLabel,c:'ok',fn:`appWd(${idx})`},{l:rejectLabel,c:'no',fn:`rejWd(${idx})`},{l:'ปิด',c:'can',fn:'cm()'}]
@@ -2800,16 +2802,16 @@ function rtx(resetPage=false) {
     const username = memByUid[String(t.uid)] || '';
     const amt=String(t.amount||'0');
     const col=amt.startsWith('+')?'var(--g)':amt.startsWith('-')?'var(--r)':'var(--t1)';
-    return `<tr style="cursor:pointer" onclick="vTx('${t.id}')">
-      <td><span class="mono" style="color:var(--gold)">${t.uid||'—'}</span></td>
-      <td style="font-size:12px">${username||'—'}</td>
-      <td style="font-size:12px">${t.type||'—'}</td>
-      <td style="font-size:11px">${t.asset||'USDT'}</td>
-      <td class="mono" style="color:${col};font-weight:600">${amt}</td>
-      <td style="font-size:11px">${t.symbol||'—'}</td>
-      <td style="font-size:11px">${t.account_type||'—'}</td>
-      <td class="mono" style="font-size:10px">${t.contract_id||'—'}</td>
-      <td style="font-size:11px;color:var(--t2);max-width:160px;overflow:hidden;text-overflow:ellipsis">${t.note||'—'}</td>
+    return `<tr style="cursor:pointer" onclick="vTx('${_escJs(t.id)}')">
+      <td><span class="mono" style="color:var(--gold)">${_esc(t.uid||'—')}</span></td>
+      <td style="font-size:12px">${_esc(username||'—')}</td>
+      <td style="font-size:12px">${_esc(t.type||'—')}</td>
+      <td style="font-size:11px">${_esc(t.asset||'USDT')}</td>
+      <td class="mono" style="color:${col};font-weight:600">${_esc(amt)}</td>
+      <td style="font-size:11px">${_esc(t.symbol||'—')}</td>
+      <td style="font-size:11px">${_esc(t.account_type||'—')}</td>
+      <td class="mono" style="font-size:10px">${_esc(t.contract_id||'—')}</td>
+      <td style="font-size:11px;color:var(--t2);max-width:160px;overflow:hidden;text-overflow:ellipsis">${_esc(t.note||'—')}</td>
       <td style="font-size:11px;color:var(--t2)">${fdt(t.created_at)}</td>
     </tr>`;
   }).join('')
@@ -2824,20 +2826,20 @@ function vTx(id) {
   const amt=String(d.amount||'0');
   const col=amt.startsWith('+')?'var(--g)':amt.startsWith('-')?'var(--r)':'var(--t1)';
   modal('📋 รายละเอียดธุรกรรม',`
-    <div class="dr"><div class="dk">ID</div><div class="dv mono" style="font-size:10px">${d.id}</div></div>
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${d.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(d.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">ประเภท</div><div class="dv">${d.type||'—'}</div></div>
-    <div class="dr"><div class="dk">Asset</div><div class="dv">${d.asset||'USDT'}</div></div>
-    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:${col};font-weight:700">${amt}</div></div>
-    <div class="dr"><div class="dk">Symbol/Network</div><div class="dv">${d.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Account</div><div class="dv">${d.account_type||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${d.contract_id||'—'}</div></div>
-    <div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${d.note||'—'}</div></div>
+    <div class="dr"><div class="dk">ID</div><div class="dv mono" style="font-size:10px">${_esc(d.id)}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(d.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(d.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">ประเภท</div><div class="dv">${_esc(d.type||'—')}</div></div>
+    <div class="dr"><div class="dk">Asset</div><div class="dv">${_esc(d.asset||'USDT')}</div></div>
+    <div class="dr"><div class="dk">จำนวน</div><div class="dv" style="color:${col};font-weight:700">${_esc(amt)}</div></div>
+    <div class="dr"><div class="dk">Symbol/Network</div><div class="dv">${_esc(d.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Account</div><div class="dv">${_esc(d.account_type||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(d.contract_id||'—')}</div></div>
+    <div class="dr"><div class="dk">หมายเหตุ</div><div class="dv">${_esc(d.note||'—')}</div></div>
     <div class="dr"><div class="dk">เวลา</div><div class="dv">${fdt(d.created_at)}</div></div>
   `,[
-    {l:'✏️ แก้ไข',c:'pri',fn:`eTx('${d.id}')`},
-    {l:'🗑️ ลบ',c:'no',fn:`confirmDeleteTx('${d.id}')`},
+    {l:'✏️ แก้ไข',c:'pri',fn:`eTx('${_escJs(d.id)}')`},
+    {l:'🗑️ ลบ',c:'no',fn:`confirmDeleteTx('${_escJs(d.id)}')`},
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -2846,17 +2848,17 @@ function vTx(id) {
 function eTx(id) {
   const d=D.txlog.find(x=>String(x.id)===String(id)); if(!d) return;
   modal('✏️ แก้ไขรายการธุรกรรม',`
-    <div class="dr"><div class="dk">ID</div><div class="dv mono" style="font-size:10px">${d.id}</div></div>
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${d.uid||'—'}</div></div>
-    <div class="mf"><label>ประเภท</label><input id="etx-type" value="${(d.type||'').replace(/"/g,'&quot;')}"></div>
-    <div class="mf"><label>Asset</label><input id="etx-asset" value="${(d.asset||'USDT').replace(/"/g,'&quot;')}"></div>
-    <div class="mf"><label>จำนวน (ใส่ + หรือ - นำหน้าได้)</label><input id="etx-amount" value="${(d.amount||'').toString().replace(/"/g,'&quot;')}"></div>
-    <div class="mf"><label>Symbol/Network</label><input id="etx-symbol" value="${(d.symbol||'').replace(/"/g,'&quot;')}"></div>
-    <div class="mf"><label>หมายเหตุ</label><input id="etx-note" value="${(d.note||'').replace(/"/g,'&quot;')}"></div>
+    <div class="dr"><div class="dk">ID</div><div class="dv mono" style="font-size:10px">${_esc(d.id)}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(d.uid||'—')}</div></div>
+    <div class="mf"><label>ประเภท</label><input id="etx-type" value="${_esc(d.type||'')}"></div>
+    <div class="mf"><label>Asset</label><input id="etx-asset" value="${_esc(d.asset||'USDT')}"></div>
+    <div class="mf"><label>จำนวน (ใส่ + หรือ - นำหน้าได้)</label><input id="etx-amount" value="${_esc((d.amount||'').toString())}"></div>
+    <div class="mf"><label>Symbol/Network</label><input id="etx-symbol" value="${_esc(d.symbol||'')}"></div>
+    <div class="mf"><label>หมายเหตุ</label><input id="etx-note" value="${_esc(d.note||'')}"></div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ การแก้ไขนี้แก้แค่แถวรายการเท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกให้อัตโนมัติ</div>
   `,[
-    {l:'💾 บันทึก',c:'pri',fn:`doSaveTx('${d.id}')`},
-    {l:'ยกเลิก',c:'can',fn:`vTx('${d.id}')`}
+    {l:'💾 บันทึก',c:'pri',fn:`doSaveTx('${_escJs(d.id)}')`},
+    {l:'ยกเลิก',c:'can',fn:`vTx('${_escJs(d.id)}')`}
   ]);
 }
 
@@ -2882,13 +2884,13 @@ function confirmDeleteTx(id) {
   const d=D.txlog.find(x=>String(x.id)===String(id)); if(!d) return;
   modal('🗑️ ยืนยันการลบรายการธุรกรรม',`
     <div style="color:var(--r);font-weight:700;margin-bottom:10px">การลบนี้ถาวร ไม่สามารถย้อนกลับได้</div>
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${d.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ประเภท</div><div class="dv">${d.type||'—'}</div></div>
-    <div class="dr"><div class="dk">จำนวน</div><div class="dv">${d.amount||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(d.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ประเภท</div><div class="dv">${_esc(d.type||'—')}</div></div>
+    <div class="dr"><div class="dk">จำนวน</div><div class="dv">${_esc(d.amount||'—')}</div></div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ การลบจะลบแค่แถวรายการเท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกคืนให้อัตโนมัติ</div>
   `,[
-    {l:'ยืนยันลบ',c:'no',fn:`doDeleteTx('${id}')`},
-    {l:'ยกเลิก',c:'can',fn:`vTx('${id}')`}
+    {l:'ยืนยันลบ',c:'no',fn:`doDeleteTx('${_escJs(id)}')`},
+    {l:'ยกเลิก',c:'can',fn:`vTx('${_escJs(id)}')`}
   ]);
 }
 
@@ -2928,22 +2930,22 @@ function rmem() {
   document.getElementById('memTb').innerHTML = rows.length ? rows.map(m=>{
     const s=m.Status||'Pending'; const pc=s==='Trading&payments'?'p-trade':'p-pend';
     const wallet=(m['Address Wallet']||'').slice(0,14);
-    return `<tr style="cursor:pointer" onclick="vMem('${m.BNB_ID}')">
-      <td class="mono" style="color:var(--gold)">${m.BNB_ID}</td>
-      <td>${m.Name||'—'}</td>
-      <td style="font-size:12px;color:var(--t2)">${m.Team||'—'}</td>
-      <td class="mono" style="font-size:11px">${m.Phone||'—'}</td>
-      <td class="mono" style="font-size:10px;color:var(--t2)">${wallet?wallet+'…':'—'}</td>
-      <td class="mono center" style="font-size:11px">${m['Level A']||0}/${m['Level B']||0}</td>
-      <td class="mono" style="font-size:11px;color:var(--t2)">${m.ReferrerId||'—'}</td>
-      <td><span class="pill ${pc}">${s}</span>${(m._wdBlock&&m._wdBlock!=='none')?` <span class="pill p-no" title="ระงับการถอน: ${m._wdBlock}">ระงับถอน:${m._wdBlock}</span>`:''}</td>
+    return `<tr style="cursor:pointer" onclick="vMem('${_escJs(m.BNB_ID)}')">
+      <td class="mono" style="color:var(--gold)">${_esc(m.BNB_ID)}</td>
+      <td>${_esc(m.Name||'—')}</td>
+      <td style="font-size:12px;color:var(--t2)">${_esc(m.Team||'—')}</td>
+      <td class="mono" style="font-size:11px">${_esc(m.Phone||'—')}</td>
+      <td class="mono" style="font-size:10px;color:var(--t2)">${_esc(wallet?wallet+'…':'—')}</td>
+      <td class="mono center" style="font-size:11px">${_esc(m['Level A']||0)}/${_esc(m['Level B']||0)}</td>
+      <td class="mono" style="font-size:11px;color:var(--t2)">${_esc(m.ReferrerId||'—')}</td>
+      <td><span class="pill ${pc}">${_esc(s)}</span>${(m._wdBlock&&m._wdBlock!=='none')?` <span class="pill p-no" title="ระงับการถอน: ${_esc(m._wdBlock)}">ระงับถอน:${_esc(m._wdBlock)}</span>`:''}</td>
       <td onclick="event.stopPropagation()">
-        <button class="ab vi" onclick="vMem('${m.BNB_ID}')">ดู</button>
-        <button class="ab gl" onclick="eMem('${m.BNB_ID}')">แก้ไข</button>
-        <button class="ab" onclick="adjBalance('${m.BNB_ID}')" style="border-color:rgba(240,185,11,.35);color:var(--y)">💰</button>
-        <button class="ab" onclick="openSendMessage('${m.BNB_ID}','${(m.Name||'').replace(/'/g,"\\'")}')" style="border-color:rgba(59,130,246,.35);color:#3b82f6">📨</button>
-        <button class="ab ${s==='Inactive'?'ok':'no'}" onclick="toggleFreeze('${m.BNB_ID}','${s}')">${s==='Inactive'?'🔓':'🔒'}</button>
-        <button class="ab" onclick="openMemberWdBlock('${m.BNB_ID}')" style="border-color:rgba(246,70,93,.35);color:var(--r)" title="ระงับ/เปิดการถอน">🚫</button>
+        <button class="ab vi" onclick="vMem('${_escJs(m.BNB_ID)}')">ดู</button>
+        <button class="ab gl" onclick="eMem('${_escJs(m.BNB_ID)}')">แก้ไข</button>
+        <button class="ab" onclick="adjBalance('${_escJs(m.BNB_ID)}')" style="border-color:rgba(240,185,11,.35);color:var(--y)">💰</button>
+        <button class="ab" onclick="openSendMessage('${_escJs(m.BNB_ID)}','${_escJs(m.Name||'')}')" style="border-color:rgba(59,130,246,.35);color:#3b82f6">📨</button>
+        <button class="ab ${s==='Inactive'?'ok':'no'}" onclick="toggleFreeze('${_escJs(m.BNB_ID)}','${_escJs(s)}')">${s==='Inactive'?'🔓':'🔒'}</button>
+        <button class="ab" onclick="openMemberWdBlock('${_escJs(m.BNB_ID)}')" style="border-color:rgba(246,70,93,.35);color:var(--r)" title="ระงับ/เปิดการถอน">🚫</button>
       </td>
     </tr>`;
   }).join('')
@@ -2983,13 +2985,13 @@ function _drawMem(bid, m, det) {
   const coinBlock  = _coinBalHtml(coinRows, 3);
 
   modal(`👤 ${m.Name}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${m.BNB_ID}</div></div>
-    <div class="dr"><div class="dk">Team</div><div class="dv">${m.Team||'—'}</div></div>
-    <div class="dr"><div class="dk">Phone</div><div class="dv">${m.Phone||'—'}</div></div>
-    <div class="dr"><div class="dk">Wallet</div><div class="dv" style="font-size:10px;word-break:break-all">${m['Address Wallet']||'—'}</div></div>
-    <div class="dr"><div class="dk">Status</div><div class="dv">${m.Status||'—'}</div></div>
-    <div class="dr"><div class="dk">Level A/B</div><div class="dv">${m['Level A']||0}/${m['Level B']||0}</div></div>
-    <div class="dr"><div class="dk">Referrer</div><div class="dv">${m.ReferrerId||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(m.BNB_ID)}</div></div>
+    <div class="dr"><div class="dk">Team</div><div class="dv">${_esc(m.Team||'—')}</div></div>
+    <div class="dr"><div class="dk">Phone</div><div class="dv">${_esc(m.Phone||'—')}</div></div>
+    <div class="dr"><div class="dk">Wallet</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(m['Address Wallet']||'—')}</div></div>
+    <div class="dr"><div class="dk">Status</div><div class="dv">${_esc(m.Status||'—')}</div></div>
+    <div class="dr"><div class="dk">Level A/B</div><div class="dv">${_esc(m['Level A']||0)}/${_esc(m['Level B']||0)}</div></div>
+    <div class="dr"><div class="dk">Referrer</div><div class="dv">${_esc(m.ReferrerId||'—')}</div></div>
     ${!m._hasUsersRow?'<div class="dr"><div class="dk">⚠️</div><div class="dv" style="color:var(--y);font-size:11px">ยังไม่มี Users row — balance ทั้งหมด=0 จนกว่าจะมีธุรกรรมแรก</div></div>':''}
     <hr style="border-color:var(--border);margin:10px 0">
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
@@ -3013,18 +3015,18 @@ function _drawMem(bid, m, det) {
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <div style="font-size:12px;color:var(--t2)">✉️ ประวัติข้อความ</div>
-        <button class="ab vi" onclick="loadMemberMessages('${bid}')">🔄 รีเฟรช</button>
+        <button class="ab vi" onclick="loadMemberMessages('${_escJs(bid)}')">🔄 รีเฟรช</button>
       </div>
       <div id="memMsgList" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
         <div style="text-align:center;color:var(--t3);font-size:11px;padding:10px">กำลังโหลด...</div>
       </div>
     </div>
   `,[
-    {l:'📨 ส่งข้อความ',c:'ok',fn:`openSendMessage('${bid}','${(m.Name||'').replace(/'/g,"\\'")}')`},
-    {l:'💬 แชท',c:'ok',fn:`schAdminOpenChat('${bid}','${(m.Name||'').replace(/'/g,"\\'")}')`},
-    ...(window.ALLOW_LEGACY_DISTRIBUTE ? [{l:'💸 Distribute Profit',c:'pri',fn:`openDistributeProfit('${bid}')`}] : []), // [v5.3] ซ่อนปุ่มเมื่อปิดใช้งาน (GAS ALLOW_LEGACY_DISTRIBUTE=false)
-    {l:'✏️ แก้ไขข้อมูล',c:'ok',fn:`cm();eMem('${bid}')`},
-    ...(can('adminSetMemberWithdrawBlock') ? [{l:(m._wdBlock&&m._wdBlock!=='none')?'🚫 ระงับถอนอยู่ — แก้ไข':'🚫 ระงับการถอน',c:'no',fn:`cm();openMemberWdBlock('${bid}')`}] : []), // [WD-SUSP]
+    {l:'📨 ส่งข้อความ',c:'ok',fn:`openSendMessage('${_escJs(bid)}','${_escJs(m.Name||'')}')`},
+    {l:'💬 แชท',c:'ok',fn:`schAdminOpenChat('${_escJs(bid)}','${_escJs(m.Name||'')}')`},
+    ...(window.ALLOW_LEGACY_DISTRIBUTE ? [{l:'💸 Distribute Profit',c:'pri',fn:`openDistributeProfit('${_escJs(bid)}')`}] : []), // [v5.3] ซ่อนปุ่มเมื่อปิดใช้งาน (GAS ALLOW_LEGACY_DISTRIBUTE=false)
+    {l:'✏️ แก้ไขข้อมูล',c:'ok',fn:`cm();eMem('${_escJs(bid)}')`},
+    ...(can('adminSetMemberWithdrawBlock') ? [{l:(m._wdBlock&&m._wdBlock!=='none')?'🚫 ระงับถอนอยู่ — แก้ไข':'🚫 ระงับการถอน',c:'no',fn:`cm();openMemberWdBlock('${_escJs(bid)}')`}] : []), // [WD-SUSP]
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -3050,12 +3052,12 @@ async function loadMemberMessages(bid) {
         <div style="font-weight:600;color:var(--t1)">${m.type==='broadcast'?'📢 ':'📨 '}${_esc(m.title||'(ไม่มีหัวข้อ)')}</div>
         <div style="display:flex;gap:6px;align-items:center;white-space:nowrap">
           <span style="color:var(--t3);font-size:10px">${fdt(m.created_at)}</span>
-          ${(!m.deleted && can('adminDeleteMessage')) ? `<button class="ab no" style="padding:2px 6px;font-size:10px" onclick="recallMessage('${m.message_id}','${bid}',${m.type==='broadcast'})">ลบ</button>` : ''}
+          ${(!m.deleted && can('adminDeleteMessage')) ? `<button class="ab no" style="padding:2px 6px;font-size:10px" onclick="recallMessage('${_escJs(m.message_id)}','${_escJs(bid)}',${m.type==='broadcast'})">ลบ</button>` : ''}
         </div>
       </div>
       <div style="color:var(--t2);margin-top:4px;white-space:pre-wrap">${_esc(m.body||'')}</div>
       <div style="margin-top:4px;font-size:10px;color:var(--t3)">
-        ${m.deleted ? '🗑️ ถูกลบแล้ว' : (m.type==='broadcast' ? `👥 อ่านแล้ว ${m.read_count||0} คน` : (m.read ? '✅ อ่านแล้ว' : '⏳ ยังไม่อ่าน'))}
+        ${m.deleted ? '🗑️ ถูกลบแล้ว' : (m.type==='broadcast' ? `👥 อ่านแล้ว ${_esc(m.read_count||0)} คน` : (m.read ? '✅ อ่านแล้ว' : '⏳ ยังไม่อ่าน'))}
       </div>
     </div>
   `).join('');
@@ -3082,7 +3084,7 @@ function openSendMessage(bid, name) {
     <div class="mf"><label>หัวข้อ</label><input id="msg-title" placeholder="หัวข้อข้อความ"></div>
     <div class="mf"><label>เนื้อหา <small style="color:var(--t3);font-weight:400">🌐 ระบบแปลให้ 9 ภาษาอัตโนมัติ (สมาชิกเห็นตามภาษาของตน · ไม่มีภาษานั้นแสดงอังกฤษ)</small></label><textarea id="msg-body" rows="5" placeholder="พิมพ์ข้อความที่ต้องการส่ง..." style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--rmd);color:var(--t1);padding:8px;font-family:inherit;resize:vertical"></textarea></div>
   `,[
-    {l:'ส่งข้อความ',c:'pri',fn:`doSendMessage('${bid}')`},
+    {l:'ส่งข้อความ',c:'pri',fn:`doSendMessage('${_escJs(bid)}')`},
     {l:'ยกเลิก',c:'can',fn:'cm()'}
   ]);
   const t = document.getElementById('msg-title'), b = document.getElementById('msg-body');
@@ -3155,8 +3157,8 @@ function eMem(bid) {
       ⚠️ ชื่อ/Team/เบอร์โทร/Wallet มาจากฐานข้อมูลสมาชิกหลัก (read-only) แก้ไม่ได้จากหน้านี้<br>
       ต้องแก้ที่ระบบลงทะเบียนสมาชิกต้นทาง — ที่นี่แก้ได้แค่ข้อมูลด้านล่าง (Users sheet)
     </div>
-    <div class="mf"><label>Email</label><input id="em-email" value="${m._email||''}"></div>
-    <div class="mf"><label>VIP Level</label><input id="em-vip" type="number" min="0" value="${m._vipLevel||0}"></div>
+    <div class="mf"><label>Email</label><input id="em-email" value="${_esc(m._email||'')}"></div>
+    <div class="mf"><label>VIP Level</label><input id="em-vip" type="number" min="0" value="${_esc(m._vipLevel||0)}"></div>
     <div class="mf"><label>Verified</label>
       <select id="em-verified">
         <option value="true" ${m._verified?'selected':''}>✅ Verified</option>
@@ -3173,7 +3175,7 @@ function eMem(bid) {
     <div class="mf"><label>KYC Status</label>
       <select id="em-kyc">${['none','pending','approved','rejected'].map(v=>`<option value="${v}" ${(m._kycStatus||'none')===v?'selected':''}>${v}</option>`).join('')}</select>
     </div>
-  `,[{l:'บันทึก',c:'pri',fn:`doEMem('${bid}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  `,[{l:'บันทึก',c:'pri',fn:`doEMem('${_escJs(bid)}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
   kycPrefillEMem(bid);   // [KYC v2] เติมข้อมูลตัวตนจริงจากชีต Users (ops/owner)
 }
 async function kycPrefillEMem(bid) {
@@ -3199,7 +3201,7 @@ const WDC_SCOPES = [
   ['crypto',   '⛔ ปิดเฉพาะ Crypto (on-chain)'],
 ];
 function _wdcSel(id, cur, dis) {
-  return `<select id="${id}" ${dis?'disabled':''}>`+WDC_SCOPES.map(o=>`<option value="${o[0]}" ${o[0]===cur?'selected':''}>${o[1]}</option>`).join('')+`</select>`;
+  return `<select id="${id}" ${dis?'disabled':''}>`+WDC_SCOPES.map(o=>`<option value="${_esc(o[0])}" ${o[0]===cur?'selected':''}>${_esc(o[1])}</option>`).join('')+`</select>`;
 }
 function _wdcRenderBl() {
   const box = document.getElementById('wdc-bl-list'); if (!box) return;
@@ -3260,7 +3262,7 @@ function _wdcCtyRender() {
   const q = (document.getElementById('wdc-cty-q')?.value || '').trim().toLowerCase();
   const st = window._wdcCty, top = box.scrollTop;
   const arr = WDC_COUNTRIES.filter(c => !q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q) || c[2].toLowerCase().includes(q));
-  box.innerHTML = arr.length ? arr.map(c => `<label style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12px;color:var(--t1);text-transform:none;cursor:pointer"><input type="checkbox" style="width:auto" ${st.sel.has(c[0])?'checked':''} onchange="_wdcCtyPick('${c[0]}',this.checked)"><span>${_esc(c[1])} <small style="color:var(--t3)">${_esc(c[2])} · ${c[0]}</small></span></label>`).join('') : '<div style="font-size:11px;color:var(--t3);padding:6px">ไม่พบประเทศ</div>';
+  box.innerHTML = arr.length ? arr.map(c => `<label style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12px;color:var(--t1);text-transform:none;cursor:pointer"><input type="checkbox" style="width:auto" ${st.sel.has(c[0])?'checked':''} onchange="_wdcCtyPick('${_escJs(c[0])}',this.checked)"><span>${_esc(c[1])} <small style="color:var(--t3)">${_esc(c[2])} · ${_esc(c[0])}</small></span></label>`).join('') : '<div style="font-size:11px;color:var(--t3);padding:6px">ไม่พบประเทศ</div>';
   box.scrollTop = top;
 }
 function _wdcCtyPick(code, on) {
@@ -3276,7 +3278,7 @@ function _wdcCtyChips() {
   if (!chips) return;
   const cs = 'display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(246,70,93,.12);border:1px solid rgba(246,70,93,.4);color:var(--t1)';
   const x = (fn) => st.dis ? '' : `<span style="cursor:pointer;color:var(--r)" onclick="${fn}">✕</span>`;
-  chips.innerHTML = [...st.sel].map(c => `<span style="${cs}">${_esc(_WDC_CTY_NAME[c][1])} (${c})${x(`_wdcCtyDrop('${c}')`)}</span>`).join('')
+  chips.innerHTML = [...st.sel].map(c => `<span style="${cs}">${_esc(_WDC_CTY_NAME[c][1])} (${c})${x(`_wdcCtyDrop('${_escJs(c)}')`)}</span>`).join('')
     + st.extra.map((t, i) => `<span style="${cs}">${_esc(t)}${x(`_wdcCtyDropExtra(${i})`)}</span>`).join('');
 }
 function _wdcCtyValue() { const st = window._wdcCty; return [...st.sel, ...st.extra].join(','); }
@@ -3300,7 +3302,7 @@ function _epmCellHtml(p, c, cell, dis) {
       <b>รับประกัน ${c}%</b> <span id="${_epmId('st',p,c)}" style="margin-left:auto;font-size:10px;color:${cell.on?'var(--g)':'var(--r)'}">${cell.on?'เปิด':'ปิด'}</span>
     </label>
     <div style="font-size:10px;color:var(--t3);margin-bottom:2px">APT รวมตลอดสัญญา (%)</div>
-    <input type="number" inputmode="decimal" step="0.01" min="0" id="${_epmId('apt',p,c)}" value="${cell.apt}" ${dis} oninput="_epmCellUpdate(${p},${c})" style="width:100%">
+    <input type="number" inputmode="decimal" step="0.01" min="0" id="${_epmId('apt',p,c)}" value="${_esc(cell.apt)}" ${dis} oninput="_epmCellUpdate(${p},${c})" style="width:100%">
     <div style="font-size:11px;color:var(--t2);margin-top:5px;line-height:1.6">Daily: <b id="${_epmId('d',p,c)}" class="mono">${d==null?'—':d+'%'}</b><br>
     <span style="color:var(--t3)">ลูกค้ารับเองสูงสุด/1,000 USDT:</span> <b class="mono">${risk}</b></div>
   </div>`;
@@ -3333,7 +3335,7 @@ async function openEarnPlanMatrix() {
   const info = `<div style="background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.25);border-radius:var(--rmd);padding:9px;margin-bottom:12px;font-size:11px;color:var(--y);line-height:1.7">
       • <b>มีผลกับสัญญาใหม่เท่านั้น</b> — สัญญาที่สร้างแล้วล็อก APT/coverage ตามตอนสร้าง ไม่เปลี่ยนย้อนหลัง<br>
       • ช่องที่ <b>ปิด</b> = สมาชิกสร้างสัญญาแผน × coverage นั้นไม่ได้ (GAS ปฏิเสธแม้ส่งมาจากหน้าเว็บ) · ต้องเปิดอย่างน้อย 1 ช่อง<br>
-      • APT = ผลตอบแทนรวมตลอดสัญญา (%) · daily = APT ÷ จำนวนวัน (ปัด 4 ตำแหน่ง) · เพดาน daily ${c.limits?.daily_max ?? 2}%/วัน<br>
+      • APT = ผลตอบแทนรวมตลอดสัญญา (%) · daily = APT ÷ จำนวนวัน (ปัด 4 ตำแหน่ง) · เพดาน daily ${_esc(c.limits?.daily_max ?? 2)}%/วัน<br>
       • "ลูกค้ารับเองสูงสุด" = เงินต้นส่วนที่ไม่ได้รับประกัน (ขาดทุนเกินส่วนนี้ ระบบเป็นผู้รับ) ต่อเงินต้น 1,000 USDT${c.custom?'':'<br>• <b>ยังไม่เคยบันทึก</b> — ตอนนี้ใช้ค่าเริ่มต้นของระบบ'}${c.updated_at?'<br>• แก้ไขล่าสุด: '+_esc(String(c.updated_at).slice(0,19).replace('T',' ')):''}
     </div>
     ${owner?'':'<div style="font-size:11px;color:var(--y);margin-bottom:8px">ดูได้อย่างเดียว — เฉพาะ owner ที่แก้ได้</div>'}`;
@@ -3571,7 +3573,7 @@ async function openMemberWdBlock(bid) {
     <div class="mf"><label>เหตุผลภายใน (บังคับ — บันทึกใน AdminLog ไม่แสดงให้สมาชิก)</label><textarea id="mwd-reason" rows="2" placeholder="อย่างน้อย 5 ตัวอักษร"></textarea></div>
     <div class="mf"><label style="text-transform:none;font-size:12px;color:var(--t1)"><input type="checkbox" id="mwd-hold" style="width:auto;margin-right:6px" checked>พักรายการ on-chain ที่ค้างอยู่ของสมาชิกคนนี้ (เมื่อปิด All / Crypto)</label></div>
     <div style="font-size:11px;color:var(--t3);line-height:1.5">Internal = โอนหาสมาชิก TCC (สำเร็จทันที ไม่มีรายการค้าง) · Crypto = ถอน on-chain · ปุ่ม Freeze เดิมไม่เกี่ยวกับการถอน</div>
-  `,[{l:'บันทึก',c:'pri',fn:`doMemberWdBlockSave('${bid}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  `,[{l:'บันทึก',c:'pri',fn:`doMemberWdBlockSave('${_escJs(bid)}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 
 async function doMemberWdBlockSave(bid) {
@@ -3652,7 +3654,7 @@ function rkycDraw() {
       <td>${_esc(r.legal_name)}</td>
       <td>${_esc(r.id_type)}<div class="mono" style="font-size:10px;color:var(--t3)">${_esc(r.id_number)}</div></td>
       <td>${nd}/3</td>
-      <td><span class="pill ${p[0]}">${p[1]}</span></td>
+      <td><span class="pill ${_esc(p[0])}">${_esc(p[1])}</span></td>
       <td><button class="ab gl" onclick="kycOpen('${_esc(r.id)}')">ตรวจสอบ</button></td></tr>`;
   }).join('');
 }
@@ -3679,7 +3681,7 @@ function kycOpen(id) {
   const row = (lbl, nv, ov) => { const ch = ov && String(ov)!==String(nv||'');
     return `<div class="dr"><div class="dk">${lbl}</div><div class="dv">${_esc(nv||'—')}${ch?`<div style="font-size:10px;color:var(--t3)">เดิมในระบบ: ${_esc(ov)}</div>`:''}</div></div>`; };
   const imgBox = (k,l) => r.docs && r.docs[k]
-    ? `<div style="flex:1;min-width:150px"><div style="font-size:11px;color:var(--t2);margin-bottom:4px">${l}</div><div id="kyc-img-${k}" style="background:var(--bg3);border:1px dashed var(--bl);border-radius:var(--rmd);min-height:90px;display:flex;align-items:center;justify-content:center"><button class="ab gl" onclick="kycImg('${k}')">แสดงรูป</button></div></div>`
+    ? `<div style="flex:1;min-width:150px"><div style="font-size:11px;color:var(--t2);margin-bottom:4px">${l}</div><div id="kyc-img-${k}" style="background:var(--bg3);border:1px dashed var(--bl);border-radius:var(--rmd);min-height:90px;display:flex;align-items:center;justify-content:center"><button class="ab gl" onclick="kycImg('${_escJs(k)}')">แสดงรูป</button></div></div>`
     : `<div style="flex:1;min-width:150px;font-size:11px;color:var(--t3)">${l}: ไม่มีไฟล์</div>`;
   const pending = String(r.status) === 'pending';
   modal('🛡️ ตรวจสอบยืนยันตัวตน — '+_esc(r.uid), `
@@ -3700,6 +3702,7 @@ async function kycImg(kind) {
   box.innerHTML = '<span class="spin"></span>';
   const r = await gasWrite('adminGetKycImage', { request_id: _kycCur.id, kind });
   if (!r || r.status !== 'ok') { box.innerHTML = '<div style="color:var(--r);font-size:11px;padding:8px">'+_esc(r?.message||'โหลดรูปไม่สำเร็จ')+'</div>'; return; }
+  if (!/^image\/[\w.+-]+$/.test(String(r.mime)) || !/^[A-Za-z0-9+\/=\s]+$/.test(String(r.base64))) { box.textContent = 'รูปแบบไฟล์ไม่ถูกต้อง'; return; }
   const src = 'data:'+r.mime+';base64,'+r.base64;
   box.innerHTML = '<img src="'+src+'" style="max-width:100%;max-height:260px;border-radius:6px;cursor:zoom-in" onclick="window.open().document.write(\'<body style=margin:0;background:#000><img src=&quot;'+src+'&quot; style=max-width:100%>\')">';
 }
@@ -3873,50 +3876,50 @@ function rpos(resetPage=false) {
     bodyHtml = rows.map(p=>{
       const username = p.member_name || memByUid[String(p.uid)] || '';
       const pnl = parseFloat(p.realized_pnl||0);
-      return `<tr style="cursor:pointer" data-pos-id="${p.id}" onclick="vPos('${p.id}')">
-        <td class="mono" style="color:var(--gold)">${p.uid||'—'}</td>
-        <td style="font-size:12px">${username||'—'}</td>
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td class="mono center">${p.lev||'—'}x</td>
+      return `<tr style="cursor:pointer" data-pos-id="${_esc(p.id)}" onclick="vPos('${_escJs(p.id)}')">
+        <td class="mono" style="color:var(--gold)">${_esc(p.uid||'—')}</td>
+        <td style="font-size:12px">${_esc(username||'—')}</td>
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td class="mono center">${_esc(p.lev||'—')}x</td>
         <td class="mono">${fnum(p.size,4)}</td>
         <td class="mono">${fpx(p.entry_price)}</td>
         <td class="mono" data-upnl style="color:var(--t3)">...</td>
         <td class="mono" style="color:${pnl>=0?'var(--g)':'var(--r)'}">${(pnl>=0?'+':'')+fnum(pnl)}</td>
-        <td><span class="pill p-act">${p.status||'Active'}</span></td>
-        <td class="mono" style="font-size:10px">${p.earn_contract_id||'—'}</td>
+        <td><span class="pill p-act">${_esc(p.status||'Active')}</span></td>
+        <td class="mono" style="font-size:10px">${_esc(p.earn_contract_id||'—')}</td>
       </tr>`;
     }).join('');
   } else if (ty === 'orderhist') {
     bodyHtml = rows.map(p=>{
       const username = p.member_name || memByUid[String(p.uid)] || '';
-      return `<tr style="cursor:pointer" onclick="vOrder('${p.order_id}')">
-        <td class="mono" style="color:var(--gold)">${p.uid||'—'}</td>
-        <td style="font-size:12px">${username||'—'}</td>
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td>${p.order_type||'Limit'}</td>
+      return `<tr style="cursor:pointer" onclick="vOrder('${_escJs(p.order_id)}')">
+        <td class="mono" style="color:var(--gold)">${_esc(p.uid||'—')}</td>
+        <td style="font-size:12px">${_esc(username||'—')}</td>
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td>${_esc(p.order_type||'Limit')}</td>
         <td class="mono">${fnum(p.size,4)}</td>
         <td class="mono">${fpx(p.limit_price)}</td>
-        <td><span class="pill ${String(p.status||'').toLowerCase()==='filled'?'p-ok':'p-pend'}">${p.status||'—'}</span></td>
-        <td class="mono" style="font-size:10px">${p.contract_id||'—'}</td>
+        <td><span class="pill ${String(p.status||'').toLowerCase()==='filled'?'p-ok':'p-pend'}">${_esc(p.status||'—')}</span></td>
+        <td class="mono" style="font-size:10px">${_esc(p.contract_id||'—')}</td>
         <td style="font-size:11px;color:var(--t2)">${fdt(p.updated_at||p.created_at)}</td>
       </tr>`;
     }).join('');
   } else if (ty === 'orders') {
     bodyHtml = rows.map(p=>{
       const username = p.member_name || memByUid[String(p.uid)] || '';
-      return `<tr style="cursor:pointer" onclick="vOrder('${p.order_id}')">
-        <td class="mono" style="color:var(--gold)">${p.uid||'—'}</td>
-        <td style="font-size:12px">${username||'—'}</td>
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td>${p.order_type||'Limit'}</td>
+      return `<tr style="cursor:pointer" onclick="vOrder('${_escJs(p.order_id)}')">
+        <td class="mono" style="color:var(--gold)">${_esc(p.uid||'—')}</td>
+        <td style="font-size:12px">${_esc(username||'—')}</td>
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td>${_esc(p.order_type||'Limit')}</td>
         <td class="mono">${fnum(p.size,4)}</td>
         <td class="mono">${fpx(p.limit_price)}</td>
-        <td class="mono" style="color:var(--g)">${p.tp_price||'—'}</td>
-        <td class="mono" style="color:var(--r)">${p.sl_price||'—'}</td>
-        <td class="mono" style="font-size:10px">${p.contract_id||'—'}</td>
+        <td class="mono" style="color:var(--g)">${_esc(p.tp_price||'—')}</td>
+        <td class="mono" style="color:var(--r)">${_esc(p.sl_price||'—')}</td>
+        <td class="mono" style="font-size:10px">${_esc(p.contract_id||'—')}</td>
       </tr>`;
     }).join('');
   } else {
@@ -3924,12 +3927,12 @@ function rpos(resetPage=false) {
       const username = p.member_name || memByUid[String(p.uid)] || '';
       const rp=parseFloat(p.realized_pnl||0);
       const dur=p.lasting_ms?fDur(p.lasting_ms):'—';
-      return `<tr style="cursor:pointer" onclick="vPosHist('${p.id}')">
-        <td class="mono" style="color:var(--gold)">${p.uid||'—'}</td>
-        <td style="font-size:12px">${username||'—'}</td>
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td class="mono center">${p.lev||'—'}x</td>
+      return `<tr style="cursor:pointer" onclick="vPosHist('${_escJs(p.id)}')">
+        <td class="mono" style="color:var(--gold)">${_esc(p.uid||'—')}</td>
+        <td style="font-size:12px">${_esc(username||'—')}</td>
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td class="mono center">${_esc(p.lev||'—')}x</td>
         <td class="mono">${fnum(p.size,4)}</td>
         <td class="mono">${fpx(p.entry_price)}</td>
         <td class="mono">${fpx(p.exit_price||p.avg_close)}</td>
@@ -3944,7 +3947,7 @@ function rpos(resetPage=false) {
     const srcEmpty = src.length === 0;
     const emptyMsg = srcEmpty
       ? `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--t3)">⚠️ ไม่มีข้อมูลในชุด ${ty} — อาจโหลดไม่สำเร็จ ลอง <a href="#" onclick="loadAll();return false;" style="color:var(--gold)">รีโหลด</a></td></tr>`
-      : `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--t3)">🔍 ไม่พบข้อมูลที่ตรงกับ "${document.getElementById('poQ')?.value||''}"</td></tr>`;
+      : `<tr><td colspan="10" style="text-align:center;padding:28px;color:var(--t3)">🔍 ไม่พบข้อมูลที่ตรงกับ "${_esc(document.getElementById('poQ')?.value||'')}"</td></tr>`;
     document.getElementById('poTb').innerHTML = emptyMsg;
   } else {
     document.getElementById('poTb').innerHTML = bodyHtml;
@@ -3957,20 +3960,20 @@ function vPos(id) {
   const p=D.positions.find(x=>String(x.id)===String(id)); if(!p) return;
   const memByUid = {}; D.members.forEach(m=>{ memByUid[String(m.BNB_ID)] = m.Name; });
   modal(`📈 Position — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(p.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${p.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></div></div>
-    <div class="dr"><div class="dk">Leverage</div><div class="dv mono">${p.lev||'—'}x</div></div>
-    <div class="dr"><div class="dk">Size</div><div class="dv mono">${p.size||'0'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(p.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(p.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></div></div>
+    <div class="dr"><div class="dk">Leverage</div><div class="dv mono">${_esc(p.lev||'—')}x</div></div>
+    <div class="dr"><div class="dk">Size</div><div class="dv mono">${_esc(p.size||'0')}</div></div>
     <div class="dr"><div class="dk">Entry Price</div><div class="dv mono">${fpx(p.entry_price)}</div></div>
-    <div class="dr"><div class="dk">TP / SL</div><div class="dv mono">${p.tp||'—'} / ${p.sl||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${p.earn_contract_id||'—'}</div></div>
+    <div class="dr"><div class="dk">TP / SL</div><div class="dv mono">${_esc(p.tp||'—')} / ${_esc(p.sl||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(p.earn_contract_id||'—')}</div></div>
     <div class="dr"><div class="dk">เปิดเมื่อ</div><div class="dv">${fdt(p.opened_at)}</div></div>
   `,[
-    {l:'🔄 เปลี่ยนสถานะ',c:'ok',fn:`eStatusPos('${p.id}','positions')`},
-    {l:'✏️ แก้ไข',c:'pri',fn:`ePos('${p.id}','positions')`},
-    {l:'🗑️ ลบ',c:'no',fn:`confirmDeletePos('${p.id}','positions')`},
+    {l:'🔄 เปลี่ยนสถานะ',c:'ok',fn:`eStatusPos('${_escJs(p.id)}','positions')`},
+    {l:'✏️ แก้ไข',c:'pri',fn:`ePos('${_escJs(p.id)}','positions')`},
+    {l:'🗑️ ลบ',c:'no',fn:`confirmDeletePos('${_escJs(p.id)}','positions')`},
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -3979,11 +3982,11 @@ function vPos(id) {
 function eStatusPos(id, src) {
   const list = src==='history' ? D.posHistory : D.positions;
   const p=list.find(x=>String(x.id)===String(id)); if(!p) return;
-  const backFn = src==='history' ? `vPosHist('${id}')` : `vPos('${id}')`;
+  const backFn = src==='history' ? `vPosHist('${_escJs(id)}')` : `vPos('${_escJs(id)}')`;
   modal(`🔄 เปลี่ยนสถานะ Position — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${p.earn_contract_id||'—'}</div></div>
-    <div class="mf"><label>สถานะปัจจุบัน: ${p.status||'—'}</label>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(p.earn_contract_id||'—')}</div></div>
+    <div class="mf"><label>สถานะปัจจุบัน: ${_esc(p.status||'—')}</label>
       <select id="epos-status-quick">
         <option value="Active" ${p.status==='Active'?'selected':''}>Active</option>
         <option value="Partially Closed" ${p.status==='Partially Closed'?'selected':''}>Partially Closed</option>
@@ -3992,7 +3995,7 @@ function eStatusPos(id, src) {
     </div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ เปลี่ยนแค่สถานะเท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกให้อัตโนมัติ</div>
   `,[
-    {l:'💾 บันทึกสถานะ',c:'pri',fn:`doSavePosStatus('${id}','${src||'positions'}')`},
+    {l:'💾 บันทึกสถานะ',c:'pri',fn:`doSavePosStatus('${_escJs(id)}','${_escJs(src||'positions')}')`},
     {l:'ยกเลิก',c:'can',fn:backFn}
   ]);
 }
@@ -4017,22 +4020,22 @@ async function doSavePosStatus(id, src) {
 function ePos(id, src) {
   const list = src==='history' ? D.posHistory : D.positions;
   const p=list.find(x=>String(x.id)===String(id)); if(!p) return;
-  const backFn = src==='history' ? `vPosHist('${id}')` : `vPos('${id}')`;
+  const backFn = src==='history' ? `vPosHist('${_escJs(id)}')` : `vPos('${_escJs(id)}')`;
   modal(`✏️ แก้ไข Position — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="mf"><label>Symbol</label><input id="epos-symbol" value="${(p.symbol||'').replace(/"/g,'&quot;')}"></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="mf"><label>Symbol</label><input id="epos-symbol" value="${_esc(p.symbol||'')}"></div>
     <div class="mf"><label>Side</label>
       <select id="epos-side">
         <option value="long" ${p.side==='long'?'selected':''}>LONG</option>
         <option value="short" ${p.side==='short'?'selected':''}>SHORT</option>
       </select>
     </div>
-    <div class="mf"><label>Leverage (x)</label><input id="epos-lev" type="number" value="${p.lev||''}"></div>
-    <div class="mf"><label>Size</label><input id="epos-size" type="number" step="0.0001" value="${p.size||''}"></div>
-    <div class="mf"><label>Entry Price</label><input id="epos-entry" type="number" step="0.01" value="${p.entry_price||''}"></div>
-    <div class="mf"><label>Exit Price</label><input id="epos-exit" type="number" step="0.01" value="${p.exit_price||''}"></div>
-    <div class="mf"><label>Realized PnL</label><input id="epos-rpnl" type="number" step="0.01" value="${p.realized_pnl||''}"></div>
-    <div class="mf"><label>ROI (%)</label><input id="epos-roi" type="number" step="0.01" value="${p.roi||''}"></div>
+    <div class="mf"><label>Leverage (x)</label><input id="epos-lev" type="number" value="${_esc(p.lev||'')}"></div>
+    <div class="mf"><label>Size</label><input id="epos-size" type="number" step="0.0001" value="${_esc(p.size||'')}"></div>
+    <div class="mf"><label>Entry Price</label><input id="epos-entry" type="number" step="0.01" value="${_esc(p.entry_price||'')}"></div>
+    <div class="mf"><label>Exit Price</label><input id="epos-exit" type="number" step="0.01" value="${_esc(p.exit_price||'')}"></div>
+    <div class="mf"><label>Realized PnL</label><input id="epos-rpnl" type="number" step="0.01" value="${_esc(p.realized_pnl||'')}"></div>
+    <div class="mf"><label>ROI (%)</label><input id="epos-roi" type="number" step="0.01" value="${_esc(p.roi||'')}"></div>
     <div class="mf"><label>Status</label>
       <select id="epos-status">
         <option value="Active" ${p.status==='Active'?'selected':''}>Active</option>
@@ -4042,7 +4045,7 @@ function ePos(id, src) {
     </div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ การแก้ไขนี้แก้แค่แถว Position เท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกให้อัตโนมัติ</div>
   `,[
-    {l:'💾 บันทึก',c:'pri',fn:`doSavePos('${id}','${src||'positions'}')`},
+    {l:'💾 บันทึก',c:'pri',fn:`doSavePos('${_escJs(id)}','${_escJs(src||'positions')}')`},
     {l:'ยกเลิก',c:'can',fn:backFn}
   ]);
 }
@@ -4076,15 +4079,15 @@ async function doSavePos(id, src) {
 function confirmDeletePos(id, src) {
   const list = src==='history' ? D.posHistory : D.positions;
   const p=list.find(x=>String(x.id)===String(id)); if(!p) return;
-  const backFn = src==='history' ? `vPosHist('${id}')` : `vPos('${id}')`;
+  const backFn = src==='history' ? `vPosHist('${_escJs(id)}')` : `vPos('${_escJs(id)}')`;
   modal('🗑️ ยืนยันการลบ Position',`
     <div style="color:var(--r);font-weight:700;margin-bottom:10px">การลบนี้ถาวร ไม่สามารถย้อนกลับได้</div>
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${p.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Realized PnL</div><div class="dv">${p.realized_pnl||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(p.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Realized PnL</div><div class="dv">${_esc(p.realized_pnl||'—')}</div></div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ การลบจะลบแค่แถว Position เท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกคืนให้อัตโนมัติ</div>
   `,[
-    {l:'ยืนยันลบ',c:'no',fn:`doDeletePos('${id}','${src||'positions'}')`},
+    {l:'ยืนยันลบ',c:'no',fn:`doDeletePos('${_escJs(id)}','${_escJs(src||'positions')}')`},
     {l:'ยกเลิก',c:'can',fn:backFn}
   ]);
 }
@@ -4108,20 +4111,20 @@ function vOrder(id) {
   const p=D.orders.find(x=>String(x.order_id)===String(id)); if(!p) return;
   const memByUid = {}; D.members.forEach(m=>{ memByUid[String(m.BNB_ID)] = m.Name; });
   modal(`📋 Order — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(p.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${p.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></div></div>
-    <div class="dr"><div class="dk">Order Type</div><div class="dv">${p.order_type||'Limit'}</div></div>
-    <div class="dr"><div class="dk">Size</div><div class="dv mono">${p.size||'0'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(p.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(p.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'||p.side==='Buy'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></div></div>
+    <div class="dr"><div class="dk">Order Type</div><div class="dv">${_esc(p.order_type||'Limit')}</div></div>
+    <div class="dr"><div class="dk">Size</div><div class="dv mono">${_esc(p.size||'0')}</div></div>
     <div class="dr"><div class="dk">Limit Price</div><div class="dv mono">${fpx(p.limit_price)}</div></div>
-    <div class="dr"><div class="dk">Take Profit</div><div class="dv mono" style="color:var(--g)">${p.tp_price||'—'}</div></div>
-    <div class="dr"><div class="dk">Stop Loss</div><div class="dv mono" style="color:var(--r)">${p.sl_price||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${p.contract_id||'—'}</div></div>
+    <div class="dr"><div class="dk">Take Profit</div><div class="dv mono" style="color:var(--g)">${_esc(p.tp_price||'—')}</div></div>
+    <div class="dr"><div class="dk">Stop Loss</div><div class="dv mono" style="color:var(--r)">${_esc(p.sl_price||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(p.contract_id||'—')}</div></div>
     <div class="dr"><div class="dk">สร้างเมื่อ</div><div class="dv">${fdt(p.created_at)}</div></div>
   `,[
-    {l:'✏️ แก้ไข',c:'pri',fn:`eOrder('${p.order_id}')`},
-    {l:'🗑️ ลบ',c:'no',fn:`confirmDeleteOrder('${p.order_id}')`},
+    {l:'✏️ แก้ไข',c:'pri',fn:`eOrder('${_escJs(p.order_id)}')`},
+    {l:'🗑️ ลบ',c:'no',fn:`confirmDeleteOrder('${_escJs(p.order_id)}')`},
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -4130,8 +4133,8 @@ function vOrder(id) {
 function eOrder(orderId) {
   const p=D.orders.find(x=>String(x.order_id)===String(orderId)); if(!p) return;
   modal(`✏️ แก้ไข Order — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="mf"><label>Symbol</label><input id="eo-symbol" value="${(p.symbol||'').replace(/"/g,'&quot;')}"></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="mf"><label>Symbol</label><input id="eo-symbol" value="${_esc(p.symbol||'')}"></div>
     <div class="mf"><label>Side</label>
       <select id="eo-side">
         <option value="long" ${p.side==='long'?'selected':''}>LONG</option>
@@ -4140,15 +4143,15 @@ function eOrder(orderId) {
         <option value="Sell" ${p.side==='Sell'?'selected':''}>Sell</option>
       </select>
     </div>
-    <div class="mf"><label>Order Type</label><input id="eo-type" value="${(p.order_type||'Limit').replace(/"/g,'&quot;')}"></div>
-    <div class="mf"><label>Size</label><input id="eo-size" type="number" step="0.0001" value="${p.size||''}"></div>
-    <div class="mf"><label>Limit Price</label><input id="eo-limit" type="number" step="0.01" value="${p.limit_price||''}"></div>
-    <div class="mf"><label>Take Profit</label><input id="eo-tp" type="number" step="0.01" value="${p.tp_price||''}"></div>
-    <div class="mf"><label>Stop Loss</label><input id="eo-sl" type="number" step="0.01" value="${p.sl_price||''}"></div>
-    <div class="mf"><label>Status</label><input id="eo-status" value="${(p.status||'').replace(/"/g,'&quot;')}"></div>
+    <div class="mf"><label>Order Type</label><input id="eo-type" value="${_esc(p.order_type||'Limit')}"></div>
+    <div class="mf"><label>Size</label><input id="eo-size" type="number" step="0.0001" value="${_esc(p.size||'')}"></div>
+    <div class="mf"><label>Limit Price</label><input id="eo-limit" type="number" step="0.01" value="${_esc(p.limit_price||'')}"></div>
+    <div class="mf"><label>Take Profit</label><input id="eo-tp" type="number" step="0.01" value="${_esc(p.tp_price||'')}"></div>
+    <div class="mf"><label>Stop Loss</label><input id="eo-sl" type="number" step="0.01" value="${_esc(p.sl_price||'')}"></div>
+    <div class="mf"><label>Status</label><input id="eo-status" value="${_esc(p.status||'')}"></div>
   `,[
-    {l:'💾 บันทึก',c:'pri',fn:`doSaveOrder('${orderId}')`},
-    {l:'ยกเลิก',c:'can',fn:`vOrder('${orderId}')`}
+    {l:'💾 บันทึก',c:'pri',fn:`doSaveOrder('${_escJs(orderId)}')`},
+    {l:'ยกเลิก',c:'can',fn:`vOrder('${_escJs(orderId)}')`}
   ]);
 }
 
@@ -4177,12 +4180,12 @@ function confirmDeleteOrder(orderId) {
   const p=D.orders.find(x=>String(x.order_id)===String(orderId)); if(!p) return;
   modal('🗑️ ยืนยันการลบ Order',`
     <div style="color:var(--r);font-weight:700;margin-bottom:10px">การลบนี้ถาวร ไม่สามารถย้อนกลับได้</div>
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${p.symbol||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(p.symbol||'—')}</div></div>
     <div class="dr"><div class="dk">Limit Price</div><div class="dv">${fpx(p.limit_price)}</div></div>
   `,[
-    {l:'ยืนยันลบ',c:'no',fn:`doDeleteOrder('${orderId}')`},
-    {l:'ยกเลิก',c:'can',fn:`vOrder('${orderId}')`}
+    {l:'ยืนยันลบ',c:'no',fn:`doDeleteOrder('${_escJs(orderId)}')`},
+    {l:'ยกเลิก',c:'can',fn:`vOrder('${_escJs(orderId)}')`}
   ]);
 }
 
@@ -4203,24 +4206,24 @@ function vPosHist(id) {
   const rp=parseFloat(p.realized_pnl||0);
   const dur=p.lasting_ms?fDur(p.lasting_ms):(p.opened_at&&p.closed_at?fDur(new Date(p.closed_at)-new Date(p.opened_at)):'—');
   modal(`📊 Position History — ${p.symbol||'—'}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${p.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(p.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${p.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></div></div>
-    <div class="dr"><div class="dk">Leverage</div><div class="dv mono">${p.lev||'—'}x</div></div>
-    <div class="dr"><div class="dk">Size</div><div class="dv mono">${p.size||'0'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(p.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(p.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(p.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Side</div><div class="dv"><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></div></div>
+    <div class="dr"><div class="dk">Leverage</div><div class="dv mono">${_esc(p.lev||'—')}x</div></div>
+    <div class="dr"><div class="dk">Size</div><div class="dv mono">${_esc(p.size||'0')}</div></div>
     <div class="dr"><div class="dk">Entry Price</div><div class="dv mono">${fpx(p.entry_price)}</div></div>
     <div class="dr"><div class="dk">Exit Price</div><div class="dv mono">${fpx(p.exit_price||p.avg_close)}</div></div>
     <div class="dr"><div class="dk">Realized PnL</div><div class="dv mono" style="color:${rp>=0?'var(--g)':'var(--r)'};font-weight:700">${(rp>=0?'+':'')+fnum(rp)}</div></div>
     <div class="dr"><div class="dk">ROI</div><div class="dv mono" style="color:${parseFloat(p.roi||0)>=0?'var(--g)':'var(--r)'}">${parseFloat(p.roi||0).toFixed(2)}%</div></div>
     <div class="dr"><div class="dk">Duration</div><div class="dv">${dur}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${p.earn_contract_id||'—'}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(p.earn_contract_id||'—')}</div></div>
     <div class="dr"><div class="dk">เปิดเมื่อ</div><div class="dv">${fdt(p.opened_at)}</div></div>
     <div class="dr"><div class="dk">ปิดเมื่อ</div><div class="dv">${fdt(p.closed_at)}</div></div>
   `,[
-    {l:'🔄 เปลี่ยนสถานะ',c:'ok',fn:`eStatusPos('${p.id}','history')`},
-    {l:'✏️ แก้ไข',c:'pri',fn:`ePos('${p.id}','history')`},
-    {l:'🗑️ ลบ',c:'no',fn:`confirmDeletePos('${p.id}','history')`},
+    {l:'🔄 เปลี่ยนสถานะ',c:'ok',fn:`eStatusPos('${_escJs(p.id)}','history')`},
+    {l:'✏️ แก้ไข',c:'pri',fn:`ePos('${_escJs(p.id)}','history')`},
+    {l:'🗑️ ลบ',c:'no',fn:`confirmDeletePos('${_escJs(p.id)}','history')`},
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -4266,18 +4269,18 @@ function rec(resetPage=false) {
     const rp=parseFloat(c.realized_pnl||0);
     const dd = stk>0 ? Math.max(0,(stk-bal)/stk*100).toFixed(2) : '0.00';
     const planLabel = c.plan_days ? `${c.plan_days}วัน` : '—';
-    return `<tr style="cursor:pointer" onclick="vEarnContract('${c.contract_id}')">
-      <td class="mono" style="color:var(--gold)">${c.uid||'—'}</td>
-      <td style="font-size:12px">${username||'—'}</td>
-      <td class="mono" style="font-size:10px">${c.contract_id||'—'}</td>
-      <td style="font-size:11px">${planLabel}</td>
+    return `<tr style="cursor:pointer" onclick="vEarnContract('${_escJs(c.contract_id)}')">
+      <td class="mono" style="color:var(--gold)">${_esc(c.uid||'—')}</td>
+      <td style="font-size:12px">${_esc(username||'—')}</td>
+      <td class="mono" style="font-size:10px">${_esc(c.contract_id||'—')}</td>
+      <td style="font-size:11px">${_esc(planLabel)}</td>
       <td class="mono">${fnum(stk)}</td>
       <td class="mono" style="color:${bal>=stk?'var(--g)':'var(--r)'}">${fnum(bal)}</td>
       <td class="mono" style="color:${rp>=0?'var(--g)':'var(--r)'}">${(rp>=0?'+':'')+fnum(rp)}</td>
       <td class="mono" style="color:${parseFloat(dd)>=30?'var(--r)':parseFloat(dd)>=15?'var(--y)':'var(--g)'}">${dd}%</td>
-      <td><span class="pill ${c.status==='active'?'p-act':c.status==='frozen'?'p-frz':'p-pend'}">${c.status||'—'}</span></td>
+      <td><span class="pill ${c.status==='active'?'p-act':c.status==='frozen'?'p-frz':'p-pend'}">${_esc(c.status||'—')}</span></td>
       <td>${(()=>{ const m=String(c.contract_mode||'trade').trim().toLowerCase()==='fixed'?'fixed':'trade'; return m==='fixed'?'<span class="pill" style="background:rgba(232,184,58,.18);color:var(--gold);border:1px solid var(--gold)">Fixed</span>':'<span class="pill p-act">Trade</span>'; })()}</td>
-      <td onclick="event.stopPropagation()"><button class="ab vi" onclick="vEarnContract('${c.contract_id}')">รายละเอียด</button></td>
+      <td onclick="event.stopPropagation()"><button class="ab vi" onclick="vEarnContract('${_escJs(c.contract_id)}')">รายละเอียด</button></td>
     </tr>`;
   }).join('')
   : '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--t3)">ไม่มีข้อมูล</td></tr>';
@@ -4318,10 +4321,10 @@ function vEarnContract(contractId) {
   const _tb       = _rp40!==null ? (_rp40>=0?_apt+_rp40:_apt) : null;
   clearInterval(_ecTimer);
   modal(`📋 Earn Contract — ${c.contract_id}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${c.uid}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(c.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv" style="font-size:11px">${c.contract_id}</div></div>
-    <div class="dr"><div class="dk">Plan</div><div class="dv">${c.plan_days||15} วัน · ${(parseFloat(c.daily_yield_pct||0)).toFixed(4)}%/วัน</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(c.uid)}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(c.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv" style="font-size:11px">${_esc(c.contract_id)}</div></div>
+    <div class="dr"><div class="dk">Plan</div><div class="dv">${_esc(c.plan_days||15)} วัน · ${(parseFloat(c.daily_yield_pct||0)).toFixed(4)}%/วัน</div></div>
     <div class="dr"><div class="dk">Staked</div><div class="dv">${fnum(stk)} USDT</div></div>
     <div class="dr"><div class="dk">Current Balance</div><div class="dv" style="color:${bal>=stk?'var(--g)':'var(--r)'}">${fnum(bal)} USDT</div></div>
     <div class="dr"><div class="dk">Realized PnL${_hasTrades?'':' <span style="opacity:.6;font-size:10px">(Sheet)</span>'}</div><div class="dv" style="color:${_rPnlSrc>=0?'var(--g)':'var(--r)'}">${_rPnlSrc>=0?'+':''}${fnum(_rPnlSrc)}</div></div>
@@ -4333,7 +4336,7 @@ function vEarnContract(contractId) {
     <div class="dr"><div class="dk">Staked+APT</div><div class="dv">${fnum(_apt)}</div></div>
     `:''}
     <div class="dr"><div class="dk">Drawdown</div><div class="dv" style="color:${parseFloat(dd)>=30?'var(--r)':parseFloat(dd)>=15?'var(--y)':'var(--g)'}">${dd}%</div></div>
-    <div class="dr"><div class="dk">Status</div><div class="dv"><span class="pill ${c.status==='active'?'p-act':'p-frz'}">${c.status}</span></div></div>
+    <div class="dr"><div class="dk">Status</div><div class="dv"><span class="pill ${c.status==='active'?'p-act':'p-frz'}">${_esc(c.status)}</span></div></div>
     <div class="dr"><div class="dk">Mode</div><div class="dv">${(()=>{ const m=String(c.contract_mode||'trade').trim().toLowerCase()==='fixed'?'fixed':'trade'; return m==='fixed'?'<span class="pill" style="background:rgba(232,184,58,.18);color:var(--gold);border:1px solid var(--gold)">Fixed</span>':'<span class="pill p-act">Trade</span>'; })()}</div></div>
     <div class="dr"><div class="dk">Tier</div><div class="dv">${String(c.contract_tier||'standard').toLowerCase()==='vip'?'<span class="pill" style="background:rgba(232,184,58,.18);color:var(--gold);border:1px solid var(--gold)">VIP</span>':'Standard'}</div></div>
     <div class="dr"><div class="dk">Coverage (รับประกันเงินต้น)</div><div class="dv">${(()=>{ const _n=parseFloat(c.coverage_pct); const _cv=[100,90,80,70].indexOf(_n)>-1?_n:100; return _cv>=100 ? '100% <span style="opacity:.6;font-size:10px">(เต็ม)</span>' : '<span class="pill" style="background:rgba(240,185,11,.15);color:var(--y);border:1px solid var(--y)">'+_cv+'%</span> <span style="opacity:.7;font-size:10px">ลูกค้ารับเองสูงสุด '+fnum(stk*(100-_cv)/100)+' USDT</span>'; })()}</div></div>
@@ -4343,15 +4346,15 @@ function vEarnContract(contractId) {
     <div class="dr"><div class="dk">ครบกำหนด</div><div class="dv">${endMs?new Date(endMs).toLocaleString('th-TH'):'—'}</div></div>
     <div class="dr"><div class="dk">เหลือเวลา</div><div class="dv mono" id="ec-countdown" style="font-weight:700;color:var(--goldb)">—</div></div>
   `,[
-    {l:'✏️ แก้ไขสถานะ',c:'ok',fn:`eEarnContract('${c.contract_id}')`},
-    {l:(()=>{ const m=String(c.contract_mode||'trade').trim().toLowerCase(); return m==='fixed'?'🔓 เปลี่ยนเป็น Trade':'🔒 เปลี่ยนเป็น Fixed'; })(),c:'pri',fn:`doSetContractMode('${c.contract_id}','${c.uid}')`},
+    {l:'✏️ แก้ไขสถานะ',c:'ok',fn:`eEarnContract('${_escJs(c.contract_id)}')`},
+    {l:(()=>{ const m=String(c.contract_mode||'trade').trim().toLowerCase(); return m==='fixed'?'🔓 เปลี่ยนเป็น Trade':'🔒 เปลี่ยนเป็น Fixed'; })(),c:'pri',fn:`doSetContractMode('${_escJs(c.contract_id)}','${_escJs(c.uid)}')`},
     // [NEW v2.46 AUTO-RENEW] ปุ่มอนุมัติต่ออายุแบบ manual — โชว์เฉพาะ matured หรือ frozen ที่ครบกำหนดแล้ว
     // (เงื่อนไขเดียวกับที่สมาชิกกด Redeem ได้) ให้แอดมินสั่งต่ออายุก่อนครบ 48h auto-renew ได้ทันที
     ...((String(c.status||'').toLowerCase()==='matured' ||
         (String(c.status||'').toLowerCase()==='frozen' && endMs && Date.now()>=endMs))
-      ? [{l:'🔁 อนุมัติต่ออายุ (Manual)',c:'pri',fn:`doAdminApproveRenewal('${c.contract_id}','${c.uid}')`}]
+      ? [{l:'🔁 อนุมัติต่ออายุ (Manual)',c:'pri',fn:`doAdminApproveRenewal('${_escJs(c.contract_id)}','${_escJs(c.uid)}')`}]
       : []),
-    {l:'📥 PNG',c:'can',fn:`downloadModalPng('${c.contract_id}')`},
+    {l:'📥 PNG',c:'can',fn:`downloadModalPng('${_escJs(c.contract_id)}')`},
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
   if (endMs && c.status==='active') {
@@ -4421,7 +4424,7 @@ function eEarnContract(contractId) {
   const c = D.earnContracts.find(x => String(x.contract_id) === String(contractId));
   if (!c) return;
   modal(`✏️ แก้ไขสถานะ Earn Contract — ${c.contract_id}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${c.uid||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(c.uid||'—')}</div></div>
     <div class="mf"><label>Status</label>
       <select id="eec-status">
         <option value="active" ${c.status==='active'?'selected':''}>active</option>
@@ -4430,13 +4433,13 @@ function eEarnContract(contractId) {
         <option value="closed" ${c.status==='closed'?'selected':''}>closed</option>
       </select>
     </div>
-    <div class="mf"><label>Current Balance</label><input id="eec-balance" type="number" step="0.00000001" value="${c.current_balance||''}"></div>
-    <div class="mf"><label>Frozen Balance</label><input id="eec-frozen" type="number" step="0.00000001" value="${c.frozen_balance||''}"></div>
-    <div class="mf"><label>Realized PnL</label><input id="eec-rpnl" type="number" step="0.00000001" value="${c.realized_pnl||''}"></div>
+    <div class="mf"><label>Current Balance</label><input id="eec-balance" type="number" step="0.00000001" value="${_esc(c.current_balance||'')}"></div>
+    <div class="mf"><label>Frozen Balance</label><input id="eec-frozen" type="number" step="0.00000001" value="${_esc(c.frozen_balance||'')}"></div>
+    <div class="mf"><label>Realized PnL</label><input id="eec-rpnl" type="number" step="0.00000001" value="${_esc(c.realized_pnl||'')}"></div>
     <div style="font-size:11px;color:var(--y);margin-top:6px">⚠️ การแก้ไขนี้แก้แค่แถว EarnContract เท่านั้น ไม่ได้ปรับยอด balance ของสมาชิกให้อัตโนมัติ</div>
   `,[
-    {l:'💾 บันทึก',c:'pri',fn:`doSaveEarnContract('${contractId}')`},
-    {l:'ยกเลิก',c:'can',fn:`vEarnContract('${contractId}')`}
+    {l:'💾 บันทึก',c:'pri',fn:`doSaveEarnContract('${_escJs(contractId)}')`},
+    {l:'ยกเลิก',c:'can',fn:`vEarnContract('${_escJs(contractId)}')`}
   ]);
 }
 
@@ -4478,7 +4481,7 @@ async function runUnifiedSearch() {
   if (!/^\d+$/.test(q)) {
     const c = D.earnContracts.find(x => String(x.contract_id||'').toLowerCase() === q.toLowerCase());
     if (!c) {
-      resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--t3)">🔍 ไม่พบ Contract ID "${q}"</div>`;
+      resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--t3)">🔍 ไม่พบ Contract ID "${_esc(q)}"</div>`;
       return;
     }
     uid = String(c.uid);
@@ -4499,12 +4502,12 @@ async function runUnifiedSearch() {
   if (res.status === 'error') {
     // adminRouter ล้มเหลว (เช่น _adminKey ผิด หรือ exception ภายใน adminGetMemberDetail)
     // — ไม่มี key 'data' เลย ต้องเช็คก่อนไปเช็ค res.data.error
-    resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--r)">❌ เกิดข้อผิดพลาดจาก Backend: ${(res.message||'unknown error').replace(/</g,'&lt;')}</div>`;
+    resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--r)">❌ เกิดข้อผิดพลาดจาก Backend: ${_esc(res.message||'unknown error')}</div>`;
     console.error('[runUnifiedSearch] adminRouter error:', res.message, res.stack);
     return;
   }
   if (!res.data || res.data.error) {
-    resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--r)">🔍 ไม่พบสมาชิก BNB ID "${uid}"</div>`;
+    resultEl.innerHTML = `<div class="card" style="text-align:center;padding:32px;color:var(--r)">🔍 ไม่พบสมาชิก BNB ID "${_esc(uid)}"</div>`;
     return;
   }
 
@@ -4808,13 +4811,13 @@ function renderFullProfile(det, highlightContractId) {
 
   const memberCard = `
     <div class="card" id="member-card-wrap" style="margin-bottom:14px">
-      <div class="ctitle">👤 ${det.name||'—'} <span class="pill ${det.status==='active'||det.status==='Trading&payments'?'p-act':'p-pend'}" style="margin-left:6px">${det.status||'—'}</span></div>
-      <div class="dr"><div class="dk">BNB ID</div><div class="dv mono" style="color:var(--gold)">${det.uid}</div></div>
-      <div class="dr"><div class="dk">Team</div><div class="dv">${det.team||'—'}</div></div>
-      <div class="dr"><div class="dk">Phone</div><div class="dv">${det.phone||'—'}</div></div>
-      <div class="dr"><div class="dk">Wallet</div><div class="dv" style="font-size:10px;word-break:break-all">${det.address_wallet||'—'}</div></div>
-      <div class="dr"><div class="dk">Country/Province</div><div class="dv">${det.country||'—'} / ${det.province||'—'}</div></div>
-      <div class="dr"><div class="dk">Referrer</div><div class="dv">${det.referrer_id||'—'}</div></div>
+      <div class="ctitle">👤 ${_esc(det.name||'—')} <span class="pill ${det.status==='active'||det.status==='Trading&payments'?'p-act':'p-pend'}" style="margin-left:6px">${_esc(det.status||'—')}</span></div>
+      <div class="dr"><div class="dk">BNB ID</div><div class="dv mono" style="color:var(--gold)">${_esc(det.uid)}</div></div>
+      <div class="dr"><div class="dk">Team</div><div class="dv">${_esc(det.team||'—')}</div></div>
+      <div class="dr"><div class="dk">Phone</div><div class="dv">${_esc(det.phone||'—')}</div></div>
+      <div class="dr"><div class="dk">Wallet</div><div class="dv" style="font-size:10px;word-break:break-all">${_esc(det.address_wallet||'—')}</div></div>
+      <div class="dr"><div class="dk">Country/Province</div><div class="dv">${_esc(det.country||'—')} / ${_esc(det.province||'—')}</div></div>
+      <div class="dr"><div class="dk">Referrer</div><div class="dv">${_esc(det.referrer_id||'—')}</div></div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px">
         <div class="sc" style="margin:0"><div class="sc-lbl">Main</div><div class="sc-val" style="font-size:14px">${fnum(det.main_balance)}</div></div>
         <div class="sc" style="margin:0"><div class="sc-lbl" title="Users.spot_balance (legacy)">Spot (legacy)</div><div class="sc-val" style="font-size:14px">${fnum(det.spot_balance)}</div></div>
@@ -4871,7 +4874,7 @@ function renderFullProfile(det, highlightContractId) {
       : `<span class="pill p-trade">Trade</span>`;
     // Unrealized PnL cell — แสดงเฉพาะสัญญาที่ยังเปิดอยู่ (active/frozen)
     const upnlCell = isOpen
-      ? `<td class="mono right" data-cid-upnl="${c.contract_id}" style="color:var(--t3)">...</td>`
+      ? `<td class="mono right" data-cid-upnl="${_esc(c.contract_id)}" style="color:var(--t3)">...</td>`
       : `<td class="mono right" style="color:var(--t3)">—</td>`;
     // STAKED+APT cell — static เท่านั้น = staked_amount + APT ที่คำนวณสดจาก daily_yield_pct (ไม่ใช้ total_claimed, ไม่บวก Unrealized PnL สด)
     const stakedAptCell = `<td class="mono right">${fnum(apt)}</td>`;
@@ -4897,7 +4900,7 @@ function renderFullProfile(det, highlightContractId) {
     // เก็บ base values ไว้ใน data-* attrs: data-rp40base (static), data-apt (Staked+APT), data-has-trades
     // สำหรับ Closed (isOpen=false) → แสดง static เลย ไม่มี Unrealized PnL
     const rPnl40Cell = isOpen
-      ? `<td class="mono right" data-rp40-cell="${c.contract_id}"
+      ? `<td class="mono right" data-rp40-cell="${_esc(c.contract_id)}"
             data-pnlplus="${pnlPlus}"
             data-pnlminus="${pnlMinus}"
             data-apt="${apt}"
@@ -4910,17 +4913,17 @@ function renderFullProfile(det, highlightContractId) {
     // ─── Total Balance ───────────────────────────────────────────────────────
     const totalBalanceStatic = rPnl40Static !== null ? (rPnl40Static >= 0 ? apt + rPnl40Static : apt) : apt;
     const totalBalanceCell = isOpen
-      ? `<td class="mono right" data-tb-cell="${c.contract_id}" style="font-weight:700;color:var(--t3)">...</td>`
+      ? `<td class="mono right" data-tb-cell="${_esc(c.contract_id)}" style="font-weight:700;color:var(--t3)">...</td>`
       : `<td class="mono right" style="font-weight:700">${fnum(totalBalanceStatic)}</td>`;
-    return `<tr style="cursor:pointer${isHi?';background:rgba(201,162,39,.07)':''}" onclick="vEarnContract('${c.contract_id}')">
-      <td class="mono" style="color:var(--gold);font-size:11px">${c.contract_id||'—'}${isHi?' <span class="pill" style="background:var(--goldbg);color:var(--goldb);border:1px solid var(--gold);font-size:9px">★</span>':''}</td>
-      <td class="mono center">${c.plan_days||'—'}วัน</td>
+    return `<tr style="cursor:pointer${isHi?';background:rgba(201,162,39,.07)':''}" onclick="vEarnContract('${_escJs(c.contract_id)}')">
+      <td class="mono" style="color:var(--gold);font-size:11px">${_esc(c.contract_id||'—')}${isHi?' <span class="pill" style="background:var(--goldbg);color:var(--goldb);border:1px solid var(--gold);font-size:9px">★</span>':''}</td>
+      <td class="mono center">${_esc(c.plan_days||'—')}วัน</td>
       <td class="mono right">${fnum(stk)}</td>
       <td class="mono right" style="color:${bal>=stk?'var(--g)':'var(--r)'}">${fnum(bal)}</td>
       <td class="mono right" style="color:${rPnl>=0?'var(--g)':'var(--r)'}">${(rPnl>=0?'+':'')+fnum(rPnl)}</td>
       ${upnlCell}
       <td class="mono right">${ddPct(c)}%</td>
-      <td><span class="pill ${stCls}">${c.status||'—'}</span></td>
+      <td><span class="pill ${stCls}">${_esc(c.status||'—')}</span></td>
       <td>${modePill}</td>
       ${stakedAptCell}
       ${rPnl40Cell}
@@ -5055,9 +5058,9 @@ function renderFullProfile(det, highlightContractId) {
       const prp = parseFloat(p.realized_pnl||0);
       const dur = p.lasting_ms ? fDur(p.lasting_ms) : '—';
       return `<tr>
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td class="mono center">${p.lev||'—'}x</td>
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td class="mono center">${_esc(p.lev||'—')}x</td>
         <td class="mono right">${fnum(p.size,4)}</td>
         <td class="mono right">${fpx(p.entry_price)}</td>
         <td class="mono right">${p.exit_price||p.avg_close?fpx(p.exit_price||p.avg_close):'—'}</td>
@@ -5069,25 +5072,25 @@ function renderFullProfile(det, highlightContractId) {
 
     // ── ตาราง Active Positions + Unrealized PnL ──
     const activeRows = isOpen && activeTrades.length ? activeTrades.map(p=>`
-      <tr data-mp-symbol="${String(p.symbol||'').toUpperCase()}" data-mp-side="${String(p.side||'').toLowerCase()}" data-mp-entry="${parseFloat(p.entry_price||0)}" data-mp-size="${parseFloat(p.size||0)}">
-        <td class="mono">${p.symbol||'—'}</td>
-        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${(p.side||'').toUpperCase()}</span></td>
-        <td class="mono center">${p.lev||'—'}x</td>
+      <tr data-mp-symbol="${_esc(String(p.symbol||'').toUpperCase())}" data-mp-side="${_esc(String(p.side||'').toLowerCase())}" data-mp-entry="${parseFloat(p.entry_price||0)}" data-mp-size="${parseFloat(p.size||0)}">
+        <td class="mono">${_esc(p.symbol||'—')}</td>
+        <td><span class="pill ${p.side==='long'?'p-ok':'p-no'}">${_esc((p.side||'').toUpperCase())}</span></td>
+        <td class="mono center">${_esc(p.lev||'—')}x</td>
         <td class="mono right">${fnum(p.size,4)}</td>
         <td class="mono right">${fpx(p.entry_price)}</td>
         <td class="mono right" data-mp-mark style="color:var(--t3)">...</td>
         <td class="mono right" data-mp-upnl style="color:var(--t3)">...</td>
-        <td><span class="pill p-act">${p.status||'Active'}</span></td>
+        <td><span class="pill p-act">${_esc(p.status||'Active')}</span></td>
       </tr>`).join('')
     : (isOpen ? `<tr><td colspan="8" style="text-align:center;padding:10px;color:var(--t3)">ไม่มี Position ที่เปิดอยู่</td></tr>` : '');
 
     // ── ตาราง Open Orders ──
     const orderRows = isOpen && contractOrders.length ? contractOrders.map(o=>{
       const refPrice = (parseFloat(o.entry_price)||0) || (parseFloat(o.limit_price)||0);
-      return `<tr data-mp-symbol="${String(o.symbol||'').toUpperCase()}" data-mp-side="${String(o.side||'').toLowerCase()}" data-mp-entry="${refPrice}" data-mp-size="${parseFloat(o.size||0)}">
-        <td class="mono">${o.symbol||'—'}</td>
-        <td><span class="pill ${o.side==='long'||o.side==='Buy'?'p-ok':'p-no'}">${(o.side||'').toUpperCase()}</span></td>
-        <td class="mono center">${o.lev||'—'}x</td>
+      return `<tr data-mp-symbol="${_esc(String(o.symbol||'').toUpperCase())}" data-mp-side="${_esc(String(o.side||'').toLowerCase())}" data-mp-entry="${refPrice}" data-mp-size="${parseFloat(o.size||0)}">
+        <td class="mono">${_esc(o.symbol||'—')}</td>
+        <td><span class="pill ${o.side==='long'||o.side==='Buy'?'p-ok':'p-no'}">${_esc((o.side||'').toUpperCase())}</span></td>
+        <td class="mono center">${_esc(o.lev||'—')}x</td>
         <td class="mono right">${fnum(o.size,4)}</td>
         <td class="mono right">${fpx(o.limit_price)}</td>
         <td class="mono right" data-mp-upnl style="color:var(--t3)">...</td>
@@ -5106,21 +5109,21 @@ function renderFullProfile(det, highlightContractId) {
 
     // Unrealized PnL summary cell (เฉพาะ active/frozen)
     const upnlSummaryCell = isOpen
-      ? `<div class="sc blue" style="margin:0"><div class="sc-lbl">Unrealized PnL</div><div class="sc-val" style="font-size:13px" data-cid-upnl-sum="${c.contract_id}">...</div></div>`
+      ? `<div class="sc blue" style="margin:0"><div class="sc-lbl">Unrealized PnL</div><div class="sc-val" style="font-size:13px" data-cid-upnl-sum="${_esc(c.contract_id)}">...</div></div>`
       : '';
 
     return `
-    <div class="card" id="contract-detail-${c.contract_id}" style="margin-bottom:8px;${isHi?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">
+    <div class="card" id="contract-detail-${_esc(c.contract_id)}" style="margin-bottom:8px;${isHi?'border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)':''}">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-        <div style="flex:1;display:flex;align-items:center;gap:8px;cursor:pointer" onclick="vEarnContract('${c.contract_id}')">
-          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold)">${c.contract_id}</span>
+        <div style="flex:1;display:flex;align-items:center;gap:8px;cursor:pointer" onclick="vEarnContract('${_escJs(c.contract_id)}')">
+          <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold)">${_esc(c.contract_id)}</span>
           ${isHi?'<span class="pill" style="background:var(--goldbg);color:var(--goldb);border:1px solid var(--gold)">★ ตรงกับที่ค้นหา</span>':''}
           <span style="font-size:10px;color:var(--t3)">คลิกเพื่อดูรายละเอียด →</span>
         </div>
-        <button class="ab gl" onclick="event.stopPropagation();downloadContractDetailPng('${c.contract_id}')" title="ดาวน์โหลด PNG สัญญานี้" style="font-size:10px;padding:3px 7px">📥 PNG</button>
+        <button class="ab gl" onclick="event.stopPropagation();downloadContractDetailPng('${_escJs(c.contract_id)}')" title="ดาวน์โหลด PNG สัญญานี้" style="font-size:10px;padding:3px 7px">📥 PNG</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-bottom:8px">
-        <div class="sc" style="margin:0"><div class="sc-lbl">Plan</div><div class="sc-val" style="font-size:13px">${c.plan_days||'—'}วัน</div></div>
+        <div class="sc" style="margin:0"><div class="sc-lbl">Plan</div><div class="sc-val" style="font-size:13px">${_esc(c.plan_days||'—')}วัน</div></div>
         <div class="sc" style="margin:0"><div class="sc-lbl">Staked</div><div class="sc-val" style="font-size:13px">${fnum(stk)}</div></div>
         <div class="sc" style="margin:0"><div class="sc-lbl">Balance</div><div class="sc-val" style="font-size:13px;color:${bal>=stk?'var(--g)':'var(--r)'}">${fnum(bal)}</div></div>
         <div class="sc ${rPnlDisplay>=0?'green':'red'}" style="margin:0"><div class="sc-lbl">Realized PnL${closedTrades.length?'':' <span style="opacity:.6">(Sheet)</span>'}</div><div class="sc-val" style="font-size:13px">${(rPnlDisplay>=0?'+':'')+fnum(rPnlDisplay)}</div></div>
@@ -5224,13 +5227,13 @@ function renderFullProfile(det, highlightContractId) {
                 : st==='unmatched' ? 'p-no'
                 : 'p-frz';
     return `<tr>
-      <td class="mono" style="font-size:10px">${(isInternal ? d.withdraw_id : d.deposit_id)||'—'}</td>
+      <td class="mono" style="font-size:10px">${_esc((isInternal ? d.withdraw_id : d.deposit_id)||'—')}</td>
       <td class="mono" style="color:var(--g)">+${fnum(amt)}</td>
-      <td>${d.coin||'—'}</td>
-      <td>${d.network||'—'}</td>
-      <td style="font-size:10px;word-break:break-all">${d.txid||'—'}</td>
-      <td><span class="pill ${isInternal?'p-frz':(isAuto?'p-act':'p-pend')}">${isInternal?'Internal (จากสมาชิก '+(d.uid||'—')+')':(isAuto?'Auto':'Manual')}</span></td>
-      <td><span class="pill ${stCls}">${d.status||'—'}</span></td>
+      <td>${_esc(d.coin||'—')}</td>
+      <td>${_esc(d.network||'—')}</td>
+      <td style="font-size:10px;word-break:break-all">${_esc(d.txid||'—')}</td>
+      <td><span class="pill ${isInternal?'p-frz':(isAuto?'p-act':'p-pend')}">${_esc(isInternal?'Internal (จากสมาชิก '+(d.uid||'—')+')':(isAuto?'Auto':'Manual'))}</span></td>
+      <td><span class="pill ${stCls}">${_esc(d.status||'—')}</span></td>
       <td style="font-size:10px">${d.created_at?new Date(d.created_at).toLocaleString('th-TH'):'—'}</td>
     </tr>`;
   }).join('') : `<tr><td colspan="8" style="text-align:center;padding:14px;color:var(--t3)">ไม่มีประวัติฝากเงิน</td></tr>`;
@@ -5238,14 +5241,14 @@ function renderFullProfile(det, highlightContractId) {
   const wds = det.withdrawals || [];
   const wdRows = wds.length ? wds.map(w=>`
     <tr>
-      <td class="mono" style="font-size:10px">${w.withdraw_id||'—'}</td>
+      <td class="mono" style="font-size:10px">${_esc(w.withdraw_id||'—')}</td>
       <td class="mono" style="color:var(--r)">${fnum(w.amount)}</td>
-      <td>${w.coin||'—'}</td>
-      <td>${w.network||'—'}</td>
-      <td style="font-size:10px;word-break:break-all">${w.to_address||'—'}</td>
+      <td>${_esc(w.coin||'—')}</td>
+      <td>${_esc(w.network||'—')}</td>
+      <td style="font-size:10px;word-break:break-all">${_esc(w.to_address||'—')}</td>
       <td class="mono">${fnum(w.fee)}</td>
-      <td>${w.type||'—'}</td>
-      <td><span class="pill ${w.status==='completed'?'p-act':w.status==='pending'?'p-pend':'p-frz'}">${w.status||'—'}</span></td>
+      <td>${_esc(w.type||'—')}</td>
+      <td><span class="pill ${w.status==='completed'?'p-act':w.status==='pending'?'p-pend':'p-frz'}">${_esc(w.status||'—')}</span></td>
       <td style="font-size:10px">${w.created_at?new Date(w.created_at).toLocaleString('th-TH'):'—'}</td>
     </tr>`).join('') : `<tr><td colspan="9" style="text-align:center;padding:14px;color:var(--t3)">ไม่มีประวัติถอนเงิน</td></tr>`;
 
@@ -5253,10 +5256,10 @@ function renderFullProfile(det, highlightContractId) {
   const txRows = txs.length ? txs.map(t=>{
     const amt = parseFloat(t.amount||0);
     return `<tr>
-      <td>${t.type||'—'}</td>
-      <td>${t.asset||'—'}${t.symbol?' · '+t.symbol:''}</td>
+      <td>${_esc(t.type||'—')}</td>
+      <td>${_esc(t.asset||'—')}${_esc(t.symbol?' · '+t.symbol:'')}</td>
       <td class="mono" style="color:${amt>=0?'var(--g)':'var(--r)'}">${(amt>=0?'+':'')+fnum(amt)}</td>
-      <td style="font-size:11px;color:var(--t2)">${t.note||'—'}</td>
+      <td style="font-size:11px;color:var(--t2)">${_esc(t.note||'—')}</td>
       <td style="font-size:10px">${t.created_at?new Date(t.created_at).toLocaleString('th-TH'):'—'}</td>
     </tr>`;
   }).join('') : `<tr><td colspan="5" style="text-align:center;padding:14px;color:var(--t3)">ไม่มีธุรกรรมล่าสุด</td></tr>`;
@@ -5519,10 +5522,10 @@ function rrv() {
   document.getElementById('rvTb').innerHTML = rows.length ? rows.map(r=>{
     const rp=r.RealizedPnl; const wr=r.Trades>0?(r.WinCount/r.Trades*100).toFixed(0):0;
     const up=r.UnrealizedPnl;
-    return `<tr style="cursor:pointer" onclick="vRevMem('${r.BNB_ID}')">
-      <td class="mono" style="color:var(--gold)">${r.BNB_ID}</td>
-      <td>${r.Name}</td>
-      <td style="font-size:12px;color:var(--t2)">${r.Team||'—'}</td>
+    return `<tr style="cursor:pointer" onclick="vRevMem('${_escJs(r.BNB_ID)}')">
+      <td class="mono" style="color:var(--gold)">${_esc(r.BNB_ID)}</td>
+      <td>${_esc(r.Name)}</td>
+      <td style="font-size:12px;color:var(--t2)">${_esc(r.Team||'—')}</td>
       <td class="mono center">${fnumInt(r.Trades)}</td>
       <td>
         <div style="display:flex;align-items:center;gap:5px">
@@ -5551,8 +5554,8 @@ function vRevMem(bid) {
   const bestTrade=pos.reduce((best,p)=>parseFloat(p.realized_pnl||0)>parseFloat(best.realized_pnl||0)?p:best,{realized_pnl:0});
   const worstTrade=pos.reduce((worst,p)=>parseFloat(p.realized_pnl||0)<parseFloat(worst.realized_pnl||0)?p:worst,{realized_pnl:0});
   modal(`📊 รายได้ — ${r.Name}`,`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${r.BNB_ID}</div></div>
-    <div class="dr"><div class="dk">Team</div><div class="dv">${r.Team||'—'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(r.BNB_ID)}</div></div>
+    <div class="dr"><div class="dk">Team</div><div class="dv">${_esc(r.Team||'—')}</div></div>
     <hr style="border-color:var(--border);margin:8px 0">
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:10px">
       <div class="sc" style="margin:0"><div class="sc-lbl">เทรดทั้งหมด</div><div class="sc-val" style="font-size:18px">${fnumInt(r.Trades)}</div></div>
@@ -5564,11 +5567,11 @@ function vRevMem(bid) {
     <div class="dr"><div class="dk">Unrealized PnL</div><div class="dv mono" style="color:${r.UnrealizedPnl>=0?'var(--g)':'var(--r)'}">${(r.UnrealizedPnl>=0?'+':'')+fnum(r.UnrealizedPnl)}</div></div>
     <div class="dr"><div class="dk">Wallet Balance</div><div class="dv mono">${fnum(r.WalletBalance)}</div></div>
     <div class="dr"><div class="dk">Earn Balance</div><div class="dv mono">${fnum(r.EarnBalance)}</div></div>
-    ${bestTrade.symbol?`<div class="dr"><div class="dk">Best Trade</div><div class="dv mono" style="color:var(--g)">${bestTrade.symbol} +${fnum(bestTrade.realized_pnl)}</div></div>`:''}
-    ${worstTrade.symbol?`<div class="dr"><div class="dk">Worst Trade</div><div class="dv mono" style="color:var(--r)">${worstTrade.symbol} ${fnum(worstTrade.realized_pnl)}</div></div>`:''}
+    ${bestTrade.symbol?`<div class="dr"><div class="dk">Best Trade</div><div class="dv mono" style="color:var(--g)">${_esc(bestTrade.symbol)} +${fnum(bestTrade.realized_pnl)}</div></div>`:''}
+    ${worstTrade.symbol?`<div class="dr"><div class="dk">Worst Trade</div><div class="dv mono" style="color:var(--r)">${_esc(worstTrade.symbol)} ${fnum(worstTrade.realized_pnl)}</div></div>`:''}
   `,[
-    {l:'ดูโปรไฟล์สมาชิก',c:'pri',fn:`vMem('${bid}')`},
-    ...(window.ALLOW_LEGACY_DISTRIBUTE ? [{l:'💸 Distribute Profit',c:'ok',fn:`openDistributeProfit('${bid}')`}] : []), // [v5.3] ซ่อนปุ่มเมื่อปิดใช้งาน
+    {l:'ดูโปรไฟล์สมาชิก',c:'pri',fn:`vMem('${_escJs(bid)}')`},
+    ...(window.ALLOW_LEGACY_DISTRIBUTE ? [{l:'💸 Distribute Profit',c:'ok',fn:`openDistributeProfit('${_escJs(bid)}')`}] : []), // [v5.3] ซ่อนปุ่มเมื่อปิดใช้งาน
     {l:'ปิด',c:'can',fn:'cm()'}
   ]);
 }
@@ -5609,11 +5612,11 @@ function rff(resetPage=false) {
   document.getElementById('ffTb').innerHTML = rows.length ? rows.map(f=>{
     const username = memByUid[String(f.uid)] || '';
     return `
-    <tr style="cursor:pointer" onclick="vFunding('${f.id}')">
-      <td class="mono" style="color:var(--gold)">${f.uid||'—'}</td>
-      <td style="font-size:12px">${username||'—'}</td>
-      <td class="mono">${f.symbol||'—'}</td>
-      <td class="mono" style="font-size:10px">${f.contract_id||'—'}</td>
+    <tr style="cursor:pointer" onclick="vFunding('${_escJs(f.id)}')">
+      <td class="mono" style="color:var(--gold)">${_esc(f.uid||'—')}</td>
+      <td style="font-size:12px">${_esc(username||'—')}</td>
+      <td class="mono">${_esc(f.symbol||'—')}</td>
+      <td class="mono" style="font-size:10px">${_esc(f.contract_id||'—')}</td>
       <td class="mono" style="color:${_fa(f)<0?'var(--r)':_fa(f)>0?'var(--g)':'var(--t1)'}">${_fa(f)>=0?'+':'-'}${fnum(Math.abs(_fa(f)),6)}</td>
       <td style="font-size:11px;color:var(--t2)">${fdt(f.created_at)}</td>
     </tr>`;
@@ -5702,11 +5705,11 @@ function vFunding(id) {
   const f=D.funding.find(x=>String(x.id)===String(id)); if(!f) return;
   const memByUid = {}; D.members.forEach(m=>{ memByUid[String(m.BNB_ID)] = m.Name; });
   modal('📋 Funding Fee',`
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${f.uid||'—'}</div></div>
-    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${memByUid[String(f.uid)]||'—'}</div></div>
-    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${f.symbol||'—'}</div></div>
-    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${f.contract_id||'— (Direct / ก่อน v6)'}</div></div>
-    <div class="dr"><div class="dk">จำนวน</div><div class="dv mono" style="color:${parseFloat(f.amount||0)<0?'var(--r)':'var(--g)'};font-weight:700">${parseFloat(f.amount||0)>=0?'+':'-'}${fnum(Math.abs(parseFloat(f.amount||0)),6)} ${f.asset||'USDT'}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv" style="color:var(--gold)">${_esc(f.uid||'—')}</div></div>
+    <div class="dr"><div class="dk">ชื่อ</div><div class="dv">${_esc(memByUid[String(f.uid)]||'—')}</div></div>
+    <div class="dr"><div class="dk">Symbol</div><div class="dv mono">${_esc(f.symbol||'—')}</div></div>
+    <div class="dr"><div class="dk">Contract ID</div><div class="dv mono" style="font-size:10px">${_esc(f.contract_id||'— (Direct / ก่อน v6)')}</div></div>
+    <div class="dr"><div class="dk">จำนวน</div><div class="dv mono" style="color:${parseFloat(f.amount||0)<0?'var(--r)':'var(--g)'};font-weight:700">${parseFloat(f.amount||0)>=0?'+':'-'}${fnum(Math.abs(parseFloat(f.amount||0)),6)} ${_esc(f.asset||'USDT')}</div></div>
     <div class="dr"><div class="dk">เวลา</div><div class="dv">${fdt(f.created_at)}</div></div>
   `,[{l:'ปิด',c:'can',fn:'cm()'}]);
 }
@@ -5850,7 +5853,7 @@ function modal(title,body,actions=[]) {
   _mSeq++;
   document.getElementById('mTit').textContent=title;
   document.getElementById('mBdy').innerHTML=body;
-  document.getElementById('mAct').innerHTML=actions.map(a=>`<button class="mb ${a.c}" onclick="${a.fn}">${a.l}</button>`).join('');
+  document.getElementById('mAct').innerHTML=actions.map(a=>`<button class="mb ${_esc(a.c)}" onclick="${_esc(a.fn)}">${_esc(a.l)}</button>`).join('');
   document.getElementById('mOv').classList.add('on');
 }
 function cm() { _mSeq++; document.getElementById('mOv').classList.remove('on'); clearInterval(_ecTimer); }
@@ -6032,8 +6035,8 @@ function admRender() {
   tb.innerHTML = rows.length ? rows.map(({a,i}) => {
     const stl = _ADM_ST[a.status] || { l:a.status, c:'p-frz' };
     const roleCell = a.is_self
-      ? `<span class="pill p-act">${_ROLE_LABEL[a.role]||a.role}</span>`
-      : `<select class="fs" id="adm-role-${i}" style="padding:4px 6px;font-size:11px">${['owner','finance','ops','support'].map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${_ROLE_LABEL[r]}</option>`).join('')}</select>`;
+      ? `<span class="pill p-act">${_esc(_ROLE_LABEL[a.role]||a.role)}</span>`
+      : `<select class="fs" id="adm-role-${i}" style="padding:4px 6px;font-size:11px">${['owner','finance','ops','support'].map(r=>`<option value="${r}" ${a.role===r?'selected':''}>${_esc(_ROLE_LABEL[r])}</option>`).join('')}</select>`;
     let act = '';
     if (a.is_self) {
       act = (_admBoot ? `<button class="ab ok" onclick="admClaimOwner(${i})">👑 กำหนดฉันเป็น owner</button>` : '<span style="font-size:10px;color:var(--t3)">บัญชีของคุณ</span>')
@@ -6054,7 +6057,7 @@ function admRender() {
         : `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11px"><input type="checkbox" ${a.kb_edit?'checked':''} onchange="admKbToggle(${i},this)"> ${a.kb_edit?'<span style="color:var(--g)">แก้ได้</span>':'<span style="color:var(--t3)">ไม่ได้</span>'}</label>`;
     return `<tr>
       <td style="font-size:12px">${_esc(a.email)}${a.is_self?' <span style="color:var(--gold);font-size:10px">(คุณ)</span>':''}</td>
-      <td><span class="pill ${stl.c}">${stl.l}</span>${a.failed_attempts>0&&a.status!=='pending'?` <span style="font-size:10px;color:var(--t3)">ผิด ${a.failed_attempts}</span>`:''}</td>
+      <td><span class="pill ${_esc(stl.c)}">${_esc(stl.l)}</span>${a.failed_attempts>0&&a.status!=='pending'?` <span style="font-size:10px;color:var(--t3)">ผิด ${_esc(a.failed_attempts)}</span>`:''}</td>
       <td>${roleCell}</td>
       <td>${kbCell}</td>
       <td class="mono" style="font-size:11px">${_admFmt(a.last_login_at)}</td>
@@ -6169,15 +6172,15 @@ function rteam() {
   });
   document.getElementById('teamTb').innerHTML = data.length ? data.map(t=>`
     <tr>
-      <td><span style="color:var(--gold);font-weight:600">${t.team_name||'—'}</span></td>
-      <td class="mono">${t.leader_uid||'—'}</td>
-      <td style="font-size:11px;color:var(--t2)">${t.parent_team_name||'—'}</td>
+      <td><span style="color:var(--gold);font-weight:600">${_esc(t.team_name||'—')}</span></td>
+      <td class="mono">${_esc(t.leader_uid||'—')}</td>
+      <td style="font-size:11px;color:var(--t2)">${_esc(t.parent_team_name||'—')}</td>
       <td class="mono" style="color:var(--g);font-weight:600">${fnum(t.commission_balance||0)}</td>
       <td class="mono">${fnum(t.total_commission_paid||0)}</td>
-      <td><span class="pill ${t.status==='active'?'p-act':'p-frz'}">${t.status||'—'}</span></td>
+      <td><span class="pill ${t.status==='active'?'p-act':'p-frz'}">${_esc(t.status||'—')}</span></td>
       <td>
-        <button class="ab vi" onclick='openUpsertTeam(${JSON.stringify(t).replace(/'/g,"&#39;")})'>แก้ไข</button>
-        <button class="ab ok" onclick="openWdTeamComm('${t.team_name||''}')">วิธีถอน Commission</button>
+        <button class="ab vi" onclick='openUpsertTeam(${_esc(JSON.stringify(t))})'>แก้ไข</button>
+        <button class="ab ok" onclick="openWdTeamComm('${_escJs(t.team_name||'')}')">วิธีถอน Commission</button>
       </td>
     </tr>`).join('')
   : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--t3)">ไม่มีข้อมูล — กด รีเฟรช เพื่อดึงข้อมูลจาก adminGetTeamList</td></tr>';
@@ -6186,9 +6189,9 @@ function rteam() {
 function openUpsertTeam(t) {
   t = t || {};
   modal(t.team_name ? '✏️ แก้ไข Team' : '➕ เพิ่ม Team', `
-    <div class="mf"><label>Team Name</label><input id="tm-name" value="${t.team_name||''}" placeholder="Star Cafe" ${t.team_name?'readonly':''}></div>
-    <div class="mf"><label>Leader UID (BNB ID)</label><input id="tm-leader" value="${t.leader_uid||''}" placeholder="500000000"></div>
-    <div class="mf"><label>Parent Team (ถ้ามี — สำหรับ Level A/B)</label><input id="tm-parent" value="${t.parent_team_name||''}" placeholder="ชื่อทีมแม่"></div>
+    <div class="mf"><label>Team Name</label><input id="tm-name" value="${_esc(t.team_name||'')}" placeholder="Star Cafe" ${t.team_name?'readonly':''}></div>
+    <div class="mf"><label>Leader UID (BNB ID)</label><input id="tm-leader" value="${_esc(t.leader_uid||'')}" placeholder="500000000"></div>
+    <div class="mf"><label>Parent Team (ถ้ามี — สำหรับ Level A/B)</label><input id="tm-parent" value="${_esc(t.parent_team_name||'')}" placeholder="ชื่อทีมแม่"></div>
     <div class="mf"><label>Status</label>
       <select id="tm-status">
         <option value="active" ${t.status==='active'?'selected':''}>Active</option>
@@ -6215,7 +6218,7 @@ async function doUpsertTeam() {
 
 function openWdTeamComm(teamName) {
   modal('💸 ถอน Commission ของทีม', `
-    <div class="dr"><div class="dk">Team</div><div class="dv">${teamName||'—'}</div></div>
+    <div class="dr"><div class="dk">Team</div><div class="dv">${_esc(teamName||'—')}</div></div>
     <div style="font-size:12px;color:var(--t2);line-height:1.6;margin-top:8px">
       ตั้งแต่ Main v6.3-COMM ค่าคอมของหัวหน้าทีมอยู่ใน <b>CommissionLedger</b> และ <code>withdrawTeamCommission</code> ถูกปิดถาวร<br>
       หัวหน้าทีมโอนเข้า Main Balance เองจากหน้าสมาชิก (<code>logCommissionTransfer</code> · toMain)<br>
@@ -6337,7 +6340,7 @@ function openDistributeProfit(bid) {
     return;
   }
   modal('💸 แจกกำไร (Distribute Profit)', `
-    <div class="dr"><div class="dk">BNB ID</div><div class="dv mono" style="color:var(--gold)">${bid}</div></div>
+    <div class="dr"><div class="dk">BNB ID</div><div class="dv mono" style="color:var(--gold)">${_esc(bid)}</div></div>
     <div class="mf"><label>กำไรขั้นต้น (Net Profit, USDT) — จะถูกแบ่ง 40/40/10/10</label><input id="dist-amt" type="number" step="0.01" placeholder="0.00"></div>
     <div class="mf"><label>บัญชีที่จะรับ 40% ของผู้ใช้</label>
       <select id="dp-account">
@@ -6347,7 +6350,7 @@ function openDistributeProfit(bid) {
     </div>
     <div class="mf"><label>Team (ถ้ามี — รับ 10% commission)</label><input id="dp-team" placeholder="ชื่อทีม (เว้นว่างได้)"></div>
     <div class="mf"><label>Ref ID (อ้างอิง — optional)</label><input id="dp-ref" placeholder="เช่น contract_id"></div>
-  `, [{l:'ยืนยันแจกกำไร',c:'pri',fn:`doDistributeProfit('${bid}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  `, [{l:'ยืนยันแจกกำไร',c:'pri',fn:`doDistributeProfit('${_escJs(bid)}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 
 async function doDistributeProfit(bid) {
@@ -6457,9 +6460,9 @@ function toggleFreeze(bid, currentStatus) {
     <div style="background:rgba(240,185,11,.08);border:1px solid rgba(240,185,11,.25);border-radius:var(--rmd);padding:10px;margin-bottom:12px;font-size:11px;color:var(--y)">
       ⚠️ ปรับเฉพาะ Users.verified (DB2 override) — Members.Status จริงต้องแก้ที่ฐานข้อมูลต้นทาง
     </div>
-    <p style="margin-bottom:12px">ยืนยัน <strong style="color:${newVerified?'var(--g)':'var(--r)'}">${action}</strong> สำหรับ <strong>${m?.Name||bid}</strong>?</p>
+    <p style="margin-bottom:12px">ยืนยัน <strong style="color:${newVerified?'var(--g)':'var(--r)'}">${action}</strong> สำหรับ <strong>${_esc(m?.Name)||bid}</strong>?</p>
     <div class="mf"><label>เหตุผล (บังคับ)</label><textarea id="fz2-note" placeholder="${newVerified?'ตรวจสอบแล้ว ปลดล็อคได้...':'พบการทุจริต / ละเมิดกฎ...'}"></textarea></div>
-  `,[{l:action,c:newVerified?'ok':'no',fn:`doFreezeConfirm('${bid}',${newVerified})`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+  `,[{l:action,c:newVerified?'ok':'no',fn:`doFreezeConfirm('${_escJs(bid)}',${newVerified})`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 async function doFreezeConfirm(bid, newVerified) {
   const note = document.getElementById('fz2-note')?.value?.trim()||'';
@@ -6591,11 +6594,11 @@ function liquidateContract(contractId) {
   const c=D.earnContracts.find(x=>String(x.contract_id)===String(contractId)); if(!c) return;
   modal('⚠️ Force Liquidate Contract',`
     <div style="background:var(--rbg);border:1px solid rgba(246,70,93,.3);border-radius:var(--rmd);padding:12px;margin-bottom:12px">
-      <div style="color:var(--r);font-weight:700;margin-bottom:4px">${c.contract_id} · uid ${c.uid}</div>
+      <div style="color:var(--r);font-weight:700;margin-bottom:4px">${_esc(c.contract_id)} · uid ${_esc(c.uid)}</div>
       <div style="font-size:12px;color:var(--t2)">ระบบจะเรียก forceLiquidateContract ของไฟล์หลัก — สัญญาเป็น frozen และตัด balance ตามสูตร DD (ย้อนกลับไม่ได้)</div>
     </div>
     <div class="mf"><label>เหตุผล</label><input id="lqr" placeholder="Manual admin override"></div>`,
-    [{l:'ยืนยัน Liquidate',c:'no',fn:`doLiquidate('${String(contractId).replace(/'/g,'')}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
+    [{l:'ยืนยัน Liquidate',c:'no',fn:`doLiquidate('${_escJs(String(contractId).replace(/'/g,''))}')`},{l:'ยกเลิก',c:'can',fn:'cm()'}]);
 }
 async function doLiquidate(cid) {
   const reason=document.getElementById('lqr')?.value||'';
@@ -6919,7 +6922,7 @@ window.CFA = (function () {
     const mx=CFG.POS_MAX||0.2,m1=nm1(),DEFSTD={from:0,pct:0.1,pos:{chair:.05,vice:.04,member:.04,mkt:.04,fin:.03}},
       stdNow=STDS.filter(x=>x.from<=now()).sort((a,b)=>b.from-a.from)[0]||STDS[0]||DEFSTD,stdSum=POS.reduce((a,p)=>a+(stdNow.pos[p.k]||0),0),
       stdHist=(STDS.length?STDS:[DEFSTD]).slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
-    const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${g.ov.teams}</td><td class="n">${g.ov.mem}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.conAll+x.conGrp)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
+    const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${_esc(g.ov.teams)}</td><td class="n">${_esc(g.ov.mem)}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.conAll+x.conGrp)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
     const mem=S.people.map(p=>{const v=k.per(p.id),paid=p.on||v.pos>0.005,h=POS.filter(o=>S.office[o.k]===p.id).map(o=>o.n).join(', ');
       return`<tr><td>${_esc(p.id)}</td><td>${av(p.id)}${_esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'+(v.pos>0.005?' <span class="tag">ได้ส่วนตำแหน่งที่เคยถือ</span>':'')}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${paid?f(v.pos):'—'}</td><td class="n">${paid?f(v.tot):'—'}</td><td>${_esc(h)||'—'}</td><td><button class="ab ${p.on?'no':'ok'}" data-a="tgl" data-id="${_esc(p.id)}" data-on="${p.on?1:''}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
     const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}${x.std?' <span class="tag">มาตรฐาน</span>':''}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
@@ -6940,24 +6943,24 @@ window.CFA = (function () {
     <div class="card"><h2>ค่ามาตรฐานทุกกลุ่ม (ส่วนแบ่งจากก้อน 40%)</h2>
       <p class="sub">กลุ่มที่ไม่ได้ตั้งค่าเองใช้ค่านี้ · มาตรฐานเริ่มต้น: กลุ่ม 10% (แนะนำ 5–10%) · เงินประจำตำแหน่งรวมไม่เกิน ${pt(mx)} ของก้อนกลุ่ม · ที่เหลือแบ่งตามเงินทุน · ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · % กลุ่มนอก 5–10% ต้องกดยืนยัน</p>
       <div class="f2"><label>% กลุ่มจากก้อน 40%<input type="number" id="cfa_spct" min="0" max="100" step="0.01" value="${+(stdNow.pct*100).toFixed(2)}"></label>
-      ${POS.map(p=>`<label>${p.n} (% ของก้อนกลุ่ม)<input type="number" data-ss="${p.k}" min="0" max="100" step="0.01" value="${+((stdNow.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
+      ${POS.map(p=>`<label>${_esc(p.n)} (% ของก้อนกลุ่ม)<input type="number" data-ss="${_esc(p.k)}" min="0" max="100" step="0.01" value="${+((stdNow.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
       <label>เริ่มมีผล (วันที่ 1 ของเดือน · เร็วสุดเดือนถัดไป)<input type="date" id="cfa_sfrom" value="${m1}" min="${m1}"></label></div>
       <p class="sub">รวมเงินประจำตำแหน่งตอนนี้ ${pt(stdSum)} จากเพดาน ${pt(mx)} · ที่เหลือ ${pt(Math.max(0,1-stdSum))} แบ่งตามเงินทุน</p>
       <button class="mb pri" data-a="std">บันทึกค่ามาตรฐาน</button>
-      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">กลุ่ม</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${stdHist}</table></div></div>
+      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">กลุ่ม</th>${POS.map(p=>`<th class="n">${_esc(p.n)}</th>`).join('')}</tr>${stdHist}</table></div></div>
     <div class="card"><h2>% ของ ${_esc(S.group)} (มีผลตามวันที่)${c.std?' · ตอนนี้ใช้ค่ามาตรฐาน':' · ตั้งค่าเอง'}</h2>
       <div class="f2"><label>% Co-founder จากก้อน 40%<input type="number" id="cfa_pct" min="0" max="100" step="0.01" value="${+(c.pct*100).toFixed(2)}"></label>
-      ${POS.map(p=>`<label>${p.n} (% ของก้อน CF)<input type="number" data-sp="${p.k}" min="0" max="100" step="0.01" value="${+((c.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
+      ${POS.map(p=>`<label>${_esc(p.n)} (% ของก้อน CF)<input type="number" data-sp="${_esc(p.k)}" min="0" max="100" step="0.01" value="${+((c.pos[p.k]||0)*100).toFixed(2)}"></label>`).join('')}
       <label>เริ่มมีผล (วันที่ 1 ของเดือน · เร็วสุดเดือนถัดไป)<input type="date" id="cfa_from" value="${m1}" min="${m1}"></label></div>
       <p class="sub">เงินประจำตำแหน่งรวมต้องไม่เกิน ${pt(mx)} · ผู้ถือตำแหน่งได้เท่ากันทุกคนตามวันที่ถือจริง · เมื่อตั้งค่าเองแล้ว กลุ่มนี้จะไม่ตามค่ามาตรฐานอีก · ค่าใหม่มีผลตั้งแต่วันที่ 1 ของเดือนถัดไป (ไม่ย้อนหลัง) · % กลุ่มนอก 5–10% ต้องกดยืนยัน</p><button class="mb pri" data-a="set">บันทึกเป็นเวอร์ชันใหม่</button>
-      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">CF</th>${POS.map(p=>`<th class="n">${p.n}</th>`).join('')}</tr>${hist}</table></div></div>
+      <div class="sx"><table><tr><th>มีผลตั้งแต่</th><th class="n">CF</th>${POS.map(p=>`<th class="n">${_esc(p.n)}</th>`).join('')}</tr>${hist}</table></div></div>
     <div class="card"><h2>ค่ากลางการเลือกตั้ง (ทุกกลุ่ม)</h2>
-      <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="cfa_nom" min="1" value="${CFG.NOM}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="cfa_vote" min="1" value="${CFG.VOTE}"></label><label>รอบตัดสิน (วัน)<input type="number" id="cfa_run" min="0.25" step="0.25" value="${CFG.RUN}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="cfa_q" min="0" max="100" value="${CFG.QUORUM*100}"></label><label>เพดานเงินประจำตำแหน่งรวม (% ของก้อนกลุ่ม)<input type="number" id="cfa_pmax" min="1" max="100" step="0.01" value="${+(mx*100).toFixed(2)}"></label>
+      <div class="f2"><label>เปิดเสนอชื่อก่อนจบวาระ (วัน)<input type="number" id="cfa_nom" min="1" value="${_esc(CFG.NOM)}"></label><label>เปิดโหวตก่อนจบวาระ (วัน)<input type="number" id="cfa_vote" min="1" value="${_esc(CFG.VOTE)}"></label><label>รอบตัดสิน (วัน)<input type="number" id="cfa_run" min="0.25" step="0.25" value="${_esc(CFG.RUN)}"></label><label>ผู้ใช้สิทธิ์ขั้นต่ำ (%)<input type="number" id="cfa_q" min="0" max="100" value="${CFG.QUORUM*100}"></label><label>เพดานเงินประจำตำแหน่งรวม (% ของก้อนกลุ่ม)<input type="number" id="cfa_pmax" min="1" max="100" step="0.01" value="${+(mx*100).toFixed(2)}"></label>
       <label class="ck"><input type="checkbox" id="cfa_self"${CFG.SELF_VOTE?' checked':''}>โหวตให้ตัวเองได้</label><label class="ck"><input type="checkbox" id="cfa_one"${CFG.ONE_POS?' checked':''}>1 คนถือได้ 1 ตำแหน่ง</label></div>
       <button class="mb pri" data-a="cfg">บันทึก</button></div>
     <div class="card"><h2>ตำแหน่ง (กำหนด/ปลด/ยกเลิกผล — บันทึก AuditLog ทุกครั้ง)</h2>
-      ${POS.map(p=>`<div class="rw"><span>${p.i} ${p.n}: <b>${S.office[p.k]?_esc(pn(S.office[p.k])):'ว่าง'}</b>${S.by[p.k]?'<span class="tag">เลือกซ่อม</span>':''}</span>
-      <span class="fr"><select data-o="${p.k}" aria-label="ผู้ถือ ${p.n}"><option value="">ว่าง</option>${act(S).map(x=>`<option value="${_esc(x.id)}"${S.office[p.k]===x.id?' selected':''}>${_esc(x.n)}</option>`).join('')}</select><button class="ab gl" data-a="sof" data-k="${p.k}">กำหนด</button>${S.office[p.k]?`<button class="ab no" data-a="vac" data-k="${p.k}">ปลด + เลือกซ่อม</button>`:''}</span></div>`).join('')}
+      ${POS.map(p=>`<div class="rw"><span>${_esc(p.i)} ${_esc(p.n)}: <b>${S.office[p.k]?_esc(pn(S.office[p.k])):'ว่าง'}</b>${S.by[p.k]?'<span class="tag">เลือกซ่อม</span>':''}</span>
+      <span class="fr"><select data-o="${_esc(p.k)}" aria-label="ผู้ถือ ${_esc(p.n)}"><option value="">ว่าง</option>${act(S).map(x=>`<option value="${_esc(x.id)}"${S.office[p.k]===x.id?' selected':''}>${_esc(x.n)}</option>`).join('')}</select><button class="ab gl" data-a="sof" data-k="${_esc(p.k)}">กำหนด</button>${S.office[p.k]?`<button class="ab no" data-a="vac" data-k="${_esc(p.k)}">ปลด + เลือกซ่อม</button>`:''}</span></div>`).join('')}
       ${S.last&&!S.last.void?`<button class="ab no" data-a="void">ยกเลิกผลรอบ ${_esc(S.last.l)} (คืนตำแหน่งเดิม)</button>`:''}</div>
     <div class="card"><h2>แจ้งเตือนขอบเขตกลุ่ม</h2>${wn}</div>
     <div class="card"><h2>AuditLog Co-founder</h2>${al?`<div class="sx"><table><tr><th>เวลา</th><th>ผู้ทำ</th><th>กลุ่ม</th><th>รายการ</th></tr>${al}</table></div>`:'<p class="sub">ยังไม่มีรายการ</p>'}</div>`}

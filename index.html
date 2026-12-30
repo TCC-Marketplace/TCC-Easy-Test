@@ -18628,15 +18628,31 @@ async function _astRefreshBalanceIfStale() {
 // ป้องกัน poll รอบใหม่เริ่มก่อน request เก่า timeout แม้ in-flight lock จะช่วยได้แล้ว
 // ผลลัพธ์: เมื่อ GAS ตอบช้า error จะขึ้นมากสุด 1 ครั้ง/30 วิ ไม่ท่วม console
 let _astBalancePoller = null;
+// [DASH-PERF] รอบ poll ขอแค่ชุดเบา · ดึง Dashboard เต็มเฉพาะเมื่อยอดหลักเปลี่ยน (เช่น มีเงินโอนเข้า)
+let _astPollBusy = false;
+async function _astPollBalance() {
+  if (_astPollBusy || document.hidden || typeof USER_PROFILE === 'undefined' || !USER_PROFILE.uid) return;
+  const uid = USER_PROFILE.uid;
+  _astPollBusy = true;
+  try {
+    const lite = await dbCallRaw('getDashboardLite', { uid });
+    const bal = parseFloat(lite && lite.user && lite.user.main_balance);
+    if (USER_PROFILE.uid === uid && !isNaN(bal) && bal !== mainWalletBalance) await _astRefreshBalanceIfStale();
+  } catch (e) {
+    console.warn('[_astPollBalance] skipped:', e && e.message);
+  } finally {
+    _astPollBusy = false;
+  }
+}
 function _astStartBalancePolling() {
   _astStopBalancePolling();
   _astBalancePoller = setInterval(() => {
     if (typeof currentPage !== 'undefined' && currentPage === 'assets') {
-      _astRefreshBalanceIfStale();
+      _astPollBalance();
     } else {
       _astStopBalancePolling();
     }
-  }, 30000);
+  }, 60000);
 }
 function _astStopBalancePolling() {
   if (_astBalancePoller) { clearInterval(_astBalancePoller); _astBalancePoller = null; }
@@ -34608,7 +34624,7 @@ setInterval(() => {
 // [v3.2 MESSAGES] Poll unread message badge ทุก 30s (ไม่ผูกกับหน้าใดหน้าหนึ่ง — badge อยู่ top bar เสมอ)
 setInterval(() => {
   if (typeof msgRefreshBadge === 'function') msgRefreshBadge();
-}, 30000);
+}, 180000); // [DASH-PERF] เดิม 30 วิ — แต่ละครั้งอ่านชีต AdminMessages ทั้งชีต
 // [MSG-F1] กลับมาที่แอปแล้วรีเฟรช badge ทันที (ไม่ต้องรอรอบ 30s)
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && typeof msgRefreshBadge === 'function') msgRefreshBadge();

@@ -381,6 +381,54 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
   .info-card:last-child{margin-bottom:12px}
   ::-webkit-scrollbar{width:6px;height:6px}
 }
+/* ── [REF-LINK] การ์ดแชร์ลิงค์แนะนำ — มือถือเรียงแนวตั้ง ปุ่มเต็มความกว้าง ── */
+.rl-card{background:linear-gradient(135deg,rgba(240,185,11,.1),rgba(240,185,11,.03));border:1px solid rgba(240,185,11,.3);border-radius:12px;padding:14px;margin-bottom:14px}
+.rl-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:10px}
+.rl-act{display:flex;flex-direction:column;gap:10px}
+.rl-url{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px dashed rgba(240,185,11,.35);border-radius:10px;padding:11px 12px;font-size:.76rem;line-height:1.6;color:var(--gold);text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.rl-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:10px 18px;background:var(--gold);color:#000;border:none;border-radius:10px;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rl-btn:active{filter:brightness(.9)}
+.rl-note{font-size:.72rem;color:var(--muted);line-height:1.6;margin-top:10px;text-align:center}
+@media (min-width:600px){
+  .rl-act{flex-direction:row;align-items:stretch}
+  .rl-url{text-align:left}
+  .rl-btn{width:auto;flex-shrink:0;white-space:nowrap}
+  .rl-note{text-align:left}
+}
+/* ── [REF-CARD] รายชื่อสมาชิกที่แนะนำ / รายการจ่ายเงินทีม — มือถือ <600 เป็นการ์ด ── */
+.rc-row{padding:10px 13px;border-bottom:1px solid rgba(255,255,255,.05);border-left:3px solid var(--rc,rgba(255,255,255,.12))}
+.rc-head{display:flex;align-items:flex-start;gap:10px}
+.rc-no{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:900;background:rgba(255,255,255,.07);color:var(--text-dim)}
+.rc-name{flex:1;min-width:0;font-size:.85rem;font-weight:700;color:var(--text);line-height:1.4;padding-top:4px;overflow-wrap:anywhere}
+.rc-badge{flex-shrink:0;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:10px;border:1px solid;margin-top:3px;max-width:45%;overflow-wrap:anywhere}
+.rc-ok{color:var(--green);background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
+.rc-wait{color:var(--gold);background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.25)}
+.rc-info{color:#60a5fa;background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.25)}
+.rc-bad{color:#f6465d;background:rgba(246,70,93,.1);border-color:rgba(246,70,93,.25)}
+.rc-grid{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:4px;padding-left:38px}
+.rc-k{font-size:.7rem;color:var(--muted)}
+.rc-v{font-size:.8rem;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.rc-end{margin-left:auto;text-align:right}
+.rc-pag{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05)}
+.rc-pag button{min-width:30px;height:28px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--text);font-size:.8rem;font-weight:700;cursor:pointer}
+.rc-pag button:disabled{opacity:.35;cursor:default}
+.rc-pag span{font-size:.72rem;color:var(--muted);padding:0 6px}
+@media (max-width:599.98px){
+  .rc-list{padding:10px 10px 1px}
+  .rc-row{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--rc,rgba(255,255,255,.12));border-radius:12px;padding:12px;margin-bottom:9px}
+  .rc-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:9px 0 0;margin-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+  .rc-end{margin-left:0}
+  .rc-pag button{min-width:40px;height:40px}
+  .tier-tbl{min-width:0!important;display:block}
+  .tier-tbl thead{display:none}
+  .tier-tbl tbody{display:block}
+  .tier-tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px}
+  .tier-tbl tr.tier-on{border-color:rgba(34,197,94,.45)!important}
+  .tier-tbl td{display:block;padding:0!important;text-align:left!important}
+  .tier-tbl td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+  .tier-tbl td:first-child{grid-column:1/-1}
+  .tier-tbl td:first-child::before{content:none}
+}
 </style>
 </head>
 <body>
@@ -569,6 +617,17 @@ const TCC_I18N = {
   "m2.refNone":["ยังไม่มีสมาชิกที่คุณแนะนำ", "You have not referred any members yet", "Bạn chưa giới thiệu thành viên nào", "អ្នកមិនទាន់បានណែនាំសមាជិកណាទេ", "သင်မိတ်ဆက်ထားသော အဖွဲ့ဝင် မရှိသေးပါ", "ທ່ານຍັງບໍ່ໄດ້ແນະນຳສະມາຊິກ", "Anda belum merujuk sebarang ahli", "Anda belum mereferensikan anggota", "您还没有推荐任何会员"],
   "m2.refNoneSub":["แชร์ลิงค์ด้านบนให้เพื่อนสมัครได้เลย!", "Share the link above so friends can sign up!", "Hãy chia sẻ liên kết phía trên để bạn bè đăng ký!", "ចែករំលែកតំណខាងលើឱ្យមិត្តភក្តិចុះឈ្មោះបានតែម្តង!", "အထက်ပါလင့်ခ်ကို မျှဝေ၍ သူငယ်ချင်းများ စာရင်းသွင်းနိုင်ပါပြီ!", "ແບ່ງປັນລິ້ງຂ້າງເທິງໃຫ້ໝູ່ສະໝັກໄດ້ເລີຍ!", "Kongsi pautan di atas supaya rakan boleh mendaftar!", "Bagikan tautan di atas agar teman bisa mendaftar!", "把上方链接分享给朋友即可注册！"],
   "m2.awaitAppr":["รออนุมัติ", "Awaiting approval", "Chờ phê duyệt", "រង់ចាំអនុម័ត", "အတည်ပြုရန်စောင့်ဆိုင်း", "ລໍຖ້າອະນຸມັດ", "Menunggu kelulusan", "Menunggu persetujuan", "待批准"],
+  "m2.rPayT":["💳 รายการจ่ายเงินทีม", "💳 Team payouts", "💳 Danh sách chi trả của nhóm", "💳 បញ្ជីទូទាត់ក្រុម", "💳 အဖွဲ့ငွေပေးချေမှုစာရင်း", "💳 ລາຍການຈ່າຍເງິນທີມ", "💳 Senarai bayaran pasukan", "💳 Daftar pembayaran tim", "💳 团队付款记录"],
+  "m2.rSearchPh":["🔍 ค้นหาชื่อ / BNB ID...", "🔍 Search name / BNB ID...", "🔍 Tìm tên / BNB ID...", "🔍 ស្វែងរកឈ្មោះ / BNB ID...", "🔍 အမည် / BNB ID ရှာပါ...", "🔍 ຄົ້ນຫາຊື່ / BNB ID...", "🔍 Cari nama / BNB ID...", "🔍 Cari nama / BNB ID...", "🔍 搜索姓名 / BNB ID..."],
+  "m2.rAllMonths":["📅 ทุกเดือน", "📅 All months", "📅 Tất cả tháng", "📅 គ្រប់ខែ", "📅 လအားလုံး", "📅 ທຸກເດືອນ", "📅 Semua bulan", "📅 Semua bulan", "📅 全部月份"],
+  "m2.rNoMatch":["📭 ไม่พบรายการที่ตรงกัน", "📭 No matching records", "📭 Không có mục phù hợp", "📭 រកមិនឃើញធាតុដែលត្រូវគ្នា", "📭 ကိုက်ညီသောမှတ်တမ်း မတွေ့ပါ", "📭 ບໍ່ພົບລາຍການທີ່ກົງກັນ", "📭 Tiada rekod sepadan", "📭 Tidak ada catatan yang cocok", "📭 未找到匹配记录"],
+  "m2.nItems":["{n} รายการ", "{n} items", "{n} mục", "{n} ធាតុ", "{n} ခု", "{n} ລາຍການ", "{n} item", "{n} item", "{n} 条"],
+  "m2.rFiltered":["{n} รายการที่กรอง", "{n} filtered records", "{n} mục đã lọc", "{n} ធាតុដែលបានត្រង", "စစ်ထုတ်ထားသော {n} ခု", "{n} ລາຍການທີ່ກັ່ນຕອງ", "{n} rekod ditapis", "{n} catatan terfilter", "已筛选 {n} 条"],
+  "m2.rPayDate":["วันที่", "Date", "Ngày", "កាលបរិច្ឆេទ", "ရက်စွဲ", "ວັນທີ", "Tarikh", "Tanggal", "日期"],
+  "m2.rPayAmt":["ยอดรับ", "Received", "Số nhận", "ចំនួនទទួល", "ရရှိငွေ", "ຍອດຮັບ", "Diterima", "Diterima", "收到金额"],
+  "m2.rPaySum":["ยอดรับรวม:", "Total received:", "Tổng nhận:", "ទទួលសរុប៖", "ရရှိငွေစုစုပေါင်း:", "ຍອດຮັບລວມ:", "Jumlah diterima:", "Total diterima:", "收到合计："],
+  "m2.rPayLogin":["กรุณาเข้าสู่ระบบเพื่อดูรายการ", "Please log in to view this list", "Vui lòng đăng nhập để xem danh sách", "សូមចូលគណនីដើម្បីមើលបញ្ជី", "စာရင်းကြည့်ရန် အကောင့်ဝင်ပါ", "ກະລຸນາເຂົ້າສູ່ລະບົບເພື່ອເບິ່ງລາຍການ", "Sila log masuk untuk melihat senarai", "Silakan masuk untuk melihat daftar", "请登录后查看记录"],
+  "m2.rPayWait":["ยังไม่มีข้อมูล กรุณารีเฟรชอีกครั้ง", "No data yet, please refresh", "Chưa có dữ liệu, vui lòng làm mới", "មិនទាន់មានទិន្នន័យ សូមផ្ទុកឡើងវិញ", "ဒေတာမရှိသေးပါ၊ ပြန်လည်ရယူပါ", "ຍັງບໍ່ມີຂໍ້ມູນ ກະລຸນາຣີເຟຣຊ", "Belum ada data, sila muat semula", "Belum ada data, silakan segarkan", "暂无数据，请刷新"],
   "m2.refList":["👥 รายชื่อสมาชิกที่แนะนำ", "👥 Referred members", "👥 Danh sách thành viên đã giới thiệu", "👥 បញ្ជីសមាជិកដែលបានណែនាំ", "👥 မိတ်ဆက်ထားသော အဖွဲ့ဝင်စာရင်း", "👥 ລາຍຊື່ສະມາຊິກທີ່ແນະນຳ", "👥 Senarai ahli dirujuk", "👥 Daftar anggota yang direferensikan", "👥 已推荐会员名单"],
   "m2.refresh":["🔄 รีเฟรช", "🔄 Refresh", "🔄 Làm mới", "🔄 ផ្ទុកឡើងវិញ", "🔄 ပြန်လည်ရယူ", "🔄 ຣີເຟຣຊ", "🔄 Muat semula", "🔄 Segarkan", "🔄 刷新"],
   "m2.condTitle":["📋 เงื่อนไขค่าแนะนำสมาชิก", "📋 Referral reward conditions", "📋 Điều kiện hoa hồng giới thiệu", "📋 លក្ខខណ្ឌប្រាក់ការណែនាំសមាជិក", "📋 အဖွဲ့ဝင်မိတ်ဆက်ခ အခြေအနေများ", "📋 ເງື່ອນໄຂຄ່າແນະນຳສະມາຊິກ", "📋 Syarat ganjaran rujukan", "📋 Syarat reward referral", "📋 推荐奖励条件"],
@@ -802,7 +861,9 @@ async function loadReferralDashboard(uid, force=false){
 // ── Utilities (คงไว้จากเดิม — ใช้ทั่วไป ไม่เกี่ยวกับ DB1/Worker) ──
 function fmt(n){return n.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fmtUSD(n){return "$"+fmt(n);}
-function _escHtml(str){return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function _escHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// ค่าที่ใส่ในสตริง JS ภายใน onclick="..." (escape แบบ JS ก่อน แล้วค่อย HTML)
+function _escJs(v){return _escHtml(String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n\u2028\u2029]+/g,' '));}
 // [I18N] ใช้ _monthLabel() แทน (เก็บ getThaiMonth ไว้เผื่อมีที่อื่นอ้างถึง)
 function getThaiMonth(m){
   return ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m]||'';
@@ -1437,8 +1498,9 @@ function tcS5Referral(myId){
   if(!window._refTabLoadedFor || window._refTabLoadedFor !== myId){
     window._refTabLoadedFor = myId;
     if(!REFERRAL_DASH){const _c=ssGetAny('tcc2_ref_'+myId);if(_c)REFERRAL_DASH=_c;}   // [PERF-REFRESH2]
+    const _refBefore = JSON.stringify(REFERRAL_DASH);
     loadReferralDashboard(myId, true).then(()=>{
-      if(_refDashWasNullOnEnter && _tcDashTab === 'referral') tcRender();
+      if((_refDashWasNullOnEnter || JSON.stringify(REFERRAL_DASH) !== _refBefore) && _tcDashTab === 'referral') tcRender();
     }).catch(e=>{
       _tcLoadFail('referral', '_refTabLoadedFor');
       tccNotif && tccNotif('error',tccT('m2.errRef'), e.message);
@@ -1521,21 +1583,13 @@ function tcS5Referral(myId){
 
   // ── ลิงค์แนะนำ ──────────────────────────────────────────────────
   const linkHtml=`
-    <div style="background:linear-gradient(135deg,rgba(240,185,11,.1),rgba(240,185,11,.03));border:1px solid rgba(240,185,11,.3);border-radius:12px;padding:14px;margin-bottom:14px;">
-      <div style="font-size:.75rem;color:var(--text-dim);font-weight:700;margin-bottom:8px;">${tccT('m2.linkTitle')}</div>
-      <div style="display:flex;gap:8px;align-items:stretch;">
-        <div style="flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(240,185,11,.25);border-radius:8px;padding:9px 12px;
-          font-size:.72rem;color:var(--gold);font-family:monospace;word-break:break-all;line-height:1.5;" id="ref-link-text">${_tccRefLinkWithLang(referralLink)}</div>
-        <button onclick="_tcCopyRefLink()"
-          style="flex-shrink:0;padding:9px 14px;background:var(--gold);color:#000;border:none;border-radius:8px;
-            font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;
-            touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-          ${tccT('m2.copyBtn')}
-        </button>
+    <div class="rl-card">
+      <div class="rl-title">${tccT('m2.linkTitle')}</div>
+      <div class="rl-act">
+        <div class="rl-url" id="ref-link-text">${_escHtml(_tccRefLinkWithLang(referralLink))}</div>
+        <button type="button" class="rl-btn" onclick="_tcCopyRefLink()">${tccT('m2.copyBtn')}</button>
       </div>
-      <div style="font-size:.68rem;color:var(--muted);margin-top:7px;">
-        ${tccT('m2.linkNote')}
-      </div>
+      <div class="rl-note">${tccT('m2.linkNote')}</div>
     </div>`;
 
   // ── รายชื่อสมาชิกที่แนะนำ (pagination 5/หน้า) ────────────────────
@@ -1544,57 +1598,42 @@ function tcS5Referral(myId){
   const refMemStart = refMemPage * REF_MEM_PER_PAGE;
   const pageReferred = referredMembers.slice(refMemStart, refMemStart + REF_MEM_PER_PAGE);
   const refMemTotalPages = Math.max(1, Math.ceil(referredMembers.length / REF_MEM_PER_PAGE));
-  const refPagBtn = (p, lbl, dis) => `<button onclick="${dis ? '' : `_tcRefMemberPage=${p};tcRender();`}"
-    style="min-width:30px;height:28px;border-radius:6px;border:1px solid;font-size:.7rem;font-weight:700;cursor:${dis ? 'default' : 'pointer'};
-    background:${dis ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'};
-    border-color:${dis ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.12)'};
-    color:${dis ? 'var(--muted)' : 'var(--text)'};padding:0 8px;">${lbl}</button>`;
+  const rcPag = (fn, page, total, label) => total > 1 ? `
+    <div class="rc-pag">
+      <button ${page===0?'disabled':''} onclick="${fn}(0)">«</button>
+      <button ${page===0?'disabled':''} onclick="${fn}(${page-1})">‹</button>
+      <span>${label}</span>
+      <button ${page>=total-1?'disabled':''} onclick="${fn}(${page+1})">›</button>
+      <button ${page>=total-1?'disabled':''} onclick="${fn}(${total-1})">»</button>
+    </div>` : '';
+  window._tcRefMemGo = p => { _tcRefMemberPage = p; tcRender(); };
 
   const refMemberCards = !referredMembers.length
     ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.82rem;">
         📭 ${tccT('m2.refNone')}<br>
         <span style="font-size:.72rem;">${tccT('m2.refNoneSub')}</span>
       </div>`
-    : pageReferred.map((m, i) => {
-        const globalIdx = refMemStart + i;
+    : '<div class="rc-list">' + pageReferred.map((m, i) => {
         const isOk   = m.status === 'approved';
         const isPend = m.status === 'pending';
-        const leftColor = isOk?'#22c55e':isPend?'rgba(240,185,11,.6)':'#f6465d';
-        const numBg     = isOk?'rgba(34,197,94,.15)':isPend?'rgba(240,185,11,.12)':'rgba(246,70,93,.1)';
-        const numColor  = isOk?'var(--green)':isPend?'var(--gold)':'#f6465d';
-        const stLabel = isOk
-          ? `<span style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">✅ Approved</span>`
-          : isPend
-          ? `<span style="background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);color:var(--gold);font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">⏳ Pending</span>`
-          : `<span style="background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.25);color:#f6465d;font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">❌ ${m.status}</span>`;
-        const bonusTxt = isOk
-          ? `<span style="font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--green);">+${fmtU(m.flatBonusPaid)}</span>`
-          : isPend
-          ? `<span style="font-size:.62rem;color:var(--gold);">⏳ ${tccT('m2.awaitAppr')}</span>`
-          : '';
-        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 13px;
-          border-bottom:1px solid rgba(255,255,255,.04);border-left:3px solid ${leftColor};background:rgba(255,255,255,.01);">
-          <div style="width:28px;height:28px;border-radius:50%;background:${numBg};display:flex;align-items:center;justify-content:center;
-            font-size:.73rem;font-weight:900;color:${numColor};flex-shrink:0;">${globalIdx+1}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_escHtml(String(m.name||'—'))}</div>
-            <div style="font-size:.63rem;color:var(--muted);font-family:monospace;margin-top:1px;">${_escHtml(String(m.uid))}</div>
+        const bar = isOk?'#22c55e':isPend?'rgba(240,185,11,.6)':'#f6465d';
+        const bonus = isOk
+          ? `<div class="rc-v" style="color:var(--green);">+${fmtU(m.flatBonusPaid)}</div>`
+          : isPend ? `<div class="rc-k" style="color:var(--gold);">⏳ ${tccT('m2.awaitAppr')}</div>` : '';
+        return `<div class="rc-row" style="--rc:${bar}">
+          <div class="rc-head">
+            <div class="rc-no">${refMemStart+i+1}</div>
+            <div class="rc-name">${_escHtml(m.name||'—')}</div>
+            <span class="rc-badge ${isOk?'rc-ok':isPend?'rc-wait':'rc-bad'}">${isOk?'✅ Approved':isPend?'⏳ Pending':'❌ '+_escHtml(m.status)}</span>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
-            ${stLabel}
-            ${bonusTxt}
+          <div class="rc-grid">
+            <div><div class="rc-k">UID</div><div class="rc-v">${_escHtml(m.uid)}</div></div>
+            <div class="rc-end" style="align-self:end;">${bonus}</div>
           </div>
         </div>`;
-      }).join('');
+      }).join('') + '</div>';
 
-  const refMemPagHtml = refMemTotalPages > 1 ? `
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05);">
-      ${refPagBtn(0,'«', refMemPage===0)}
-      ${refPagBtn(refMemPage-1,'‹', refMemPage===0)}
-      <span style="font-size:.7rem;color:var(--muted);padding:0 6px;">${tccT('m2.pageOf',{a:refMemPage+1,b:refMemTotalPages})}</span>
-      ${refPagBtn(refMemPage+1,'›', refMemPage>=refMemTotalPages-1)}
-      ${refPagBtn(refMemTotalPages-1,'»', refMemPage>=refMemTotalPages-1)}
-    </div>` : '';
+  const refMemPagHtml = rcPag('_tcRefMemGo', refMemPage, refMemTotalPages, tccT('m2.pageOf',{a:refMemPage+1,b:refMemTotalPages}));
 
   const memberListHtml = `
     <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
@@ -1608,6 +1647,75 @@ function tcS5Referral(myId){
       </div>
       ${refMemberCards}
       ${refMemPagHtml}
+    </div>`;
+
+  // ── [REF-PAY] รายการจ่ายเงินทีม — ค่าแนะนำที่เราได้รับจากสมาชิกแต่ละคน (CommissionLedger) ──
+  const REF_PAY_PER_PAGE = 10;
+  const payAll = Array.isArray(REFERRAL_DASH.payments) ? REFERRAL_DASH.payments : null;
+  const payDate = v => { const d = new Date(v); return v && !isNaN(d) ? d : null; };
+  const monthKey = d => d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` : '';
+  const payMonths = [...new Set((payAll||[]).map(p=>monthKey(payDate(p.date))).filter(Boolean))].sort().reverse();
+
+  // อัปเดตเฉพาะผลลัพธ์ ช่องค้นหาจึงไม่หลุดโฟกัส
+  const payBody = () => {
+    const sq = (_tcRefPaySearch||'').trim().toLowerCase();
+    const list = payAll.filter(p =>
+      (!sq || String(p.name||'').toLowerCase().includes(sq) || String(p.uid||'').toLowerCase().includes(sq)) &&
+      (!_tcRefPayMonth || monthKey(payDate(p.date)) === _tcRefPayMonth));
+    const totalPages = Math.max(1, Math.ceil(list.length / REF_PAY_PER_PAGE));
+    const page  = Math.max(0, Math.min(_tcRefPayPage, totalPages - 1));
+    const start = page * REF_PAY_PER_PAGE;
+    const sum = list.reduce((a,p)=>a+(parseFloat(p.amount)||0),0);
+    const cards = list.length
+      ? '<div class="rc-list">' + list.slice(start, start + REF_PAY_PER_PAGE).map((p,i) => {
+          const isFlat = p.type === 'ReferralFlat';
+          const amt = parseFloat(p.amount)||0;
+          const d = payDate(p.date);
+          return `<div class="rc-row" style="--rc:${isFlat?'#22c55e':'#c084fc'}">
+            <div class="rc-head">
+              <div class="rc-no">${start+i+1}</div>
+              <div class="rc-name">${_escHtml(p.name||p.uid||'—')}</div>
+              <span class="rc-badge ${isFlat?'rc-ok':'rc-info'}">${isFlat?'Flat':'Tier'}</span>
+            </div>
+            <div class="rc-grid" style="--cols:3">
+              <div><div class="rc-k">UID</div><div class="rc-v">${_escHtml(p.uid||'—')}</div></div>
+              <div><div class="rc-k">${tccT('m2.rPayDate')}</div><div class="rc-v">${d?`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`:'—'}</div></div>
+              <div class="rc-end"><div class="rc-k">${tccT('m2.rPayAmt')}</div><div class="rc-v" style="color:${amt<0?'#f6465d':'var(--gold)'};">${amt<0?'-':'+'}${fmtU(Math.abs(amt))}</div></div>
+            </div>
+          </div>`;
+        }).join('') + '</div>'
+      : `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.8rem;">${tccT('m2.rNoMatch')}</div>`;
+    return `
+      <div style="display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap;align-items:center;">
+        <div class="rc-badge rc-wait">${tccT('m2.rPaySum')} <b>${fmtU(sum)}</b></div>
+        <div class="rc-k">${tccT('m2.rFiltered',{n:list.length})}</div>
+      </div>
+      ${cards}
+      ${rcPag('_tcRefPayGo', page, totalPages, tccT('m2.pageOf',{a:page+1,b:totalPages}))}`;
+  };
+  window._tcRefPayGo = p => { _tcRefPayPage = p; const el = document.getElementById('ref-pay-body'); if(el) el.innerHTML = payBody(); };
+
+  const teamPayHtml = `
+    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
+      <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);">
+        <div style="display:flex;align-items:center;gap:8px;${payAll?'margin-bottom:8px;':''}">
+          <div style="font-size:.75rem;font-weight:700;color:var(--text-dim);">${tccT('m2.rPayT')}</div>
+          ${payAll?`<span style="font-size:.63rem;background:rgba(255,255,255,.06);border-radius:20px;padding:2px 8px;color:var(--muted);">${tccT('m2.nItems',{n:payAll.length})}</span>`:''}
+        </div>
+        ${payAll?`<div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input type="search" value="${_escHtml(_tcRefPaySearch)}" placeholder="${tccT('m2.rSearchPh').replace('BNB ID','UID')}"
+            oninput="_tcRefPaySearch=this.value;_tcRefPayGo(0);"
+            style="flex:1;min-width:140px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;
+            padding:8px 10px;font-size:16px;color:var(--text);font-family:'Prompt',sans-serif;outline:none;">
+          <select onchange="_tcRefPayMonth=this.value;_tcRefPayGo(0);"
+            style="background:#1a1d21;border:1px solid rgba(240,185,11,.35);border-radius:8px;color:var(--gold);
+            font-family:'Prompt',sans-serif;font-size:.8rem;padding:8px 10px;outline:none;cursor:pointer;min-width:110px;">
+            <option value="">${tccT('m2.rAllMonths')}</option>
+            ${payMonths.map(k=>{const[y,mo]=k.split('-');return`<option value="${k}" ${_tcRefPayMonth===k?'selected':''}>${_monthLabel(parseInt(mo),parseInt(y))}</option>`;}).join('')}
+          </select>
+        </div>`:''}
+      </div>
+      <div id="ref-pay-body">${payAll ? payBody() : `<div style="text-align:center;padding:18px;color:var(--muted);font-size:.8rem;">${tccT(REFERRAL_DASH.payments===null?'m2.rPayLogin':'m2.rPayWait')}</div>`}</div>
     </div>`;
 
   // ── เงื่อนไขค่าแนะนำ ─────────────────────────────────────────────
@@ -1650,7 +1758,7 @@ function tcS5Referral(myId){
       </button>
     </div>`;
 
-  return statsHtml + tierHtml + linkHtml + memberListHtml + transferHtml + condHtml;
+  return statsHtml + tierHtml + linkHtml + memberListHtml + teamPayHtml + transferHtml + condHtml;
 }
 
 

@@ -381,6 +381,54 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
   .info-card:last-child{margin-bottom:12px}
   ::-webkit-scrollbar{width:6px;height:6px}
 }
+/* ── [REF-LINK] การ์ดแชร์ลิงค์แนะนำ — มือถือเรียงแนวตั้ง ปุ่มเต็มความกว้าง ── */
+.rl-card{background:linear-gradient(135deg,rgba(240,185,11,.1),rgba(240,185,11,.03));border:1px solid rgba(240,185,11,.3);border-radius:12px;padding:14px;margin-bottom:14px}
+.rl-title{font-size:.82rem;font-weight:700;color:var(--text);margin-bottom:10px}
+.rl-act{display:flex;flex-direction:column;gap:10px}
+.rl-url{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px dashed rgba(240,185,11,.35);border-radius:10px;padding:11px 12px;font-size:.76rem;line-height:1.6;color:var(--gold);text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.rl-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;padding:10px 18px;background:var(--gold);color:#000;border:none;border-radius:10px;font-family:inherit;font-size:.88rem;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rl-btn:active{filter:brightness(.9)}
+.rl-note{font-size:.72rem;color:var(--muted);line-height:1.6;margin-top:10px;text-align:center}
+@media (min-width:600px){
+  .rl-act{flex-direction:row;align-items:stretch}
+  .rl-url{text-align:left}
+  .rl-btn{width:auto;flex-shrink:0;white-space:nowrap}
+  .rl-note{text-align:left}
+}
+/* ── [REF-CARD] รายชื่อสมาชิกที่แนะนำ / รายการจ่ายเงินทีม — มือถือ <600 เป็นการ์ด ── */
+.rc-row{padding:10px 13px;border-bottom:1px solid rgba(255,255,255,.05);border-left:3px solid var(--rc,rgba(255,255,255,.12))}
+.rc-head{display:flex;align-items:flex-start;gap:10px}
+.rc-no{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:900;background:rgba(255,255,255,.07);color:var(--text-dim)}
+.rc-name{flex:1;min-width:0;font-size:.85rem;font-weight:700;color:var(--text);line-height:1.4;padding-top:4px;overflow-wrap:anywhere}
+.rc-badge{flex-shrink:0;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:10px;border:1px solid;margin-top:3px;max-width:45%;overflow-wrap:anywhere}
+.rc-ok{color:var(--green);background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
+.rc-wait{color:var(--gold);background:rgba(240,185,11,.1);border-color:rgba(240,185,11,.25)}
+.rc-info{color:#60a5fa;background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.25)}
+.rc-bad{color:#f6465d;background:rgba(246,70,93,.1);border-color:rgba(246,70,93,.25)}
+.rc-grid{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:4px;padding-left:38px}
+.rc-k{font-size:.7rem;color:var(--muted)}
+.rc-v{font-size:.8rem;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.rc-end{margin-left:auto;text-align:right}
+.rc-pag{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05)}
+.rc-pag button{min-width:30px;height:28px;padding:0 8px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--text);font-size:.8rem;font-weight:700;cursor:pointer}
+.rc-pag button:disabled{opacity:.35;cursor:default}
+.rc-pag span{font-size:.72rem;color:var(--muted);padding:0 6px}
+@media (max-width:599.98px){
+  .rc-list{padding:10px 10px 1px}
+  .rc-row{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--rc,rgba(255,255,255,.12));border-radius:12px;padding:12px;margin-bottom:9px}
+  .rc-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:9px 0 0;margin-top:9px;border-top:1px solid rgba(255,255,255,.07)}
+  .rc-end{margin-left:0}
+  .rc-pag button{min-width:40px;height:40px}
+  .tier-tbl{min-width:0!important;display:block}
+  .tier-tbl thead{display:none}
+  .tier-tbl tbody{display:block}
+  .tier-tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px}
+  .tier-tbl tr.tier-on{border-color:rgba(34,197,94,.45)!important}
+  .tier-tbl td{display:block;padding:0!important;text-align:left!important}
+  .tier-tbl td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+  .tier-tbl td:first-child{grid-column:1/-1}
+  .tier-tbl td:first-child::before{content:none}
+}
 </style>
 </head>
 <body>
@@ -1270,7 +1318,9 @@ function fmt(n){return n.toLocaleString("en",{minimumFractionDigits:2,maximumFra
 function fmtUSD(n){return "$"+fmt(n);}
 function memVal(m,f){const M={'id':m['BNB_ID'],'name':m['Name'],'team':m['Team'],'wallet':m['Address Wallet'],'status':m['Status'],'qr':m['QR Code'],'lva':m['Level A'],'lvb':m['Level B'],'referrer':m['ReferrerId']};const v=M[f];return(v===undefined||v===null)?'':String(v);}
 function teamVal(t,f){const M={'name':t['ฐานข้อมูลทีม'],'support':t['Field 2'],'memberid':t['Field 3'],'owner':t['Field 4'],'qr':t['Field 5'],'wallet':t['Field 6'],'status':t['สถานะของทีม']};const v=M[f];return(v===undefined||v===null)?'':String(v);}
-function _escHtml(str){return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function _escHtml(str){return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+// ค่าที่ใส่ในสตริง JS ภายใน onclick="..." (escape แบบ JS ก่อน แล้วค่อย HTML)
+function _escJs(v){return _escHtml(String(v==null?'':v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n\u2028\u2029]+/g,' '));}
 
 function parsePayDate(str){
   if(!str) return null;
@@ -1865,7 +1915,7 @@ function tcS5Team(teamName){
     const t=payVal(p,'team'),la=payVal(p,'lva'),lb=payVal(p,'lvb');
     return t===teamName||la===teamName||lb===teamName;
   });
-  if(!allRows.length) return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m1.teamEmpty')} <b>${teamLabel(teamName)}</b></div>`;
+  if(!allRows.length) return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m1.teamEmpty')} <b>${_escHtml(teamLabel(teamName))}</b></div>`;
 
   // ── เดือน dropdown ────────────────────────────────────────────
   const months={};
@@ -1908,7 +1958,7 @@ function tcS5Team(teamName){
       display:flex;align-items:center;gap:12px;">
     <div style="font-size:2rem;">🏆</div>
     <div style="flex:1;">
-      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${teamLabel(teamName)}</div>
+      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${_escHtml(teamLabel(teamName))}</div>
       <div style="font-size:.72rem;color:var(--text-dim);margin-top:3px;">YT: ${fmtD(ytAmt)} · LA: ${fmtD(laAmt)} · LB: ${fmtD(lbAmt)}</div>
     </div>
     <div style="text-align:right;">
@@ -1956,7 +2006,7 @@ function tcS5Team(teamName){
   const medals=['🥇','🥈','🥉'];
   const rankRows=rankList.map((r,i)=>`<tr style="border-bottom:1px solid rgba(255,255,255,.04);">
     <td style="padding:8px 4px;text-align:center;font-size:${i<3?'1.1rem':'.8rem'};">${i<3?medals[i]:i+1}</td>
-    <td style="padding:8px 4px;font-weight:700;font-size:.82rem;${i<3?'color:var(--gold);':''}">${r.name}</td>
+    <td style="padding:8px 4px;font-weight:700;font-size:.82rem;${i<3?'color:var(--gold);':''}">${_escHtml(r.name)}</td>
     <td style="padding:8px 4px;font-family:'Orbitron',monospace;font-size:.75rem;color:var(--gold);">${fmtD(r.profit)}</td>
     <td style="padding:8px 4px;font-family:'Orbitron',monospace;font-size:.75rem;color:var(--green);">${fmtD(r.transfer)}</td>
   </tr>`).join('');
@@ -2061,7 +2111,7 @@ function tcS5Members(teamName){
         </div>
         <div style="display:none;padding:0 14px 12px;">
           ${ytRows.length?ytRows.slice().reverse().map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem;">
-            <div><span style="color:var(--gold);font-weight:600;">${payVal(p,'name')||payVal(p,'bnb_id')}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
+            <div><span style="color:var(--gold);font-weight:600;">${_escHtml(payVal(p,'name')||payVal(p,'bnb_id'))}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
             <div style="font-family:'Orbitron',monospace;color:var(--gold);">+${fmtD(payNum(p,'commission'))}</div></div>`).join('')
             :`<div style="text-align:center;padding:10px;color:var(--muted);font-size:.78rem;">${tccT('m1.noItems')}</div>`}
         </div>
@@ -2076,7 +2126,7 @@ function tcS5Members(teamName){
         </div>
         <div style="display:none;padding:0 14px 12px;">
           ${laRows.length?laRows.slice().reverse().map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem;">
-            <div><span style="color:var(--green);font-weight:600;">${payVal(p,'name')||payVal(p,'bnb_id')}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
+            <div><span style="color:var(--green);font-weight:600;">${_escHtml(payVal(p,'name')||payVal(p,'bnb_id'))}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
             <div style="font-family:'Orbitron',monospace;color:var(--green);">+${fmtD(payNum(p,'commission')*1.5)}</div></div>`).join('')
             :`<div style="text-align:center;padding:10px;color:var(--muted);font-size:.78rem;">${tccT('m1.noItems')}</div>`}
         </div>
@@ -2091,7 +2141,7 @@ function tcS5Members(teamName){
         </div>
         <div style="display:none;padding:0 14px 12px;">
           ${lbRows.length?lbRows.slice().reverse().map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem;">
-            <div><span style="color:rgba(96,165,250,.9);font-weight:600;">${payVal(p,'name')||payVal(p,'bnb_id')}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
+            <div><span style="color:rgba(96,165,250,.9);font-weight:600;">${_escHtml(payVal(p,'name')||payVal(p,'bnb_id'))}</span><span style="color:var(--muted);margin-left:6px;">${String(payVal(p,'date')).slice(0,10)}</span></div>
             <div style="font-family:'Orbitron',monospace;color:rgba(96,165,250,.9);">+${fmtD(payNum(p,'commission'))}</div></div>`).join('')
             :`<div style="text-align:center;padding:10px;color:var(--muted);font-size:.78rem;">${tccT('m1.noItems')}</div>`}
         </div>
@@ -2108,7 +2158,7 @@ function tcS5Members(teamName){
         display:flex;align-items:center;gap:12px;">
       <div style="font-size:1.8rem;">👥</div>
       <div style="flex:1;">
-        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${teamLabel(teamName)}</div>
+        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${_escHtml(teamLabel(teamName))}</div>
         <div style="font-size:.7rem;color:var(--text-dim);margin-top:2px;">${tccT('m1.allMembersSub')}</div>
       </div>
       <div style="text-align:right;">
@@ -2189,8 +2239,8 @@ function tcS5Members(teamName){
             border-radius:50%;display:flex;align-items:center;justify-content:center;
             font-size:.85rem;font-weight:900;color:${isApprove?'var(--green)':'var(--gold)'};flex-shrink:0;">${globalIdx}</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name||'—'}</div>
-          <div style="font-size:.68rem;color:var(--muted);margin-top:1px;font-family:monospace;">BNB: ${id}</div>
+          <div style="font-size:.85rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_escHtml(name||'—')}</div>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:1px;font-family:monospace;">BNB: ${_escHtml(id)}</div>
         </div>
         <span style="font-size:.65rem;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;
             background:${isApprove?'rgba(34,197,94,.12)':'rgba(240,185,11,.1)'};
@@ -2214,8 +2264,8 @@ function tcS5Members(teamName){
         </div>
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;font-size:.68rem;color:var(--muted);">
-        <span>🅰️ LvA: <b style="color:var(--green);">${lva}</b></span>
-        <span>🅱️ LvB: <b style="color:rgba(96,165,250,.9);">${lvb}</b></span>
+        <span>🅰️ LvA: <b style="color:var(--green);">${_escHtml(lva)}</b></span>
+        <span>🅱️ LvB: <b style="color:rgba(96,165,250,.9);">${_escHtml(lvb)}</b></span>
       </div>
     </div>`;
   }).join('');
@@ -2279,7 +2329,7 @@ function _tcShowWithdrawModal(memberId, wallet, amount){
       <div style="font-size:.75rem;color:var(--text-dim);margin-bottom:5px;">${tccT('m1.wTo')}</div>
       <div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:9px 12px;
         font-family:monospace;font-size:.72rem;color:var(--text);word-break:break-all;margin-bottom:14px;">
-        ${wallet}
+        ${_escHtml(wallet)}
       </div>
       <div style="font-size:.68rem;color:var(--muted);margin-bottom:14px;line-height:1.6;padding:8px 10px;background:rgba(255,255,255,.02);border-radius:7px;">
         ${tccT('m1.wNote')}
@@ -2289,7 +2339,7 @@ function _tcShowWithdrawModal(memberId, wallet, amount){
           style="flex:1;padding:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:var(--text-dim);font-size:.82rem;cursor:pointer;">
           ${tccT('m1.cancel')}
         </button>
-        <button onclick="_tcConfirmWithdraw('${memberId}','${wallet}',${amount})"
+        <button onclick="_tcConfirmWithdraw('${_escJs(memberId)}','${_escJs(wallet)}',${amount})"
           style="flex:2;padding:10px;background:linear-gradient(135deg,rgba(34,197,94,.3),rgba(34,197,94,.15));
           border:1px solid rgba(34,197,94,.5);border-radius:8px;color:var(--green);font-size:.82rem;font-weight:700;cursor:pointer;">
           ${tccT('m1.wConfirm')}
@@ -2363,7 +2413,7 @@ async function _tcLoadWdHistory(memberId){
              .map(w=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);flex-wrap:wrap;">
         <div style="flex:1;min-width:0;">
           <div style="font-size:.72rem;color:var(--text-dim);">${(w.RequestedAt||'').slice(0,10)||'—'}</div>
-          <div style="font-size:.65rem;color:var(--muted);font-family:monospace;margin-top:2px;">${(w.WalletAddress||'').slice(0,20)}${(w.WalletAddress||'').length>20?'...':''}</div>
+          <div style="font-size:.65rem;color:var(--muted);font-family:monospace;margin-top:2px;">${_escHtml((w.WalletAddress||'').slice(0,20))}${(w.WalletAddress||'').length>20?'...':''}</div>
         </div>
         <div style="font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:var(--gold);">$${parseFloat(w.Amount||0).toFixed(2)}</div>
         <div>${wBadge(w.Status)}</div>
@@ -2418,8 +2468,8 @@ async function _tcLoadWdAndRenderBalance(memberId, totalBonus, wallet){
           <div style="font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:900;color:${available>=REF_MIN?'var(--green)':'var(--gold)'};">${fU(available)} <span style="font-size:.55rem;color:var(--muted);">USDT</span></div>
           <div style="font-size:.6rem;color:var(--muted);margin-top:2px;">${tccT('m1.wMinLine',{a:REF_MIN,n:REF_MIN/REF_BONUS_PER_MEMBER})}${hasPending?' · <span style="color:var(--gold);">⚠️ '+tccT('m1.wPendShort')+'</span>':''}</div>
         </div>
-        ${wallet?`<div style="padding:6px 9px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:7px;font-size:.63rem;color:var(--muted);">📬 <span style="font-family:monospace;color:var(--text);word-break:break-all;">${wallet}</span></div>`:'<div style="font-size:.65rem;color:#f6465d;">'+tccT('m1.wNoWalletWarn')+'</div>'}
-        <button onclick="_tcOpenWithdrawModal('${memberId}','${wallet}',${available})"
+        ${wallet?`<div style="padding:6px 9px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:7px;font-size:.63rem;color:var(--muted);">📬 <span style="font-family:monospace;color:var(--text);word-break:break-all;">${_escHtml(wallet)}</span></div>`:'<div style="font-size:.65rem;color:#f6465d;">'+tccT('m1.wNoWalletWarn')+'</div>'}
+        <button onclick="_tcOpenWithdrawModal('${_escJs(memberId)}','${_escJs(wallet)}',${available})"
           ${canWd?'':'disabled'}
           style="width:100%;padding:11px 16px;
           background:${canWd?'linear-gradient(135deg,rgba(34,197,94,.25),rgba(34,197,94,.12))':'rgba(255,255,255,.04)'};
@@ -2455,7 +2505,7 @@ async function _tcLoadWdAndRenderBalance(memberId, totalBonus, wallet){
       +rows.map(w=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);flex-wrap:wrap;">
         <div style="flex:1;min-width:0;">
           <div style="font-size:.7rem;color:var(--text-dim);">${(w.RequestedAt||'').slice(0,10)||'—'}</div>
-          <div style="font-size:.62rem;color:var(--muted);font-family:monospace;">${(w.WalletAddress||'').slice(0,20)}...</div>
+          <div style="font-size:.62rem;color:var(--muted);font-family:monospace;">${_escHtml((w.WalletAddress||'').slice(0,20))}...</div>
         </div>
         <div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;color:var(--gold);">$${parseFloat(w.Amount||0).toFixed(2)}</div>
         ${wBadge(w.Status)}
@@ -2605,7 +2655,7 @@ function tcS5Referral(myId){
 
       <!-- ตารางขั้นบันได -->
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px;">
-      <table style="width:100%;min-width:320px;border-collapse:collapse;font-size:.73rem;">
+      <table class="tier-tbl" style="width:100%;min-width:320px;border-collapse:collapse;font-size:.73rem;">
         <thead>
           <tr style="border-bottom:1px solid rgba(255,255,255,.08);">
             <th style="text-align:left;padding:6px 8px;color:var(--muted);font-weight:600;">${tccT('m1.rColCount')}</th>
@@ -2623,25 +2673,25 @@ function tcS5Referral(myId){
             const tierPerMember = approvedCount * REF_BONUS_PER_MEMBER;
             const tierCommBonus = teamCommTotal * tier.pct / 100;
             const tierTotal     = tierPerMember + tierCommBonus;
-            return`<tr style="border-bottom:1px solid rgba(255,255,255,.04);${isActive?'background:rgba(34,197,94,.06);':''}">
+            return`<tr class="${isActive?'tier-on':''}" style="border-bottom:1px solid rgba(255,255,255,.04);${isActive?'background:rgba(34,197,94,.06);':''}">
               <td style="padding:8px;font-weight:600;color:${achieved?'var(--text)':'var(--muted)'};">${tier.label}</td>
-              <td style="padding:8px;text-align:center;">
+              <td data-label="${tccT('m1.rColPer')}" style="padding:8px;text-align:center;">
                 <span style="font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:${achieved?'var(--gold)':'var(--muted)'};">$${REF_BONUS_PER_MEMBER}</span>
                 <span style="font-size:.62rem;color:var(--muted);"> USDT</span>
               </td>
-              <td style="padding:8px;text-align:right;">
+              <td data-label="${tccT('m1.rColPct')}" style="padding:8px;text-align:right;">
                 ${tier.pct>0
                   ?`<span style="font-size:.82rem;font-weight:700;color:${achieved?'var(--green)':'var(--muted)'};">+${tier.pct}%</span>`
                   :`<span style="font-size:.75rem;color:var(--muted);">—</span>`}
               </td>
-              <td style="padding:8px;text-align:right;">
+              <td data-label="${tccT('m1.rColTot')}" style="padding:8px;text-align:right;">
                 ${isActive
                   ?`<span style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:900;color:var(--gold);">${fmtU(tierTotal)}</span>`
                   :achieved
                     ?`<span style="font-family:'Orbitron',monospace;font-size:.75rem;color:var(--muted);">${fmtU(tierTotal)}</span>`
                     :`<span style="font-size:.72rem;color:var(--muted);">—</span>`}
               </td>
-              <td style="padding:8px;text-align:center;">
+              <td data-label="${tccT('m1.colStatus')}" style="padding:8px;text-align:center;">
                 ${isActive
                   ?`<span style="background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:.62rem;padding:2px 8px;border-radius:12px;font-weight:700;">${tccT('m1.rCur')}</span>`
                   :achieved
@@ -2660,21 +2710,13 @@ function tcS5Referral(myId){
 
   // ── ลิงค์แนะนำ ──────────────────────────────────────────────────
   const linkHtml=`
-    <div style="background:linear-gradient(135deg,rgba(240,185,11,.1),rgba(240,185,11,.03));border:1px solid rgba(240,185,11,.3);border-radius:12px;padding:14px;margin-bottom:14px;">
-      <div style="font-size:.75rem;color:var(--text-dim);font-weight:700;margin-bottom:8px;">${tccT('m1.linkTitle')}</div>
-      <div style="display:flex;gap:8px;align-items:stretch;">
-        <div style="flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(240,185,11,.25);border-radius:8px;padding:9px 12px;
-          font-size:.72rem;color:var(--gold);font-family:monospace;word-break:break-all;line-height:1.5;">${refLink}</div>
-        <button onclick="_tcCopyRefLink()"
-          style="flex-shrink:0;padding:9px 14px;background:var(--gold);color:#000;border:none;border-radius:8px;
-            font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;
-            touch-action:manipulation;-webkit-tap-highlight-color:transparent;">
-          ${tccT('m1.copyBtn')}
-        </button>
+    <div class="rl-card">
+      <div class="rl-title">${tccT('m1.linkTitle')}</div>
+      <div class="rl-act">
+        <div class="rl-url">${_escHtml(refLink)}</div>
+        <button type="button" class="rl-btn" onclick="_tcCopyRefLink()">${tccT('m1.copyBtn')}</button>
       </div>
-      <div style="font-size:.68rem;color:var(--muted);margin-top:7px;">
-        ${tccT('m1.rShareNote')}
-      </div>
+      <div class="rl-note">${tccT('m1.rShareNote')}</div>
     </div>`;
 
   // ── [1] รายชื่อสมาชิกที่แนะนำ (pagination 5/หน้า + card mobile) ──
@@ -2683,63 +2725,48 @@ function tcS5Referral(myId){
   const refMemStart = refMemPage * REF_MEM_PER_PAGE;
   const pageReferred = referred.slice(refMemStart, refMemStart + REF_MEM_PER_PAGE);
   const refMemTotalPages = Math.max(1, Math.ceil(referred.length / REF_MEM_PER_PAGE));
-  const refPagBtn = (p, lbl, dis) => `<button onclick="${dis ? '' : `_tcRefMemberPage=${p};tcRender();`}"
-    style="min-width:30px;height:28px;border-radius:6px;border:1px solid;font-size:.7rem;font-weight:700;cursor:${dis ? 'default' : 'pointer'};
-    background:${dis ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'};
-    border-color:${dis ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.12)'};
-    color:${dis ? 'var(--muted)' : 'var(--text)'};padding:0 8px;">${lbl}</button>`;
+  const rcPag = (fn, page, total, label) => total > 1 ? `
+    <div class="rc-pag">
+      <button ${page===0?'disabled':''} onclick="${fn}(0)">«</button>
+      <button ${page===0?'disabled':''} onclick="${fn}(${page-1})">‹</button>
+      <span>${label}</span>
+      <button ${page>=total-1?'disabled':''} onclick="${fn}(${page+1})">›</button>
+      <button ${page>=total-1?'disabled':''} onclick="${fn}(${total-1})">»</button>
+    </div>` : '';
+  window._tcRefMemGo = p => { _tcRefMemberPage = p; tcRender(); };
 
   const refMemberCards = !referred.length
     ? `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.82rem;">
         📭 ${tccT('m1.refNone')}<br>
         <span style="font-size:.72rem;">${tccT('m1.refNoneSub')}</span>
       </div>`
-    : pageReferred.map((m, i) => {
-        const globalIdx = refMemStart + i;
+    : '<div class="rc-list">' + pageReferred.map((m, i) => {
         const st    = String(memVal(m,'status')||'').toLowerCase().replace(/\s/g,'');
-        const rawSt = String(memVal(m,'status')||'');
         const isOk      = isRefApproved(st);
         const isTrading = st==='trading';
         const isPend    = st==='pending' || st==='';
-        const leftColor = isOk?'#22c55e':isTrading?'rgba(96,165,250,.8)':isPend?'rgba(240,185,11,.6)':'#f6465d';
-        const numBg     = isOk?'rgba(34,197,94,.15)':isTrading?'rgba(96,165,250,.12)':isPend?'rgba(240,185,11,.12)':'rgba(246,70,93,.1)';
-        const numColor  = isOk?'var(--green)':isTrading?'rgba(96,165,250,.9)':isPend?'var(--gold)':'#f6465d';
-        const stLabel = isOk
-          ? `<span style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--green);font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">✅ T&P</span>`
-          : isTrading
-          ? `<span style="background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25);color:rgba(96,165,250,.9);font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">⚡ Trading</span>`
-          : isPend
-          ? `<span style="background:rgba(240,185,11,.1);border:1px solid rgba(240,185,11,.25);color:var(--gold);font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">⏳ Pending</span>`
-          : `<span style="background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.25);color:#f6465d;font-size:.6rem;padding:2px 7px;border-radius:8px;font-weight:700;">❌ ${rawSt}</span>`;
-        const bonusTxt = isOk
-          ? `<span style="font-family:'Orbitron',monospace;font-size:.7rem;font-weight:700;color:var(--green);">+$${REF_BONUS_PER_MEMBER}</span>`
+        const bar = isOk?'#22c55e':isTrading?'rgba(96,165,250,.8)':isPend?'rgba(240,185,11,.6)':'#f6465d';
+        const cls = isOk?'rc-ok':isTrading?'rc-info':isPend?'rc-wait':'rc-bad';
+        const stText = isOk?'✅ T&P':isTrading?'⚡ Trading':isPend?'⏳ Pending':'❌ '+_escHtml(memVal(m,'status'));
+        const bonus = isOk
+          ? `<div class="rc-v" style="color:var(--green);">+$${REF_BONUS_PER_MEMBER}</div>`
           : (isTrading||isPend)
-          ? `<span style="font-size:.62rem;color:var(--gold);">${tccT('m1.rWaitAmt',{b:REF_BONUS_PER_MEMBER})}</span>`
+          ? `<div class="rc-k" style="color:var(--gold);">${tccT('m1.rWaitAmt',{b:REF_BONUS_PER_MEMBER})}</div>`
           : '';
-        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 13px;
-          border-bottom:1px solid rgba(255,255,255,.04);border-left:3px solid ${leftColor};background:rgba(255,255,255,.01);
-          transition:background .15s;" onmouseenter="this.style.background='rgba(255,255,255,.03)'" onmouseleave="this.style.background='rgba(255,255,255,.01)'">
-          <div style="width:28px;height:28px;border-radius:50%;background:${numBg};display:flex;align-items:center;justify-content:center;
-            font-size:.73rem;font-weight:900;color:${numColor};flex-shrink:0;">${globalIdx+1}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:.82rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${memVal(m,'name')||'—'}</div>
-            <div style="font-size:.63rem;color:var(--muted);font-family:monospace;margin-top:1px;">${memVal(m,'id')}</div>
+        return `<div class="rc-row" style="--rc:${bar}">
+          <div class="rc-head">
+            <div class="rc-no">${refMemStart+i+1}</div>
+            <div class="rc-name">${_escHtml(memVal(m,'name')||'—')}</div>
+            <span class="rc-badge ${cls}">${stText}</span>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;">
-            ${stLabel}
-            ${bonusTxt}
+          <div class="rc-grid">
+            <div><div class="rc-k">BNB ID</div><div class="rc-v">${_escHtml(memVal(m,'id'))}</div></div>
+            <div class="rc-end" style="align-self:end;">${bonus}</div>
           </div>
         </div>`;
-      }).join('');
+      }).join('') + '</div>';
 
-  const refMemPagHtml = refMemTotalPages > 1 ? `
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05);">
-      ${refPagBtn(0,'«', refMemPage===0)}
-      ${refPagBtn(refMemPage-1,'‹', refMemPage===0)}
-      <span style="font-size:.7rem;color:var(--muted);padding:0 6px;">${tccT('m1.pageOf',{a:refMemPage+1,b:refMemTotalPages})}</span>
-      ${refPagBtn(refMemPage+1,'›', refMemPage>=refMemTotalPages-1)}
-      ${refPagBtn(refMemTotalPages-1,'»', refMemPage>=refMemTotalPages-1)}
-    </div>` : '';
+  const refMemPagHtml = rcPag('_tcRefMemGo', refMemPage, refMemTotalPages, tccT('m1.pageOf',{a:refMemPage+1,b:refMemTotalPages}));
 
   const memberListHtml = `
     <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
@@ -2768,71 +2795,56 @@ function tcS5Referral(myId){
   });
   const payMonths = Object.keys(payMonthSet).sort().reverse();
 
-  // กรองตามชื่อ + เดือน
-  const sq = (_tcRefPaySearch||'').trim().toLowerCase();
-  const filteredTeamPay = teamPayAll.filter(p => {
-    const nameMatch = !sq || (payVal(p,'name')||payVal(p,'bnb_id')||'').toLowerCase().includes(sq) || String(payVal(p,'bnb_id')||'').includes(sq);
-    const monthMatch = !_tcRefPayMonth || (() => {
-      const d = parsePayDate(payVal(p,'date'));
-      if(!d) return false;
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` === _tcRefPayMonth;
-    })();
-    return nameMatch && monthMatch;
-  }).slice().reverse(); // ล่าสุดก่อน
-
-  const payTotalPages = Math.max(1, Math.ceil(filteredTeamPay.length / REF_PAY_PER_PAGE));
-  const payPage = Math.max(0, Math.min(_tcRefPayPage, payTotalPages - 1));
-  const payStart = payPage * REF_PAY_PER_PAGE;
-  const pagePays = filteredTeamPay.slice(payStart, payStart + REF_PAY_PER_PAGE);
-
-  const payPagBtn = (p, lbl, dis) => `<button onclick="${dis ? '' : `_tcRefPayPage=${p};tcRender();`}"
-    style="min-width:30px;height:28px;border-radius:6px;border:1px solid;font-size:.7rem;font-weight:700;cursor:${dis ? 'default' : 'pointer'};
-    background:${dis ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.06)'};
-    border-color:${dis ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.12)'};
-    color:${dis ? 'var(--muted)' : 'var(--text)'};padding:0 8px;">${lbl}</button>`;
-
-  // สรุปยอดรวมของรายการที่กรองแล้ว
-  const filtCommTotal = filteredTeamPay.filter(p=>payVal(p,'position')==='Approve').reduce((s,p)=>s+payNum(p,'commission'),0);
-  const filtProfTotal = filteredTeamPay.filter(p=>payVal(p,'position')==='Approve').reduce((s,p)=>s+payNum(p,'profit'),0);
   const fmtTP = v => '$'+parseFloat(v||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const noColon = t => String(t).replace(/\s*[:：៖]\s*$/,'');
 
-  const payRows = pagePays.length
-    ? pagePays.map((p, i) => {
-        const pos = payVal(p,'position');
-        const isAppr = pos === 'Approve';
-        const comm = payNum(p,'commission');
-        const prof = payNum(p,'profit');
-        const dateStr = String(payVal(p,'date')||'').slice(0,10);
-        const pname = payVal(p,'name') || payVal(p,'bnb_id') || '—';
-        return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 13px;
-          border-bottom:1px solid rgba(255,255,255,.04);border-left:3px solid ${isAppr?'var(--green)':'rgba(240,185,11,.4)'};
-          transition:background .15s;" onmouseenter="this.style.background='rgba(255,255,255,.03)'" onmouseleave="this.style.background=''">
-          <div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;
-            font-size:.65rem;font-weight:900;color:var(--muted);flex-shrink:0;margin-top:2px;">${payStart+i+1}</div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:.78rem;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pname}</div>
-            <div style="font-size:.63rem;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;">
-              <span>📅 ${dateStr||'—'}</span>
-              <span>💹 ${tccT('m1.rProfLbl')} <b style="color:var(--text);">${fmtTP(prof)}</b></span>
+  // ส่วนผลลัพธ์ (ยอดรวม + การ์ด + หน้า) — อัปเดตเฉพาะส่วนนี้ ช่องค้นหาจึงไม่หลุดโฟกัส
+  const payBody = () => {
+    const sq = (_tcRefPaySearch||'').trim().toLowerCase();
+    const list = teamPayAll.filter(p => {
+      const nameMatch = !sq || String(payVal(p,'name')||'').toLowerCase().includes(sq) || String(payVal(p,'bnb_id')||'').toLowerCase().includes(sq);
+      if(!nameMatch) return false;
+      if(!_tcRefPayMonth) return true;
+      const d = parsePayDate(payVal(p,'date'));
+      return !!d && `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}` === _tcRefPayMonth;
+    }).slice().reverse(); // ล่าสุดก่อน
+
+    const totalPages = Math.max(1, Math.ceil(list.length / REF_PAY_PER_PAGE));
+    const page  = Math.max(0, Math.min(_tcRefPayPage, totalPages - 1));
+    const start = page * REF_PAY_PER_PAGE;
+    const appr  = list.filter(p=>payVal(p,'position')==='Approve');
+    const commTotal = appr.reduce((s,p)=>s+payNum(p,'commission'),0);
+    const profTotal = appr.reduce((s,p)=>s+payNum(p,'profit'),0);
+
+    const cards = list.length
+      ? '<div class="rc-list">' + list.slice(start, start + REF_PAY_PER_PAGE).map((p, i) => {
+          const isAppr = payVal(p,'position') === 'Approve';
+          return `<div class="rc-row" style="--rc:${isAppr?'var(--green)':'rgba(240,185,11,.5)'}">
+            <div class="rc-head">
+              <div class="rc-no">${start+i+1}</div>
+              <div class="rc-name">${_escHtml(payVal(p,'name') || payVal(p,'bnb_id') || '—')}</div>
+              <span class="rc-badge ${isAppr?'rc-ok':'rc-wait'}">${isAppr?'✅ Approve':'⏳ Pending'}</span>
             </div>
-          </div>
-          <div style="flex-shrink:0;text-align:right;">
-            <div style="font-family:'Orbitron',monospace;font-size:.8rem;font-weight:900;color:${isAppr?'var(--gold)':'var(--muted)'};">${fmtTP(comm)}</div>
-            <div style="font-size:.58rem;color:var(--muted);margin-top:2px;">${tccT('m1.rComm')}</div>
-            ${isAppr ? '' : `<div style="font-size:.58rem;color:var(--gold);margin-top:2px;">⏳ Pending</div>`}
-          </div>
-        </div>`;
-      }).join('')
-    : `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.8rem;">${tccT('m1.rNoMatch')}</div>`;
+            <div class="rc-grid" style="--cols:3">
+              <div><div class="rc-k">📅</div><div class="rc-v">${_escHtml(String(payVal(p,'date')||'').slice(0,10)||'—')}</div></div>
+              <div><div class="rc-k">${noColon(tccT('m1.rProfLbl'))}</div><div class="rc-v">${fmtTP(payNum(p,'profit'))}</div></div>
+              <div class="rc-end"><div class="rc-k">${tccT('m1.rComm')}</div><div class="rc-v" style="color:${isAppr?'var(--gold)':'var(--muted)'};">${fmtTP(payNum(p,'commission'))}</div></div>
+            </div>
+          </div>`;
+        }).join('') + '</div>'
+      : `<div style="text-align:center;padding:20px;color:var(--muted);font-size:.8rem;">${tccT('m1.rNoMatch')}</div>`;
 
-  const payPagHtml = payTotalPages > 1 ? `
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05);">
-      ${payPagBtn(0,'«', payPage===0)}
-      ${payPagBtn(payPage-1,'‹', payPage===0)}
-      <span style="font-size:.7rem;color:var(--muted);padding:0 6px;">${tccT('m1.pageOf',{a:payPage+1,b:payTotalPages})}</span>
-      ${payPagBtn(payPage+1,'›', payPage>=payTotalPages-1)}
-      ${payPagBtn(payTotalPages-1,'»', payPage>=payTotalPages-1)}
-    </div>` : '';
+    return `
+      <div style="display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap;align-items:center;">
+        <div class="rc-badge rc-ok">${tccT('m1.rCommTot')} <b>${fmtTP(commTotal)}</b></div>
+        <div class="rc-badge rc-wait">${tccT('m1.rProfTot')} <b>${fmtTP(profTotal)}</b></div>
+        <div class="rc-k">${tccT('m1.rFiltered',{n:list.length})}</div>
+      </div>
+      ${cards}
+      ${rcPag('_tcRefPayGo', page, totalPages, tccT('m1.pageOf',{a:page+1,b:totalPages}))}`;
+  };
+  window._tcRefPayUpdate = () => { const el = document.getElementById('ref-pay-body'); if(el) el.innerHTML = payBody(); };
+  window._tcRefPayGo = p => { _tcRefPayPage = p; _tcRefPayUpdate(); };
 
   const teamPayHtml = `
     <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
@@ -2843,34 +2855,19 @@ function tcS5Referral(myId){
         </div>
         <!-- ค้นหา + เดือน -->
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <div style="flex:1;min-width:140px;position:relative;">
-            <input type="text" value="${sq}" placeholder="${tccT('m1.rSearchPh')}"
-              oninput="_tcRefPaySearch=this.value;_tcRefPayPage=0;tcRender();"
-              style="width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;
-              padding:6px 10px;font-size:.78rem;color:var(--text);font-family:'Prompt',sans-serif;outline:none;">
-            ${sq ? `<button onclick="_tcRefPaySearch='';_tcRefPayPage=0;tcRender();"
-              style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;">✕</button>` : ''}
-          </div>
-          <select onchange="_tcRefPayMonth=this.value;_tcRefPayPage=0;tcRender();"
+          <input type="search" value="${_escHtml(_tcRefPaySearch)}" placeholder="${tccT('m1.rSearchPh')}"
+            oninput="_tcRefPaySearch=this.value;_tcRefPayGo(0);"
+            style="flex:1;min-width:140px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;
+            padding:8px 10px;font-size:16px;color:var(--text);font-family:'Prompt',sans-serif;outline:none;">
+          <select onchange="_tcRefPayMonth=this.value;_tcRefPayGo(0);"
             style="background:#1a1d21;border:1px solid rgba(240,185,11,.35);border-radius:8px;color:var(--gold);
-            font-family:'Prompt',sans-serif;font-size:.78rem;padding:5px 10px;outline:none;cursor:pointer;min-width:110px;">
+            font-family:'Prompt',sans-serif;font-size:.8rem;padding:8px 10px;outline:none;cursor:pointer;min-width:110px;">
             <option value="" ${!_tcRefPayMonth?'selected':''}>${tccT('m1.rAllMonths')}</option>
             ${payMonths.map(k=>{const[y,mo]=k.split('-');return`<option value="${k}" ${_tcRefPayMonth===k?'selected':''}>${_monthLabel(parseInt(mo),parseInt(y))}</option>`;}).join('')}
           </select>
         </div>
-        <!-- mini summary -->
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-          <div style="font-size:.67rem;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:7px;padding:4px 10px;color:var(--green);">
-            ${tccT('m1.rCommTot')} <b style="font-family:'Orbitron',monospace;">${fmtTP(filtCommTotal)}</b>
-          </div>
-          <div style="font-size:.67rem;background:rgba(240,185,11,.06);border:1px solid rgba(240,185,11,.18);border-radius:7px;padding:4px 10px;color:var(--gold);">
-            ${tccT('m1.rProfTot')} <b style="font-family:'Orbitron',monospace;">${fmtTP(filtProfTotal)}</b>
-          </div>
-          <div style="font-size:.67rem;color:var(--muted);padding:4px 6px;">${tccT('m1.rFiltered',{n:filteredTeamPay.length})}</div>
-        </div>
       </div>
-      ${payRows}
-      ${payPagHtml}
+      <div id="ref-pay-body">${payBody()}</div>
     </div>`;
 
   // ── เงื่อนไขการถอนโบนัส ─────────────────────────────────────────
@@ -2907,7 +2904,7 @@ function tcS5Referral(myId){
   // โหลดประวัติการถอน (async — render placeholder ก่อน แล้วอัปเดต)
   let wdHistoryHtml = '<div id="ref-wd-hist-inner" style="padding:12px;text-align:center;color:var(--muted);font-size:.78rem;">'+tccT('m1.wHistLoading')+'</div>';
   // trigger async load หลัง render
-  setTimeout(()=>_tcLoadWdHistory('${myId}'), 0);
+  setTimeout(()=>_tcLoadWdHistory(myId), 0);
 
   const withdrawHtml = `
     <div id="ref-wd-balance-wrap" style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px;margin-bottom:10px;">
@@ -2916,7 +2913,7 @@ function tcS5Referral(myId){
     <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;margin-bottom:14px;">
       <div style="padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:.75rem;font-weight:700;color:var(--text-dim);">${tccT('m1.wHistT')}</span>
-        <button onclick="_tcLoadWdAndRenderBalance('${myId}',${totalBonus2},'${myWallet}')" style="background:none;border:none;color:var(--gold);font-size:.7rem;cursor:pointer;padding:2px 6px;">${tccT('m1.refresh')}</button>
+        <button onclick="_tcLoadWdAndRenderBalance('${_escJs(myId)}',${totalBonus2},'${_escJs(myWallet)}')" style="background:none;border:none;color:var(--gold);font-size:.7rem;cursor:pointer;padding:2px 6px;">${tccT('m1.refresh')}</button>
       </div>
       <div id="ref-wd-hist-inner" style="padding:12px;text-align:center;color:var(--muted);font-size:.78rem;">${tccT('m1.wLoading2')}</div>
     </div>`;
@@ -2939,25 +2936,25 @@ function tcReadonlyCard(app,title){
     <div class="tc-card-ttl">${title}</div>
     <div style="background:${sc.bg};border:1px solid ${sc.bd};border-radius:8px;padding:10px 13px;margin-bottom:12px;font-size:.8rem;">
       <div style="font-weight:600;">${sc.msg}</div>
-      ${app.AdminNote?`<div style="color:var(--text-dim);font-size:.74rem;margin-top:4px;">📝 หมายเหตุแอดมิน: ${app.AdminNote}</div>`:''}
+      ${app.AdminNote?`<div style="color:var(--text-dim);font-size:.74rem;margin-top:4px;">📝 หมายเหตุแอดมิน: ${_escHtml(app.AdminNote)}</div>`:''}
       <div style="color:var(--text-dim);font-size:.72rem;margin-top:4px;">🔒 หากต้องการแก้ไขกรุณาติดต่อแอดมิน</div>
     </div>
     <div style="display:grid;grid-template-columns:130px 1fr;gap:5px 12px;font-size:.8rem;margin-bottom:12px;">
-      <span style="color:var(--text-dim);">ตำแหน่ง</span><span style="font-weight:600;color:var(--gold);">${app.DesiredPosition||'—'}</span>
-      <span style="color:var(--text-dim);">เลขอ้างอิง</span><span style="font-family:monospace;font-size:.74rem;">${app.Title||'—'}</span>
+      <span style="color:var(--text-dim);">ตำแหน่ง</span><span style="font-weight:600;color:var(--gold);">${_escHtml(app.DesiredPosition||'—')}</span>
+      <span style="color:var(--text-dim);">เลขอ้างอิง</span><span style="font-family:monospace;font-size:.74rem;">${_escHtml(app.Title||'—')}</span>
       <span style="color:var(--text-dim);">ยื่นเมื่อ</span><span>${(app.SubmittedAt||'—').slice(0,10)}</span>
       ${isT?(()=>{
         const lines=(app.ExtraNote||'').split('\n');
         const protect=lines[0]||'—';
         const note=lines.slice(1).join('\n').trim();
-        return `<span style="color:var(--text-dim);">วงเงินคุ้มครอง</span><span style="color:var(--gold);font-weight:600;">${protect}</span>`
-          +(note?`<span style="color:var(--text-dim);">บันทึก</span><span>${note}</span>`:'');
-      })():`<span style="color:var(--text-dim);">ระยะเวลา</span><span>${app.TargetMonths||'—'} เดือน</span>
-      <span style="color:var(--text-dim);">สมาชิกเป้าหมาย</span><span>${app.TargetMembers||'—'} คน</span>
+        return `<span style="color:var(--text-dim);">วงเงินคุ้มครอง</span><span style="color:var(--gold);font-weight:600;">${_escHtml(protect)}</span>`
+          +(note?`<span style="color:var(--text-dim);">บันทึก</span><span>${_escHtml(note)}</span>`:'');
+      })():`<span style="color:var(--text-dim);">ระยะเวลา</span><span>${_escHtml(app.TargetMonths||'—')} เดือน</span>
+      <span style="color:var(--text-dim);">สมาชิกเป้าหมาย</span><span>${_escHtml(app.TargetMembers||'—')} คน</span>
       <span style="color:var(--text-dim);">วงเงินเทรด</span><span>${fv(app.TargetVolume)} USDT</span>
       ${(app.MonthlyFee!=null&&app.MonthlyFee!=='')?`<span style="color:var(--text-dim);">ค่าบริหารรายเดือน</span><span style="color:var(--gold);font-weight:600;">${fv(app.MonthlyFee)} บาท/เดือน</span>`:''}
       ${(app.BonusAmount!=null&&app.BonusAmount!==''&&Number(app.BonusAmount)!==0)?`<span style="color:var(--text-dim);">ค่าบริหารทีม</span><span>${fv(app.BonusAmount)} บาท</span>`:''}`
-      +(app.ExtraNote?`<span style="color:var(--text-dim);">บันทึก</span><span>${app.ExtraNote}</span>`:'')}
+      +(app.ExtraNote?`<span style="color:var(--text-dim);">บันทึก</span><span>${_escHtml(app.ExtraNote)}</span>`:'')}
       
     </div>
     <button class="tc-btn tc-btn-gold" onclick="tcDownloadPDF(${isT},${isT?'TC.traderApp':'TC.jobApp'})" style="margin-bottom:0;">

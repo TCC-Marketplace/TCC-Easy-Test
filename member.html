@@ -620,7 +620,7 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
     </div>
   </div>
   <div class="terms-body">
-    <div class="info-wrap">
+    <div class="info-wrap" id="tc-terms">
       <div class="info-card"><h3 data-i18n="m1.t.core.h">🛡️ ข้อตกลงหลัก</h3><p data-i18n-html="m1.t.core.p">เทรดในพอร์ตของตัวเองบน <b style="color:var(--gold)">Binance</b> อันดับ 1 ของโลก — ไม่มีการเชื่อมต่อภายนอก</p></div>
       <div class="info-card"><h3 data-i18n="m1.t.qual.h">✅ คุณสมบัติที่ต้องมี</h3>
         <div class="lvl"><div class="lvl-no">1</div><div class="lvl-txt" data-i18n="m1.t.qual.1">บัญชีไบแนนซ์ KYC + Pass Key</div></div>
@@ -972,6 +972,7 @@ function tccApplyLang(rerender){
   document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = tccT(el.getAttribute('data-i18n-html')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.placeholder = tccT(el.getAttribute('data-i18n-ph')); });
   document.querySelectorAll('[data-i18n-title]').forEach(function(el){ el.title = tccT(el.getAttribute('data-i18n-title')); });
+  try{ if(typeof tccTermsRender==='function') tccTermsRender(); }catch(e){}   // [TC-INFO]
   if(rerender){ try{ if(typeof tcRender==='function' && TC && TC.member) tcRender(); }catch(e){} }
 }
 function tccSetLang(l, persist){
@@ -999,6 +1000,103 @@ window.addEventListener('message', function(ev){
   }catch(e){}
 });
 tccApplyLang(false);   // static HTML (view terms / topbar) — render JS จะเรียก tccT เองตอน initDashboard
+</script>
+<script>
+// ════════════════════════════════
+//  [TC-INFO] เนื้อหา T&C จากเว็บ Info (ตาราง PageContent แถว termcondition)
+//  • ข้อความในไฟล์เป็นค่าสำรอง ใช้เมื่อโหลดไม่สำเร็จหรือยังไม่มีแถว
+//  • ภาษาที่ยังไม่มีคำแปล → อังกฤษ → ไทย
+// ════════════════════════════════
+var TC_TERMS_URL = 'https://information.smpbonus9.workers.dev/api/noco/pagecontent?where=' + encodeURIComponent('(PageKey,eq,termcondition)');
+var TC_TERMS_TTL = 60000;
+var _tcTerms = { box: document.getElementById('tc-terms'), orig: '', row: null, at: 0, busy: false, shown: false };
+(function(){
+  // เก็บต้นฉบับในไฟล์ไว้คืนค่า (data-i18n จะแปลซ้ำให้เอง)
+  if(_tcTerms.box) _tcTerms.orig = _tcTerms.box.innerHTML;
+})();
+
+// กรอง HTML จากฐานข้อมูล: เก็บเฉพาะแท็กแสดงข้อความ ตัดสคริปต์ ฟอร์ม และ event ทั้งหมด
+function _tcTermsClean(html){
+  var doc = new DOMParser().parseFromString(String(html||''), 'text/html');
+  var holder = doc.getElementById('tc-info-wrap-holder');
+  var root = holder || doc.body;
+  var OK = /^(DIV|P|H1|H2|H3|H4|H5|B|STRONG|I|EM|U|S|BR|HR|UL|OL|LI|SPAN|SMALL|SUB|SUP|TABLE|THEAD|TBODY|TR|TH|TD|A|IMG|FONT)$/;
+  var DROP = /^(SCRIPT|STYLE|IFRAME|FRAME|OBJECT|EMBED|FORM|INPUT|SELECT|TEXTAREA|BUTTON|LINK|META|BASE|SVG|MATH|TEMPLATE|NOSCRIPT)$/;
+  function walk(src, dst){
+    Array.prototype.forEach.call(src.childNodes, function(n){
+      if(n.nodeType===3){ dst.appendChild(document.createTextNode(n.nodeValue)); return; }
+      if(n.nodeType!==1) return;
+      var tag = String(n.nodeName).toUpperCase();
+      if(DROP.test(tag) || n.id==='tc-app-root') return;
+      if(!OK.test(tag)){ walk(n, dst); return; }
+      var el = document.createElement(tag);
+      ['class','colspan','rowspan','color','alt'].forEach(function(a){ if(n.hasAttribute(a)) el.setAttribute(a, n.getAttribute(a)); });
+      var st = n.getAttribute('style');
+      if(st && !/url\s*\(|expression|@import|\\|position\s*:\s*(fixed|absolute)/i.test(st)) el.setAttribute('style', st);
+      var href = n.getAttribute('href'), img = n.getAttribute('src');
+      if(tag==='A' && /^https:\/\//i.test(href||'')){ el.setAttribute('href', href); el.setAttribute('target','_blank'); el.setAttribute('rel','noopener noreferrer'); }
+      if(tag==='IMG'){ if(!/^https:\/\//i.test(img||'')) return; el.setAttribute('src', img); el.setAttribute('style','max-width:100%'); }
+      walk(n, el);
+      dst.appendChild(el);
+    });
+  }
+  var out = document.createElement('div');
+  walk(root, out);
+  return out.textContent.trim() ? out.innerHTML : '';
+}
+
+// เนื้อหาไทยในฐานข้อมูลยังตรงกับต้นฉบับในไฟล์หรือไม่ (ถ้าตรง ใช้คำแปลในไฟล์ได้)
+function _tcTermsSameAsFile(html){
+  var a = document.createElement('div'); a.innerHTML = _tcTerms.orig;
+  Array.prototype.forEach.call(a.querySelectorAll('[data-i18n],[data-i18n-html]'), function(el){
+    var h = el.getAttribute('data-i18n-html'), k = h || el.getAttribute('data-i18n'), v = TCC_I18N[k];
+    if(v){ if(h) el.innerHTML = v[0]; else el.textContent = v[0]; }
+  });
+  var b = document.createElement('div'); b.innerHTML = html;
+  var norm = function(x){ return x.textContent.replace(/\s+/g,''); };
+  return norm(a) === norm(b);
+}
+
+// คืน HTML ที่ควรแสดง หรือ '' = ใช้ข้อความในไฟล์
+function _tcTermsPick(){
+  var r = _tcTerms.row;
+  if(!r) return '';
+  var th = _tcTermsClean(r.HtmlContent);
+  if(_tccLang === 'th') return th;
+  var tr = _tcTermsClean(r['HtmlContent_' + _tccLang]);
+  if(tr) return tr;
+  if(th && _tcTermsSameAsFile(th)) return '';
+  return _tcTermsClean(r.HtmlContent_en) || th;
+}
+
+function tccTermsRender(){
+  var t = _tcTerms;
+  if(!t || !t.box) return;
+  var html = _tcTermsPick();
+  if(html){ t.box.innerHTML = html; t.shown = true; return; }
+  if(!t.shown) return;
+  t.box.innerHTML = t.orig; t.shown = false;
+  Array.prototype.forEach.call(t.box.querySelectorAll('[data-i18n]'), function(el){ el.textContent = tccT(el.getAttribute('data-i18n')); });
+  Array.prototype.forEach.call(t.box.querySelectorAll('[data-i18n-html]'), function(el){ el.innerHTML = tccT(el.getAttribute('data-i18n-html')); });
+}
+
+function tccTermsLoad(){
+  var t = _tcTerms;
+  if(t.busy || (t.at && Date.now() - t.at < TC_TERMS_TTL)) return;
+  t.busy = true;
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, 10000);
+  fetch(TC_TERMS_URL, { signal: ctrl.signal })
+    .then(function(res){ if(!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function(data){
+      var list = Array.isArray(data) ? data : (data && data.list) || [];
+      t.row = list.filter(function(x){ return x && x.PageKey === 'termcondition'; })[0] || null;
+      t.at = Date.now();
+      tccTermsRender();
+    })
+    .catch(function(e){ console.warn('[TC-INFO]', e); })
+    .then(function(){ clearTimeout(timer); t.busy = false; });
+}
 </script>
 <script>
 // ════════════════════════════════
@@ -3499,6 +3597,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const el = document.getElementById('view-' + name);
   if (el) el.classList.add('active');
+  if (name === 'terms' && typeof tccTermsLoad === 'function') tccTermsLoad();   // [TC-INFO]
 }
 
 function goBack() {

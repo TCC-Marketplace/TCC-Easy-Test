@@ -443,13 +443,13 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
       <div class="step-card">
         <div class="step-title"><div class="step-num">2</div><span data-i18n="m1.reg.s2">ทีม & ที่อยู่</span></div>
         <div class="field">
+          <label><span data-i18n="m1.reg.wallet">ที่อยู่กระเป๋า BEP-20</span> <span class="req">*</span></label>
+          <input class="inp" id="r-wallet" placeholder="0x..." autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
           <label><span data-i18n="m1.reg.team">ทีมสังกัด</span> <span class="req">*</span></label>
           <select class="sel" id="r-team">
             <option value="" data-i18n="m1.reg.team.ph">-- เลือกทีม --</option>
-            <option>Angle Team</option><option>Star Cafe</option><option>Mirin Coffee</option>
-            <option>Boon Coffee</option><option>อษย์ Cafe</option><option>DJ Team</option>
-            <option>VUDDY_GM</option><option>Guitarbopp</option><option>Tangmo</option>
-            <option>ประไทย</option><option>DM.DSPI</option>
           </select>
         </div>
         <div class="row2">
@@ -457,7 +457,7 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
             <label data-i18n="m1.reg.country">ประเทศ</label>
             <select class="sel" id="r-country">
               <option value="TH" data-i18n="m1.reg.country.th">🇹🇭 ประเทศไทย</option>
-              <option value="OTHER" data-i18n="m1.reg.country.other">ต่างประเทศ</option>
+              <option value="LA">🇱🇦 ລາວ</option><option value="MM">🇲🇲 မြန်မာ</option><option value="KH">🇰🇭 កម្ពុជា</option><option value="VN">🇻🇳 Việt Nam</option><option value="MY">🇲🇾 Malaysia</option><option value="ID">🇮🇩 Indonesia</option><option value="CN">🇨🇳 中国</option><option value="GLOBAL">🌐 Global</option>
             </select>
           </div>
           <div class="field">
@@ -667,6 +667,14 @@ input[type=number].tc-inp::-webkit-inner-spin-button{-webkit-appearance:none;mar
 //  • key ขึ้นต้น m1. ไม่ชนกับ key ของ index (ui_xxxx) และไฟล์ Line (page.key)
 // ════════════════════════════════════════════════════════════════
 const TCC_I18N = {
+  "m1.lg.title":["ยืนยันตัวตนเพื่อดูข้อมูล", "Verify to view your data", "Xác minh để xem dữ liệu", "ផ្ទៀងផ្ទាត់ដើម្បីមើលទិន្នន័យ", "အချက်အလက်ကြည့်ရန် အတည်ပြုပါ", "ຢືນຢັນຕົວຕົນເພື່ອເບິ່ງຂໍ້ມູນ", "Sahkan untuk melihat data", "Verifikasi untuk melihat data", "验证身份后查看数据"],
+  "m1.lg.phone":["เบอร์โทรที่ลงทะเบียน", "Registered phone number", "Số điện thoại đã đăng ký", "លេខទូរស័ព្ទដែលបានចុះឈ្មោះ", "မှတ်ပုံတင်ထားသော ဖုန်းနံပါတ်", "ເບີໂທທີ່ລົງທະບຽນ", "Nombor telefon berdaftar", "Nomor telepon terdaftar", "注册手机号"],
+  "m1.lg.pass":["รหัสผ่าน", "Password", "Mật khẩu", "ពាក្យសម្ងាត់", "စကားဝှက်", "ລະຫັດຜ່ານ", "Kata laluan", "Kata sandi", "密码"],
+  "m1.lg.btn":["เข้าดูข้อมูล", "Sign in", "Đăng nhập", "ចូល", "ဝင်ရန်", "ເຂົ້າສູ່ລະບົບ", "Log masuk", "Masuk", "登录"],
+  "m1.lg.need":["กรอกเบอร์โทรและรหัสผ่าน (อย่างน้อย 6 ตัว)", "Enter your phone and password (6+ characters)", "Nhập số điện thoại và mật khẩu (từ 6 ký tự)", "បញ្ចូលលេខទូរស័ព្ទ និងពាក្យសម្ងាត់ (យ៉ាងតិច 6 តួ)", "ဖုန်းနံပါတ်နှင့် စကားဝှက် (အနည်းဆုံး ၆ လုံး) ထည့်ပါ", "ໃສ່ເບີໂທ ແລະ ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວ)", "Masukkan telefon dan kata laluan (6+ aksara)", "Masukkan telepon dan kata sandi (min. 6 karakter)", "请输入手机号和密码（至少 6 位）"],
+  "m1.lg.nopw":["บัญชีนี้ยังไม่ได้ตั้งรหัสผ่าน กรุณาตั้งรหัสในระบบหลักก่อน", "No password set yet. Please set one in the main app first.", "Chưa đặt mật khẩu. Vui lòng đặt trong ứng dụng chính.", "មិនទាន់មានពាក្យសម្ងាត់ សូមកំណត់ក្នុងប្រព័ន្ធមេជាមុន", "စကားဝှက် မသတ်မှတ်ရသေးပါ။ ပင်မစနစ်တွင် အရင်သတ်မှတ်ပါ", "ຍັງບໍ່ໄດ້ຕັ້ງລະຫັດຜ່ານ ກະລຸນາຕັ້ງໃນລະບົບຫຼັກກ່ອນ", "Kata laluan belum ditetapkan. Sila tetapkan dalam aplikasi utama.", "Kata sandi belum dibuat. Buat dulu di aplikasi utama.", "尚未设置密码，请先在主系统中设置。"],
+  "m1.reg.wallet":["ที่อยู่กระเป๋า BEP-20", "BEP-20 wallet address", "Địa chỉ ví BEP-20", "អាសយដ្ឋានកាបូប BEP-20", "BEP-20 ပိုက်ဆံအိတ်လိပ်စာ", "ທີ່ຢູ່ກະເປົາ BEP-20", "Alamat dompet BEP-20", "Alamat dompet BEP-20", "BEP-20 钱包地址"],
+  "m1.reg.v.wallet":["ที่อยู่กระเป๋า BEP-20 ไม่ถูกต้อง", "Invalid BEP-20 wallet address", "Địa chỉ ví BEP-20 không hợp lệ", "អាសយដ្ឋានកាបូប BEP-20 មិនត្រឹមត្រូវ", "BEP-20 လိပ်စာ မမှန်ပါ", "ທີ່ຢູ່ກະເປົາ BEP-20 ບໍ່ຖືກຕ້ອງ", "Alamat dompet BEP-20 tidak sah", "Alamat dompet BEP-20 tidak valid", "BEP-20 钱包地址无效"],
   "m1.loading":["กำลังโหลด...", "Loading...", "Đang tải...", "កំពុងផ្ទុក...", "တင်နေသည်...", "ກຳລັງໂຫລດ...", "Memuatkan...", "Memuat...", "加载中..."],
   "m1.loadingData":["กำลังโหลดข้อมูล...", "Loading data...", "Đang tải dữ liệu...", "កំពុងផ្ទុកទិន្នន័យ...", "ဒေတာတင်နေသည်...", "ກຳລັງໂຫລດຂໍ້ມູນ...", "Memuatkan data...", "Memuat data...", "正在加载数据..."],
   "m1.loadingMember":["กำลังโหลดข้อมูลสมาชิก...", "Loading member data...", "Đang tải thành viên...", "កំពុងផ្ទុកសមាជិក...", "အဖွဲ့ဝင်ဒေတာတင်နေသည်...", "ກຳລັງໂຫລດຂໍ້ມູນສະມາຊິກ...", "Memuatkan data ahli...", "Memuat data anggota...", "正在加载会员数据..."],
@@ -1103,7 +1111,7 @@ function tccTermsLoad(){
 //  CONFIG
 // ════════════════════════════════
 const CFG = {
-  WORKER_URL: 'https://tradercafeclub.tradercafeclub.workers.dev',
+  WORKER_URL: 'https://information.smpbonus9.workers.dev',
   BASE_URL: (function(){
     const u = window.location.href.split('?')[0].split('#')[0];
     return u;
@@ -1174,58 +1182,92 @@ async function nocoGet(tid,params=''){
   return list;
 }
 
-// Session cache
-let MEMBERS=[], TEAMS=[], PAYMENTS=[];
-const SS_MEMBERS='tcc_ss_members', SS_TEAMS='tcc_ss_teams', SS_PAYMENTS='tcc_ss_payments';
-const SS_TTL = 10 * 60 * 1000;
-function ssSet(k,d){try{sessionStorage.setItem(k,JSON.stringify({d,t:Date.now()}));}catch(e){}}
-function ssGet(k){try{const r=sessionStorage.getItem(k);if(!r)return null;const o=JSON.parse(r);if(Date.now()-o.t>SS_TTL){sessionStorage.removeItem(k);return null;}return o.d;}catch(e){return null;}}
-function ssClear(k){try{if(k)sessionStorage.removeItem(k);else[SS_MEMBERS,SS_TEAMS,SS_PAYMENTS].forEach(x=>sessionStorage.removeItem(x));}catch(e){}}
+// ── [API-NEW] ข้อมูลสมาชิกจาก /api/me/data (เซิร์ฟเวอร์ส่งเฉพาะข้อมูลที่บัญชีนี้มีสิทธิ์เห็น) ──
+let MEMBERS=[], TEAMS=[], PAYMENTS=[], ME_DATA=null;
+const SS_MEMBERS='members';
+const ME_TTL = 60000;
+let _meAt=0, _meBusy=null;
+function ssClear(){ _meAt=0; }
 
-async function ndbFetch(table,params={},_retry=0){
-  const url=new URL(`${WORKER_URL}/api/${table}`);
-  url.searchParams.set('limit',params.limit||100);
-  if(params.sort)url.searchParams.set('sort',params.sort);
-  if(params.offset)url.searchParams.set('offset',params.offset||0);
-  if(params.where)url.searchParams.set('where',params.where);
-  const res=await fetch(url.toString());
-  if(res.status===429 && _retry<3){
-    await new Promise(r=>setTimeout(r,(2**_retry)*2000));
-    return ndbFetch(table,params,_retry+1);
+// ใช้ session ร่วมกับ index.html (sessionStorage 'tcc_member')
+function tcSessGet(){
+  try{ const v=JSON.parse(sessionStorage.getItem('tcc_member')||'null'); if(v&&v.token&&v.exp&&Date.now()<v.exp) return v; }catch(e){}
+  return null;
+}
+function tcSessSet(d,bnbId){ try{ sessionStorage.setItem('tcc_member',JSON.stringify({token:d.token,exp:d.exp,bnbId:bnbId})); }catch(e){} }
+function tcSessClear(){ try{ sessionStorage.removeItem('tcc_member'); }catch(e){} }
+const _sameId=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+
+async function tcApi(path,opt={}){
+  const headers=Object.assign({},opt.headers||{});
+  const sess=tcSessGet();
+  if(sess && path.startsWith('/api/me/')) headers['Authorization']='Bearer '+sess.token;
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),20000);
+  let res, body;
+  try{
+    res=await fetch(WORKER_URL+path,{method:opt.method||'GET',headers,body:opt.body,signal:ctrl.signal});
+    body=await res.json().catch(()=>({}));
+  }catch(e){ throw new Error(tccT('m1.errFetch')); }
+  finally{ clearTimeout(timer); }
+  if(!res.ok){
+    const err=new Error(body.error||body.message||('API '+res.status)); err.status=res.status;
+    if(res.status===401 && path.startsWith('/api/me/')) tcSessClear();
+    throw err;
   }
-  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||`API ${res.status}`);}
-  return res.json();
+  return body;
 }
 
-async function ndbFetchAll(table,params={}){
-  const PAGE_SIZE=100;
-  let allRecords=[];
-  let offset=0;
-  let totalPages=0;
-  while(true){
-    const d=await ndbFetch(table,{...params,limit:PAGE_SIZE,offset});
-    const records=d.list||d.data?.list||[];
-    const pageInfo=d.pageInfo||d.data?.pageInfo||{};
-    allRecords=allRecords.concat(records);
-    totalPages++;
-    const totalCount=pageInfo.totalRows||pageInfo.total||0;
-    if(records.length<PAGE_SIZE||(totalCount>0&&allRecords.length>=totalCount)||records.length===0) break;
-    offset+=PAGE_SIZE;
-    if(totalPages>=20) break;
-  }
-  return allRecords;
+async function loadMe(force){
+  if(!force && ME_DATA && Date.now()-_meAt<ME_TTL) return ME_DATA;
+  if(_meBusy) return _meBusy;
+  _meBusy=tcApi('/api/me/data').then(d=>{
+    ME_DATA=d; _meAt=Date.now();
+    MEMBERS=d.members||[]; PAYMENTS=d.payments||[];
+    // ทีมที่เป็นเจ้าของ: เซิร์ฟเวอร์ส่งเป็นคีย์ "ชื่อ|ประเทศ" ซึ่งตรงกับค่าใน members/payments
+    TEAMS=d.ownedTeam?[{'ฐานข้อมูลทีม':d.ownedTeam,'Field 3':d.member&&d.member.BNB_ID}]:[];
+    return d;
+  }).finally(()=>{ _meBusy=null; });
+  return _meBusy;
 }
+async function loadMembers(force=false){ await loadMe(force); }
 
-async function ndbInsert(table,data){
-  const res=await fetch(`${WORKER_URL}/api/${table}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||`Insert ${res.status}`);}
-  const result=await res.json();
-  _cacheBust(table);
-  return result;
+// คีย์ทีม "ชื่อ|TH" → "ชื่อ (🇹🇭 TH)"
+function teamLabel(k){
+  const s=String(k==null?'':k).trim(), i=s.lastIndexOf('|');
+  if(i<=0) return s;
+  const cc=s.slice(i+1).toUpperCase();
+  const flag=cc==='GLOBAL'?'🌐':/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65,0x1F1E6+cc.charCodeAt(1)-65):'';
+  return s.slice(0,i)+' ('+(flag?flag+' ':'')+cc+')';
 }
 
 // Field accessors
-function payVal(p,f){const M={'bnb_id':p['Field 1'],'name':p['Field 2'],'team':p['Field 3'],'lva':p['Field 4'],'lvb':p['Field 5'],'date':p['Field 6'],'profit':p['Field 8'],'commission':p['10.00%'],'guarantee':p['10.00%1'],'balance':p['Field 11'],'member':p['50.00%'],'central':p['50.00%1'],'transfer':p['Field 14'],'position':p['Field 15'],'note':p['Field 16'],'txhash':p['Field 17']};const v=M[f];return(v===undefined||v===null)?'':v;}
+function _payStatusOf(p){
+  for(const k of ['Field 15','Status','status','Field 13']){
+    const l=String(p[k]==null?'':p[k]).replace(/\s+/g,' ').trim().toLowerCase();
+    if(!l) continue;
+    if(l==='pending'||l.includes('รอ')) return 'Pending';
+    if(l==='approve'||l==='approved'||l==='paid'||l.includes('จ่ายแล้ว')||l.includes('อนุมัติ')) return 'Approve';
+    if(l==='review') return 'Review';
+  }
+  return 'Pending';
+}
+// v1.3: แถวใน Sheet มี 2 เลย์เอาต์ — (ก) แถวเดิม/legacy: ข้อมูลชิดซ้าย Field 7..Field 13 + โน้ตที่ '50.00%'  (ข) แถวที่ระบบสร้างเอง: ตามหัวคอลัมน์เดิม Field 8/10.00%/.../Field 17
+const _PAY_STD={profit:'Field 8',commission:'10.00%',guarantee:'10.00%1',balance:'Field 11',member:'50.00%',central:'50.00%1',transfer:'Field 14',note:'Field 16',txhash:'Field 17'};
+const _PAY_LEG={profit:'Field 7',commission:'Field 8',guarantee:'Field 9',balance:'10.00%',member:'10.00%1',central:'Field 11',transfer:'Field 12',note:'50.00%',txhash:'50.00%1'};
+function _hasMoney(v){return v!==undefined&&v!==null&&/\d/.test(String(v))&&/^[\s$฿,.\-+\d]+$/.test(String(v));}
+function _payLegacy(p){return _hasMoney(p['Field 7'])&&_hasMoney(p['Field 12']);}
+function payVal(p,f){
+  const fix={bnb_id:p['Field 1'],name:p['Field 2'],team:p['Field 3']||'',lva:p['Field 4']||'',lvb:p['Field 5']||'',date:p['Field 6']};
+  let v;
+  if(f==='position') return _payStatusOf(p);
+  if(f in fix) v=fix[f];
+  else if(f==='note'){ v=p[_payLegacy(p)?_PAY_LEG.note:_PAY_STD.note]; }
+  else if(f==='sysnote'){ v=p['Field 16']; }
+  else if(f==='txhash'){ v=p['Field 17']; if((v===undefined||v===null||v==='')&&_payLegacy(p)) v=p[_PAY_LEG.txhash]; }
+  else v=p[(_payLegacy(p)?_PAY_LEG:_PAY_STD)[f]];
+  return(v===undefined||v===null)?'':v;
+}
 function payNum(p,f){return parseFloat(String(payVal(p,f)).replace(/[$,\s]/g,''))||0;}
 function fmt(n){return n.toLocaleString("en",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fmtUSD(n){return "$"+fmt(n);}
@@ -1251,23 +1293,6 @@ function tcBadge(st){
   if(st==='Rejected')return'<span class="tc-stat tc-st-rejt">❌ ไม่อนุมัติ</span>';
   if(st==='Editing') return'<span class="tc-stat tc-st-edit">✏️ แก้ไขข้อมูล</span>';
   return'<span class="tc-stat tc-st-pend">'+tccT('m1.wWait')+'</span>';
-}
-
-// Load functions (stripped of UI side-effects not present in member.html)
-async function loadMembers(force=false){
-  if(!force){const c=ssGet(SS_MEMBERS);if(c){MEMBERS=c;return;}}
-  const records=await ndbFetchAll('members');
-  MEMBERS=records; ssSet(SS_MEMBERS,records);
-}
-async function loadTeams(force=false){
-  if(!force){const c=ssGet(SS_TEAMS);if(c){TEAMS=c;return;}}
-  const d=await ndbFetch('teams',{limit:100});
-  TEAMS=d.list||d.data?.list||[]; ssSet(SS_TEAMS,TEAMS);
-}
-async function loadPayments(force=false){
-  if(!force){const c=ssGet(SS_PAYMENTS);if(c){PAYMENTS=c;return;}}
-  const records=await ndbFetchAll('payments',{sort:'-Id'});
-  PAYMENTS=records; ssSet(SS_PAYMENTS,records);
 }
 
 // ════════════════════════════════
@@ -1843,7 +1868,7 @@ function tcS5Team(teamName){
     const t=payVal(p,'team'),la=payVal(p,'lva'),lb=payVal(p,'lvb');
     return t===teamName||la===teamName||lb===teamName;
   });
-  if(!allRows.length) return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m1.teamEmpty')} <b>${teamName}</b></div>`;
+  if(!allRows.length) return `<div style="text-align:center;padding:24px;color:var(--muted);">📭 ${tccT('m1.teamEmpty')} <b>${teamLabel(teamName)}</b></div>`;
 
   // ── เดือน dropdown ────────────────────────────────────────────
   const months={};
@@ -1886,7 +1911,7 @@ function tcS5Team(teamName){
       display:flex;align-items:center;gap:12px;">
     <div style="font-size:2rem;">🏆</div>
     <div style="flex:1;">
-      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${teamName}</div>
+      <div style="font-size:.95rem;font-weight:800;color:var(--gold);">${teamLabel(teamName)}</div>
       <div style="font-size:.72rem;color:var(--text-dim);margin-top:3px;">YT: ${fmtD(ytAmt)} · LA: ${fmtD(laAmt)} · LB: ${fmtD(lbAmt)}</div>
     </div>
     <div style="text-align:right;">
@@ -2086,7 +2111,7 @@ function tcS5Members(teamName){
         display:flex;align-items:center;gap:12px;">
       <div style="font-size:1.8rem;">👥</div>
       <div style="flex:1;">
-        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${teamName}</div>
+        <div style="font-size:.92rem;font-weight:800;color:rgba(96,165,250,.95);">${teamLabel(teamName)}</div>
         <div style="font-size:.7rem;color:var(--text-dim);margin-top:2px;">${tccT('m1.allMembersSub')}</div>
       </div>
       <div style="text-align:right;">
@@ -2146,7 +2171,7 @@ function tcS5Members(teamName){
   const memberRows=pageMembers.map((m,i)=>{
     const id=memVal(m,'id'), name=memVal(m,'name');
     const status=memVal(m,'status');
-    const lva=memVal(m,'lva')||'—', lvb=memVal(m,'lvb')||'—';
+    const lva=teamLabel(memVal(m,'lva'))||'—', lvb=teamLabel(memVal(m,'lvb'))||'—';
     // กรอง payment ตามเดือนถ้าเลือกเดือน
     const memberPays=_tcMembMonth
       ? PAYMENTS.filter(p=>{
@@ -2225,19 +2250,14 @@ function _tcOpenWithdrawModal(memberId, wallet, amount){
     tccNotif('warn',tccT('m1.wNoWallet'),tccT('m1.wNoWalletS'));
     return;
   }
-  // ตรวจ Pending ที่มีอยู่แล้ว
-  ndbFetch('withdrawals',{limit:50}).then(d=>{
-    const list = d.list||d.data||d||[];
-    const hasPending = list.some(w=>
-      String(w.MemberId||'').trim()===String(memberId).trim() &&
-      String(w.Status||'').toLowerCase()==='pending'
-    );
-    if(hasPending){
+  // ตรวจ Pending ที่มีอยู่แล้ว (เซิร์ฟเวอร์ตรวจซ้ำอีกชั้นตอนส่งคำขอ)
+  loadMe(true).then(d=>{
+    if((d.withdrawals||[]).some(w=>String(w.Status||'').toLowerCase()==='pending')){
       tccNotif('warn',tccT('m1.wPend'),tccT('m1.wPendS'));
       return;
     }
     _tcShowWithdrawModal(memberId, wallet, amount);
-  }).catch(()=> _tcShowWithdrawModal(memberId, wallet, amount));
+  }).catch(e=>tccNotif('error',tccT('m1.wFail'),e.message));
 }
 
 function _tcShowWithdrawModal(memberId, wallet, amount){
@@ -2286,13 +2306,10 @@ async function _tcConfirmWithdraw(memberId, wallet, amount){
   if(overlay) overlay.style.display = 'none';
   try{
     tccNotif('info',tccT('m1.wSending'),'');
-    await ndbInsert('withdrawals', {
-      MemberId     : memberId,
-      WalletAddress: wallet,
-      Amount       : parseFloat(amount).toFixed(2),
-      Status       : 'Pending',
-      RequestedAt  : new Date().toISOString(),
-    });
+    // เซิร์ฟเวอร์คำนวณยอดและใช้กระเป๋าจากฐานข้อมูลเอง
+    const res = await tcApi('/api/me/withdraw',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':'wd-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)},body:'{}'});
+    amount = res.amount;
+    ssClear();
     tccNotif('success',tccT('m1.wOk'),tccT('m1.wOkS',{a:'$'+parseFloat(amount).toFixed(2)}));
     // รีเฟรชแท็บเพื่อแสดงประวัติการถอนใหม่
     window._refTabLoadedFor = null;
@@ -2309,8 +2326,7 @@ async function _tcLoadWdHistory(memberId){
   const wrap = document.getElementById('ref-wd-hist-inner');
   if(!wrap) return;
   try{
-    const d    = await ndbFetch('withdrawals', { limit:50 });
-    const all  = d.list||d.data||d||[];
+    const all  = (await loadMe()).withdrawals||[];
     // กรองเฉพาะของสมาชิกคนนี้
     const mine = all.filter(w=>String(w.MemberId||'').trim()===String(memberId).trim());
     if(!mine.length){
@@ -2366,16 +2382,18 @@ async function _tcLoadWdHistory(memberId){
 async function _tcLoadWdAndRenderBalance(memberId, totalBonus, wallet){
   const wrapEl = document.getElementById('ref-wd-balance-wrap');
   const histEl = document.getElementById('ref-wd-hist-inner');
-  const REF_MIN = REF_BONUS_PER_MEMBER * 5;
-
-  // โหลด withdrawals ของสมาชิกคนนี้
-  let allWd = [];
+  let allWd = [], ref = null;
   try{
-    const d = await ndbFetch('withdrawals',{limit:200});
-    allWd = (d.list||d.data||d||[])
-      .filter(w=>String(w.MemberId||'').trim()===String(memberId).trim());
-  }catch(e){ console.warn('[Wd]',e.message); }
-
+    const d = await loadMe();
+    allWd = d.withdrawals||[]; ref = d.referral||null;
+  }catch(e){
+    console.warn('[Wd]',e.message);
+    if(wrapEl) wrapEl.textContent = tccT('m1.wLoadFail',{e:e.message});
+    return;
+  }
+  // ยอดจากเซิร์ฟเวอร์ (ชุดเดียวกับที่ใช้ตรวจตอนถอน)
+  const REF_MIN = (ref && ref.min) || REF_BONUS_PER_MEMBER * 5;
+  if(ref) totalBonus = ref.total;
   const totalPaid   = allWd.filter(w=>(w.Status||'').toLowerCase()==='paid')
                            .reduce((s,w)=>s+parseFloat(w.Amount||0),0);
   const hasPending  = allWd.some(w=>(w.Status||'').toLowerCase()==='pending');
@@ -3542,6 +3560,36 @@ async function tcSubmitJob(){
 // ════════════════════════════════
 //  DASHBOARD INIT
 // ════════════════════════════════
+// ── [API-NEW] ยืนยันตัวตนเมื่อยังไม่มี session (เบอร์โทร + รหัสผ่านเดียวกับระบบหลัก) ──
+function tcShowLogin(uid){
+  const root=document.getElementById('dash-root');
+  const css='width:100%;box-sizing:border-box;margin-bottom:10px;padding:11px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);color:var(--text);font-size:16px;';
+  root.innerHTML=`<form id="tc-login" style="max-width:360px;margin:32px auto;text-align:center">
+    <div style="font-size:.95rem;font-weight:700;color:var(--gold);margin-bottom:14px" data-i18n="m1.lg.title">${tccT('m1.lg.title')}</div>
+    <input id="tc-lg-phone" type="tel" autocomplete="tel" style="${css}" data-i18n-ph="m1.lg.phone" placeholder="${tccT('m1.lg.phone')}">
+    <input id="tc-lg-pass" type="password" autocomplete="current-password" style="${css}" data-i18n-ph="m1.lg.pass" placeholder="${tccT('m1.lg.pass')}">
+    <div id="tc-lg-err" style="color:#f6465d;font-size:.75rem;margin-bottom:10px"></div>
+    <button type="submit" style="width:100%;background:var(--y);color:#000;border:none;border-radius:9px;padding:11px;font-weight:700;cursor:pointer" data-i18n="m1.lg.btn">${tccT('m1.lg.btn')}</button>
+  </form>`;
+  const form=document.getElementById('tc-login');
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault();
+    const err=document.getElementById('tc-lg-err'), btn=form.querySelector('button');
+    const phone=document.getElementById('tc-lg-phone').value.trim(), password=document.getElementById('tc-lg-pass').value;
+    err.textContent='';
+    if(!phone||password.length<6){ err.textContent=tccT('m1.lg.need'); return; }
+    btn.disabled=true;
+    try{
+      const json={'Content-Type':'application/json'};
+      const v=await tcApi('/api/member/verify-phone',{method:'POST',headers:json,body:JSON.stringify({bnbId:uid,phone})});
+      if(!v.hasPassword){ err.textContent=tccT('m1.lg.nopw'); btn.disabled=false; return; }
+      const d=await tcApi('/api/member/login',{method:'POST',headers:json,body:JSON.stringify({ticket:v.ticket,password})});
+      tcSessSet(d,(d.member&&d.member.BNB_ID)||uid);
+      ME_DATA=null; initDashboard(uid);
+    }catch(e){ err.textContent=e.message; btn.disabled=false; }
+  });
+}
+
 async function initDashboard(uid) {
   const _uidLbl0 = document.getElementById('dashUidLabel');
   _uidLbl0.removeAttribute('data-i18n');   // [I18N] กัน tccApplyLang เขียนทับ UID ด้วยข้อความ "กำลังโหลด"
@@ -3551,7 +3599,9 @@ async function initDashboard(uid) {
 
   try {
     // Load data in parallel
-    await Promise.all([loadMembers(), loadTeams(), loadPayments()]);
+    const sess = tcSessGet();
+    if (!sess || !_sameId(sess.bnbId, uid)) { tcShowLogin(uid); return; }
+    await loadMe(true);
 
     // Identity: find member by Binance UID stored in session
     const member = MEMBERS.find(m => String(memVal(m,'id')).trim() === String(uid).trim());
@@ -3573,6 +3623,7 @@ async function initDashboard(uid) {
     window._dashRender = function() { root.innerHTML = tcS5(); };
 
   } catch(e) {
+    if (e.status === 401) { tcShowLogin(uid); return; }
     root.innerHTML = `<div class="loading-wrap">
       <div style="font-size:40px;margin-bottom:12px">❌</div>
       <div style="font-size:14px;color:var(--r)">${tccT('m1.errLoad')}</div>
@@ -3685,11 +3736,12 @@ function regStep1Next() {
 function regStep2Next() {
   const team = document.getElementById('r-team').value;
   if (!team) { showMsg(tccT('m1.reg.v.team')); return; }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(document.getElementById('r-wallet').value.trim())) { showMsg(tccT('m1.reg.v.wallet')); return; }
   document.getElementById('sum-name').textContent     = document.getElementById('r-name').value.trim();
   document.getElementById('sum-phone').textContent    = document.getElementById('r-phone').value.trim();
   document.getElementById('sum-email').textContent    = document.getElementById('r-email').value.trim();
   document.getElementById('sum-uid').textContent      = document.getElementById('r-uid').value.trim();
-  document.getElementById('sum-team').textContent     = team;
+  document.getElementById('sum-team').textContent     = teamLabel(team);
   document.getElementById('sum-province').textContent = document.getElementById('r-province').value || tccT('m1.reg.unspec');
   regGoStep(3);
 }
@@ -3707,19 +3759,22 @@ async function regSubmit() {
     country:  document.getElementById('r-country').value,
     province: document.getElementById('r-province').value,
     refCode:  document.getElementById('r-ref').value.trim(),
+    wallet:   document.getElementById('r-wallet').value.trim(),
     regDate:  new Date().toISOString(),
   };
   btn.textContent = tccT('m1.reg.sending');
   btn.disabled = true;
   try {
-    const res = await fetch(CFG.WORKER_URL + '/register', {
+    // ฟิลด์ตามที่ API ใหม่รับ (สถานะเริ่มต้น Pending กำหนดโดยเซิร์ฟเวอร์)
+    const res = await fetch(CFG.WORKER_URL + '/api/members', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ BNB_ID: payload.uid, Name: payload.name, Phone: payload.phone, Team: payload.team,
+        'Address Wallet': payload.wallet, Country: payload.country, Province: payload.province, ReferrerId: payload.refCode }),
     });
     let data = {};
     try { data = await res.json(); } catch(e) {}
-    if (res.ok || data.success) {
+    if (res.ok) {
       const link = buildRefLink(payload.uid);
       document.getElementById('successUid').textContent  = payload.uid;
       document.getElementById('successLink').textContent = link;
@@ -3727,7 +3782,7 @@ async function regSubmit() {
       document.getElementById('regBody').style.display   = 'none';
       document.getElementById('regSuccess').style.display = 'flex';
     } else {
-      throw new Error(data.message || tccT('m1.reg.err1'));
+      throw new Error(data.error || data.message || tccT('m1.reg.err1'));
     }
   } catch(err) {
     errEl.textContent   = '❌ ' + (err.message || tccT('m1.reg.err2'));
@@ -3746,6 +3801,21 @@ function copySuccessLink() {
   }
 }
 
+// ── [API-NEW] รายชื่อทีมตามประเทศจากฐานข้อมูล ──
+let _regTeams=null;
+async function regLoadTeams(){
+  const sel=document.getElementById('r-team'), cc=document.getElementById('r-country').value;
+  try{
+    if(!_regTeams){ const d=await tcApi('/api/noco/teams?limit=500'); _regTeams=d.list||[]; }
+  }catch(e){ showMsg(e.message); return; }
+  while(sel.options.length>1) sel.remove(1);
+  _regTeams.forEach(t=>{
+    const name=String(t['ฐานข้อมูลทีม']||'').trim(), tc=String(t.Country||'').trim().toUpperCase()||'TH';
+    if(name && tc===cc) sel.add(new Option(name, name+'|'+tc));
+  });
+}
+document.getElementById('r-country').addEventListener('change', regLoadTeams);
+
 // ════════════════════════════════
 //  INIT — ตรวจ ?view= param
 // ════════════════════════════════
@@ -3759,6 +3829,7 @@ function copySuccessLink() {
 
   if (view === 'register') {
     showView('register');
+    regLoadTeams();
     if (ref) { try { sessionStorage.setItem('tcc_ref', ref); } catch(e) {} }
     const storedRef = (() => { try { return sessionStorage.getItem('tcc_ref') || ref; } catch(e){ return ref; } })();
     if (storedRef) {

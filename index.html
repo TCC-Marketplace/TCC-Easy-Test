@@ -9189,7 +9189,7 @@ details[open]>.wdp-sum::after{transform:rotate(-135deg);margin-top:3px}
       <div class="tf-section" style="padding-top:14px">
         <div class="tf-section-label">Coin</div>
         <div class="tf-coin-box" style="cursor:default">
-          <div class="tf-coin-icon">₮</div>
+          <div class="tf-coin-icon" data-usdt-logo>₮</div>
           <div>
             <div class="tf-coin-name">USDT</div>
             <div class="tf-coin-sub">TetherUS</div>
@@ -18177,6 +18177,12 @@ function tccCoinImg(coin, fallback) {
 }
 // [v4.34-COIN-LOGO] รายการที่เขียนเป็น HTML ตายตัว (เลือกเหรียญฝาก · โทเคนในแท็บ Wallet) → อัปเกรดไอคอนเป็นโลโก้ตอนโหลดหน้า (อ่านชื่อเหรียญจากข้างๆ ไอคอน)
 function tccUpgradeStaticCoinIcons() {
+  document.querySelectorAll('.comm-wallet-coin, [data-usdt-logo]').forEach(function (el) {
+    var ic = el;
+    if (ic.getAttribute('data-lg')) return;
+    ic.setAttribute('data-lg', '1'); ic.style.overflow = 'hidden';
+    ic.innerHTML = tccCoinImg('USDT', ic.innerHTML);
+  });
   [['.ast-coin-list-item', '.ast-coin-icon', '.ast-coin-name'], ['.wlt-tok-row', '.wlt-tok-logo', '.wlt-tok-name']].forEach(function (d) {
     document.querySelectorAll(d[0]).forEach(function (row) {
       var ic = row.querySelector(d[1]), nm = row.querySelector(d[2]);
@@ -18965,8 +18971,8 @@ async function astRenderCommissionTab(opts) {
     // ครั้งแรก: แสดง skeleton บน balance display กันหน้าโล่ง
     const valEl = document.getElementById('commTotalVal');
     const balEl = document.getElementById('commWalletBal');
-    if (valEl && valEl.textContent === '0.00') valEl.textContent = '⏳';
-    if (balEl && balEl.textContent === '0.00') balEl.textContent = '⏳';
+    if (valEl && valEl.textContent === '0.00') valEl.innerHTML = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+    if (balEl && balEl.textContent === '0.00') balEl.innerHTML = '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
   }
 
   const _sess = (typeof _lgLoadSession === 'function') ? _lgLoadSession() : null;
@@ -19060,7 +19066,7 @@ function astUpdateCommissionDisplay() {
   if (valEl)  valEl.textContent  = shown;
   if (usdEl)  { usdEl.textContent = usdMsg; usdEl.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usdEl.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usdEl.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
   if (balEl)  balEl.textContent  = shown;
-  if (usdEl && _commSeedTs) usdEl.textContent += ' · ⚠ ' + new Date(_commSeedTs).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  if (usdEl && _commSeedTs) usdEl.insertAdjacentHTML('beforeend', ' · <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.12em"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> ' + new Date(_commSeedTs).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
   if (usd2El) { usd2El.textContent = usdMsg; usd2El.style.cursor = (_commTabFailed && !_commTabLoading) ? 'pointer' : ''; usd2El.style.color = (_commTabFailed && !_commTabLoading) ? 'var(--y)' : ''; usd2El.onclick = (_commTabFailed && !_commTabLoading) ? () => astRenderCommissionTab() : null; }
 
   // ปุ่ม Transfer to Spot — disable ขณะกำลังโหลด, enable หลังโหลดเสร็จ
@@ -19141,7 +19147,7 @@ function astCommRenderWidget() {
         <span onclick="astRenderCommissionTab()" style="color:var(--gold);cursor:pointer;font-weight:700;display:inline-block;margin-top:8px"><span data-i18n="retry">${tccT('retry')}</span></span>
       </div>`;
     } else {
-      box.innerHTML = `<div style="text-align:center;padding:24px 0;color:var(--t2);font-size:13px">${tccT('no_records')}</div>`;
+      box.innerHTML = `<div style="text-align:center;padding:24px 0;color:var(--t2);font-size:13px"><svg width="1.15em" height="1.15em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.2em;margin-right:6px"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11" /></svg>${String(tccT('no_records')).replace(/^📭\s*/,'')}</div>`;
     }
     return;
   }

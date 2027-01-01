@@ -970,6 +970,7 @@ function tcS5Personal(myId){
   if(!window._personalLoadedFor || window._personalLoadedFor !== myId){
     window._personalLoadedFor = myId;
     loadMemberDashboard(myId, true).then(()=>{ if(_tcDashTab === 'personal') tcRender(); }).catch(e=>{
+      _tcLoadFail('personal', '_personalLoadedFor');
       tccNotif && tccNotif('error',tccT('m2.errLoad'), e.message);
     });
   }
@@ -1160,6 +1161,7 @@ function tcS5Team(teamName){
     window._teamLoadedFor = teamName;
     if(!TEAM_SUMMARY){const _c=ssGetAny('tcc2_teamsum_'+teamName);if(_c)TEAM_SUMMARY=_c;}   // [PERF-REFRESH2] แสดงของเดิมทันที แล้วรีเฟรชเบื้องหลัง
     loadTeamSummary(teamName, true).then(()=>{ if(_tcDashTab === 'team') tcRender(); }).catch(e=>{
+      _tcLoadFail('team', '_teamLoadedFor');
       tccNotif && tccNotif('error',tccT('m2.errTeam'), e.message);
     });
   }
@@ -1247,6 +1249,7 @@ function tcS5Members(teamName){
     window._membersLoadedFor = teamName;
     if(!TEAM_MEMBERS){const _c=ssGetAny('tcc2_teammem_'+teamName);if(_c)TEAM_MEMBERS=_c;}   // [PERF-REFRESH2]
     loadTeamMembers(teamName, true).then(()=>{ if(_tcDashTab === 'members') tcRender(); }).catch(e=>{
+      _tcLoadFail('members', '_membersLoadedFor');
       tccNotif && tccNotif('error',tccT('m2.errMembers'), e.message);
     });
   }
@@ -1437,6 +1440,7 @@ function tcS5Referral(myId){
     loadReferralDashboard(myId, true).then(()=>{
       if(_refDashWasNullOnEnter && _tcDashTab === 'referral') tcRender();
     }).catch(e=>{
+      _tcLoadFail('referral', '_refTabLoadedFor');
       tccNotif && tccNotif('error',tccT('m2.errRef'), e.message);
     });
   }
@@ -1724,6 +1728,13 @@ async function initDashboard(uid) {
 }
 
 // Override tcRender to re-render inside dash-root
+// [LOAD-RETRY] โหลดแท็บไม่สำเร็จ → หยุดวงกลมหมุน แสดงปุ่มลองใหม่ (เดิมหมุนค้างตลอด)
+function _tcLoadFail(tab, flag){
+  window[flag] = null;   // กดแท็บเดิมหรือปุ่มลองใหม่แล้วโหลดอีกครั้ง
+  if(_tcDashTab !== tab) return;
+  var w = document.querySelector('#dash-root .loading-wrap');
+  if(w) w.innerHTML = '<div class="loading-lbl">' + tccT('m2.errLoad') + '</div><button onclick="tcRender()" style="margin-top:12px;padding:8px 20px;border-radius:8px;border:1px solid var(--gold);background:none;color:var(--gold);cursor:pointer">' + tccT('m2.retry') + '</button>';
+}
 function tcRender() {
   const root = document.getElementById('dash-root');
   if (root && TC.member) {

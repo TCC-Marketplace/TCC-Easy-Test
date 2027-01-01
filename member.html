@@ -713,7 +713,7 @@ const TCC_I18N = {
   "m1.notOwner.s":["แท็บนี้แสดงเฉพาะสำหรับหัวหน้าทีมเท่านั้น", "This tab is shown to team leaders only", "Tab này chỉ hiển thị cho trưởng nhóm", "ផ្ទាំងនេះបង្ហាញសម្រាប់តែប្រធានក្រុមប៉ុណ្ណោះ", "ဤတက်ဘ်ကို အဖွဲ့ခေါင်းဆောင်များအတွက်သာ ပြသသည်", "ແຖບນີ້ສະແດງສະເພາະຫົວໜ້າທີມເທົ່ານັ້ນ", "Tab ini hanya dipaparkan untuk ketua pasukan", "Tab ini hanya ditampilkan untuk ketua tim", "此标签页仅对团队负责人显示"],
   "m1.cardTitle":["📊 แดชบอร์ดของฉัน", "📊 My Dashboard", "📊 Bảng điều khiển của tôi", "📊 ផ្ទាំងគ្រប់គ្រងរបស់ខ្ញុំ", "📊 ကျွန်ုပ်၏ ဒက်ရှ်ဘုတ်", "📊 ແຜງຄວບຄຸມຂອງຂ້ອຍ", "📊 Papan Pemuka Saya", "📊 Dasbor Saya", "📊 我的仪表盘"],
   "m1.empty":["📭 ยังไม่มีรายการในระบบ", "📭 No records in the system yet", "📭 Chưa có dữ liệu trong hệ thống", "📭 មិនទាន់មានទិន្នន័យក្នុងប្រព័ន្ធ", "📭 စနစ်တွင် မှတ်တမ်းမရှိသေးပါ", "📭 ຍັງບໍ່ມີລາຍການໃນລະບົບ", "📭 Belum ada rekod dalam sistem", "📭 Belum ada catatan di sistem", "📭 系统中暂无记录"],
-  "m1.month":["📅 เดือน:", "📅 Month:", "📅 Tháng:", "📅 ខែ៖", "📅 လ:", "📅 ເດືອນ:", "📅 Bulan:", "📅 Bulan:", "📅 月份："],
+  "m1.month":["เดือน:", "Month:", "Tháng:", "ខែ៖", "လ:", "ເດືອນ:", "Bulan:", "Bulan:", "月份："],
   "m1.chartHint":["(กดเพื่อซ่อน/แสดง)", "(tap to hide/show)", "(chạm để ẩn/hiện)", "(ចុចដើម្បីលាក់/បង្ហាញ)", "(နှိပ်၍ ဝှက်/ပြ)", "(ກົດເພື່ອເຊື່ອງ/ສະແດງ)", "(ketik untuk sembunyi/papar)", "(ketuk untuk sembunyi/tampil)", "（点击收起/展开）"],
   "m1.list":["📋 รายการ (แสดง {a}/{b})", "📋 Records (showing {a}/{b})", "📋 Danh sách (hiển thị {a}/{b})", "📋 បញ្ជី (បង្ហាញ {a}/{b})", "📋 မှတ်တမ်းများ (ပြသ {a}/{b})", "📋 ລາຍການ (ສະແດງ {a}/{b})", "📋 Rekod (dipaparkan {a}/{b})", "📋 Catatan (tampil {a}/{b})", "📋 记录（显示 {a}/{b}）"],
   "m1.listM":["📋 รายการประจำเดือน (แสดง {a}/{b})", "📋 Monthly records (showing {a}/{b})", "📋 Danh sách tháng (hiển thị {a}/{b})", "📋 បញ្ជីប្រចាំខែ (បង្ហាញ {a}/{b})", "📋 လစဉ်မှတ်တမ်း (ပြသ {a}/{b})", "📋 ລາຍການປະຈຳເດືອນ (ສະແດງ {a}/{b})", "📋 Rekod bulanan (dipaparkan {a}/{b})", "📋 Catatan bulanan (tampil {a}/{b})", "📋 月度记录（显示 {a}/{b}）"],
@@ -1220,7 +1220,7 @@ function tcS5(){
         border-color:${_tcDashTab==='personal'?'rgba(240,185,11,.4)':'rgba(255,255,255,.07)'};
         box-shadow:${_tcDashTab==='personal'?'inset 0 0 0 1px rgba(240,185,11,.2)':'none'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='personal'?'rgba(240,185,11,.2)':'rgba(255,255,255,.04)'};">👤</div>
+          background:${_tcDashTab==='personal'?'rgba(240,185,11,.2)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0b90b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='personal'?'var(--gold)':'var(--text-dim)'};">${tccT('m1.tab.personal')}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='personal'?'rgba(240,185,11,.55)':'var(--muted)'};">${tccT('m1.tab.personal.s')}</div>
@@ -1231,9 +1231,9 @@ function tcS5(){
         background:${_tcDashTab==='team'?'rgba(96,165,250,.1)':'rgba(255,255,255,.02)'};
         border-color:${_tcDashTab==='team'?'rgba(96,165,250,.35)':'rgba(255,255,255,.07)'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='team'?'rgba(96,165,250,.18)':'rgba(255,255,255,.04)'};">🏠</div>
+          background:${_tcDashTab==='team'?'rgba(96,165,250,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>
         <div style="text-align:left;">
-          <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='team'?'rgba(96,165,250,.95)':'var(--text-dim)'};">${tccT('m1.tab.team')}${!isOwner?' 🔒':''}</div>
+          <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='team'?'rgba(96,165,250,.95)':'var(--text-dim)'};">${tccT('m1.tab.team')}${!isOwner?' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>':''}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='team'?'rgba(96,165,250,.45)':'var(--muted)'};">${tccT('m1.tab.team.s')}</div>
         </div>
       </button>
@@ -1243,10 +1243,10 @@ function tcS5(){
         background:${_tcDashTab==='members'?'rgba(167,139,250,.1)':'rgba(255,255,255,.02)'};
         border-color:${_tcDashTab==='members'?'rgba(167,139,250,.35)':'rgba(255,255,255,.07)'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='members'?'rgba(167,139,250,.18)':'rgba(255,255,255,.04)'};">👥</div>
+          background:${_tcDashTab==='members'?'rgba(167,139,250,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><circle cx="10" cy="7" r="4" /><path d="M10.3 15H7a4 4 0 0 0-4 4v2" /><circle cx="17" cy="17" r="3" /><path d="m21 21-1.9-1.9" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='members'?'rgba(167,139,250,.95)':(isOwner?'var(--text-dim)':'var(--muted)')};
-          ">${tccT('m1.tab.members')}${!isOwner?' 🔒':''}</div>
+          ">${tccT('m1.tab.members')}${!isOwner?' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>':''}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='members'?'rgba(167,139,250,.45)':'var(--muted)'};">${tccT('m1.tab.members.s')}</div>
         </div>
       </button>
@@ -1256,7 +1256,7 @@ function tcS5(){
         border-color:${_tcDashTab==='referral'?'rgba(34,197,94,.35)':'rgba(255,255,255,.07)'};
         box-shadow:${_tcDashTab==='referral'?'inset 0 0 0 1px rgba(34,197,94,.15)':'none'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='referral'?'rgba(34,197,94,.18)':'rgba(255,255,255,.04)'};">🔗</div>
+          background:${_tcDashTab==='referral'?'rgba(34,197,94,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='referral'?'var(--green)':'var(--text-dim)'};">${tccT('m1.tab.ref')}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='referral'?'rgba(34,197,94,.5)':'var(--muted)'};">${tccT('m1.tab.ref.s')}</div>
@@ -1270,7 +1270,7 @@ function tcS5(){
   } else if(_tcDashTab==='members'){
     content = isOwner ? tcS5Members(ownedTeamName) :
       `<div style="text-align:center;padding:32px 16px;color:var(--muted);">
-        <div style="font-size:2.5rem;margin-bottom:10px;">🔒</div>
+        <div style="font-size:2.5rem;margin-bottom:10px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div>
         <div style="font-size:.9rem;">${tccT('m1.notOwner')}</div>
         <div style="font-size:.78rem;margin-top:6px;color:var(--text-dim);">${tccT('m1.notOwner.s')}</div>
       </div>`;
@@ -1279,7 +1279,7 @@ function tcS5(){
   } else {
     content = isOwner ? tcS5Team(ownedTeamName) :
       `<div style="text-align:center;padding:32px 16px;color:var(--muted);">
-        <div style="font-size:2.5rem;margin-bottom:10px;">🔒</div>
+        <div style="font-size:2.5rem;margin-bottom:10px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div>
         <div style="font-size:.9rem;">${tccT('m1.notOwner')}</div>
         <div style="font-size:.78rem;margin-top:6px;color:var(--text-dim);">${tccT('m1.notOwner.s')}</div>
       </div>`;
@@ -1321,7 +1321,7 @@ function tcS5Personal(myId){
   rows.forEach(p=>{const d=parsePayDate(payVal(p,'date'));if(d){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;months[k]=true;}});
   const sortedM=Object.keys(months).sort().reverse();
   const monthSel=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;">${tccT('m1.month')}</span>
+    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg> ${tccT('m1.month')}</span>
     <select onchange="_tcDashMonth=this.value;_tcCoinFilter='';_tcCoinSearch='';_tcPersonPage=0;tcRender();"
       style="background:#1a1d21;border:1px solid rgba(240,185,11,.38);border-radius:8px;color:var(--gold);
              font-family:'Prompt',sans-serif;font-size:.82rem;padding:5px 10px;outline:none;cursor:pointer;flex:1;max-width:180px;">
@@ -1752,7 +1752,7 @@ function tcS5Team(teamName){
   allRows.forEach(p=>{const d=parsePayDate(payVal(p,'date'));if(d){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;months[k]=true;}});
   const sortedM=Object.keys(months).sort().reverse();
   const monthSel=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
-    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;">${tccT('m1.month')}</span>
+    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg> ${tccT('m1.month')}</span>
     <select onchange="_tcTeamMonth=this.value||null;tcRender();"
       style="background:#1a1d21;border:1px solid rgba(240,185,11,.38);border-radius:8px;color:var(--gold);
              font-family:'Prompt',sans-serif;font-size:.82rem;padding:5px 10px;outline:none;cursor:pointer;flex:1;max-width:180px;">
@@ -1800,7 +1800,7 @@ function tcS5Team(teamName){
   // ── 4 Summary Cards ───────────────────────────────────────────
   const summCards=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
     <div style="background:rgba(240,185,11,.07);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:12px;">
-      <div style="font-size:.65rem;color:var(--muted);font-weight:600;letter-spacing:.5px;">🏠 YOUR TEAM (10%)</div>
+      <div style="font-size:.65rem;color:var(--muted);font-weight:600;letter-spacing:.5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> YOUR TEAM (10%)</div>
       <div style="font-family:'Orbitron',monospace;font-size:.88rem;font-weight:900;color:var(--gold);margin-top:5px;">${fmtD(ytAmt)}</div>
       <div style="font-size:.68rem;color:var(--text-dim);margin-top:3px;">${tccT('m1.itemsMem',{n:ytRows.length,m:[...new Set(ytRows.map(p=>payVal(p,'bnb_id')))].length})}</div>
     </div>
@@ -1876,7 +1876,7 @@ function tcS5Members(teamName){
 
   // ── month selector ────────────────────────────────────────────
   const monthSel=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;">${tccT('m1.month')}</span>
+    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg> ${tccT('m1.month')}</span>
     <select onchange="_tcMembMonth=this.value;_tcMembPage=0;tcRender();"
       style="background:#1a1d21;border:1px solid rgba(240,185,11,.38);border-radius:8px;color:var(--gold);
              font-family:'Prompt',sans-serif;font-size:.82rem;padding:5px 10px;outline:none;cursor:pointer;flex:1;max-width:180px;">
@@ -1906,7 +1906,7 @@ function tcS5Members(teamName){
       <div style="font-size:.75rem;color:var(--text-dim);margin-bottom:8px;font-weight:600;">${tccT(_tcMembMonth?'m1.commSumM':'m1.commSum')}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div style="background:rgba(240,185,11,.07);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:11px;">
-          <div style="font-size:.63rem;color:var(--muted);font-weight:600;letter-spacing:.5px;">🏠 YOUR TEAM (10%)</div>
+          <div style="font-size:.63rem;color:var(--muted);font-weight:600;letter-spacing:.5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> YOUR TEAM (10%)</div>
           <div style="font-family:'Orbitron',monospace;font-size:.85rem;font-weight:900;color:var(--gold);margin-top:4px;">${fmtD(ytAmt)}</div>
           <div style="font-size:.67rem;color:var(--text-dim);margin-top:2px;">${tccT('m1.itemsMem',{n:ytRows.length,m:[...new Set(ytRows.map(p=>payVal(p,'bnb_id')))].length})}</div>
         </div>

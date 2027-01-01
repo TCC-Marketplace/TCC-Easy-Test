@@ -520,7 +520,7 @@ const TCC_I18N = {
   "m2.refFlat":["ค่าแนะนำ Flat", "Referral Flat", "Hoa hồng Flat", "ការណែនាំ Flat", "Referral Flat", "ຄ່າແນະນຳ Flat", "Rujukan Flat", "Referral Flat", "固定推荐奖励"],
   "m2.refTier":["ค่าแนะนำ Tier", "Referral Tier", "Hoa hồng Tier", "ការណែនាំ Tier", "Referral Tier", "ຄ່າແນະນຳ Tier", "Rujukan Tier", "Referral Tier", "阶梯推荐奖励"],
   "m2.empty":["📭 ยังไม่มีรายการในระบบ", "📭 No records in the system yet", "📭 Chưa có dữ liệu trong hệ thống", "📭 មិនទាន់មានទិន្នន័យក្នុងប្រព័ន្ធ", "📭 စနစ်တွင် မှတ်တမ်းမရှိသေးပါ", "📭 ຍັງບໍ່ມີລາຍການໃນລະບົບ", "📭 Belum ada rekod dalam sistem", "📭 Belum ada catatan di sistem", "📭 系统中暂无记录"],
-  "m2.month":["📅 เดือน:", "📅 Month:", "📅 Tháng:", "📅 ខែ៖", "📅 လ:", "📅 ເດືອນ:", "📅 Bulan:", "📅 Bulan:", "📅 月份："],
+  "m2.month":["เดือน:", "Month:", "Tháng:", "ខែ៖", "လ:", "ເດືອນ:", "Bulan:", "Bulan:", "月份："],
   "m2.sRef":["🔗 ค่าแนะนำ", "🔗 Referral", "🔗 Giới thiệu", "🔗 ការណែនាំ", "🔗 မိတ်ဆက်ခ", "🔗 ຄ່າແນະນຳ", "🔗 Rujukan", "🔗 Referral", "🔗 推荐奖励"],
   "m2.sTotal":["⭐ รายได้รวมทั้งหมด", "⭐ Total income", "⭐ Tổng thu nhập", "⭐ ប្រាក់ចំណូលសរុប", "⭐ စုစုပေါင်း၀င်ငွေ", "⭐ ລາຍໄດ້ລວມທັງໝົດ", "⭐ Jumlah pendapatan", "⭐ Total pendapatan", "⭐ 总收益"],
   "m2.leaderTag":[" · 👑 หัวหน้าทีม", " · 👑 Team Leader", " · 👑 Trưởng nhóm", " · 👑 ប្រធានក្រុម", " · 👑 အဖွဲ့ခေါင်းဆောင်", " · 👑 ຫົວໜ້າທີມ", " · 👑 Ketua Pasukan", " · 👑 Ketua Tim", " · 👑 团队负责人"],
@@ -857,7 +857,7 @@ function tcS5(){
         border-color:${_tcDashTab==='personal'?'rgba(240,185,11,.4)':'rgba(255,255,255,.07)'};
         box-shadow:${_tcDashTab==='personal'?'inset 0 0 0 1px rgba(240,185,11,.2)':'none'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='personal'?'rgba(240,185,11,.2)':'rgba(255,255,255,.04)'};">👤</div>
+          background:${_tcDashTab==='personal'?'rgba(240,185,11,.2)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0b90b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='personal'?'var(--gold)':'var(--text-dim)'};">${tccT('m2.tab.personal')}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='personal'?'rgba(240,185,11,.55)':'var(--muted)'};">${tccT('m2.tab.personal.s')}</div>
@@ -868,9 +868,9 @@ function tcS5(){
         background:${_tcDashTab==='team'?'rgba(96,165,250,.1)':'rgba(255,255,255,.02)'};
         border-color:${_tcDashTab==='team'?'rgba(96,165,250,.35)':'rgba(255,255,255,.07)'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='team'?'rgba(96,165,250,.18)':'rgba(255,255,255,.04)'};">🏠</div>
+          background:${_tcDashTab==='team'?'rgba(96,165,250,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></div>
         <div style="text-align:left;">
-          <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='team'?'rgba(96,165,250,.95)':'var(--text-dim)'};">${tccT('m2.tab.team')}${!isOwner?' 🔒':''}</div>
+          <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='team'?'rgba(96,165,250,.95)':'var(--text-dim)'};">${tccT('m2.tab.team')}${!isOwner?' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>':''}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='team'?'rgba(96,165,250,.45)':'var(--muted)'};">${tccT('m2.tab.team.s')}</div>
         </div>
       </button>
@@ -880,10 +880,10 @@ function tcS5(){
         background:${_tcDashTab==='members'?'rgba(167,139,250,.1)':'rgba(255,255,255,.02)'};
         border-color:${_tcDashTab==='members'?'rgba(167,139,250,.35)':'rgba(255,255,255,.07)'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='members'?'rgba(167,139,250,.18)':'rgba(255,255,255,.04)'};">👥</div>
+          background:${_tcDashTab==='members'?'rgba(167,139,250,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><circle cx="10" cy="7" r="4" /><path d="M10.3 15H7a4 4 0 0 0-4 4v2" /><circle cx="17" cy="17" r="3" /><path d="m21 21-1.9-1.9" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='members'?'rgba(167,139,250,.95)':(isOwner?'var(--text-dim)':'var(--muted)')};
-          ">${tccT('m2.tab.members')}${!isOwner?' 🔒':''}</div>
+          ">${tccT('m2.tab.members')}${!isOwner?' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>':''}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='members'?'rgba(167,139,250,.45)':'var(--muted)'};">${tccT('m2.tab.members.s')}</div>
         </div>
       </button>
@@ -893,7 +893,7 @@ function tcS5(){
         border-color:${_tcDashTab==='referral'?'rgba(34,197,94,.35)':'rgba(255,255,255,.07)'};
         box-shadow:${_tcDashTab==='referral'?'inset 0 0 0 1px rgba(34,197,94,.15)':'none'};">
         <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
-          background:${_tcDashTab==='referral'?'rgba(34,197,94,.18)':'rgba(255,255,255,.04)'};">🔗</div>
+          background:${_tcDashTab==='referral'?'rgba(34,197,94,.18)':'rgba(255,255,255,.04)'};"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></svg></div>
         <div style="text-align:left;">
           <div style="font-size:.75rem;font-weight:700;color:${_tcDashTab==='referral'?'var(--green)':'var(--text-dim)'};">${tccT('m2.tab.ref')}</div>
           <div style="font-size:.62rem;color:${_tcDashTab==='referral'?'rgba(34,197,94,.5)':'var(--muted)'};">${tccT('m2.tab.ref.s')}</div>
@@ -907,7 +907,7 @@ function tcS5(){
   } else if(_tcDashTab==='members'){
     content = isOwner ? tcS5Members(ownedTeamName) :
       `<div style="text-align:center;padding:32px 16px;color:var(--muted);">
-        <div style="font-size:2.5rem;margin-bottom:10px;">🔒</div>
+        <div style="font-size:2.5rem;margin-bottom:10px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div>
         <div style="font-size:.9rem;">${tccT('m2.notOwner')}</div>
         <div style="font-size:.78rem;margin-top:6px;color:var(--text-dim);">${tccT('m2.notOwner.s')}</div>
       </div>`;
@@ -916,7 +916,7 @@ function tcS5(){
   } else {
     content = isOwner ? tcS5Team(ownedTeamName) :
       `<div style="text-align:center;padding:32px 16px;color:var(--muted);">
-        <div style="font-size:2.5rem;margin-bottom:10px;">🔒</div>
+        <div style="font-size:2.5rem;margin-bottom:10px;"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></div>
         <div style="font-size:.9rem;">${tccT('m2.notOwner')}</div>
         <div style="font-size:.78rem;margin-top:6px;color:var(--text-dim);">${tccT('m2.notOwner.s')}</div>
       </div>`;
@@ -991,7 +991,7 @@ function tcS5Personal(myId){
   allRows.forEach(p=>{const d=new Date(p.date);if(!isNaN(d.getTime())){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;months[k]=true;}});
   const sortedM=Object.keys(months).sort().reverse();
   const monthSel=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;">${tccT('m2.month')}</span>
+    <span style="font-size:.78rem;color:var(--text-dim);white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg> ${tccT('m2.month')}</span>
     <select onchange="_tcDashMonth=this.value;_tcCoinFilter='';_tcPersonPage=0;tcRender();"
       style="background:#1a1d21;border:1px solid rgba(240,185,11,.38);border-radius:8px;color:var(--gold);
              font-family:'Prompt',sans-serif;font-size:.82rem;padding:5px 10px;outline:none;cursor:pointer;flex:1;max-width:180px;">
@@ -1019,11 +1019,11 @@ function tcS5Personal(myId){
 
   const summCards=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
     <div style="background:rgba(240,185,11,.07);border:1px solid rgba(240,185,11,.2);border-radius:10px;padding:11px;">
-      <div style="font-size:.65rem;color:var(--muted);font-weight:600;">💰 ${tccT('m2.myProfit')}</div>
+      <div style="font-size:.65rem;color:var(--muted);font-weight:600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg> ${tccT('m2.myProfit')}</div>
       <div style="font-family:'Orbitron',monospace;font-size:.88rem;font-weight:900;color:var(--gold);margin-top:4px;">${fmtD(myProfit)}</div>
     </div>
     <div style="background:rgba(14,203,129,.07);border:1px solid rgba(14,203,129,.2);border-radius:10px;padding:11px;">
-      <div style="font-size:.65rem;color:var(--muted);font-weight:600;">🏠 Your Team (10%)</div>
+      <div style="font-size:.65rem;color:var(--muted);font-weight:600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> Your Team (10%)</div>
       <div style="font-family:'Orbitron',monospace;font-size:.88rem;font-weight:900;color:var(--green);margin-top:4px;">${fmtD(teamComm)}</div>
     </div>
     <div style="background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.2);border-radius:10px;padding:11px;">
@@ -1192,7 +1192,7 @@ function tcS5Team(teamName){
   // ── 4 Summary Cards ───────────────────────────────────────────
   const summCards=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
     <div style="background:rgba(240,185,11,.07);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:12px;">
-      <div style="font-size:.65rem;color:var(--muted);font-weight:600;letter-spacing:.5px;">🏠 YOUR TEAM (10%)</div>
+      <div style="font-size:.65rem;color:var(--muted);font-weight:600;letter-spacing:.5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> YOUR TEAM (10%)</div>
       <div style="font-family:'Orbitron',monospace;font-size:.88rem;font-weight:900;color:var(--gold);margin-top:5px;">${fmtD(breakdown.yourTeam.amount)}</div>
       <div style="font-size:.68rem;color:var(--text-dim);margin-top:3px;">${tccT('m2.nItems',{n:breakdown.yourTeam.count})}</div>
     </div>
@@ -1263,7 +1263,7 @@ function tcS5Members(teamName){
       <div style="font-size:.75rem;color:var(--text-dim);margin-bottom:8px;font-weight:600;">${tccT('m2.commSum')}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div style="background:rgba(240,185,11,.07);border:1px solid rgba(240,185,11,.25);border-radius:10px;padding:11px;">
-          <div style="font-size:.63rem;color:var(--muted);font-weight:600;letter-spacing:.5px;">🏠 YOUR TEAM (10%)</div>
+          <div style="font-size:.63rem;color:var(--muted);font-weight:600;letter-spacing:.5px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> YOUR TEAM (10%)</div>
           <div style="font-family:'Orbitron',monospace;font-size:.85rem;font-weight:900;color:var(--gold);margin-top:4px;">${fmtD(cb.yourTeam.amount)}</div>
           <div style="font-size:.67rem;color:var(--text-dim);margin-top:2px;">${tccT('m2.nItems',{n:cb.yourTeam.count})}</div>
         </div>
@@ -1476,12 +1476,12 @@ function tcS5Referral(myId){
         ${pendingCount > 0 ? `<div style="font-size:.6rem;color:var(--gold);margin-top:3px;">⏳ ${tccT('m2.rPend',{n:pendingCount})}</div>` : ''}
       </div>
       <div style="background:linear-gradient(135deg,rgba(34,197,94,.12),rgba(240,185,11,.05));border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:11px;">
-        <div style="font-size:.63rem;color:var(--muted);font-weight:600;">💰 ${tccT('m2.refFlat')}</div>
+        <div style="font-size:.63rem;color:var(--muted);font-weight:600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></svg> ${tccT('m2.refFlat')}</div>
         <div style="font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;color:var(--green);margin-top:4px;">${fmtU(totals.flatBonusTotal)} <span style="font-size:.6rem;color:var(--muted);">USDT</span></div>
         <div style="font-size:.6rem;color:var(--muted);margin-top:3px;">${tccT('m2.rFlatAll')}</div>
       </div>
       <div style="background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.2);border-radius:10px;padding:11px;">
-        <div style="font-size:.63rem;color:var(--muted);font-weight:600;">🎁 ${tccT('m2.refTier')} ${(referrer.tierPct*100).toFixed(0)}%</div>
+        <div style="font-size:.63rem;color:var(--muted);font-weight:600;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M12 7v14" /><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /><rect x="3" y="7" width="18" height="4" rx="1" /></svg> ${tccT('m2.refTier')} ${(referrer.tierPct*100).toFixed(0)}%</div>
         <div style="font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;color:#c084fc;margin-top:4px;">${fmtU(totals.tierBonusTotal)} <span style="font-size:.6rem;color:var(--muted);">USDT</span></div>
         <div style="font-size:.6rem;color:var(--muted);margin-top:3px;">${referrer.eligible?tccT('m2.rEligible'):tccT('m2.rNotYet')}</div>
       </div>
@@ -1633,7 +1633,7 @@ function tcS5Referral(myId){
     <div style="background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px;margin-bottom:14px;">
       <div style="font-size:.75rem;color:var(--text-dim);font-weight:700;margin-bottom:10px;">${tccT('m2.trTitle')}</div>
       <div style="background:rgba(240,185,11,.06);border:1px solid rgba(240,185,11,.2);border-radius:10px;padding:11px 13px;margin-bottom:10px;">
-        <div style="font-size:.65rem;color:var(--muted);margin-bottom:4px;">💰 Commission Balance</div>
+        <div style="font-size:.65rem;color:var(--muted);margin-bottom:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-.15em;flex-shrink:0" aria-hidden="true"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg> Commission Balance</div>
         <div style="font-size:.78rem;color:var(--text-dim);line-height:1.6;">
           ${tccT('m2.trHow')}<br>
           <span style="font-size:.68rem;color:var(--muted);">${tccT('m2.trMin',{b:referrer.minAmountToWithdraw,a:referrer.minApprovedToWithdraw})}</span>

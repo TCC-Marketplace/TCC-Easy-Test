@@ -27,7 +27,7 @@
 })();
 </script>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>TCC Marketplace — USDT Platform</title>
 
 <!-- ── Favicon & App Icons ── -->
@@ -16146,5 +16146,50 @@ function chatRefreshOrderBadges() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+<style id="tcc-mobile-v2">
+@media (max-width:768px){
+  html,body{max-width:100%;overflow-x:hidden;overflow-x:clip}
+  img,video,iframe,canvas{max-width:100%}
+  .page{min-width:0;max-width:100vw;overflow-x:clip}
+  .page [class*="grid"]>*,.page .fg,.modal .fg{min-width:0}
+  .pc-name,.pd-title,.pd-desc-text,.rv-text,.cmsg-bubble{overflow-wrap:anywhere}
+  input,select,textarea{max-width:100%}
+  .fi,.chat-input{font-size:16px}
+  .modal{width:calc(100vw - 24px)!important;max-width:520px;max-height:90dvh;padding:1.25rem;box-sizing:border-box;overflow-wrap:anywhere}
+  .modal.modal-xl{padding:0}
+  .bnav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+
+  /* หัวเว็บ: โลโก้ 2 บรรทัด เพื่อให้ปุ่มภาษา/ประเทศไม่หลุดจอ */
+  .nav{padding:0 10px!important;gap:6px!important;box-sizing:border-box;max-width:100%}
+  .nav .logo{display:grid!important;grid-template-columns:32px auto;column-gap:8px!important;align-items:center;font-size:15px!important;line-height:1.1;min-width:0;overflow:hidden;animation:none}
+  .nav .logo img{grid-row:1/span 2}
+  .nav .logo span{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+  .nav-r{gap:5px!important;min-width:0}
+  .nav-r .fc{gap:3px!important;min-width:0}
+  #nb{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+  .nav .tcc-lang-sel{width:66px;max-width:66px;height:34px;font-size:12px}
+
+  /* หน้าแรก */
+  .hero{min-height:0!important;padding:1.75rem 16px 2rem!important;box-sizing:border-box}
+  .hero>*{min-width:0;max-width:100%}
+  .hero h1{font-size:clamp(28px,9vw,40px)!important;line-height:1.25;overflow-wrap:anywhere}
+  .hero p{font-size:14px;line-height:1.7;text-wrap:balance}
+
+  /* ปุ่มหน้าแรก */
+  .hero .hero-cta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;width:100%;max-width:420px;margin-left:auto;margin-right:auto}
+  .hero .hero-cta .btn{margin:0;width:100%;min-width:0;white-space:normal;text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;line-height:1.35;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;transition:transform .12s,filter .12s}
+  .hero .hero-cta .btn:active{transform:scale(.97);filter:brightness(1.1)}
+  .hero .hero-cta .btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .hero .hero-cta .btn-gold{grid-column:1/-1;min-height:56px;padding:0 44px;font-size:16px;position:relative;color:#181A20;background:linear-gradient(180deg,#FCD535,#E6AC07);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(240,185,11,.25)}
+  .hero .hero-cta .btn-gold::after{content:'';position:absolute;right:18px;left:auto;top:50%;width:20px;height:20px;transform:translateY(-50%);background:#181A20;opacity:1;animation:none;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%2018%206-6-6-6%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m9%2018%206-6-6-6%22/%3E%3C/svg%3E") center/contain no-repeat}
+  .hero .hero-cta .btn-ghost{min-height:76px;padding:10px 8px;color:#EAECEF;background:#1E2329;border:1px solid rgba(240,185,11,.28)}
+  .hero .hero-cta .btn-ghost tcc-t{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .hero .hero-cta .btn-ghost tcc-i{width:22px;height:22px;color:#F0B90B}
+  .hero .hero-cta .btn-gold tcc-i{width:20px;height:20px;margin-right:4px}
+  /* ยังไม่ล็อกอิน (ไม่มีปุ่ม My Account) ให้ปุ่มสมัครเต็มแถว */
+  #hero-myaccount-btn[style*="none"]+.btn-ghost{grid-column:1/-1;min-height:52px}
+  #hero-myaccount-btn[style*="none"]+.btn-ghost tcc-t{flex-direction:row}
+}
+</style>
 </body>
 </html>

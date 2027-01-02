@@ -2528,6 +2528,48 @@ function start(){
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
 })();
 </script>
+<style id="mv2">
+.mv2{display:none}.cl{display:inline-flex;align-items:center;justify-content:center;width:54px;height:22px;border-radius:5px;font:700 10px/1 sans-serif;overflow:hidden;flex:none;vertical-align:middle}.cl img{width:100%;height:100%;object-fit:contain;background:#fff}
+@media(max-width:768px){
+#p-home .hero{min-height:0!important;padding:1.25rem 14px!important}
+#p-home .hero-cta .btn-gold{grid-column:1/-1}
+#p-home .hero-stats{display:none!important}
+#h-products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#h-products-section{padding:1rem 14px!important}
+.mv2{display:block;padding:0 14px;margin-top:16px}
+.mv2 h3{font-size:15px;margin:0 0 8px;color:var(--t1)}
+.mv2-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mv2 button{font:inherit;font-size:13px;color:var(--t1);background:var(--sur);border:1px solid #2B3139;border-radius:14px;padding:11px 14px;white-space:nowrap;cursor:pointer}
+.mv2-steps{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;background:var(--sur);border-radius:16px;padding:14px 4px;color:var(--t1)}
+.mv2-steps b{display:block;width:12px;height:12px;margin:0 auto 7px;transform:rotate(45deg);background:var(--gold);animation:pulse 2s infinite}
+#ds-profile .mv2{padding:0;margin:0 0 1rem}
+.mv2-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mv2 .mv2-quick button{padding:10px 2px;font-size:11px}
+.mv2 .mv2-list button{display:flex;justify-content:space-between;width:100%;border-radius:0;border-width:0 0 1px;text-align:left}
+#prof-hdr-card{position:relative;margin-top:18px;border:1px solid #F0B90B66!important;background:linear-gradient(125deg,#3a2f0c,#1E2329 60%)!important}
+#prof-hdr-card:before{content:"";position:absolute;left:14px;right:14px;top:-10px;height:10px;border-radius:14px 14px 0 0;background:#39414d}
+}
+@media(prefers-reduced-motion:reduce){.mv2-steps b{animation:none}}
+</style>
+<style id="mv3">
+#mv2-av{display:none}
+@media(max-width:768px){
+nav.nav>:not(.nav-r):not(#mv2-av){display:none!important}
+nav.nav{justify-content:space-between!important}
+nav.nav .nav-r>:not(.bell-wrap){display:none!important}
+nav.nav .nav-r>.bell-wrap{display:block!important;position:relative}
+#p-home .hero-cta>:nth-child(n+2){grid-column:auto!important;flex-direction:row!important;gap:6px;height:52px}
+#p-home .hero p{color:#d5dae1!important}
+nav.nav .bell-btn,nav.nav .bell-btn svg{color:#F0B90B!important;stroke:#F0B90B}
+#p-home .hero .hero-cta>.btn:nth-child(n+2),#p-home #hero-myaccount-btn{height:52px!important;min-height:52px!important;flex-direction:row!important;margin:0!important;padding:0 8px!important}
+nav.nav .nav-r{margin-left:auto;display:flex!important}
+nav.nav .nav-r>.bell-btn{display:grid!important;place-items:center;width:40px;height:40px;visibility:visible!important;opacity:1!important}
+#p-home .hero-cta>*{display:flex!important;justify-content:center;align-items:center}
+#mv2-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:var(--sur);color:var(--gold);font-weight:700;font-size:16px;cursor:pointer;padding:0;flex:none}
+#prof-hdr-card #prof-hdr-user{background:linear-gradient(125deg,#F8D154,#F0B90B 50%,#a97c00);border-radius:18px;padding:14px}
+#prof-hdr-user #prof-hdr-bal,#prof-hdr-user #prof-hdr-bal span,#prof-hdr-user #prof-hdr-name,#prof-hdr-user #prof-hdr-team,#prof-hdr-user #prof-hdr-email{color:#161000!important}
+#ds-profile #mp-country-sel{display:block!important;width:100%;margin:0 0 1rem}
+}
+</style>
 </head>
 <body>
 
@@ -2621,9 +2663,12 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
     </div>
   </div>
   <!-- สินค้าแนะนำ: ทุกคนเห็นได้โดยไม่ต้อง login -->
-  <div id="h-products-section" style="max-width:1400px;margin:0 auto;padding:2rem;">
+  <div class="mv2"><h3 data-th="หมวดหมู่" data-en="Categories">หมวดหมู่</h3><div class="mv2-scroll" id="mv2-cats"></div></div>
+<div id="h-products-section" style="max-width:1400px;margin:0 auto;padding:2rem;">
     <div class="stitle" data-i18n-html="mp_ui_0011">สินค้า<span>แนะนำ</span></div>
     <div class="g4" id="h-products"></div>
+<div class="mv2" style="padding:0"><h3 data-th="ซื้ออย่างปลอดภัยด้วย Escrow" data-en="Safe buying with Escrow">ซื้ออย่างปลอดภัยด้วย Escrow</h3><div class="mv2-steps"><div><b></b><span data-th="ชำระ USDT" data-en="Pay USDT">ชำระ USDT</span></div><div><b></b><span data-th="ล็อกเงิน" data-en="Funds locked">ล็อกเงิน</span></div><div><b></b><span data-th="จัดส่ง" data-en="Shipping">จัดส่ง</span></div><div><b></b><span data-th="ปล่อยเงิน" data-en="Released">ปล่อยเงิน</span></div></div>
+<button style="width:100%;margin-top:10px" onclick="go('chat')" data-th="💬 แชทสอบถามได้เลย ›" data-en="💬 Chat with us ›">💬 แชทสอบถามได้เลย ›</button></div>
   </div>
 </div>
 
@@ -3128,7 +3173,8 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
         </div>
       </div>
 
-      <!-- ── Language selector (TCC i18n) ── -->
+      <div class="mv2"><div class="mv2-quick"><button onclick="go('profile');dTab('wallet')" data-th="ฝาก" data-en="Deposit">ฝาก</button><button onclick="go('profile');dTab('wallet')" data-th="ถอน" data-en="Withdraw">ถอน</button><button onclick="go('profile');dTab('wallet')" data-th="โอนเข้า MP" data-en="To MP">โอนเข้า MP</button><button onclick="go('profile');dTab('wallet')" data-th="กลับ TCC" data-en="To TCC">กลับ TCC</button></div><h3 style="margin-top:14px" data-th="กระเป๋าของฉัน" data-en="My wallet">กระเป๋าของฉัน</h3><div class="mv2-list"><button onclick="go('profile');dTab('wallet')" data-th="💳 Wallet และประวัติธุรกรรม" data-en="💳 Wallet & history">💳 Wallet และประวัติธุรกรรม</button><button onclick="go('profile');dTab('btcfund')" data-th="₿ TCC Bitcoin Fund" data-en="₿ TCC Bitcoin Fund">₿ TCC Bitcoin Fund</button></div><h3 style="margin-top:14px" data-th="การซื้อขาย" data-en="Trading">การซื้อขาย</h3><div class="mv2-list"><button onclick="go('profile');dTab('shop')" data-th="🛍 ช้อปปิ้งและตะกร้า" data-en="🛍 Shopping & cart">🛍 ช้อปปิ้งและตะกร้า</button><button onclick="go('profile');dTab('orders')" data-th="📦 คำสั่งซื้อของฉัน" data-en="📦 My orders">📦 คำสั่งซื้อของฉัน</button><button onclick="go('profile');dTab('address')" data-th="📍 ที่อยู่จัดส่ง" data-en="📍 Addresses">📍 ที่อยู่จัดส่ง</button><button onclick="go('seller-apply')" data-th="🏪 สมัครเป็น Seller" data-en="🏪 Become a seller">🏪 สมัครเป็น Seller</button></div><h3 style="margin-top:14px" data-th="รางวัลและรายได้" data-en="Rewards">รางวัลและรายได้</h3><div class="mv2-list"><button onclick="go('profile');dTab('funding')" data-th="🎁 Funding Free" data-en="🎁 Funding Free">🎁 Funding Free</button><button onclick="go('profile');dTab('referrals')" data-th="🤝 Referrals" data-en="🤝 Referrals">🤝 Referrals</button><button onclick="go('profile');dTab('commission')" data-th="💰 Commission" data-en="💰 Commission">💰 Commission</button></div><h3 style="margin-top:14px" data-th="บัญชี" data-en="Account">บัญชี</h3><div class="mv2-list"><button onclick="go('kyc-wizard')" data-th="🪪 ยืนยันตัวตน KYC" data-en="🪪 KYC">🪪 ยืนยันตัวตน KYC</button><button onclick="go('profile');dTab('notifications')" data-th="🔔 การแจ้งเตือน" data-en="🔔 Notifications">🔔 การแจ้งเตือน</button></div></div>
+<!-- ── Language selector (TCC i18n) ── -->
       <div class="card" style="margin-bottom:1rem;">
         <div class="tcc-lang-section">
           <div class="tcc-lang-title" data-i18n="language_setting">ภาษา / Language</div>
@@ -16191,5 +16237,37 @@ function chatRefreshOrderBadges() {
   #hero-myaccount-btn[style*="none"]+.btn-ghost tcc-t{flex-direction:row}
 }
 </style>
+<script id="mv2js">
+(function(){
+function lang(){var l=document.querySelector('select.tcc-lang-sel:not(.mp-country-sel)');return l&&l.value!=='th'?'en':'th'}
+function text(){var k='data-'+lang();document.querySelectorAll('.mv2 [data-th]').forEach(function(e){var v=e.getAttribute(k);if(e.dataset.cur!==v){e.dataset.cur=v;e.textContent=v}})}
+function cats(){var sel=document.getElementById('scat'),box=document.getElementById('mv2-cats');if(!sel||!box)return;
+var sig=[].map.call(sel.options,function(o){return o.value+o.textContent}).join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.textContent='';
+[].forEach.call(sel.options,function(o){var b=document.createElement('button');b.textContent=o.textContent;b.onclick=function(){go('marketplace');sel.value=o.value;filterP()};box.appendChild(b)})}
+var A={"thpost": ["thailandpost", "thpost", "ไปรษณีย์"], "kex": ["kerry", "kex"], "flash": ["flashexpress"], "jnt": ["jtexpress", "jnt"], "dhl": ["dhl"], "ninjavan": ["ninjavan"], "scg": ["scg"], "best": ["bestexpress"], "spx": ["spxexpress"], "fedex": ["fedex"], "ups": ["ups"], "vnpost": ["vietnampost"], "viettelpost": ["viettelpost"], "ghn": ["ghn"], "ghtk": ["ghtk"], "cambodiapost": ["cambodiapost"], "vet": ["vetexpress"], "myanmarpost": ["myanmarpost"], "royalexpress": ["royalexpress"], "laopost": ["laopost"], "anousith": ["anousithexpress"], "hal": ["halexpress"], "poslaju": ["poslaju"], "citylink": ["citylink"], "gdex": ["gdex"], "jne": ["jne"], "posindonesia": ["posindonesia"], "sicepat": ["sicepat"], "anteraja": ["anteraja"], "sf": ["sfexpress"], "zto": ["ztoexpress"], "yto": ["ytoexpress"], "sto": ["stoexpress"], "yunda": ["yunda"], "chinapost": ["chinapost"], "other": ["other"]};
+function norm(t){return String(t).toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f]/g,'')}
+function slug(code,label){var t=norm(code),u=norm(label),k;for(k in A){if(t===k)return k}for(k in A){if(A[k].some(function(a){return t===a||u.indexOf(a)>=0}))return k}return t}
+function badge(id,name){var e=document.createElement('span');e.className='cl';e.style.background='#fff';e.style.color='#222';e.textContent=name;
+var i=new Image();i.alt=name;i.onload=function(){e.textContent='';e.appendChild(i)};i.src='carrier-logos/'+id+'.png';return e}
+function couriers(){document.querySelectorAll('.prod-carr-cb').forEach(function(cb){var l=cb.parentNode;if(l.querySelector('.cl'))return;
+var w=document.createTreeWalker(l,NodeFilter.SHOW_TEXT),n,name='';while((n=w.nextNode())){var t=n.nodeValue.replace(/^[^\p{L}\p{N}]+/u,'');if(t){n.nodeValue=' '+t;name=t.split('·')[0].trim();break}}
+l.querySelectorAll('svg,tcc-t').forEach(function(x){if(!/[\p{L}\p{N}]/u.test(x.textContent))x.remove()});
+cb.after(badge(slug(cb.value,name),name||cb.value))})}
+var q;function run(){q=0;text();cats();couriers()}
+new MutationObserver(function(){if(!q)q=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('change',run);run();
+})();
+</script>
+<script id="mv3js">
+(function(){
+var nav=document.querySelector('nav.nav'),sel=document.getElementById('mp-country-sel'),home=sel&&sel.parentNode,next=sel&&sel.nextSibling,mq=matchMedia('(max-width:768px)');
+var av=document.createElement('button');av.id='mv2-av';av.setAttribute('aria-label','Profile');av.onclick=function(){go('profile')};nav.prepend(av);
+var name=document.getElementById('prof-hdr-name');
+function avatar(){var t=(name&&name.textContent.trim())||'',c=t&&t!=='—'?Array.from(t)[0].toUpperCase():'';if(av.dataset.c!==c||!av.firstChild){av.dataset.c=c;av.textContent=c||'👤'}}
+if(name)new MutationObserver(avatar).observe(name,{childList:true,characterData:true,subtree:true});avatar();
+function country(){var box=document.querySelector('#ds-profile .mv2');if(!sel||!box)return;if(mq.matches)box.after(sel);else home.insertBefore(sel,next)}
+mq.addEventListener('change',country);country();
+})();
+</script>
 </body>
 </html>

@@ -373,9 +373,10 @@ function held(s,id,k){ // สัดส่วนวันในเดือนน
  const t=now(),m=mstart(t),el=Math.max(t-m,1);let d=0;
  s.hist.forEach(h=>{if(h.k!==k||(id&&h.id!==id))return;const a=Math.max(h.s,m),b=Math.min(h.e==null?t:h.e,t);if(b>a)d+=b-a});
  return d/el}
+const MIN_MEM=6;
 function calc(s){
  const c=cs(s),inc=s.ov.src.filter(x=>!x.fee).reduce((a,x)=>a+x.v,0),share=inc*c.pct;
- const con=sc=>(s.con||[]).filter(x=>x.m===ymNow()&&x.sc===sc).reduce((a,x)=>a+x.a,0),conAll=con('all'),conGrp=con('group'),pool=share+conAll+conGrp;
+ const con=sc=>(s.con||[]).filter(x=>x.m===ymNow()&&x.sc===sc).reduce((a,x)=>a+x.a,0),conAll=con('all'),conGrp=con('group'),pool=act(s).length>=MIN_MEM?share+conAll+conGrp:0;   // [MIN6] ไม่ครบ 6 คน = ยังไม่ได้รับส่วนแบ่ง
  const pa={};POS.forEach(p=>pa[p.k]=pool*(c.pos[p.k]||0)*held(s,null,p.k));
  const posTot=Object.values(pa).reduce((a,b)=>a+b,0),rest=pool-posTot,
   capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
@@ -542,7 +543,7 @@ function rOv(){
  const k=calc(S),ov=S.ov,my=k.per(ME),cf=ROLE==='cf',src=ov.src.filter(x=>!x.fee),all=k.inc||1,cons=(S.con||[]).slice().sort((a,b)=>b.m.localeCompare(a.m)||b.t-a.t),mx=Math.max(1,...ov.mo.map(m=>m[1]));
  const mine=POS.filter(p=>S.office[p.k]===ME);
  const myCap=S.cap.filter(c=>c.id===ME).slice().sort((a,b)=>b.t-a.t).slice(0,6);
- $('#ov').innerHTML=`<div class="kp">
+ $('#ov').innerHTML=(act(S).length<MIN_MEM?`<div class="card" role="status"><h2>${M('สมาชิกยังไม่ครบ','Not enough members')} (${act(S).length}/${MIN_MEM})</h2><p>${M(`กลุ่มนี้ยังไม่ได้รับรางวัลหรือส่วนแบ่งจากระบบ ต้องมีสมาชิกเพิ่มอีก ${MIN_MEM-act(S).length} คน`,`This group does not receive rewards or shares yet. It needs ${MIN_MEM-act(S).length} more member(s).`)}</p></div>`:'')+`<div class="kp">
   <div><b>${f(k.capTot)}</b><span>เงินทุนรวมของกลุ่ม (USDT)</span></div>
   ${cf?`<div><b>${f(my.cp)}</b><span>เงินทุนของฉัน (${pt(my.r)})</span></div>`:''}
   <div><b>${f(k.inc)}</b><span>รายได้ก้อน 40% ของกลุ่ม เดือนนี้</span></div>
@@ -602,7 +603,8 @@ function myBox(){
   pend=POS.filter(p=>S.noms.some(x=>x.k===p.k&&x.id===ME&&x.st==='pend')),
   acc=POS.filter(p=>S.noms.some(x=>x.k===p.k&&x.id===ME&&x.st==='acc')),
   open=POS.filter(p=>phase(p.k)==='vote'),voted=open.filter(p=>S.votes[p.k+'|'+ME]).length;
- const el=S.elect?(S.elect.includes(ME)?'<span class="ok">มีสิทธิ์โหวต</span>':'<span class="bad">ไม่มีสิทธิ์โหวตรอบนี้ (เข้ากลุ่มหลังเปิดโหวต)</span>'):'<span class="sub">รายชื่อผู้มีสิทธิ์จะล็อกตอนเปิดโหวต</span>';
+ const rp=reK()[0],vl=rp?S.by[rp.k].el:S.elect;   // รอบเลือกตั้งใหม่ใช้รายชื่อของรอบนั้น
+ const el=vl?(vl.includes(ME)?'<span class="ok">มีสิทธิ์โหวต</span>':'<span class="bad">ไม่มีสิทธิ์โหวตรอบนี้ (เข้ากลุ่มหลังเปิดโหวต)</span>'):'<span class="sub">รายชื่อผู้มีสิทธิ์จะล็อกตอนเปิดโหวต</span>';
  return`<div class="card"><h2>สถานะของฉัน</h2>
   <div class="rw"><span>ตำแหน่งปัจจุบัน</span><b>${hold.length?esc(hold.join(', ')):'—'}</b></div>
   <div class="rw"><span>สิทธิ์โหวต</span><b>${el}</b></div>
@@ -621,7 +623,7 @@ function posCard(p){
   body=chips(cands)+(pend.length?`<p class="sub" style="margin-bottom:8px">รอผู้ถูกเสนอตอบรับ ${pend.length} คน (ต้องกดรับก่อนขึ้นบัญชีผู้สมัคร ไม่ตอบ = ไม่ลงสมัคร)</p>`:'')
    +(meP?`<div class="wn">คุณถูกเสนอชื่อตำแหน่งนี้ <span class="fr" style="margin-top:6px"><button class="s" data-a="resp" data-k="${k}" data-v="1">รับ</button><button class="s d" data-a="resp" data-k="${k}" data-v="0">ปฏิเสธ</button></span></div>`:'')
    +(cf&&opts.length?`<div class="fr"><select data-k="${k}" aria-label="เลือกผู้ถูกเสนอชื่อ">${opts.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</select><button data-a="nom" data-k="${k}">เสนอชื่อ</button></div>`:'')}
- if(b&&b.ne&&(ph==='nom'||ph==='vote'))body=chips(cands)+`<p class="sub">${M('ทำรายการผ่านหน้าต่างเลือกตั้งใหม่','Use the re-election window.')}</p>`;
+ if(b&&b.ne&&(ph==='nom'||ph==='vote'))body=chips(cands)+(pend.length?`<p class="sub">${M(`รอตอบรับ ${pend.length} คน`,`Waiting for ${pend.length} to accept`)}</p>`:'')+`<p class="sub">${M('ทำรายการผ่านหน้าต่างเลือกตั้งใหม่','Use the re-election window.')}</p>`;
  else if(ph==='vote'){
   const mine=S.votes[k+'|'+ME],opts=cands.filter(c=>CFG.SELF_VOTE||c.id!==ME);
   body=!cands.length?'<p class="sub">ไม่มีผู้สมัคร ผู้ดำรงตำแหน่งเดิมอยู่ต่อ</p>'
@@ -828,7 +830,7 @@ const val=s=>{const e=document.querySelector(s);return e?e.value:''};
 let busy=false;
 console.log('[CoFounder] HTML v1.35');
 // [CAP-v1.3] ไม่ให้เงียบ: busy ค้างโดยไม่มีหน้าต่างเปิดเกิน 3 วินาที = รีเซ็ต · error ที่หลุดจะขึ้นหน้าต่างแจ้ง
-let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open||$('#tdlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
+let _bt=0;setInterval(()=>{if(!busy||$('#dlg').open||$('#tdlg').open||$('#edlg').open){_bt=0;return}if(!_bt)_bt=Date.now();else if(Date.now()-_bt>3000){busy=false;_bt=0;console.warn('[CF] busy ค้าง → รีเซ็ตอัตโนมัติ')}},1000);
 addEventListener('unhandledrejection',e=>{try{fail('เกิดข้อผิดพลาด',String((e.reason&&e.reason.message)||e.reason))}catch(_){}});
 addEventListener('error',e=>{if(e.error){try{fail('เกิดข้อผิดพลาด',String(e.message))}catch(_){}}});   // กันกดซ้ำระหว่างรอเซิร์ฟเวอร์
 document.addEventListener('click',async e=>{

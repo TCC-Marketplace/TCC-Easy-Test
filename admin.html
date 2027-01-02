@@ -6894,7 +6894,7 @@ window.CFA = (function () {
     s.hist.forEach(h=>{if(h.k!==k||(id&&h.id!==id))return;const a=Math.max(h.s,m),b=Math.min(h.e==null?t:h.e,t);if(b>a)d+=b-a});return d/el}
   function calc(s){
     const c=cs(s),inc=s.ov.src.filter(x=>!x.fee).reduce((a,x)=>a+x.v,0),share=inc*c.pct;
-    const con=sc=>(s.con||[]).filter(x=>!x.off&&x.m===months()[0]&&x.sc===sc).reduce((a,x)=>a+x.a,0),conAll=con('all'),conGrp=con('group'),pool=share+conAll+conGrp;
+    const con=sc=>(s.con||[]).filter(x=>!x.off&&x.m===months()[0]&&x.sc===sc).reduce((a,x)=>a+x.a,0),conAll=con('all'),conGrp=con('group'),pool=act(s).length>=6?share+conAll+conGrp:0;   // [MIN6] ไม่ครบ 6 คน = ไม่คิดส่วนแบ่ง (คู่กับ index_CoFounder)
     const posTot=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,null,p.k),0),rest=pool-posTot,capTot=s.capTot!=null?s.capTot:act(s).reduce((a,p)=>a+capOf(s,p.id),0);
     const per=id=>{const cp=capOf(s,id),r=capTot&&act(s).some(p=>p.id===id)?cp/capTot:0,pos=POS.reduce((a,p)=>a+pool*(c.pos[p.k]||0)*held(s,id,p.k),0);return{cp,r,capSh:rest*r,pos,tot:rest*r+pos}};
     return{c,inc,share,conAll,conGrp,pool,posTot,rest,capTot,per}}   // [V18.4] เพิ่ม posTot/rest ให้ตัวตรวจใช้
@@ -6974,7 +6974,7 @@ window.CFA = (function () {
     const mx=CFG.POS_MAX||0.2,m1=nm1(),DEFSTD={from:0,pct:0.1,pos:{chair:.05,vice:.04,member:.04,mkt:.04,fin:.03}},
       stdNow=STDS.filter(x=>x.from<=now()).sort((a,b)=>b.from-a.from)[0]||STDS[0]||DEFSTD,stdSum=POS.reduce((a,p)=>a+(stdNow.pos[p.k]||0),0),
       stdHist=(STDS.length?STDS:[DEFSTD]).slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');
-    const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}</td><td class="n">${f(x.capTot)}</td><td class="n">${_esc(g.ov.teams)}</td><td class="n">${_esc(g.ov.mem)}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.conAll+x.conGrp)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
+    const gs=Object.values(G).map(g=>{const x=calc(g);return`<tr><td>${_esc(g.gid)}</td><td>${_esc(g.group)}</td><td class="n">${act(g).length}${act(g).length<6?' <span class="tag">ไม่ครบ 6</span>':''}</td><td class="n">${f(x.capTot)}</td><td class="n">${_esc(g.ov.teams)}</td><td class="n">${_esc(g.ov.mem)}</td><td class="n">${f(x.inc)}</td><td class="n">${f(x.conAll+x.conGrp)}</td><td class="n">${f(x.pool)}</td></tr>`}).join('');
     const mem=S.people.map(p=>{const v=k.per(p.id),paid=p.on||v.pos>0.005,h=POS.filter(o=>S.office[o.k]===p.id).map(o=>o.n).join(', ');
       return`<tr><td>${_esc(p.id)}</td><td>${av(p.id)}${_esc(p.n)}</td><td>${p.on?'<span class="ok">active</span>':'<span class="bad">พ้นแล้ว</span>'+(v.pos>0.005?' <span class="tag">ได้ส่วนตำแหน่งที่เคยถือ</span>':'')}</td><td class="n">${f(v.cp)}</td><td class="n">${p.on?pt(v.r):'—'}</td><td class="n">${p.on?f(v.capSh):'—'}</td><td class="n">${paid?f(v.pos):'—'}</td><td class="n">${paid?f(v.tot):'—'}</td><td>${_esc(h)||'—'}</td><td><button class="ab ${p.on?'no':'ok'}" data-a="tgl" data-id="${_esc(p.id)}" data-on="${p.on?1:''}">${p.on?'พ้น':'คืนสถานะ'}</button></td></tr>`}).join('');
     const hist=S.sets.slice().sort((a,b)=>b.from-a.from).map(x=>`<tr><td>${x.from?fdt(x.from):'เริ่มต้น'}${x.std?' <span class="tag">มาตรฐาน</span>':''}</td><td class="n">${pt(x.pct)}</td>${POS.map(p=>`<td class="n">${pt(x.pos[p.k])}</td>`).join('')}</tr>`).join('');

@@ -2783,8 +2783,8 @@ body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobi
           <div class="cval tg" id="wb">—</div>
           <div class="csub" id="wb-locked" style="display:none;"></div>
           <div class="fc g8 mt4">
-            <button class="btn btn-gold btn-sm" onclick="openM('m-dep')">⬇ Deposit</button>
-            <button class="btn btn-ghost btn-sm" onclick="openM('m-wd')">⬆ Withdraw</button>
+            <button class="btn btn-gold btn-sm" onclick="openM('m-dep')" data-i18n="mp_ui_dep_btn">⬇ Deposit</button>
+            <button class="btn btn-ghost btn-sm" onclick="openM('m-wd')" data-i18n="mp_ui_0158">⬆ Withdraw</button>
           </div>
         </div>
         <div class="card">
@@ -2796,10 +2796,10 @@ body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobi
           <!-- member: เลขกระเป๋าฝากรายสมาชิก — ดึงจาก GAS EasyTrade (DepositWallets) เฉพาะ BSC / SOL · ยังไม่มี → กด "สร้างเลขกระเป๋า" -->
           <div id="waddr-member" style="display:none;">
             <div class="tsm tm mb2 mt2">BSC (BEP20)</div>
-            <div class="waddr mb2" id="waddr-bsc-row"><span id="waddr-bsc">—</span><span class="cpbtn" id="waddr-copy-bsc" onclick="depCopy('BSC')">Copy</span></div>
+            <div class="waddr mb2" id="waddr-bsc-row"><span id="waddr-bsc">—</span><span class="cpbtn" id="waddr-copy-bsc" data-i18n="mp_js_0499" onclick="depCopy('BSC')">Copy</span></div>
             <button type="button" class="btn btn-gold btn-sm mb4" id="waddr-create-bsc" style="display:none;" onclick="createDepWallet('BSC')" data-i18n="mp_ui_0372">➕ สร้างเลขกระเป๋า</button>
             <div class="tsm tm mb2 mt2">SOL (Solana)</div>
-            <div class="waddr mb2" id="waddr-sol-row"><span id="waddr-sol">—</span><span class="cpbtn" id="waddr-copy-sol" onclick="depCopy('SOL')">Copy</span></div>
+            <div class="waddr mb2" id="waddr-sol-row"><span id="waddr-sol">—</span><span class="cpbtn" id="waddr-copy-sol" data-i18n="mp_js_0499" onclick="depCopy('SOL')">Copy</span></div>
             <button type="button" class="btn btn-gold btn-sm mb4" id="waddr-create-sol" style="display:none;" onclick="createDepWallet('SOL')" data-i18n="mp_ui_0372">➕ สร้างเลขกระเป๋า</button>
             <div class="tsm tm mt2" data-i18n="mp_ui_0373">โอนเฉพาะ USDT ผ่านเครือข่ายที่ระบุเท่านั้น · เงินจะเข้า TCC Platform ก่อน แล้วกด “โอนเข้า MP” เพื่อใช้ใน Marketplace</div>
           </div>
@@ -4551,6 +4551,7 @@ const TCC_I18N = {
   'mp_ui_0155':["🔁 ขอเปลี่ยน","🔁 Exchange requested","🔁 Yêu cầu đổi hàng","🔁 ស្នើសុំប្តូរ","🔁 လဲလှယ်ရန်တောင်းဆို","🔁 ຂໍປ່ຽນ","🔁 Permintaan tukar","🔁 Permintaan tukar","🔁 申请换货"],
   'mp_ui_0156':["✅ สำเร็จ","✅ Completed","✅ Hoàn tất","✅ ជោគជ័យ","✅ ပြီးစီး","✅ ສຳເລັດ","✅ Selesai","✅ Selesai","✅ 已完成"],
   'mp_ui_0157':["ผู้ซื้อ","Buyer","Người mua","អ្នកទិញ","ဝယ်သူ","ຜູ້ຊື້","Pembeli","Pembeli","买家"],
+  'mp_ui_dep_btn':["⬇ ฝาก","⬇ Deposit","⬇ Nạp","⬇ ដាក់ប្រាក់","⬇ ငွေသွင်းရန်","⬇ ຝາກ","⬇ Deposit","⬇ Setor","⬇ 充值"],
   'mp_ui_0158':["⬆ ถอน","⬆ Withdraw","⬆ Rút","⬆ ដក","⬆ ထုတ်ယူရန်","⬆ ຖອນ","⬆ Keluarkan","⬆ Tarik","⬆ 提现"],
   'mp_ui_0159':["📋 ประวัติ","📋 History","📋 Lịch sử","📋 ប្រវត្តិ","📋 မှတ်တမ်း","📋 ປະຫວັດ","📋 Sejarah","📋 Riwayat","📋 记录"],
   'mp_ui_0160':["สรุปรายได้","Revenue summary","Tóm tắt doanh thu","សង្ខេបចំណូល","ဝင်ငွေအနှစ်ချုပ်","ສະຫຼຸບລາຍຮັບ","Ringkasan pendapatan","Ringkasan pendapatan","收入汇总"],
@@ -16081,7 +16082,7 @@ function chatRefreshOrderBadges() {
   function tabApply() {
     var t = $('cai-tab'); if (!t) return;
     var l = CAI.pref.side === 'l';
-    t.style.top = (fabTop() + 27 - 26) + 'px';
+    t.style.top = (fabTop() + 27 - (mobile() ? 44 : 26)) + 'px';
     t.style.left = l ? '0' : 'auto'; t.style.right = l ? 'auto' : '0';
     t.style.borderRadius = l ? '0 12px 12px 0' : '12px 0 0 12px';
     t.style.borderLeft = l ? 'none' : '1px solid rgba(240,185,11,.55)'; t.style.borderRight = l ? '1px solid rgba(240,185,11,.55)' : 'none';
@@ -16464,6 +16465,50 @@ setInterval(function(){draw();market()},700);draw();
 /* [v1.1] โลโก้เหรียญ USDT หน้า Wallet — ที่มา: cryptocurrency-icons 0.18.1 (CC0) */
 #ds-wallet #wb::before,#ds-wallet #bridge-main-bal::before,#ds-wallet .g2>.card:last-child>.clbl::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.35em;vertical-align:-.12em;background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iIzI2QTE3QiIvPjxwYXRoIGZpbGw9IiNGRkYiIGQ9Ik0xNy45MjIgMTcuMzgzdi0uMDAyYy0uMTEuMDA4LS42NzcuMDQyLTEuOTQyLjA0Mi0xLjAxIDAtMS43MjEtLjAzLTEuOTcxLS4wNDJ2LjAwM2MtMy44ODgtLjE3MS02Ljc5LS44NDgtNi43OS0xLjY1OCAwLS44MDkgMi45MDItMS40ODYgNi43OS0xLjY2djIuNjQ0Yy4yNTQuMDE4Ljk4Mi4wNjEgMS45ODguMDYxIDEuMjA3IDAgMS44MTItLjA1IDEuOTI1LS4wNnYtMi42NDNjMy44OC4xNzMgNi43NzUuODUgNi43NzUgMS42NTggMCAuODEtMi44OTUgMS40ODUtNi43NzUgMS42NTdtMC0zLjU5di0yLjM2Nmg1LjQxNFY3LjgxOUg4LjU5NXYzLjYwOGg1LjQxNHYyLjM2NWMtNC40LjIwMi03LjcwOSAxLjA3NC03LjcwOSAyLjExOCAwIDEuMDQ0IDMuMzA5IDEuOTE1IDcuNzA5IDIuMTE4djcuNTgyaDMuOTEzdi03LjU4NGM0LjM5My0uMjAyIDcuNjk0LTEuMDczIDcuNjk0LTIuMTE2IDAtMS4wNDMtMy4zMDEtMS45MTQtNy42OTQtMi4xMTciLz48L2c+PC9zdmc+") center/contain no-repeat}
 #ds-wallet .g2>.card:last-child>.clbl::before{width:18px;height:18px;vertical-align:-4px}
+</style>
+<style id="wallet-m-v3-1">
+/* [v3.1] ปุ่มหน้า Wallet บนมือถือ: รองรับหลายภาษา + ลูกศรทึบ */
+@media(max-width:768px){
+#ds-wallet .bridge-btns{flex-direction:column;gap:10px}
+#ds-wallet .g2 .fc{flex-wrap:wrap;gap:10px}
+#ds-wallet .bridge-btns>button,#ds-wallet .g2 .fc>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:52px;height:auto;padding:10px 12px;border-radius:12px;font-family:var(--fb);font-size:15px;line-height:1.6;text-transform:none;letter-spacing:0;white-space:normal}
+#ds-wallet .g2 .fc>.btn{flex:1 1 130px;width:auto}
+#ds-wallet .bridge-btns tcc-i,#ds-wallet .g2 .fc tcc-i{width:22px;height:22px;margin-right:9px;vertical-align:-5px;background:currentColor;clip-path:polygon(32% 0,68% 0,68% 48%,95% 48%,50% 100%,5% 48%,32% 48%)}
+#ds-wallet .btn-bridge-wd tcc-i,#ds-wallet .g2 .fc [onclick*="m-wd"] tcc-i{clip-path:polygon(50% 0,95% 52%,68% 52%,68% 100%,32% 100%,32% 52%,5% 52%)}
+#ds-wallet .bridge-btns tcc-i>svg,#ds-wallet .g2 .fc tcc-i>svg{display:none}
+}
+</style>
+<style id="wallet-m-v3-2">
+/* [v3.2] USDT เล็ก 60% ของตัวเลข (มือถือ) */
+.usdt-unit{font-style:normal}
+@media(max-width:768px){
+#ds-wallet #wb,#ds-wallet #bridge-main-bal{font-size:28px;line-height:1.35;overflow-wrap:anywhere}
+.usdt-unit{font-size:60%;color:#848E9C;text-shadow:none}
+}
+</style>
+<script id="usdt-unit-v3-2">
+// [v3.2] แยกคำว่า USDT เป็น element ย่อย · textContent เท่าเดิม ไม่ต้องแก้จุดที่เขียนยอด
+(function(){['wb','bridge-main-bal'].forEach(function(id){
+  var el=document.getElementById(id); if(!el)return;
+  function split(){
+    if(el.children.length)return;
+    var m=/^([\s\S]*?)(\s*)USDT$/.exec(el.textContent); if(!m)return;
+    var u=document.createElement('em'); u.className='usdt-unit'; u.textContent='USDT';
+    el.textContent=m[1]+m[2]; el.appendChild(u);
+  }
+  new MutationObserver(split).observe(el,{childList:true,characterData:true,subtree:true}); split();
+});})();
+</script>
+<style id="wallet-m-v3-3">
+/* [v3.3] เลขกระเป๋าแถวเดียว ปุ่ม Copy ในช่อง + ขยายแท็บลูกศร (มือถือ) */
+@media(max-width:768px){
+#ds-wallet .g2>.card:last-child{padding:14px 8px}
+#ds-wallet .waddr{container-type:inline-size;gap:4px;min-height:54px;padding:4px 2px 4px 6px}
+#ds-wallet .waddr span:first-child{flex:1;min-width:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#ds-wallet .waddr:has(.cpbtn:not([style*="none"])) span:first-child{white-space:nowrap;overflow-x:auto;text-overflow:clip;scrollbar-width:none;letter-spacing:0;font-size:clamp(9px,calc((100cqi - 55px) / 26.6),13px)}
+#ds-wallet .waddr .cpbtn{flex:0 0 50px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:2px;white-space:normal;text-align:center;line-height:1.35;font-size:11px;border:1px solid var(--gold);border-radius:10px}
+body #cai-tab{width:44px;height:80px;font-size:2.5rem;border-color:#F0B90B!important}
+}
 </style>
 </body>
 </html>

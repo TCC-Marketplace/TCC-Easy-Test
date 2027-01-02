@@ -16082,7 +16082,7 @@ function chatRefreshOrderBadges() {
   function tabApply() {
     var t = $('cai-tab'); if (!t) return;
     var l = CAI.pref.side === 'l';
-    t.style.top = (fabTop() + 27 - (mobile() ? 44 : 26)) + 'px';
+    t.style.top = (fabTop() + 27 - 26) + 'px';
     t.style.left = l ? '0' : 'auto'; t.style.right = l ? 'auto' : '0';
     t.style.borderRadius = l ? '0 12px 12px 0' : '12px 0 0 12px';
     t.style.borderLeft = l ? 'none' : '1px solid rgba(240,185,11,.55)'; t.style.borderRight = l ? '1px solid rgba(240,185,11,.55)' : 'none';
@@ -16473,7 +16473,7 @@ setInterval(function(){draw();market()},700);draw();
 #ds-wallet .g2 .fc{flex-wrap:wrap;gap:10px}
 #ds-wallet .bridge-btns>button,#ds-wallet .g2 .fc>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:52px;height:auto;padding:10px 12px;border-radius:12px;font-family:var(--fb);font-size:15px;line-height:1.6;text-transform:none;letter-spacing:0;white-space:normal}
 #ds-wallet .g2 .fc>.btn{flex:1 1 130px;width:auto}
-#ds-wallet .bridge-btns tcc-i,#ds-wallet .g2 .fc tcc-i{width:22px;height:22px;margin-right:9px;vertical-align:-5px;background:currentColor;clip-path:polygon(32% 0,68% 0,68% 48%,95% 48%,50% 100%,5% 48%,32% 48%)}
+#ds-wallet .bridge-btns tcc-i,#ds-wallet .g2 .fc tcc-i{width:13.2px;height:13.2px;margin-right:7px;vertical-align:-1px;background:currentColor;clip-path:polygon(32% 0,68% 0,68% 48%,95% 48%,50% 100%,5% 48%,32% 48%)}
 #ds-wallet .btn-bridge-wd tcc-i,#ds-wallet .g2 .fc [onclick*="m-wd"] tcc-i{clip-path:polygon(50% 0,95% 52%,68% 52%,68% 100%,32% 100%,32% 52%,5% 52%)}
 #ds-wallet .bridge-btns tcc-i>svg,#ds-wallet .g2 .fc tcc-i>svg{display:none}
 }
@@ -16500,14 +16500,13 @@ setInterval(function(){draw();market()},700);draw();
 });})();
 </script>
 <style id="wallet-m-v3-3">
-/* [v3.3] เลขกระเป๋าแถวเดียว ปุ่ม Copy ในช่อง + ขยายแท็บลูกศร (มือถือ) */
+/* [v3.3] เลขกระเป๋าแถวเดียว ปุ่ม Copy ในช่อง (มือถือ) */
 @media(max-width:768px){
 #ds-wallet .g2>.card:last-child{padding:14px 8px}
 #ds-wallet .waddr{container-type:inline-size;gap:4px;min-height:54px;padding:4px 2px 4px 6px}
 #ds-wallet .waddr span:first-child{flex:1;min-width:0;font-size:13px;white-space:normal;overflow-wrap:anywhere}
 #ds-wallet .waddr:has(.cpbtn:not([style*="none"])) span:first-child{white-space:nowrap;overflow-x:auto;text-overflow:clip;scrollbar-width:none;letter-spacing:0;font-size:clamp(9px,calc((100cqi - 55px) / 26.6),13px)}
 #ds-wallet .waddr .cpbtn{flex:0 0 50px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:2px;white-space:normal;text-align:center;line-height:1.35;font-size:11px;border:1px solid var(--gold);border-radius:10px}
-body #cai-tab{width:44px;height:80px;font-size:2.5rem;border-color:#F0B90B!important}
 }
 </style>
 </body>

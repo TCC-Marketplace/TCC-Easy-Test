@@ -2570,6 +2570,36 @@ nav.nav .nav-r>.bell-btn{display:grid!important;place-items:center;width:40px;he
 #ds-profile #mp-country-sel{display:block!important;width:100%;margin:0 0 1rem}
 }
 </style>
+<style id="pf2css">
+#pf2{display:none}.shopmk{font-size:12px;color:var(--gold);margin:0 0 8px}
+@media(max-width:768px){
+body.pf2on #pf2{display:block;margin-bottom:16px}
+body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobile-nav,body.pf2on .pf2hide{display:none!important}
+#pf2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--gold)}
+#pf2 button,#pf2 select{font:inherit;color:var(--t1);cursor:pointer}
+#pf2 .top,#pf2 .who,#pf2 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pf2 h2{font-size:21px;margin:0 0 12px;color:var(--t1)}
+#pf2 .who{background:#161A1E;border-radius:18px;padding:12px}#pf2 .who div{flex:1;min-width:0}#pf2 small{display:block;color:var(--t3);font-size:11px}
+#pf2 .edit{background:none;border:0;color:var(--gold)}
+#pf2 .bal{text-align:center;margin-top:14px}#pf2 .bal b{font-size:38px;color:var(--t1)}#pf2 .bal b i{font-style:normal;color:#5E6673}#pf2 .bal em{color:var(--gold);font-style:normal;font-weight:700}
+#pf2 .st{position:relative;height:172px;margin:8px 0 12px}
+#pf2 .cd{position:absolute;height:140px;border-radius:20px;padding:14px 16px;transition:.35s;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;touch-action:none}
+#pf2 .cd[data-p="0"]{top:30px;left:0;right:0;z-index:3;background:linear-gradient(125deg,#F8D154,#F0B90B 45%,#9b7100);color:#161000}
+#pf2 .cd[data-p="1"]{top:14px;left:14px;right:14px;z-index:2;background:#39414d}
+#pf2 .cd[data-p="2"]{top:0;left:28px;right:28px;z-index:1;background:#243b35}
+#pf2 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#pf2 .quick button{background:#161A1E;border:1px solid #2B3139;border-radius:14px;padding:10px 2px;font-size:11px}
+#pf2 h3{font-size:15px;margin:16px 0 8px;color:var(--t1)}#pf2 .grp{background:#161A1E;border-radius:18px;padding:4px 6px}
+#pf2 .row{width:100%;background:none;border:1px solid transparent;border-radius:12px;padding:10px 8px;text-align:left}#pf2 .row span{flex:1}#pf2 .row small{display:inline}
+#pf2 select{background:#1E2329;border:1px solid #2B3139;border-radius:10px;padding:5px 8px;max-width:140px;display:block!important}
+}
+@media(hover:hover){#pf2 button:hover,.mv2 button:hover,#p-home .hero-cta .btn:hover,#dash-nav>div:hover{transform:translateY(-2px);border-color:#F0B90B!important;box-shadow:0 0 16px #F0B90B55}}
+#pf2 button,.mv2 button,#p-home .hero-cta .btn{transition:transform .18s,box-shadow .18s,border-color .18s,opacity .4s;position:relative;overflow:hidden}
+#pf2 button:active,.mv2 button:active,#p-home .hero-cta .btn:active{transform:scale(.96)}
+.rip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#F0B90B66;pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:scale(22);opacity:0}}
+.rv{animation:rv .45s ease-out}@keyframes rv{from{opacity:0;translate:0 16px}}
+@media(prefers-reduced-motion:reduce){.rip,.rv{animation:none}}
+</style>
 </head>
 <body>
 
@@ -3173,7 +3203,7 @@ nav.nav .nav-r>.bell-btn{display:grid!important;place-items:center;width:40px;he
         </div>
       </div>
 
-      <div class="mv2"><div class="mv2-quick"><button onclick="go('profile');dTab('wallet')" data-th="ฝาก" data-en="Deposit">ฝาก</button><button onclick="go('profile');dTab('wallet')" data-th="ถอน" data-en="Withdraw">ถอน</button><button onclick="go('profile');dTab('wallet')" data-th="โอนเข้า MP" data-en="To MP">โอนเข้า MP</button><button onclick="go('profile');dTab('wallet')" data-th="กลับ TCC" data-en="To TCC">กลับ TCC</button></div><h3 style="margin-top:14px" data-th="กระเป๋าของฉัน" data-en="My wallet">กระเป๋าของฉัน</h3><div class="mv2-list"><button onclick="go('profile');dTab('wallet')" data-th="💳 Wallet และประวัติธุรกรรม" data-en="💳 Wallet & history">💳 Wallet และประวัติธุรกรรม</button><button onclick="go('profile');dTab('btcfund')" data-th="₿ TCC Bitcoin Fund" data-en="₿ TCC Bitcoin Fund">₿ TCC Bitcoin Fund</button></div><h3 style="margin-top:14px" data-th="การซื้อขาย" data-en="Trading">การซื้อขาย</h3><div class="mv2-list"><button onclick="go('profile');dTab('shop')" data-th="🛍 ช้อปปิ้งและตะกร้า" data-en="🛍 Shopping & cart">🛍 ช้อปปิ้งและตะกร้า</button><button onclick="go('profile');dTab('orders')" data-th="📦 คำสั่งซื้อของฉัน" data-en="📦 My orders">📦 คำสั่งซื้อของฉัน</button><button onclick="go('profile');dTab('address')" data-th="📍 ที่อยู่จัดส่ง" data-en="📍 Addresses">📍 ที่อยู่จัดส่ง</button><button onclick="go('seller-apply')" data-th="🏪 สมัครเป็น Seller" data-en="🏪 Become a seller">🏪 สมัครเป็น Seller</button></div><h3 style="margin-top:14px" data-th="รางวัลและรายได้" data-en="Rewards">รางวัลและรายได้</h3><div class="mv2-list"><button onclick="go('profile');dTab('funding')" data-th="🎁 Funding Free" data-en="🎁 Funding Free">🎁 Funding Free</button><button onclick="go('profile');dTab('referrals')" data-th="🤝 Referrals" data-en="🤝 Referrals">🤝 Referrals</button><button onclick="go('profile');dTab('commission')" data-th="💰 Commission" data-en="💰 Commission">💰 Commission</button></div><h3 style="margin-top:14px" data-th="บัญชี" data-en="Account">บัญชี</h3><div class="mv2-list"><button onclick="go('kyc-wizard')" data-th="🪪 ยืนยันตัวตน KYC" data-en="🪪 KYC">🪪 ยืนยันตัวตน KYC</button><button onclick="go('profile');dTab('notifications')" data-th="🔔 การแจ้งเตือน" data-en="🔔 Notifications">🔔 การแจ้งเตือน</button></div></div>
+      <div id="pf2"></div>
 <!-- ── Language selector (TCC i18n) ── -->
       <div class="card" style="margin-bottom:1rem;">
         <div class="tcc-lang-section">
@@ -16266,7 +16296,53 @@ var name=document.getElementById('prof-hdr-name');
 function avatar(){var t=(name&&name.textContent.trim())||'',c=t&&t!=='—'?Array.from(t)[0].toUpperCase():'';if(av.dataset.c!==c||!av.firstChild){av.dataset.c=c;av.textContent=c||'👤'}}
 if(name)new MutationObserver(avatar).observe(name,{childList:true,characterData:true,subtree:true});avatar();
 function country(){var box=document.querySelector('#ds-profile .mv2');if(!sel||!box)return;if(mq.matches)box.after(sel);else home.insertBefore(sel,next)}
-mq.addEventListener('change',country);country();
+
+})();
+</script>
+<script id="pf2js">
+(function(){
+var I={"user": "<svg viewBox=\"0 0 24 24\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>", "credit-card": "<svg viewBox=\"0 0 24 24\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /> <path d=\"M6 14h2\" /></svg>", "trending-up": "<svg viewBox=\"0 0 24 24\"><path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" /></svg>", "bitcoin": "<svg viewBox=\"0 0 24 24\"><path d=\"M10 20v2\" /> <path d=\"M10 2v2\" /> <path d=\"M14 20v2\" /> <path d=\"M14 2v2\" /> <path d=\"M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8\" /></svg>", "shopping-cart": "<svg viewBox=\"0 0 24 24\"><path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /> <path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /> <circle cx=\"18\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" /></svg>", "package": "<svg viewBox=\"0 0 24 24\"><path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" /></svg>", "map-pin": "<svg viewBox=\"0 0 24 24\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>", "store": "<svg viewBox=\"0 0 24 24\"><path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" /> <path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" /> <path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" /></svg>", "gift": "<svg viewBox=\"0 0 24 24\"><path d=\"M12 7v14\" /> <path d=\"M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8\" /> <path d=\"M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5\" /> <rect x=\"3\" y=\"7\" width=\"18\" height=\"4\" rx=\"1\" /></svg>", "users": "<svg viewBox=\"0 0 24 24\"><path d=\"M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1\" /> <path d=\"M22 16v-1a3 3 0 0 0-3-3h-4\" /> <circle cx=\"16\" cy=\"5\" r=\"3\" /> <circle cx=\"8\" cy=\"11\" r=\"3\" /></svg>", "coins": "<svg viewBox=\"0 0 24 24\"><path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\" /> <path d=\"M15 6h1v4\" /> <path d=\"m6.134 14.768.866-.5 2 3.464\" /> <circle cx=\"16\" cy=\"8\" r=\"6\" /></svg>", "shield-check": "<svg viewBox=\"0 0 24 24\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" /></svg>", "lock": "<svg viewBox=\"0 0 24 24\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" /></svg>", "bell": "<svg viewBox=\"0 0 24 24\"><path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /></svg>", "globe": "<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\" /> <path d=\"M2 12h20\" /></svg>", "log-out": "<svg viewBox=\"0 0 24 24\"><path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" /></svg>", "repeat": "<svg viewBox=\"0 0 24 24\"><path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" /></svg>"},box=document.getElementById('pf2');if(!box)return;
+function ses(){try{return typeof SESSION!=='undefined'&&SESSION&&(SESSION.uid||SESSION.member_id)?SESSION:null}catch(e){return null}}
+function en(){var l=document.querySelector('select.tcc-lang-sel:not(.mp-country-sel)');return l&&l.value!=='th'}
+function T(a,b){return en()?b:a}
+function h(t){var d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+function money(v){return v==null||v===''||isNaN(v)?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function tab(t){return "go('profile');dTab('"+t+"')"}
+function row(i,n,js,v){return '<button class="row" onclick="'+js+'">'+I[i]+'<span>'+n+'</span><small>'+(v||'')+' ›</small></button>'}
+var order=[0,1,2],sig;
+function draw(){var u=ses();document.body.classList.toggle('pf2on',!!u&&document.getElementById('ds-profile').style.display!=='none');
+var lc=[].find.call(document.querySelectorAll('#ds-profile select.tcc-lang-sel:not(.mp-country-sel)'),function(x){return !box.contains(x)});if(lc&&lc.closest('.card'))lc.closest('.card').classList.add('pf2hide');
+if(!u)return;
+var ad=(document.getElementById('waddr-bsc')||{}).textContent||'',short=ad.length>12?ad.slice(0,6)+' •••• '+ad.slice(-4):'—';
+var k=[en(),u.full_name||u.name,u.customer_wallet_usdt,u.tcc_main_balance,u.ff_rights,u.kyc_status,u.role,short,order,(document.getElementById('mp-country-sel')||{}).length].join('|');
+if(k===sig)return;sig=k;
+var m=money(u.customer_wallet_usdt).split('.');
+var cards=[['MP Wallet','BEP20 · SOL',short],['TCC Main Balance','USDT',money(u.tcc_main_balance)],['Funding Free',T('สิทธิ์','Rights'),u.ff_rights==null?'—':u.ff_rights]];
+var x='<div class="top"><h2>'+T('โปรไฟล์','Profile')+'</h2></div><div class="who">'+I.user+'<div><b>'+h(u.full_name||u.name||u.username||'')+'</b><small>KYC: '+h(u.kyc_status||'—')+' · 2FA</small></div><button class="edit" data-edit>'+T('แก้ไข','Edit')+' ›</button></div>';
+x+='<div class="bal"><small>'+T('ยอดใน MP Customer Wallet','MP Customer Wallet balance')+'</small><b>'+m[0]+'<i>'+(m[1]?'.'+m[1]:'')+'</i></b> <em>USDT</em></div><div class="st">';
+cards.forEach(function(c,i){x+='<div class="cd" data-p="'+order.indexOf(i)+'"><div class="row" style="padding:0"><b>'+c[0]+'</b><span style="text-align:right">'+c[1]+'</span></div><div class="row" style="padding:0"><span>'+h(c[2])+'</span><b>'+T('ปัดเพื่อสลับ ↕','Swipe ↕')+'</b></div></div>'});
+x+='</div><div class="quick">'+[T('ฝาก','Deposit'),T('ถอน','Withdraw'),T('โอนเข้า MP','To MP'),T('กลับ TCC','To TCC')].map(function(n){return '<button onclick="'+tab('wallet')+'">'+n+'</button>'}).join('')+'</div>';
+function g(t,r){x+='<h3>'+t+'</h3><div class="grp">'+r+'</div>'}
+g(T('กระเป๋าของฉัน','My wallet'),row('credit-card','TCC Main Balance',tab('wallet'),money(u.tcc_main_balance)+' USDT')+row('credit-card','Wallet Address',tab('wallet'),'BSC · SOL')+row('trending-up',T('ประวัติธุรกรรม','History'),tab('wallet'),'Export CSV')+row('bitcoin','TCC Bitcoin Fund',tab('btcfund')));
+g(T('การซื้อขาย','Trading'),row('shopping-cart',T('ช้อปปิ้งและตะกร้า','Shopping & cart'),tab('shop'))+row('package',T('คำสั่งซื้อของฉัน','My orders'),tab('orders'))+row('map-pin',T('ที่อยู่จัดส่ง','Addresses'),tab('address'))+row('store',T('สมัครเป็น Seller','Become a seller'),"go('seller-apply')",T('ต้องผ่าน KYC','KYC required')));
+g(T('รางวัลและรายได้','Rewards'),row('gift','Funding Free',tab('funding'))+row('users','Referrals',tab('referrals'),T('รหัสและลิงก์','Code & link'))+row('coins','Commission',tab('commission')));
+var rs=document.getElementById('prof-hdr-rsw');
+g(T('บัญชีและการตั้งค่า','Account'),row('shield-check',T('ยืนยันตัวตน KYC','KYC'),"go('kyc-wizard')")+row('lock',T('ความปลอดภัย 2FA','2FA security'),"openM('m-2fa')")+row('bell',T('การแจ้งเตือน','Notifications'),tab('notifications'))+(rs&&rs.style.display!=='none'?row('repeat',T('สลับบทบาท','Switch role'),'toggleRole()',h(u.role)):'')+'<div class="row">'+I.globe+'<span>'+T('ภาษา','Language')+'</span><select data-lang></select></div><div class="row">'+I['map-pin']+'<span>'+T('ประเทศ / ตลาด','Country / market')+'</span><i data-cc></i></div>'+row('log-out',T('ออกจากระบบ','Log out'),'logout()'));
+var cs=document.getElementById('mp-country-sel');if(cs&&box.contains(cs))document.body.appendChild(cs);
+box.innerHTML=x;
+var l=document.querySelector('select.tcc-lang-sel:not(.mp-country-sel):not([data-lang])'),ml=box.querySelector('[data-lang]');
+if(l){ml.innerHTML=l.innerHTML;ml.value=l.value;ml.onchange=function(){l.value=ml.value;l.dispatchEvent(new Event('change',{bubbles:true}))}}
+if(cs&&matchMedia('(max-width:768px)').matches)box.querySelector('[data-cc]').appendChild(cs);
+box.querySelectorAll('h3,.grp,.quick,.who').forEach(function(e){io.observe(e)})}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('rv');io.unobserve(e.target)}})});
+var y0;box.addEventListener('pointerdown',function(e){y0=e.clientY});
+box.addEventListener('pointerup',function(e){if(e.pointerType==='touch'&&e.target.closest('.cd')&&Math.abs(e.clientY-y0)>30)e.target.closest('.cd').click()});
+box.addEventListener('click',function(e){if(e.target.closest('.cd')){order.push(order.shift());box.querySelectorAll('.cd').forEach(function(c,i){c.dataset.p=order.indexOf(i)});return}
+if(e.target.closest('[data-edit]')){var n=box.nextElementSibling;while(n&&!n.offsetHeight)n=n.nextElementSibling;if(n)n.scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('pointerdown',function(e){var b=e.target.closest('#pf2 button,.mv2 button,#p-home .hero-cta .btn');if(!b)return;var r=b.getBoundingClientRect(),d=document.createElement('span');d.className='rip';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';b.appendChild(d);setTimeout(function(){d.remove()},500)});
+function market(){var bx=document.getElementById('prod-carriers-box');if(!bx)return;var el=document.getElementById('shopmk');if(!el){el=document.createElement('div');el.id='shopmk';el.className='shopmk';bx.before(el)}
+var t;try{var cc=mpcfgShopCC(),c=mpcCountry(cc);t=T('ลงขายในตลาด: ','Listing in market: ')+(c?mpcName(c):cc)+T(' (ตามประเทศของร้าน)',' (shop country)')}catch(e){return}if(el.textContent!==t)el.textContent=t}
+setInterval(function(){draw();market()},700);draw();
 })();
 </script>
 </body>

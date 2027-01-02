@@ -262,6 +262,9 @@ nav button[data-t="gov"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .fr:has(>span+button)>span{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}
 .fr:has(>span+button)>button{flex:0 0 auto;margin:0}
 </style>
+<style>#edlg{width:min(92vw,420px);max-height:88vh;overflow:auto;background:var(--pn);color:var(--tx);border:1px solid var(--gd);border-radius:14px;padding:18px}#edlg::backdrop{background:#000b}
+#edlg button,.card button[data-a=reelect]{background:var(--gd);color:#1a1204;border:1px solid var(--gd);border-radius:8px;padding:10px 14px;margin-top:8px}#edlg button.g{background:none;color:var(--tx);border-color:var(--ln)}#edlg button.d{background:none;color:var(--rd);border-color:var(--rd)}
+#edlg .ol button{display:flex;align-items:center;gap:8px;width:100%;text-align:left}#edlg a{color:var(--mu)}.gd{padding-left:20px;margin:8px 0;line-height:1.6}</style>
 </head>
 <body>
 <div class="w">
@@ -286,6 +289,7 @@ nav button[data-t="gov"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 <div id="demo">ดูในฐานะ <select id="as"></select>
   <button data-j="nom">เริ่มเสนอชื่อ</button><button data-j="vote">เริ่มโหวต</button><button data-j="end">จบวาระ</button><button data-j="run">จบรอบตัดสิน</button><button data-j="vac">ประธานลาออก</button><button data-j="day">+1 วัน</button>
 </div>
+<dialog id="edlg"></dialog>
 <dialog id="dlg" aria-labelledby="dtt" aria-describedby="dmsg"><div id="dic" aria-hidden="true"></div><h2 id="dtt"></h2><p id="dmsg"></p><div id="dbt"></div></dialog>
 <dialog id="tdlg" aria-labelledby="ttt"><h2 id="ttt"></h2><p id="tsb"></p><div id="tbx" tabindex="0"></div><p id="tht"></p><label id="tck" for="tcb" hidden><input type="checkbox" id="tcb"><span id="tcl"></span></label><div id="tbt"><button type="button" class="g" id="tcx"></button><button type="button" id="tok" disabled></button></div></dialog>
 
@@ -617,7 +621,8 @@ function posCard(p){
   body=chips(cands)+(pend.length?`<p class="sub" style="margin-bottom:8px">รอผู้ถูกเสนอตอบรับ ${pend.length} คน (ต้องกดรับก่อนขึ้นบัญชีผู้สมัคร ไม่ตอบ = ไม่ลงสมัคร)</p>`:'')
    +(meP?`<div class="wn">คุณถูกเสนอชื่อตำแหน่งนี้ <span class="fr" style="margin-top:6px"><button class="s" data-a="resp" data-k="${k}" data-v="1">รับ</button><button class="s d" data-a="resp" data-k="${k}" data-v="0">ปฏิเสธ</button></span></div>`:'')
    +(cf&&opts.length?`<div class="fr"><select data-k="${k}" aria-label="เลือกผู้ถูกเสนอชื่อ">${opts.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</select><button data-a="nom" data-k="${k}">เสนอชื่อ</button></div>`:'')}
- if(ph==='vote'){
+ if(b&&b.ne&&(ph==='nom'||ph==='vote'))body=chips(cands)+`<p class="sub">${M('ทำรายการผ่านหน้าต่างเลือกตั้งใหม่','Use the re-election window.')}</p>`;
+ else if(ph==='vote'){
   const mine=S.votes[k+'|'+ME],opts=cands.filter(c=>CFG.SELF_VOTE||c.id!==ME);
   body=!cands.length?'<p class="sub">ไม่มีผู้สมัคร ผู้ดำรงตำแหน่งเดิมอยู่ต่อ</p>'
    :!cf?chips(cands)
@@ -629,7 +634,7 @@ function posCard(p){
   body=`<p class="sub" style="margin-bottom:6px">คะแนนเสมอ → รอบตัดสิน สิ้นสุด ${fd(r.e)}</p>`+(!cf?chips(r.c):!can?chips(r.c)+'<p class="sub">คุณไม่อยู่ในบัญชีผู้มีสิทธิ์โหวต</p>'
    :mine?'<p class="ok">ลงคะแนนรอบตัดสินแล้ว</p>'
    :r.c.map(id=>`<label class="op"><input type="radio" name="r_${k}" value="${esc(id)}">${esc(pn(id))}</label>`).join('')+`<button data-a="rvote" data-k="${k}">ลงคะแนนรอบตัดสิน</button>`)}
- return`<div class="card"><h2>${p.i} ${p.n}${b?'<span class="tag">เลือกซ่อม</span>':''}${r?'<span class="tag">รอบตัดสิน</span>':''}</h2><p class="sub" style="margin-bottom:8px">ผู้ดำรงตำแหน่ง: ${S.office[k]?esc(pn(S.office[k])):'ว่าง'}${b?' · เสนอชื่อถึง '+fd(b.vs)+' · โหวตถึง '+fd(b.e):''}</p>${body}</div>`}
+ return`<div class="card"><h2>${p.i} ${p.n}${b?'<span class="tag">'+(b.ne?M('เลือกตั้งใหม่','Re-election'):'เลือกซ่อม')+'</span>':''}${r?'<span class="tag">รอบตัดสิน</span>':''}</h2><p class="sub" style="margin-bottom:8px">ผู้ดำรงตำแหน่ง: ${S.office[k]?esc(pn(S.office[k])):'ว่าง'}${b?' · เสนอชื่อถึง '+fd(b.ne||b.vs)+' · โหวตถึง '+fd(b.e):''}</p>${body}</div>`}
 
 function lastBox(){const l=S.last;if(!l)return'';
  return`<div class="card"><h2>ผลรอบก่อน ${l.l}${l.void?'<span class="tag">ถูกยกเลิก</span>':''}</h2>${l.ok
@@ -642,7 +647,7 @@ function rGov(){const t=S.term,ph=termPh(),
  $('#gov').innerHTML=`<div class="card"><span class="sub">วาระ ${t.l} สิ้นสุดใน</span><div class="cd" id="cd"></div>
  <div class="st">${st.map(([n,at,k])=>`<div class="${k&&ph===k?'on':''}"><b>${n}</b><small>${fd(at)}</small></div>`).join('')}</div>
  <p class="sub" style="margin-top:10px">โหวตลับ 1 คน 1 เสียงต่อตำแหน่ง · ผู้ถูกเสนอชื่อต้องกดรับก่อนขึ้นบัญชีผู้สมัคร · รายชื่อผู้มีสิทธิ์ล็อกตอนเปิดโหวต · ต้องมีผู้ใช้สิทธิ์ ≥ ${pt(CFG.QUORUM)} ไม่งั้นโมฆะ · เสมอ = รอบตัดสิน ${CFG.RUN*24} ชม. · 1 คนถือได้ 1 ตำแหน่ง${CFG.ONE_POS?'':' (ปิดอยู่)'}${CFG.SELF_VOTE?'':' · ห้ามโหวตให้ตัวเอง'}</p></div>`
- +myBox()+(nw.length?`<div class="card nw"><h2>ประกาศ</h2>${nw.map(n=>`<p>${esc(n.x)} <span class="sub">${fd(n.t)}</span></p>`).join('')}</div>`:'')
+ +elBox()+myBox()+(nw.length?`<div class="card nw"><h2>ประกาศ</h2>${nw.map(n=>`<p>${esc(n.x)} <span class="sub">${fd(n.t)}</span></p>`).join('')}</div>`:'')
  +POS.map(posCard).join('')+lastBox()}
 
 // [REQ-v1] คำขอสร้าง/เข้ากลุ่ม (ใช้เฉพาะโหมด gas)
@@ -860,6 +865,7 @@ document.addEventListener('click',async e=>{
   else if(a==='kickx'){await call('kickCancel',{id:b.dataset.id});done('ยกเลิกคำขอแล้ว')}
   else if(a==='kickd'){const ok=b.dataset.v==='1';if(!await ask(ok?'อนุมัติให้ออกจากกลุ่ม?':'ปฏิเสธคำขอ?',b.parentElement.querySelector('span').textContent,'ยืนยัน',1))return;
    await call('kickDecide',{id:b.dataset.id,ok});done(ok?'อนุมัติแล้ว':'ปฏิเสธแล้ว')}
+  else if(a==='reelect'){if(!await ask(M('เปิดเลือกตั้งใหม่','Start re-election'),M('สมาชิกมีเวลา 7 วัน เริ่มทันที','Members get 7 days, starting now.'),M('เปิดเลย','Start')))return;await call('cfReElect',{});done(M('เปิดเลือกตั้งใหม่แล้ว','Re-election started'))}
   else if(a==='nom'){const v=val(`select[data-k="${k}"]`);if(!v)return toast('เลือกผู้ถูกเสนอชื่อก่อน',1);await call('cfNominate',{k,nominee:v});done('เสนอชื่อแล้ว รอผู้ถูกเสนอตอบรับ')}
   else if(a==='resp'){await call('cfRespond',{k,acc:b.dataset.v==='1'});done(b.dataset.v==='1'?'รับการเสนอชื่อแล้ว':'ปฏิเสธแล้ว')}
   else if(a==='vote'){const r=document.querySelector(`input[name="v_${k}"]:checked`);if(!r)return toast('เลือกผู้สมัครก่อน',1);if(!await ask('ยืนยันลงคะแนน',pn(r.value)+'\nลงแล้วแก้ไขไม่ได้'))return;await call('cfVote',{k,cand:r.value});done('ลงคะแนนแล้ว')}
@@ -871,7 +877,69 @@ $('#as').innerHTML=Object.values(G).map(g=>`<optgroup label="${esc(g.group)}">${
 $('#as').onchange=e=>{ME=e.target.value;ctx();tick(true)};
 if(CFG.MODE!=='mock')$('#demo').hidden=true;
 if(CFG.HOME_URL)$('#bk').href=CFG.HOME_URL;else $('#bk').hidden=true;
-ctx();render();tick(true);setInterval(tick,1000);
+// ── [CAP-v1.23-REELECT] คู่มือ + เลือกตั้งใหม่ + หน้าต่างทำทีละขั้น (ไทย/อังกฤษ · ภาษาอื่นแสดงอังกฤษก่อน) ──
+const M=(th,en)=>lang()==='th'?th:en;
+const WHY={quorum:['ผู้ใช้สิทธิ์ไม่ถึงเกณฑ์','Turnout below quorum'],nonom:['ไม่มีการเสนอชื่อ','No one was nominated'],noacc:['ผู้ถูกเสนอไม่ได้กดรับ','No nominee accepted'],novote:['ไม่มีคะแนนโหวต','No votes'],taken:['ผู้สมัครได้ตำแหน่งอื่นแล้ว','Candidates took another position'],tie:['คะแนนเสมอซ้ำ หรือไม่มีคนโหวตรอบตัดสิน','Tied again or no runoff votes'],void:['ผลถูกยกเลิก','Result was cancelled'],unknown:['ไม่มีผู้ชนะ','No winner']};
+const why=f=>M(...(WHY[f.c]||WHY.unknown))+(f.c==='quorum'&&f.n?` (${f.v}/${f.n})`:'');
+const guide=()=>`<ol class="gd"><li>${M('เสนอชื่อ: เลือกคนอื่นที่เหมาะสม เสนอตัวเองไม่ได้','Nominate: pick another member. You cannot nominate yourself.')}</li><li>${M('รับหรือปฏิเสธ: ถ้าคุณถูกเสนอ ต้องกด “รับ” ก่อนเปิดโหวต จึงจะเป็นผู้สมัคร','Accept or decline: if nominated, accept before voting opens to become a candidate.')}</li><li>${M('โหวต: ตำแหน่งละ 1 เสียง ลงแล้วแก้ไม่ได้','Vote: one vote per position. It cannot be changed.')}</li></ol>`;
+const reK=()=>POS.filter(p=>S.by[p.k]&&S.by[p.k].ne);
+function elBox(){
+ const f=S.fail||{},bad=POS.filter(p=>f[p.k]&&!S.by[p.k]&&!S.run[p.k]),busyRe=reK().length||Object.keys(S.run).length,
+  n=S.re&&S.re.l===S.term.l?S.re.n:0,short=S.term.e-now()<(5+CFG.RUN+1)*D;
+ let h=`<div class="card"><h2>${M('วิธีเลือกตั้ง','How the election works')}</h2>${guide()}</div>`;
+ if(ROLE!=='cf'||!bad.length||busyRe)return h;
+ const stop=n>=2?M('เปิดเลือกตั้งใหม่ครบ 2 ครั้งแล้ว รอระบบส่วนกลางแต่งตั้ง','Re-election limit reached. The central system will appoint.'):short?M('วาระเหลือไม่ถึง 7 วัน จะเลือกในวาระถัดไป','Under 7 days left. Will be elected next term.'):'';
+ return`<div class="card"><h2>${M('ตำแหน่งที่เลือกไม่สำเร็จ','Positions not filled')}</h2>${bad.map(p=>`<div class="rw"><span>${p.n}</span><b>${why(f[p.k])}</b></div>`).join('')}`
+  +(stop?`<p class="sub">${stop}</p>`:S.canRe?`<button data-a="reelect">${M('เปิดเลือกตั้งใหม่','Start re-election')}</button>`:`<p class="sub">${M('รอประธาน หรือผู้สร้างกลุ่ม กดเปิดเลือกตั้งใหม่','Waiting for the chair or group creator to start a re-election.')}</p>`)+'</div>'+h}
+// ขั้นถัดไปที่สมาชิกต้องทำ (null = ครบแล้ว) · ตำแหน่งที่ไม่เหลือรายชื่อให้เลือก ข้ามอัตโนมัติ
+function eStep(){
+ if(ROLE!=='cf'||STALE||!LOADED)return null;
+ const re=reK(),t=now();
+ if(re.length&&S.re&&!S.re.ack)return{t:'ack'};
+ const pend=POS.filter(p=>phase(p.k)==='nom'&&S.noms.some(n=>n.k===p.k&&n.id===ME&&n.st==='pend'));
+ if(pend.length)return{t:'resp',pend};
+ const picked=re.flatMap(p=>S.noms.filter(n=>n.k===p.k&&n.mine).map(n=>n.id));
+ for(const p of re){const k=p.k;if(phase(k)!=='nom'||t>=S.by[k].ne||S.noms.some(n=>n.k===k&&n.mine))continue;
+  const o=act(S).filter(x=>x.id!==ME&&!picked.includes(x.id)&&!S.noms.some(n=>n.k===k&&n.id===x.id&&n.st==='dec')).map(x=>x.id);
+  if(o.length)return{t:'nom',k,o}}
+ const voted=Object.values(S.votes);
+ for(const p of POS){const k=p.k,ph=phase(k),r=S.run[k];
+  if(ph==='vote'&&S.by[k]&&S.by[k].ne&&(elOf(k)||[]).includes(ME)&&!S.votes[k+'|'+ME]){
+   const o=S.noms.filter(n=>n.k===k&&n.st==='acc'&&!voted.includes(n.id)).map(n=>n.id);if(o.length)return{t:'vote',k,o}}
+  if(ph==='run'&&S.re&&r.el.includes(ME)&&!r.v[ME])return{t:'rvote',k,o:r.c}}
+ return null}
+let eSel=null,eHtml='';   // eSel = ตัวเลือกที่รอยืนยัน
+function eFlow(){
+ const d=$('#edlg'),s=eStep();
+ if(!s){eSel=null;eHtml='';if(d.open)d.close();return}
+ const pos=k=>POS.find(p=>p.k===k).n,btn=(v,txt,c)=>`<button type="button" class="${c||''}" data-e="${esc(v)}">${txt}</button>`;
+ let title,body;
+ if(s.t==='ack'){title=M('มีการเลือกตั้งใหม่','A new election is open');
+  body=reK().map(p=>`<div class="rw"><span>${p.n}</span><b>${why((S.fail||{})[p.k]||{c:'unknown'})}</b></div>`).join('')
+   +(()=>{const b=S.by[reK()[0].k];return`<p class="sub">${M('เสนอชื่อถึง','Nominate until')} ${fd(b.ne)}<br>${M('รับ/ปฏิเสธถึง','Accept until')} ${fd(b.vs)}<br>${M('โหวตถึง','Vote until')} ${fd(b.e)}</p>`})()
+   +guide()+`<p class="sub">${M('สมาชิกต้องทำครบทุกตำแหน่ง ต้องมีผู้ใช้สิทธิ์อย่างน้อย 50% จึงนับผล','Please complete every position. At least 50% must vote for results to count.')}</p>`+btn('ack',M('รับทราบเงื่อนไข','I understand'))}
+ else if(s.t==='resp'){title=M('คุณถูกเสนอชื่อ','You have been nominated');
+  body=`<p class="sub">${M('ตอบทีละตำแหน่ง คำตอบแก้ไม่ได้ ถ้าชนะหลายตำแหน่งจะได้ตำแหน่งแรกตามลำดับเท่านั้น','Answer each position. Answers are final. If you win several, you get only the first in order.')}</p>`
+   +s.pend.map(p=>`<div class="rw"><span>${p.n}</span><span class="fr">${eSel&&eSel.startsWith(p.k+':')?btn(eSel,eSel.endsWith(':1')?M('ยืนยันรับ','Confirm accept'):M('ยืนยันปฏิเสธ','Confirm decline'))+btn('x',M('ยกเลิก','Back'),'g'):btn(p.k+':1',M('รับ','Accept'))+btn(p.k+':0',M('ปฏิเสธ','Decline'),'d')}</span></div>`).join('')}
+ else{const list=reK().length?reK():POS.filter(p=>S.run[p.k]),i=list.findIndex(p=>p.k===s.k)+1,nom=s.t==='nom';
+  title=(nom?M('เสนอชื่อ: ','Nominate: '):M('โหวต: ','Vote: '))+pos(s.k);
+  body=`<p class="sub">${M(`ตำแหน่งที่ ${i} จาก ${list.length}`,`Position ${i} of ${list.length}`)}. ${nom?M('แตะชื่อ 1 คน แล้วกดยืนยัน คนที่เสนอไปแล้วจะไม่แสดงอีก','Tap one name, then confirm. Names you already used are hidden.'):M('แตะผู้สมัคร 1 คน แล้วกดยืนยัน ลงแล้วแก้ไม่ได้','Tap one candidate, then confirm. Your vote is final.')}</p><div class="ol">`
+   +s.o.map(id=>btn(id,av(id,1)+esc(pn(id)),eSel===id?'on':'g')).join('')+`</div>`+(s.o.includes(eSel)?btn('ok',M('ยืนยัน ','Confirm ')+esc(pn(eSel))):'')}
+ const h=`<h2>${title}</h2>${body}<p><a href="${esc(CFG.HOME_URL)}">${M('กลับหน้าหลัก','Back to home')}</a></p>`;
+ if(h!==eHtml){d.innerHTML=h;eHtml=h}
+ if(!d.open)d.showModal()}
+$('#edlg').addEventListener('cancel',e=>e.preventDefault());
+$('#edlg').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-e]');if(!b||busy)return;const v=b.dataset.e,s=eStep();if(!s)return eFlow();
+ let a,d;
+ if(s.t==='ack'){a='cfAck';d={}}
+ else if(s.t==='resp'){if(v==='x'){eSel=null;return eFlow()}if(eSel!==v){eSel=v;return eFlow()}const[k,y]=v.split(':');a='cfRespond';d={k,acc:y==='1'}}
+ else{if(v!=='ok'){eSel=v;return eFlow()}a={nom:'cfNominate',vote:'cfVote',rvote:'cfRunVote'}[s.t];d=s.t==='nom'?{k:s.k,nominee:eSel}:{k:s.k,cand:eSel}}
+ busy=true;b.disabled=true;b.textContent=M('กำลังบันทึก…','Saving…');
+ try{await API.call(a,d);eSel=null;busy=false;eHtml='';ctx();render()}
+ catch(x){busy=false;eHtml='';eFlow();$('#edlg').insertAdjacentHTML('beforeend',`<p class="bad" role="alert">${esc(x.message)}</p>`)}});
+
+ctx();render();tick(true);setInterval(()=>{tick();if(!busy&&!$('#dlg').open)eFlow()},1000);
 if(CFG.MODE==='gas'){
  // [CAP-v1.5] เปิดหน้า: โชว์ข้อมูลล่าสุดที่เก็บไว้ทันที (เฉพาะบัญชีเดิม) แล้วอัปเดตจากเซิร์ฟเวอร์ต่อ
  const c0=token()?swrLoad():null;if(c0){applyServer(c0,1);ctx();render();tick(true)}

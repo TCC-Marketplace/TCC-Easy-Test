@@ -2565,8 +2565,8 @@ nav.nav .nav-r{margin-left:auto;display:flex!important}
 nav.nav .nav-r>.bell-btn{display:grid!important;place-items:center;width:40px;height:40px;visibility:visible!important;opacity:1!important}
 #p-home .hero-cta>*{display:flex!important;justify-content:center;align-items:center}
 #mv2-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);background:var(--sur);color:var(--gold);font-weight:700;font-size:16px;cursor:pointer;padding:0;flex:none}
-#prof-hdr-card #prof-hdr-user{background:linear-gradient(125deg,#F8D154,#F0B90B 50%,#a97c00);border-radius:18px;padding:14px}
-#prof-hdr-user #prof-hdr-bal,#prof-hdr-user #prof-hdr-bal span,#prof-hdr-user #prof-hdr-name,#prof-hdr-user #prof-hdr-team,#prof-hdr-user #prof-hdr-email{color:#161000!important}
+#prof-hdr-card #prof-hdr-user{background:linear-gradient(125deg,#DDBE6A,#CDA545);font-weight:700;border-radius:18px;padding:14px}
+#prof-hdr-user #prof-hdr-bal,#prof-hdr-user #prof-hdr-bal span,#prof-hdr-user #prof-hdr-name,#prof-hdr-user #prof-hdr-team,#prof-hdr-user #prof-hdr-email{color:#000!important}
 #ds-profile #mp-country-sel{display:block!important;width:100%;margin:0 0 1rem}
 }
 </style>
@@ -2584,7 +2584,7 @@ body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobi
 #pf2 .bal{text-align:center;margin-top:14px}#pf2 .bal b{font-size:38px;color:var(--t1)}#pf2 .bal b i{font-style:normal;color:#5E6673}#pf2 .bal em{color:var(--gold);font-style:normal;font-weight:700}
 #pf2 .st{position:relative;height:172px;margin:8px 0 12px}
 #pf2 .cd{position:absolute;height:140px;border-radius:20px;padding:14px 16px;transition:.35s;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;color:#fff;touch-action:none}
-#pf2 .cd[data-p="0"]{top:30px;left:0;right:0;z-index:3;background:linear-gradient(125deg,#F8D154,#F0B90B 45%,#9b7100);color:#161000}
+#pf2 .cd[data-p="0"]{top:30px;left:0;right:0;z-index:3;background:linear-gradient(125deg,#DDBE6A,#CDA545);color:#000;font-weight:700}
 #pf2 .cd[data-p="1"]{top:14px;left:14px;right:14px;z-index:2;background:#39414d}
 #pf2 .cd[data-p="2"]{top:0;left:28px;right:28px;z-index:1;background:#243b35}
 #pf2 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}#pf2 .quick button{background:#161A1E;border:1px solid #2B3139;border-radius:14px;padding:10px 2px;font-size:11px}
@@ -8062,9 +8062,9 @@ function renderKycInfo(ks){
     <div class="fc g12 mb4"><div style="font-size:2.5rem;">${ver ? '✅' : '⏳'}</div>
       <div><div style="font-weight:600;color:${ver ? 'var(--ok)' : 'var(--gold)'};">${ver ? 'KYC Verified' : esc(tccT('mp_js_0257'))}</div><div class="tsm tm">${esc(dt)}</div></div></div>
     <div style="font-size:13px;line-height:2.2;">
-      ${row('mp_ui_0089', SESSION.full_name)}
-      ${row('mp_ui_0090', doc)}
-      ${row('mp_ui_0091', tccDyn(SESSION.nationality || '—', true))}
+      ${row('mp_ui_0089', (easyProf()||{}).kycStatus ? easyProf().legalName : SESSION.full_name)}
+      ${row('mp_ui_0090', (easyProf()||{}).kycStatus ? (easyProf().idNumber ? (easyProf().idType||'ID') + ' ' + easyProf().idNumber : '') : doc)}
+      ${row('mp_ui_0091', (easyProf()||{}).kycStatus ? easyProf().country : tccDyn(SESSION.nationality || '—', true))}
     </div>
     <div class="d"></div>
     <div class="alrt alrt-i tsm mb4">${tccT(ver ? 'mp_js_kycv_locked' : 'mp_js_kycv_pending')}</div>
@@ -10746,6 +10746,7 @@ function updateAuthUI(){
     // ── toggle home sections ──
     toggleHomeSections();
   }
+  if(typeof easyApply==='function') easyApply();
 }
 
 function tccRefreshProfileI18n(){
@@ -16288,13 +16289,68 @@ new MutationObserver(function(){if(!q)q=setTimeout(run,150)}).observe(document.b
 document.addEventListener('change',run);run();
 })();
 </script>
+<script id="easyprofjs">
+// [EASY-PROFILE] เปิดจาก TCC Easy → แสดงโปรไฟล์/KYC จากหน้าหลัก (แสดงผลอย่างเดียว ไม่แก้ SESSION และสิทธิ์ของร้านค้า) · เปิดร้านเดี่ยว = แบบเดิม
+function easyProf(){
+  try{
+    if(window.parent===window || typeof window.parent.tccShopProfile!=='function' || !SESSION) return null;
+    var p=window.parent.tccShopProfile();
+    return p && String(p.uid).toLowerCase()===String(SESSION.uid||'').toLowerCase() ? p : null;
+  }catch(e){ return null; }
+}
+function easyAvatarUrl(p){ return p && /^(https:\/\/|data:image\/)/.test(p.avatar) ? p.avatar : ''; }
+function easyT(th,en){ return (typeof tccGetLang==='function' && tccGetLang()!=='th') ? en : th; }
+function easyKyc(ks){
+  return ks==='verified' ? ['✅','KYC Verified','var(--ok)']
+    : ks==='pending' ? ['⏳',tccT('mp_js_0257'),'var(--gold)']
+    : ['❌', ks==='rejected' ? easyT('KYC ไม่ผ่าน','KYC rejected') : tccT('mp_js_0258'), 'var(--t3)'];
+}
+function easyRow(box,id,label,val){
+  var r=document.getElementById(id);
+  if(val==null){ if(r) r.remove(); return; }
+  if(!r){ r=document.createElement('div'); r.id=id; r.className='fc btwn'; r.innerHTML='<span class="tm"></span><span style="text-align:right;overflow-wrap:anywhere"></span>'; box.appendChild(r); }
+  if(r.firstChild.textContent!==label) r.firstChild.textContent=label;
+  if(r.lastChild.textContent!==(val||'—')) r.lastChild.textContent=val||'—';
+}
+function easyApply(){
+  var p=easyProf();
+  var set=function(id,v){ var e=document.getElementById(id); if(e && e.textContent!==v) e.textContent=v; };
+  var info=document.getElementById('prof-info'), det=document.getElementById('kyc-detail');
+  var joined=document.getElementById('prof-joined');
+  if(joined) joined.parentNode.style.display=p?'none':'';   // หน้าหลักไม่มีวันสมัคร → แสดงทีมแทน
+  if(info){
+    easyRow(info,'ez-team',easyT('ทีม','Team'),p?p.team:null);
+    easyRow(info,'ez-phone',easyT('โทรศัพท์','Phone'),p?p.phone:null);
+    easyRow(info,'ez-level',easyT('ระดับ','Level'),p?(p.vipLevel>0?'VIP'+p.vipLevel:'Regular'):null);
+  }
+  var ks=p&&p.kycStatus;
+  if(det){
+    easyRow(det,'ez-dob',easyT('วันเกิด','Date of birth'),ks?p.dob:null);
+    easyRow(det,'ez-addr',easyT('ที่อยู่','Address'),ks?p.address:null);
+  }
+  if(!p) return;
+  if(p.username) set('prof-hdr-name',p.username);
+  set('prof-hdr-team',(p.team?'🏷️ '+p.team:'')+(p.phone?'  📞 '+p.phone:''));
+  set('prof-email',p.email||p.phone||'—');
+  if(ks){
+    var k=easyKyc(ks), lbl=document.getElementById('kyc-status-lbl');
+    set('kyc-ico',k[0]); set('kyc-status-lbl',k[1]); set('kyc-date','');
+    if(lbl) lbl.style.color=k[2];
+    set('kyc-name',p.legalName||'—');
+    set('kyc-doc',p.idNumber?(p.idType||'ID')+' '+p.idNumber:'—');
+    set('kyc-nat',p.country||'—');
+  }
+  if(window.mv2Avatar) window.mv2Avatar();
+}
+setInterval(easyApply,700);   // ข้อมูลหน้าหลักโหลดทีหลังได้
+</script>
 <script id="mv3js">
 (function(){
 var nav=document.querySelector('nav.nav'),sel=document.getElementById('mp-country-sel'),home=sel&&sel.parentNode,next=sel&&sel.nextSibling,mq=matchMedia('(max-width:768px)');
 var av=document.createElement('button');av.id='mv2-av';av.setAttribute('aria-label','Profile');av.onclick=function(){go('profile')};nav.prepend(av);
 var name=document.getElementById('prof-hdr-name');
-function avatar(){var t=(name&&name.textContent.trim())||'',c=t&&t!=='—'?Array.from(t)[0].toUpperCase():'';if(av.dataset.c!==c||!av.firstChild){av.dataset.c=c;av.textContent=c||'👤'}}
-if(name)new MutationObserver(avatar).observe(name,{childList:true,characterData:true,subtree:true});avatar();
+function avatar(){var e=typeof easyProf==='function'?easyProf():null,u=e?easyAvatarUrl(e):'';if(u){if(av.dataset.c!==u||!av.querySelector('img')){av.dataset.c=u;av.textContent='';var i=new Image();i.src=u;i.alt='';i.style.cssText='width:100%;height:100%;border-radius:50%;object-fit:cover';av.appendChild(i)}return}var t=(name&&name.textContent.trim())||'',c=t&&t!=='—'?Array.from(t)[0].toUpperCase():'';if(av.dataset.c!==c||!av.firstChild){av.dataset.c=c;av.textContent=c||'👤'}}
+if(name)new MutationObserver(avatar).observe(name,{childList:true,characterData:true,subtree:true});avatar();window.mv2Avatar=avatar;
 function country(){var box=document.querySelector('#ds-profile .mv2');if(!sel||!box)return;if(mq.matches)box.after(sel);else home.insertBefore(sel,next)}
 
 })();
@@ -16314,11 +16370,12 @@ function draw(){var u=ses();document.body.classList.toggle('pf2on',!!u&&document
 var lc=[].find.call(document.querySelectorAll('#ds-profile select.tcc-lang-sel:not(.mp-country-sel)'),function(x){return !box.contains(x)});if(lc&&lc.closest('.card'))lc.closest('.card').classList.add('pf2hide');
 if(!u)return;
 var ad=(document.getElementById('waddr-bsc')||{}).textContent||'',short=ad.length>12?ad.slice(0,6)+' •••• '+ad.slice(-4):'—';
-var k=[en(),u.full_name||u.name,u.customer_wallet_usdt,u.tcc_main_balance,u.ff_rights,u.kyc_status,u.role,short,order,(document.getElementById('mp-country-sel')||{}).length].join('|');
+var e=easyProf(),pic=easyAvatarUrl(e),nm=(e&&e.username)||u.full_name||u.name||u.username||'',ks=(e&&e.kycStatus)||u.kyc_status||'—';
+var k=[JSON.stringify(e),en(),u.full_name||u.name,u.customer_wallet_usdt,u.tcc_main_balance,u.ff_rights,u.kyc_status,u.role,short,order,(document.getElementById('mp-country-sel')||{}).length].join('|');
 if(k===sig)return;sig=k;
 var m=money(u.customer_wallet_usdt).split('.');
 var cards=[['MP Wallet','BEP20 · SOL',short],['TCC Main Balance','USDT',money(u.tcc_main_balance)],['Funding Free',T('สิทธิ์','Rights'),u.ff_rights==null?'—':u.ff_rights]];
-var x='<div class="top"><h2>'+T('โปรไฟล์','Profile')+'</h2></div><div class="who">'+I.user+'<div><b>'+h(u.full_name||u.name||u.username||'')+'</b><small>KYC: '+h(u.kyc_status||'—')+' · 2FA</small></div><button class="edit" data-edit>'+T('แก้ไข','Edit')+' ›</button></div>';
+var x='<div class="top"><h2>'+T('โปรไฟล์','Profile')+'</h2></div><div class="who">'+(pic?'<img alt="" src="'+h(pic).replace(/"/g,'&quot;')+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none">':I.user)+'<div><b>'+h(nm)+'</b><small>KYC: '+h(ks)+' · 2FA</small></div><button class="edit" data-edit>'+T('แก้ไข','Edit')+' ›</button></div>';
 x+='<div class="bal"><small>'+T('ยอดใน MP Customer Wallet','MP Customer Wallet balance')+'</small><b>'+m[0]+'<i>'+(m[1]?'.'+m[1]:'')+'</i></b> <em>USDT</em></div><div class="st">';
 cards.forEach(function(c,i){x+='<div class="cd" data-p="'+order.indexOf(i)+'"><div class="row" style="padding:0"><b>'+c[0]+'</b><span style="text-align:right">'+c[1]+'</span></div><div class="row" style="padding:0"><span>'+h(c[2])+'</span><b>'+T('ปัดเพื่อสลับ ↕','Swipe ↕')+'</b></div></div>'});
 x+='</div><div class="quick">'+[T('ฝาก','Deposit'),T('ถอน','Withdraw'),T('โอนเข้า MP','To MP'),T('กลับ TCC','To TCC')].map(function(n){return '<button onclick="'+tab('wallet')+'">'+n+'</button>'}).join('')+'</div>';

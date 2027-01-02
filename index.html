@@ -35005,6 +35005,9 @@ function _lgClearSession() {
   try { tcWkClear(); } catch (e) {}   // [PROXY v1] ล้าง member token ของ Worker ด้วย
   LG._attempts = 0; LG._lockUntil = 0;
   USER_PROFILE.uid = ''; USER_PROFILE.username = 'Member';
+  // [SHOP-PROFILE] ล้างข้อมูลส่วนตัวของบัญชีเดิม กันบัญชีถัดไปเห็น (loadDashboard ใช้ค่าเดิมถ้าค่าใหม่ว่าง)
+  ['regEmail','phone','legalName','dob','country','address','idType','idNumber','kycStatus','kycNote'].forEach(k => { USER_PROFILE[k] = ''; });
+  USER_PROFILE.avatar = null; USER_PROFILE.kycPending = false; USER_PROFILE.vipLevel = 0;
   USER_PROFILE.team = ''; USER_PROFILE.walletAddress = '';
   USER_PROFILE.memberStatus = '';
   navTo('login');
@@ -37048,6 +37051,20 @@ function tccShopClose(fromBack) {
   if (fromBack !== true && history.state && history.state.tccShop) { _tccShopBackPending = true; history.back(); }
 }
 window.tccShopClose = tccShopClose;
+// [SHOP-PROFILE] ร้านค้า (iframe origin เดียวกัน) อ่านโปรไฟล์จากหน้าหลัก — อ่านอย่างเดียว · เลขเอกสารถูกปิดบังก่อนส่ง
+window.tccShopProfile = function () {
+  try {
+    const p = USER_PROFILE;
+    if (!p.uid) return null;
+    return {
+      uid: String(p.uid), username: p.username || '', avatar: p.avatar || '',
+      email: p.regEmail || '', phone: p.phone || '', team: p.team || '', vipLevel: Number(p.vipLevel) || 0,
+      kycStatus: (p.kycStatus || p.kycPending) ? _vfStatus() : '',   // '' = ยังโหลดไม่เสร็จ
+      legalName: p.legalName || '', dob: p.dob || '', country: p.country || '', address: p.address || '',
+      idType: p.idType || '', idNumber: p.idNumber ? _vfMask(p.idNumber, 2, 2) : '',
+    };
+  } catch (e) { return null; }
+};
 // ปุ่มย้อนกลับ: ปิดหน้าร้านค้าก่อน ไม่ให้ตัวจัดการหน้าหลักทำงานซ้อน (capture ทำงานก่อน)
 window.addEventListener('popstate', function (e) {
   if (_tccShopBackPending) { _tccShopBackPending = false; e.stopImmediatePropagation(); return; }

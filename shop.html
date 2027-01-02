@@ -2664,6 +2664,7 @@ body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobi
       </video>
     </div>
     <div class="hero-inner">
+      <div class="hero-card">
       <div style="display:flex;justify-content:center;margin-bottom:1.5rem;">
         <img src="https://i.ibb.co/7dNgfK3t/TCC-Marketplace-Logo.png"
              alt="TCC Marketplace"
@@ -2674,10 +2675,11 @@ body.pf2on #ds-profile>.stitle,body.pf2on #prof-hdr-card,body.pf2on #member-mobi
       </div>
       <div class="hero-badge">
         <span class="hero-badge-dot"></span>
-        🔐 SECURED BY SMART CONTRACT · LIVE NETWORK
+        <span class="hb-long">🔐 </span>SECURED <span class="hb-long">BY SMART CONTRACT </span>· LIVE NETWORK
       </div>
       <h1 data-i18n-html="mp_ui_0004">Marketplace <br>ที่ปลอดภัยบน<br>Blockchain</h1>
       <p data-i18n="mp_ui_0005">ซื้อขายสินค้าด้วย USDT รับ Funding Free ทุกการสั่งซื้อ พร้อมระบบ Referral Commission อัตโนมัติ</p>
+      </div>
       <div class="hero-cta">
         <button class="btn btn-gold" onclick="go('marketplace')" data-i18n="mp_ui_0006">🛒 เลือกซื้อสินค้า</button>
         <button class="btn btn-ghost" id="hero-myaccount-btn" style="display:none;" onclick="go('wallet')">💳 My Account</button>
@@ -6095,6 +6097,7 @@ async function loadNotifications(){
       _notifs = [];
     }
     renderBell();
+    if(Array.isArray(data) && typeof tccBellOnNotifs==='function') tccBellOnNotifs(data);
     if(curDTab==='notifications') initNotifs();
   }catch(e){ console.warn('[loadNotifications]', e.message); /* ไม่ show toast — background call */ }
 }
@@ -15654,6 +15657,7 @@ function chatRefreshOrderBadges() {
     var el = $id('bn-chat-bdg'); if (!el) return;
     if (n > 0) { el.textContent = n > 9 ? '9+' : String(n); el.style.display = 'flex'; }
     else el.style.display = 'none';
+    if (typeof window.tccBellOnChat === 'function') window.tccBellOnChat(n);
   }
   var unreadBackoffUntil = 0;   // [MP-CHAT-5XX]
   async function pollBadge() {
@@ -16287,6 +16291,54 @@ cb.after(badge(slug(cb.value,name),name||cb.value))})}
 var q;function run(){q=0;text();cats();couriers()}
 new MutationObserver(function(){if(!q)q=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('change',run);run();
+})();
+</script>
+<style id="mv4">
+.bell-x{display:none}
+@media(max-width:768px){
+  /* เอาแถบบนและรูปโปรไฟล์ออก เหลือกระดิ่งลอยจุดเดียว */
+  #mv2-av{display:none!important}
+  nav.nav{position:fixed!important;top:10px!important;right:12px!important;left:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}
+  nav.nav::after{display:none!important}
+  nav.nav .bell-wrap .bell-btn{width:40px!important;height:40px!important;background:#161A1E!important;border-radius:50%!important;box-shadow:0 4px 14px rgba(0,0,0,.6)!important}
+  nav.nav .bell-wrap.bell-off{display:none!important}
+  nav.nav .bell-x{display:grid;place-items:center;position:absolute;left:-18px;bottom:-14px;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid #474D57;background:#2B3139;color:#EAECEF;font-size:11px;line-height:1;cursor:pointer}
+  body:has(#p-shop-chat.active) nav.nav{display:none!important}
+  #p-shop-chat,.chat-sidebar,.chat-sob{top:0!important}
+  /* การ์ดหัวหน้าแรก */
+  #p-home .hero .hero-card{container-type:inline-size;border:1px solid rgba(240,185,11,.4);border-radius:22px;padding:18px 14px;margin-bottom:14px;background:rgba(18,18,20,.74);backdrop-filter:blur(3px)}
+  #p-home .hero-card>div:first-child{margin-bottom:12px!important}
+  #p-home .hero-card img{width:72px!important;height:72px!important;border-radius:50%!important;animation:none!important}
+  #p-home .hero-card .hero-badge{font-size:10px;letter-spacing:.02em;padding:5px 12px;margin:0 0 12px;max-width:100%}
+  #p-home .hero-card .hb-long{display:none}
+  #p-home .hero .hero-card h1{font-size:clamp(22px,8cqi,32px)!important;overflow-wrap:break-word!important;line-height:1.35!important;margin:0 0 8px!important}
+  #p-home .hero .hero-card p{font-size:13px!important;line-height:1.7;margin:0!important;text-wrap:balance}
+}
+</style>
+<script id="bellfloatjs">
+// [BELL-FLOAT] กระดิ่งลอย ปิดได้ (จำแค่ในหน่วยความจำ → รีเฟรชแล้วกลับมา) · มีแจ้งเตือน/แชทใหม่ → เปิดอีกครั้ง
+(function(){
+  var wrap=document.querySelector('nav.nav .bell-wrap'); if(!wrap) return;
+  var x=document.createElement('button'); x.type='button'; x.className='bell-x'; x.textContent='✕'; x.setAttribute('aria-label','Close');
+  x.onclick=function(e){ e.stopPropagation(); document.getElementById('ndd').classList.remove('open'); wrap.classList.add('bell-off'); };
+  wrap.appendChild(x);
+  function show(){ wrap.classList.remove('bell-off'); }
+  var seen=null, owner='', chatLast=null;
+  window.tccBellOnNotifs=function(list){
+    var uid=String((SESSION&&SESSION.member_id)||'');
+    if(uid!==owner){ owner=uid; seen=null; show(); }
+    var ids=list.filter(function(n){return !(n.is_read===true||n.is_read==='true')}).map(function(n){return String(n.notif_id)});
+    if(seen && ids.some(function(i){return !seen.has(i)})) show();
+    if(!seen) seen=new Set();
+    ids.forEach(function(i){seen.add(i)});
+  };
+  window.tccBellOnChat=function(n){ if(chatLast!==null && n>chatLast) show(); chatLast=n; };
+  // เช็คแจ้งเตือนใหม่เป็นระยะ เฉพาะตอนที่หน้าร้านเปิดอยู่จริง
+  setInterval(function(){
+    var f=null; try{ f=window.frameElement; }catch(e){}
+    if(document.hidden || !SESSION || (f && !f.getClientRects().length)) return;
+    loadNotifications();
+  },95000);
 })();
 </script>
 <script id="easyprofjs">
